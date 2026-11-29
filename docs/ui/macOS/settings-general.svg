@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="800" height="652" viewBox="0 0 800 652" xml:lang="en" role="img" aria-labelledby="board-title board-description">
+  <title id="board-title">Vault General settings for macOS</title>
+  <desc id="board-description">macOS mockup showing general settings.</desc>
+  <defs>
+    <symbol id="i-server" viewBox="0 0 24 24">
+      <rect x="3" y="3" width="18" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <rect x="3" y="14" width="18" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <circle cx="7" cy="6.5" r="1" fill="currentColor"/><circle cx="7" cy="17.5" r="1" fill="currentColor"/>
+      <path d="M12 6.5h5M12 17.5h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-info" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 11v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="12" cy="7.5" r="1.2" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/>
+      <path d="M3 12h18M12 3c3 3.4 3 14.6 0 18M12 3c-3 3.4-3 14.6 0 18" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    </symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24">
+      <path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <clipPath id="windowOutline">
+      <rect width="800" height="652" rx="10"/>
+    </clipPath>
+    <symbol id="macControls" viewBox="0 0 84 20">
+      <circle cx="10" cy="10" r="8" fill="#FF5F57"/><circle cx="42" cy="10" r="8" fill="#FEBC2E"/><circle cx="74" cy="10" r="8" fill="#28C840"/>
+    </symbol>
+    <symbol id="i-mac-general" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="macSettingsChrome" viewBox="0 0 800 652">
+      <rect width="800" height="652" rx="10" fill="#F6F7FB"/>
+      <path d="M10 0h780a10 10 0 0 1 10 10v22H0V10A10 10 0 0 1 10 0Z" fill="#FFFFFF"/>
+      <path d="M0 32h150v620H10a10 10 0 0 1-10-10Z" fill="#EDF0F5"/>
+      <path d="M0 32h800M150 32v620" stroke="#DEE2EC"/>
+      <rect x=".5" y=".5" width="799" height="651" rx="10" fill="none" stroke="#DEE2EC"/>
+      <use xlink:href="#macControls" x="12" y="10" width="54" height="13"/>
+      <text x="83" y="21" font-size="13" font-weight="600" fill="#334155">Vault Settings</text>
+    </symbol>
+  </defs>
+
+  <g font-family="system-ui, -apple-system, BlinkMacSystemFont, sans-serif">
+    <g clip-path="url(#windowOutline)">
+      <use xlink:href="#macSettingsChrome" width="800" height="652" aria-label="General settings window"/>
+      <rect x="16" y="48" width="118" height="40" rx="14" fill="#EEF0FF"/>
+      <use xlink:href="#i-mac-general" x="33" y="60" width="16" height="16" color="#4F46E5"/>
+      <text x="57" y="73" font-size="15" fill="#4F46E5" font-weight="600">General</text>
+      <use xlink:href="#i-server" x="33" y="108" width="16" height="16" color="#526078"/>
+      <text x="57" y="121" font-size="15" fill="#526078">Profiles</text>
+      <use xlink:href="#i-globe" x="33" y="156" width="16" height="16" color="#526078"/>
+      <text x="57" y="169" font-size="15" fill="#526078">Status</text>
+      <use xlink:href="#i-info" x="33" y="204" width="16" height="16" color="#526078"/>
+      <text x="57" y="217" font-size="15" fill="#526078">About</text>
+      <rect x="178" y="58" width="594" height="168" rx="12" fill="#FFFFFF"/>
+      <text x="192" y="84" font-size="13" fill="#172033">Launch at Login</text>
+      <rect x="724" y="69" width="34" height="20" rx="10" fill="#D5DAE3"/>
+      <circle cx="734" cy="79" r="8" fill="#FFFFFF"/>
+      <path d="M192 100h566" stroke="#DEE2EC"/>
+      <text x="192" y="126" font-size="13" fill="#172033">Connect when Vault opens</text>
+      <rect x="724" y="111" width="34" height="20" rx="10" fill="#4F46E5"/>
+      <circle cx="748" cy="121" r="8" fill="#FFFFFF"/>
+      <path d="M192 142h566" stroke="#DEE2EC"/>
+      <text x="192" y="168" font-size="13" fill="#172033">Show in Dock</text>
+      <rect x="724" y="153" width="34" height="20" rx="10" fill="#D5DAE3"/>
+      <circle cx="734" cy="163" r="8" fill="#FFFFFF"/>
+      <path d="M192 184h566" stroke="#DEE2EC"/>
+      <text x="192" y="210" font-size="13" fill="#172033">Language</text>
+      <rect x="634" y="192" width="124" height="26" rx="6" fill="#FAFAFD" stroke="#DEE2EC"/>
+      <text x="644" y="210" font-size="13" fill="#172033">English</text>
+      <use xlink:href="#i-chevron" x="738" y="199" width="12" height="12" color="#526078" transform="rotate(90 744 205)"/>
+      <text x="192" y="248" font-size="13" fill="#526078">Closing a window keeps the VPN running. Quit ends the connection.</text>
+    </g>
+  </g>
+</svg>

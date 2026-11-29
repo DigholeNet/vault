@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="960" height="752" viewBox="0 0 1560 1222" xml:lang="en" role="img" aria-labelledby="board-title board-description">
+  <title id="board-title">Vault Connection checks for macOS</title>
+  <desc id="board-description">macOS mockup showing connection checks.</desc>
+  <defs>
+    <symbol id="i-server" viewBox="0 0 24 24">
+      <rect x="3" y="3" width="18" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <rect x="3" y="14" width="18" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <circle cx="7" cy="6.5" r="1" fill="currentColor"/><circle cx="7" cy="17.5" r="1" fill="currentColor"/>
+      <path d="M12 6.5h5M12 17.5h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/>
+      <path d="M3 12h18M12 3c3 3.4 3 14.6 0 18M12 3c-3 3.4-3 14.6 0 18" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M7.5 12l3 3 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-skipped" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M8 12h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="copy" viewBox="0 0 24 24">
+      <rect x="8" y="8" width="11" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/>
+      <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="1.7"/>
+    </symbol>
+    <symbol id="i-retry" viewBox="0 0 24 24">
+      <path d="M20 10a8 8 0 1 0-.6 6M20 5v5h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <clipPath id="windowOutline">
+      <rect width="1560" height="1222" rx="24"/>
+    </clipPath>
+    <symbol id="macControls" viewBox="0 0 84 20">
+      <circle cx="10" cy="10" r="8" fill="#FF5F57"/><circle cx="42" cy="10" r="8" fill="#FEBC2E"/><circle cx="74" cy="10" r="8" fill="#28C840"/>
+    </symbol>
+  </defs>
+
+  <g font-family="system-ui, -apple-system, BlinkMacSystemFont, sans-serif">
+    <g clip-path="url(#windowOutline)">
+      <rect width="1560" height="1222" rx="24" fill="#FFFFFF" stroke="#DEE2EC"/>
+      <path d="M0 64h1560" stroke="#DEE2EC"/>
+      <use xlink:href="#macControls" x="18" y="22" width="84" height="20"/><text x="126" y="42" font-size="21.125" font-weight="700" fill="#334155">Diagnostics &amp; Logs</text>
+      <rect x="28" y="88" width="465" height="48" rx="14" fill="#EDF0F5"/><rect x="32" y="92" width="283" height="40" rx="11" fill="#4F46E5"/>
+      <text x="174" y="119" text-anchor="middle" font-size="21.125" font-weight="600" fill="#FFFFFF">Connection Diagnostics</text><text x="403" y="119" text-anchor="middle" font-size="21.125" fill="#526078">Runtime Logs</text>
+      <rect x="28" y="164" width="1504" height="108" rx="18" fill="#F6F7FB"/>
+      <rect x="50" y="184" width="1270" height="44" rx="12" fill="#FFFFFF" stroke="#748199"/><text x="68" y="213" font-size="21.125" fill="#172033">google.com, github.com</text>
+      <rect x="1336" y="184" width="174" height="44" rx="12" fill="#EEF0FF"/><text x="1423" y="213" text-anchor="middle" font-size="21.125" font-weight="600" fill="#4F46E5">Save</text>
+      <text x="50" y="254" font-size="19.5" fill="#526078">Enter comma-separated probe domains. Leave blank to use defaults.</text>
+      <rect x="28" y="288" width="1504" height="134" rx="18" fill="#FFFFFF" stroke="#DEE2EC"/>
+      <use xlink:href="#i-check" x="48" y="309" width="34" height="34" color="#4F46E5"/>
+      <text x="98" y="322" font-size="26" font-weight="600" fill="#172033">Connectivity checks passed</text><text x="98" y="352" font-size="21.125" fill="#526078">16:42 · Total 3,673 ms</text>
+      <rect x="48" y="370" width="180" height="36" rx="11" fill="#4F46E5"/>
+      <use xlink:href="#i-retry" x="72" y="379" width="18" height="18" color="#FFFFFF"/>
+      <text x="99" y="395" font-size="21.125" font-weight="600" fill="#FFFFFF">Run again</text>
+      <g transform="translate(0 60)">
+        <rect x="28" y="382" width="1504" height="112" rx="18" fill="#F6F7FB"/>
+        <use xlink:href="#i-globe" x="52" y="404" width="22" height="22" color="#526078"/><text x="90" y="422" font-size="19.5" fill="#526078">WAN</text><text x="1504" y="422" text-anchor="end" font-size="19.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#172033">182.143.136.209</text>
+        <path d="M52 438h1452" stroke="#DEE2EC"/>
+        <use xlink:href="#i-server" x="52" y="452" width="22" height="22" color="#526078"/><text x="90" y="470" font-size="19.5" fill="#526078">IPv4</text><text x="1504" y="470" text-anchor="end" font-size="19.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="#172033">192.168.10.4</text>
+        <rect x="28" y="520" width="1504" height="348" rx="18" fill="#FFFFFF" stroke="#DEE2EC"/>
+        <rect x="28" y="520" width="1504" height="52" rx="18" fill="#F6F7FB"/><path d="M28 572h1504" stroke="#DEE2EC"/>
+        <text x="52" y="553" font-size="21.125" font-weight="600" fill="#526078">Check</text><text x="1280" y="553" text-anchor="end" font-size="21.125" font-weight="600" fill="#526078">Result</text><text x="1504" y="553" text-anchor="end" font-size="21.125" font-weight="600" fill="#526078">Average</text>
+        <g font-size="21.125" fill="#172033">
+          <use xlink:href="#i-check" x="47" y="595" width="22" height="22" color="#4F46E5"/><text x="86" y="612">Tunnel DNS · IPv4</text><text x="1280" y="612" text-anchor="end" fill="#526078">1/1</text><text x="1504" y="612" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">256 ms</text>
+          <use xlink:href="#i-check" x="47" y="654" width="22" height="22" color="#4F46E5"/><text x="86" y="671">Tunnel TCP · IPv4</text><text x="1280" y="671" text-anchor="end" fill="#526078">1/1</text><text x="1504" y="671" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">260 ms</text>
+          <use xlink:href="#i-check" x="47" y="713" width="22" height="22" color="#4F46E5"/><text x="86" y="730">Tunnel HTTPS · IPv4</text><text x="1280" y="730" text-anchor="end" fill="#526078">1/1</text><text x="1504" y="730" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">1,027 ms</text>
+          <use xlink:href="#i-check" x="47" y="772" width="22" height="22" color="#4F46E5"/><text x="86" y="789">App access</text><text x="1280" y="789" text-anchor="end" fill="#526078">1/1</text><text x="1504" y="789" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">1,631 ms</text>
+          <use xlink:href="#i-skipped" x="47" y="831" width="22" height="22" color="#526078"/><text x="86" y="848" fill="#526078">Ping · IPv6</text><text x="1280" y="848" text-anchor="end" fill="#526078">0/2</text><text x="1504" y="848" text-anchor="end" fill="#526078">—</text>
+        </g>
+        <path d="M52 636h1452M52 695h1452M52 754h1452M52 813h1452" stroke="#DEE2EC"/>
+        <g transform="translate(0 202)">
+          <rect x="1320" y="892" width="212" height="44" rx="12" fill="#EEF0FF"/><use xlink:href="#copy" x="1343" y="903" width="22" height="22" color="#4F46E5"/><text x="1433" y="922" text-anchor="middle" font-size="21.125" font-weight="600" fill="#4F46E5">Copy report</text>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

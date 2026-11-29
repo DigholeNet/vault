@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="800" height="652" viewBox="0 0 800 652" xml:lang="en" role="img" aria-labelledby="board-title board-description">
+  <title id="board-title">Vault Profile settings for macOS</title>
+  <desc id="board-description">macOS mockup showing profile settings.</desc>
+  <defs>
+    <symbol id="i-server" viewBox="0 0 24 24">
+      <rect x="3" y="3" width="18" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <rect x="3" y="14" width="18" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <circle cx="7" cy="6.5" r="1" fill="currentColor"/><circle cx="7" cy="17.5" r="1" fill="currentColor"/>
+      <path d="M12 6.5h5M12 17.5h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-info" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 11v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="12" cy="7.5" r="1.2" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/>
+      <path d="M3 12h18M12 3c3 3.4 3 14.6 0 18M12 3c-3 3.4-3 14.6 0 18" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M7.5 12l3 3 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24">
+      <path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24">
+      <path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="trash" viewBox="0 0 24 24">
+      <path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5M14 11v5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <clipPath id="windowOutline">
+      <rect width="800" height="652" rx="10"/>
+    </clipPath>
+    <symbol id="macControls" viewBox="0 0 84 20">
+      <circle cx="10" cy="10" r="8" fill="#FF5F57"/><circle cx="42" cy="10" r="8" fill="#FEBC2E"/><circle cx="74" cy="10" r="8" fill="#28C840"/>
+    </symbol>
+    <symbol id="i-mac-general" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24">
+      <path d="M3 12c4-6 14-6 18 0-4 6-14 6-18 0zM3 3l18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="macSettingsChrome" viewBox="0 0 800 652">
+      <rect width="800" height="652" rx="10" fill="#F6F7FB"/>
+      <path d="M10 0h780a10 10 0 0 1 10 10v22H0V10A10 10 0 0 1 10 0Z" fill="#FFFFFF"/>
+      <path d="M0 32h150v620H10a10 10 0 0 1-10-10Z" fill="#EDF0F5"/>
+      <path d="M0 32h800M150 32v620" stroke="#DEE2EC"/>
+      <rect x=".5" y=".5" width="799" height="651" rx="10" fill="none" stroke="#DEE2EC"/>
+      <use xlink:href="#macControls" x="12" y="10" width="54" height="13"/>
+      <text x="83" y="21" font-size="13" font-weight="600" fill="#334155">Vault Settings</text>
+    </symbol>
+  </defs>
+
+  <g font-family="system-ui, -apple-system, BlinkMacSystemFont, sans-serif">
+    <g clip-path="url(#windowOutline)">
+      <use xlink:href="#macSettingsChrome" width="800" height="652" aria-label="Profiles settings window"/>
+      <use xlink:href="#i-mac-general" x="33" y="60" width="16" height="16" color="#526078"/>
+      <text x="57" y="73" font-size="15" fill="#526078">General</text>
+      <rect x="16" y="96" width="118" height="40" rx="14" fill="#EEF0FF"/>
+      <use xlink:href="#i-server" x="33" y="108" width="16" height="16" color="#4F46E5"/>
+      <text x="57" y="121" font-size="15" fill="#4F46E5" font-weight="600">Profiles</text>
+      <use xlink:href="#i-globe" x="33" y="156" width="16" height="16" color="#526078"/>
+      <text x="57" y="169" font-size="15" fill="#526078">Status</text>
+      <use xlink:href="#i-info" x="33" y="204" width="16" height="16" color="#526078"/>
+      <text x="57" y="217" font-size="15" fill="#526078">About</text>
+      <rect x="178" y="58" width="594" height="78" rx="12" fill="#FFFFFF"/>
+      <text x="192" y="84" font-size="13" fill="#172033">Profile</text>
+      <rect x="531" y="65" width="156" height="26" rx="6" fill="#FAFAFD" stroke="#DEE2EC"/>
+      <text x="541" y="83" font-size="13" fill="#172033">Work network</text>
+      <use xlink:href="#i-chevron" x="667" y="72" width="12" height="12" color="#526078" transform="rotate(90 673 78)"/>
+      <rect x="696" y="65" width="28" height="26" rx="6" fill="#FFFFFF" stroke="#DEE2EC"/>
+      <use xlink:href="#i-plus" x="702" y="70" width="16" height="16" color="#526078"/>
+      <rect x="730" y="65" width="28" height="26" rx="6" fill="#FFFFFF" stroke="#DEE2EC"/>
+      <use xlink:href="#trash" x="736" y="70" width="16" height="16" color="#BE123C"/>
+      <path d="M192 98h566" stroke="#DEE2EC"/>
+      <text x="192" y="122" font-size="12" fill="#526078" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">vpn.example.com:9527</text>
+      <use xlink:href="#i-check" x="696" y="107" width="20" height="20" color="#4F46E5"/>
+      <text x="721" y="122" font-size="10" fill="#4F46E5" font-weight="600">In use</text>
+      <text x="178" y="164" font-size="13" fill="#526078" font-weight="600">Connection</text>
+      <rect x="178" y="175" width="594" height="180" rx="12" fill="#FFFFFF"/>
+      <text x="192" y="198" font-size="13" fill="#172033">Profile Name</text>
+      <text x="758" y="198" font-size="13" fill="#172033" text-anchor="end">Work network</text>
+      <path d="M192 211h566" stroke="#DEE2EC"/>
+      <text x="192" y="234" font-size="13" fill="#172033">Server</text>
+      <text x="758" y="234" font-size="13" fill="#172033" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">vpn.example.com</text>
+      <path d="M192 247h566" stroke="#DEE2EC"/>
+      <text x="192" y="270" font-size="13" fill="#172033">Port</text>
+      <text x="758" y="270" font-size="13" fill="#172033" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">9527</text>
+      <path d="M192 283h566" stroke="#DEE2EC"/>
+      <text x="192" y="306" font-size="13" fill="#172033">Password</text>
+      <text x="732" y="306" font-size="13" fill="#172033" text-anchor="end">••••••••••</text>
+      <use xlink:href="#i-eye-off" x="742" y="293" width="16" height="16" color="#526078"/>
+      <path d="M192 319h566" stroke="#DEE2EC"/>
+      <text x="192" y="342" font-size="13" fill="#172033">MTU</text>
+      <text x="758" y="342" font-size="13" fill="#526078" text-anchor="end">1280–1427</text>
+      <text x="178" y="382" font-size="13" fill="#526078" font-weight="600">DNS Servers</text>
+      <rect x="178" y="393" width="594" height="72" rx="12" fill="#FFFFFF"/>
+      <text x="192" y="416" font-size="13" fill="#172033">IPv4 DNS</text>
+      <text x="758" y="416" font-size="13" fill="#526078" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">1.1.1.1, 8.8.8.8</text>
+      <path d="M192 429h566" stroke="#DEE2EC"/>
+      <text x="192" y="452" font-size="13" fill="#172033">IPv6 DNS</text>
+      <text x="758" y="452" font-size="13" fill="#526078" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">2001:4860:4860::8888, 2001:4860:4860::8844</text>
+      <text x="192" y="486" font-size="10" fill="#526078">Leave empty for defaults. Only assigned tunnel families are used.</text>
+      <rect x="632" y="596" width="140" height="36" rx="9" fill="#4F46E5"/>
+      <text x="702" y="619" font-size="13" fill="#FFFFFF" font-weight="600" text-anchor="middle">Save</text>
+    </g>
+  </g>
+</svg>

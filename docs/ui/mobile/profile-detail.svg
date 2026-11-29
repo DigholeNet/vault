@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="390" height="844" viewBox="1475 230 390 844" xml:lang="en" role="img" aria-labelledby="board-title board-description">
+  <title id="board-title">Vault Profile detail for Android and iOS</title>
+  <desc id="board-description">Android and iOS mockup showing profile detail.</desc>
+  <defs>
+    <clipPath id="phoneOutline">
+      <rect x="1475" y="230" width="390" height="844" rx="46"/>
+    </clipPath>
+    <symbol id="statusBar" viewBox="0 0 374 42">
+      <text x="24" y="29" font-size="12" font-weight="600" fill="#172033">9:41</text>
+      <circle cx="187" cy="19" r="4" fill="#172033"/>
+      <path d="M310 23l4-4 4 4M322 23l4-7 4 7" fill="none" stroke="#172033" stroke-width="1.5" stroke-linecap="round"/>
+      <rect x="337" y="14" width="19" height="10" rx="3" fill="none" stroke="#172033" stroke-width="1.3"/>
+      <rect x="340" y="17" width="12" height="4" rx="1" fill="#172033"/>
+      <path d="M357 18v3" stroke="#172033" stroke-width="1.5" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24">
+      <path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24">
+      <path d="M3 12c4-6 14-6 18 0-4 6-14 6-18 0zM3 3l18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+  </defs>
+
+  <g clip-path="url(#phoneOutline)" font-family="system-ui, -apple-system, BlinkMacSystemFont, sans-serif">
+    <rect x="1475" y="230" width="390" height="844" rx="46" fill="#151A2D"/>
+
+    <!-- PROFILE EDITOR -->
+    <g transform="translate(1483 238)">
+      <rect width="374" height="828" rx="38" fill="#F6F7FB"/>
+      <use xlink:href="#statusBar" width="374" height="42"/>
+      <use xlink:href="#i-chevron" x="20" y="55" width="24" height="24" color="#526078" transform="rotate(180 32 67)"/>
+      <text x="56" y="77" font-size="26" font-weight="700" fill="#172033">Profile Details</text>
+      <rect x="276" y="43" width="78" height="48" rx="14" fill="#EEF0FF"/>
+      <text x="315" y="72" text-anchor="middle" font-size="14" font-weight="600" fill="#3730A3">Save</text>
+
+      <rect x="20" y="104" width="334" height="150" rx="20" fill="#FFFFFF" stroke="#DEE2EC"/>
+      <text x="36" y="127" font-size="16" font-weight="700" fill="#172033">Basic information</text>
+      <rect x="36" y="134" width="302" height="52" rx="12" fill="#FAFAFD" stroke="#748199"/>
+      <text x="48" y="153" font-size="12" fill="#526078">Profile name</text>
+      <text x="48" y="173" font-size="14" fill="#172033">Work network</text>
+      <rect x="36" y="194" width="302" height="52" rx="12" fill="#EDF0F5"/>
+      <text x="48" y="213" font-size="12" fill="#526078">Device ID · Read-only</text>
+      <text x="48" y="233" font-size="14" font-family="monospace" fill="#172033">9f2c7a1e…84bd</text>
+
+      <rect x="20" y="266" width="334" height="210" rx="20" fill="#FFFFFF" stroke="#DEE2EC"/>
+      <text x="36" y="289" font-size="16" font-weight="700" fill="#172033">Server</text>
+      <rect x="36" y="296" width="302" height="52" rx="12" fill="#FAFAFD" stroke="#748199"/>
+      <text x="48" y="315" font-size="12" fill="#526078">Server address</text>
+      <text x="48" y="335" font-size="14" fill="#172033">vpn.company.com</text>
+      <rect x="36" y="356" width="302" height="52" rx="12" fill="#FAFAFD" stroke="#748199"/>
+      <text x="48" y="375" font-size="12" fill="#526078">Port</text>
+      <text x="48" y="395" font-size="14" font-family="monospace" fill="#172033">9527</text>
+      <rect x="36" y="416" width="302" height="52" rx="12" fill="#FAFAFD" stroke="#748199"/>
+      <text x="48" y="435" font-size="12" fill="#526078">Password</text>
+      <text x="48" y="455" font-size="14" fill="#172033">••••••••••</text>
+      <use xlink:href="#i-eye-off" x="303" y="431" width="22" height="22" color="#526078"/>
+
+      <rect x="20" y="488" width="334" height="150" rx="20" fill="#FFFFFF" stroke="#DEE2EC"/>
+      <text x="36" y="511" font-size="16" font-weight="700" fill="#172033">DNS</text>
+      <rect x="36" y="518" width="302" height="52" rx="12" fill="#FAFAFD" stroke="#748199"/>
+      <text x="48" y="537" font-size="12" fill="#526078">IPv4 DNS</text>
+      <text x="48" y="557" font-size="14" font-family="monospace" fill="#172033">1.1.1.1, 8.8.8.8</text>
+      <rect x="36" y="578" width="302" height="52" rx="12" fill="#FAFAFD" stroke="#748199"/>
+      <text x="48" y="597" font-size="12" fill="#526078">IPv6 DNS</text>
+      <text x="48" y="617" font-size="14" font-family="monospace" fill="#172033">2001:4860:4860::8888</text>
+
+      <rect x="20" y="650" width="334" height="90" rx="20" fill="#FFFFFF" stroke="#DEE2EC"/>
+      <text x="36" y="673" font-size="16" font-weight="700" fill="#172033">Advanced settings</text>
+      <rect x="36" y="680" width="302" height="52" rx="12" fill="#FAFAFD" stroke="#748199"/>
+      <text x="48" y="699" font-size="12" fill="#526078">MTU</text>
+      <text x="48" y="719" font-size="14" fill="#172033">Automatic</text>
+
+      <rect x="20" y="752" width="334" height="48" rx="14" fill="#FFF1F2"/>
+      <text x="187" y="781" text-anchor="middle" font-size="14" font-weight="600" fill="#BE123C">Delete profile</text>
+    </g>
+  </g>
+</svg>

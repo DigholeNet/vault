@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="390" height="844" viewBox="50 230 390 844" xml:lang="en" role="img" aria-labelledby="board-title board-description">
+  <title id="board-title">Vault Disconnected status for Android and iOS</title>
+  <desc id="board-description">Android and iOS mockup showing disconnected status.</desc>
+  <defs>
+    <clipPath id="phoneOutline">
+      <rect x="50" y="230" width="390" height="844" rx="46"/>
+    </clipPath>
+    <symbol id="statusBar" viewBox="0 0 374 42">
+      <text x="24" y="29" font-size="12" font-weight="600" fill="#172033">9:41</text>
+      <circle cx="187" cy="19" r="4" fill="#172033"/>
+      <path d="M310 23l4-4 4 4M322 23l4-7 4 7" fill="none" stroke="#172033" stroke-width="1.5" stroke-linecap="round"/>
+      <rect x="337" y="14" width="19" height="10" rx="3" fill="none" stroke="#172033" stroke-width="1.3"/>
+      <rect x="340" y="17" width="12" height="4" rx="1" fill="#172033"/>
+      <path d="M357 18v3" stroke="#172033" stroke-width="1.5" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-power" viewBox="0 0 24 24">
+      <path d="M12 3v9m-5.25-6.25a8.5 8.5 0 1 0 10.5 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-server" viewBox="0 0 24 24">
+      <rect x="3" y="3" width="18" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <rect x="3" y="14" width="18" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <circle cx="7" cy="6.5" r="1" fill="currentColor"/><circle cx="7" cy="17.5" r="1" fill="currentColor"/>
+      <path d="M12 6.5h5M12 17.5h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-status" viewBox="0 0 24 24">
+      <path d="M4 17V11M10 17V7M16 17v-4M22 17V3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24">
+      <path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M6 14v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-diagnostics" viewBox="0 0 24 24">
+      <path d="M3 12h4l2.2-6 4.2 12 2.2-6H21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-info" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <path d="M12 11v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="12" cy="7.5" r="1.2" fill="currentColor"/>
+    </symbol>
+    <g id="mobileInfoCalloutLight">
+      <rect width="334" height="100" rx="20" fill="#FFFFFF" stroke="#DEE2EC"/>
+      <use xlink:href="#i-info" x="23" y="16" width="20" height="20" color="#526078"/>
+    </g>
+    <symbol id="i-chevron" viewBox="0 0 24 24">
+      <path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+  </defs>
+
+  <g clip-path="url(#phoneOutline)" font-family="system-ui, -apple-system, BlinkMacSystemFont, sans-serif">
+    <rect x="50" y="230" width="390" height="844" rx="46" fill="#151A2D"/>
+
+    <!-- DISCONNECTED STATUS -->
+    <g transform="translate(58 238)">
+      <rect width="374" height="828" rx="38" fill="#F6F7FB"/>
+      <use xlink:href="#statusBar" width="374" height="42"/>
+      <text x="20" y="76" font-size="28" font-weight="700" fill="#172033">Vault</text>
+      <text x="20" y="101" font-size="13" fill="#526078">Private networking, made simple.</text>
+      <rect x="235" y="51" width="119" height="28" rx="14" fill="#EDF0F5"/>
+      <circle cx="251" cy="65" r="4" fill="#8A96A8"/>
+      <text x="262" y="69" font-size="12" font-weight="600" fill="#526078">Disconnected</text>
+
+      <rect x="20" y="126" width="334" height="54" rx="16" fill="#FFFFFF" stroke="#DEE2EC"/>
+      <use xlink:href="#i-server" x="38" y="143" width="20" height="20" color="#526078"/>
+      <text x="72" y="160" font-size="13" font-weight="600" fill="#172033">Work network</text>
+      <text x="296" y="160" text-anchor="end" font-size="12" fill="#526078">Switch profile</text>
+      <use xlink:href="#i-chevron" x="318" y="145" width="16" height="16" color="#526078"/>
+
+      <rect x="20" y="196" width="334" height="224" rx="24" fill="#EDF0F5" stroke="#DEE2EC"/>
+      <text x="187" y="236" text-anchor="middle" font-size="21" font-weight="700" fill="#475569">Disconnected</text>
+      <circle cx="187" cy="288" r="38" fill="#FFFFFF" stroke="#DEE2EC"/>
+      <use xlink:href="#i-power" x="168" y="269" width="38" height="38" color="#4F46E5"/>
+      <text x="187" y="355" text-anchor="middle" font-size="15" font-weight="600" fill="#4F46E5">Connect</text>
+      <text x="187" y="380" text-anchor="middle" font-size="12" fill="#526078">Using Work network</text>
+
+      <g transform="translate(20 436)">
+        <use xlink:href="#mobileInfoCalloutLight"/>
+        <text x="60" y="30" font-size="13" font-weight="700" fill="#172033">Ready to connect</text>
+        <text x="60" y="56" font-size="12" fill="#526078">Review the profile and tap Connect.</text>
+        <text x="60" y="75" font-size="12" fill="#526078">Network details appear once connected.</text>
+      </g>
+
+      <rect x="16" y="752" width="342" height="58" rx="25" fill="#FFFFFF" stroke="#DEE2EC"/>
+      <rect x="31" y="759" width="56" height="28" rx="14" fill="#EEF0FF"/>
+      <use xlink:href="#i-status" x="47" y="761" width="24" height="24" color="#4F46E5"/>
+      <use xlink:href="#i-settings" x="132" y="761" width="24" height="24" color="#526078"/>
+      <use xlink:href="#i-diagnostics" x="218" y="761" width="24" height="24" color="#526078"/>
+      <use xlink:href="#i-info" x="303" y="761" width="24" height="24" color="#526078"/>
+      <text x="59" y="798" text-anchor="middle" font-size="12" font-weight="600" fill="#4F46E5">Status</text>
+      <text x="144" y="798" text-anchor="middle" font-size="12" fill="#526078">Configure</text>
+      <text x="230" y="798" text-anchor="middle" font-size="12" fill="#526078">Diagnostics</text>
+      <text x="315" y="798" text-anchor="middle" font-size="12" fill="#526078">About</text>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="960" height="752" viewBox="0 0 1560 1222" xml:lang="en" role="img" aria-labelledby="board-title board-description">
+  <title id="board-title">Vault Runtime logs for macOS</title>
+  <desc id="board-description">macOS mockup showing runtime logs.</desc>
+  <defs>
+    <symbol id="copy" viewBox="0 0 24 24">
+      <rect x="8" y="8" width="11" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/>
+      <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="1.7"/>
+    </symbol>
+    <symbol id="trash" viewBox="0 0 24 24">
+      <path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5M14 11v5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <clipPath id="windowOutline">
+      <rect width="1560" height="1222" rx="24"/>
+    </clipPath>
+    <symbol id="macControls" viewBox="0 0 84 20">
+      <circle cx="10" cy="10" r="8" fill="#FF5F57"/><circle cx="42" cy="10" r="8" fill="#FEBC2E"/><circle cx="74" cy="10" r="8" fill="#28C840"/>
+    </symbol>
+    <symbol id="i-mac-search" viewBox="0 0 24 24">
+      <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+
+  <g font-family="system-ui, -apple-system, BlinkMacSystemFont, sans-serif">
+    <g clip-path="url(#windowOutline)">
+      <rect width="1560" height="1222" rx="24" fill="#FFFFFF" stroke="#DEE2EC"/>
+      <path d="M0 64h1560" stroke="#DEE2EC"/>
+      <use xlink:href="#macControls" x="18" y="22" width="84" height="20"/><text x="126" y="42" font-size="21.125" font-weight="700" fill="#334155">Diagnostics &amp; Logs</text>
+      <rect x="28" y="88" width="465" height="48" rx="14" fill="#EDF0F5"/><rect x="317" y="92" width="172" height="40" rx="11" fill="#4F46E5"/>
+      <text x="174" y="119" text-anchor="middle" font-size="21.125" fill="#526078">Connection Diagnostics</text><text x="403" y="119" text-anchor="middle" font-size="21.125" font-weight="600" fill="#FFFFFF">Runtime Logs</text>
+      <rect x="28" y="164" width="300" height="44" rx="12" fill="#EDF0F5"/>
+      <rect x="32" y="168" width="88" height="36" rx="10" fill="#4F46E5"/><text x="76" y="192" text-anchor="middle" font-size="21.125" font-weight="600" fill="#FFFFFF">All</text>
+      <text x="172" y="192" text-anchor="middle" font-size="21.125" fill="#526078">App</text><text x="270" y="192" text-anchor="middle" font-size="21.125" fill="#526078">Tunnel</text>
+      <rect x="348" y="164" width="1184" height="44" rx="12" fill="#F6F7FB" stroke="#DEE2EC"/><use xlink:href="#i-mac-search" x="366" y="175" width="22" height="22" color="#526078"/><text x="402" y="193" font-size="21.125" fill="#8A96A8">Search logs</text>
+      <rect x="28" y="232" width="1504" height="868" rx="16" fill="#171B2E"/>
+      <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="19.5" fill="#C7D2FE">
+        <text x="50" y="270"><tspan fill="#A7B0C2">11:24:08.412</tspan>[NOTICE]  Connecting · Linode network</text>
+        <text x="50" y="310"><tspan fill="#A7B0C2">11:24:08.510</tspan>  [INFO]     Resolving vpn.example.com</text>
+        <text x="50" y="350"><tspan fill="#A7B0C2">11:24:09.120</tspan>  [INFO]     Handshake completed</text>
+        <text x="50" y="390"><tspan fill="#A7B0C2">11:24:09.126</tspan>  [INFO]     Tunnel IPv4 192.168.10.4</text>
+        <text x="50" y="430"><tspan fill="#A7B0C2">11:24:09.130</tspan>  [NOTICE]  Tunnel connected</text>
+        <text x="50" y="470"><tspan fill="#A7B0C2">11:24:10.002</tspan>  [INFO]     Direct path verified · 28 ms</text>
+        <text x="50" y="510"><tspan fill="#A7B0C2">11:24:10.208</tspan>  [DEBUG]    Traffic statistics updated</text>
+        <text x="50" y="550"><tspan fill="#A7B0C2">11:24:11.004</tspan>  [INFO]     DNS probe google.com · 24 ms</text>
+        <text x="50" y="590"><tspan fill="#A7B0C2">11:24:11.208</tspan>  [INFO]     HTTPS probe returned HTTP 200</text>
+        <text x="50" y="630"><tspan fill="#A7B0C2">11:24:12.004</tspan>  [DEBUG]    Uplink 1.16 MB · Downlink 382 KB</text>
+        <text x="50" y="670"><tspan fill="#A7B0C2">11:24:15.004</tspan>  [NOTICE]  Network path remains healthy</text>
+        <text x="50" y="710"><tspan fill="#A7B0C2">11:24:16.208</tspan>  [DEBUG]    Keepalive sent · next in 25s</text>
+        <text x="50" y="750"><tspan fill="#A7B0C2">11:24:17.208</tspan>  [INFO]     Direct path verified · 26 ms</text>
+        <text x="50" y="790"><tspan fill="#A7B0C2">11:24:18.208</tspan>  [DEBUG]    Traffic statistics updated</text>
+      </g>
+      <rect x="1180" y="248" width="6" height="126" rx="3" fill="#A5B4FC" opacity="0.5"/>
+      <g transform="translate(0 262)">
+        <text x="28" y="890" font-size="17.875" font-weight="600" fill="#334155">Auto-scroll</text><rect x="150" y="866" width="54" height="32" rx="16" fill="#4F46E5"/><circle cx="188" cy="882" r="13" fill="#FFFFFF"/>
+        <text x="224" y="890" font-size="16.25" fill="#526078">Showing the latest 500 entries</text>
+        <rect x="1162" y="860" width="168" height="48" rx="13" fill="#EDF0F5"/><use xlink:href="#trash" x="1180" y="873" width="22" height="22" color="#BE123C"/><text x="1260" y="891" text-anchor="middle" font-size="21.125" font-weight="600" fill="#BE123C">Clear</text>
+        <rect x="1346" y="860" width="186" height="48" rx="13" fill="#EEF0FF"/><use xlink:href="#copy" x="1364" y="873" width="22" height="22" color="#4F46E5"/><text x="1450" y="891" text-anchor="middle" font-size="21.125" font-weight="600" fill="#4F46E5">Copy</text>
+      </g>
+    </g>
+  </g>
+</svg>
