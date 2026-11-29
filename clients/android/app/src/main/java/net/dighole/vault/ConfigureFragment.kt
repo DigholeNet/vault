@@ -26,6 +26,7 @@ import net.dighole.vault.data.VaultProfiles
 import net.dighole.vault.data.deleteVaultProfile
 import net.dighole.vault.data.deviceId
 import net.dighole.vault.data.observeVaultProfiles
+import net.dighole.vault.data.readVaultConfig
 import net.dighole.vault.data.readVaultProfiles
 import net.dighole.vault.data.selectVaultProfile
 import net.dighole.vault.data.writeVaultConfig
@@ -95,8 +96,9 @@ class ConfigureFragment : Fragment() {
                 }
                 val draft = state?.getStringArrayList("draft")?.takeIf { it.size == fields.size }
                 if (draft != null) fields.zip(draft).forEach { (field, value) -> field.setText(value) }
-                else showProfile(originalName)
+                else if (state?.getBoolean("editing") == true) showProfile(originalName)
                 loaded = true
+                loading = false
                 observeProfileList()
                 if (opensNewProfile) {
                     opensNewProfile = false
@@ -162,9 +164,16 @@ class ConfigureFragment : Fragment() {
     }
 
     private fun openProfile(name: String) {
-        if (!loaded) return
-        showProfile(name)
-        setEditing(true)
+        if (!loaded || loading) return
+        loading = true
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                showProfile(name)
+                setEditing(true)
+            } finally {
+                loading = false
+            }
+        }
     }
 
     private fun useProfile(name: String) {
@@ -206,14 +215,23 @@ class ConfigureFragment : Fragment() {
         }
     }
 
-    private fun showProfile(name: String?) {
+    @Suppress("TooGenericExceptionCaught") // Keep the editor available after a disk or Keystore read failure.
+    private suspend fun showProfile(name: String?) {
         val config = profiles.profiles.firstOrNull { it.name == name }
         originalName = config?.name
-        setFields(config ?: VaultConfig())
+        val draft = if (config == null) VaultConfig() else try {
+            requireContext().readVaultConfig(config.name).takeIf { it.name == config.name } ?: config
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            android.util.Log.w("ConfigureFragment", "Could not load profile credentials", error)
+            config
+        }
+        setFields(draft)
     }
 
     private fun editNewProfile() {
-        if (!loaded) return
+        if (!loaded || loading) return
         originalName = null
         setFields(VaultConfig())
         setEditing(true)

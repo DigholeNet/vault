@@ -75,6 +75,7 @@ fn run_inner(signal: Arc<SysSignal>, config: SelectedEdgeConfig) -> anyhow::Resu
     // Keep the netns lease until DNS/routes/TUN have all been cleaned up.
     // Unlike the control-file lock, this also covers private /run mounts.
     let _network_lock = NetworkLock::acquire()?;
+    crate::peer_routes::recover();
     let resolver = ResolverFile::system(config.get_storage())?;
     resolver.check_view()?;
     resolver

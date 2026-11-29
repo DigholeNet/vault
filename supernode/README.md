@@ -173,7 +173,7 @@ disables it. The account is not deleted on package removal.
 
 ```bash
 # Install a package from scripts/package-linux.sh (choose amd64 or arm64)
-sudo apt install ./dist/supernode_0.1.1-1_amd64.deb
+sudo apt install ./dist/supernode-v0.1.1-amd64.deb
 # Or, on Fedora and other DNF-based distributions:
 sudo dnf install ./dist/supernode-v0.1.1-amd64.rpm
 

@@ -144,7 +144,7 @@ for target in "${TARGETS[@]}"; do
             if [[ "$pkg" == edge ]]; then
                 rpm_dir=clients/linux
             fi
-            cargo deb -p "$pkg" --variant musl --target "$target" --no-build --no-strip --output "$DIST_DIR/"
+            cargo deb -p "$pkg" --variant musl --target "$target" --no-build --no-strip --output "$DIST_DIR/$pkg-v$VERSION-$arch.deb"
             cargo generate-rpm -p "$rpm_dir" --variant musl --target "$target" --output "$DIST_DIR/$pkg-v$VERSION-$arch.rpm"
         fi
     done

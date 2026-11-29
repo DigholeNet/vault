@@ -4,7 +4,9 @@ package net.dighole.vault.data
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
 import java.io.IOException
 import java.nio.file.Files
 import kotlinx.coroutines.CancellationException
@@ -35,7 +37,7 @@ class VaultConfigStoreTest {
         }
         var disk = open()
         var failEncrypt = false
-        var failDecrypt = false
+        var badCipher: String? = null
         var failCommit = false
         var pauseCommit = false
         val reachedCommit = CompletableDeferred<Unit>()
@@ -62,7 +64,7 @@ class VaultConfigStoreTest {
                     "cipher:$it"
                 },
                 decrypt = {
-                    if (failDecrypt) throw IOException("Keystore locked")
+                    if (it == badCipher) throw IOException("Invalid ciphertext")
                     check(it.startsWith("cipher:"))
                     it.removePrefix("cipher:")
                 },
@@ -92,12 +94,12 @@ class VaultConfigStoreTest {
             f.store.write(second)
             assertEquals("First", f.store.read().selectedProfileName)
             f.store.select("Second")
-            assertEquals(second, f.store.read().selected)
+            assertEquals(second, f.store.readConfig())
             val renamed = first.copy(name = "Personal", host = "renamed.example")
             f.store.write(renamed, originalName = "First")
             val stored = f.store.read()
             assertEquals(listOf("Personal", "Second"), stored.profiles.map { it.name })
-            assertEquals(renamed, stored.profiles.first())
+            assertEquals(renamed, f.store.readConfig(renamed.name))
             f.store.select("Personal")
             f.store.delete("Personal")
             assertEquals("Second", f.store.read().selectedProfileName)
@@ -116,29 +118,11 @@ class VaultConfigStoreTest {
             f.store.write(second)
             val initial = CompletableDeferred<Unit>()
             val updates = async {
-                f.store.observeProfiles { throw it }.onEach { initial.complete(Unit) }.take(2).toList()
+                f.store.observeProfiles().onEach { initial.complete(Unit) }.take(2).toList()
             }
             initial.await()
             f.store.select(second.name)
             assertEquals(listOf(first.name, second.name), updates.await().map { it.selectedProfileName })
-        } finally {
-            f.close()
-        }
-    }
-
-    @Test(timeout = 10000)
-    fun refreshAfterError() = runBlocking {
-        val f = Fixture()
-        try {
-            f.store.write(first)
-            f.store.write(second)
-            f.failDecrypt = true
-            val failed = CompletableDeferred<Exception>()
-            val update = async { f.store.observeProfiles { failed.complete(it) }.first() }
-            assertTrue(failed.await() is IOException)
-            f.failDecrypt = false
-            f.store.select(second.name)
-            assertEquals(second, update.await().selected)
         } finally {
             f.close()
         }
@@ -151,12 +135,12 @@ class VaultConfigStoreTest {
             f.store.write(first)
             f.store.write(second)
             val update = async {
-                f.store.observeProfiles { throw it }.first { snapshot ->
+                f.store.observeProfiles().first { snapshot ->
                     snapshot.profiles.any { it.name == second.name && it.hostLatencyMs == 0L }
                 }
             }
             f.store.recordHostLatency(second.name, second.host, second.port, 0)
-            assertEquals(second.copy(hostLatencyMs = 0), update.await().profiles.single { it.name == second.name })
+            assertEquals(second.copy(password = "", hostLatencyMs = 0), update.await().profiles.single { it.name == second.name })
             assertNull(f.store.read().selected?.hostLatencyMs)
             assertEquals(0L, f.store.read().profiles.first { it.name == second.name }.hostLatencyMs)
 
@@ -253,7 +237,7 @@ class VaultConfigStoreTest {
             f.failCommit = true
             assertTrue(runCatching { f.store.write(first.copy(host = "new.example"), originalName = first.name) }.isFailure)
             f.failCommit = false
-            assertEquals(first, f.store.read().selected)
+            assertEquals(first, f.store.readConfig())
         } finally {
             f.close()
         }
@@ -271,7 +255,7 @@ class VaultConfigStoreTest {
             f.reachedCommit.await()
             writer.cancelAndJoin()
             f.releaseCommit.complete(Unit)
-            assertEquals(first, f.store.read().selected)
+            assertEquals(first, f.store.readConfig())
         } finally {
             f.close()
         }
@@ -283,23 +267,56 @@ class VaultConfigStoreTest {
         try {
             f.failEncrypt = true
             f.store.write(first)
-            assertEquals(first, f.store.read().selected)
+            assertEquals(first, f.store.readConfig())
             f.failEncrypt = false
-            assertEquals(first, f.store.read().selected)
+            assertEquals(first, f.store.readConfig())
         } finally {
             f.close()
         }
     }
 
     @Test
-    fun decryptFailure() = runBlocking {
+    fun retryFallback() = runBlocking {
+        val f = Fixture()
+        try {
+            val plaintext = stringPreferencesKey("profile.First.password")
+            val fallback = booleanPreferencesKey("profile.First.password_fallback")
+            val encrypted = stringPreferencesKey("profile.First.password_encrypted")
+            f.store.write(second)
+            f.badCipher = "cipher:${second.password}"
+            f.failEncrypt = true
+            f.store.write(first)
+            f.store.read()
+            assertEquals(first.password, f.disk.data.first()[plaintext])
+
+            f.failEncrypt = false
+            assertEquals(listOf(first.name, second.name), f.store.read().profiles.map { it.name })
+            val prefs = f.disk.data.first()
+            assertEquals("cipher:${first.password}", prefs[encrypted])
+            assertNull(prefs[plaintext])
+            assertNull(prefs[fallback])
+        } finally {
+            f.close()
+        }
+    }
+
+    @Test
+    fun badPassword() = runBlocking {
         val f = Fixture()
         try {
             f.store.write(first)
-            f.failDecrypt = true
-            assertTrue(runCatching { f.store.read() }.isFailure)
-            f.failDecrypt = false
-            assertEquals(first, f.store.read().selected)
+            f.store.write(second)
+            f.badCipher = "cipher:${first.password}"
+
+            val profiles = f.store.read()
+            assertEquals(listOf(first.copy(password = ""), second.copy(password = "")), profiles.profiles)
+            assertEquals(profiles, f.store.observeProfiles().first())
+            assertTrue(runCatching { f.store.readConfig() }.exceptionOrNull() is IOException)
+            assertEquals(second, f.store.readConfig(second.name))
+
+            val repaired = first.copy(password = "replacement")
+            f.store.write(repaired, originalName = first.name)
+            assertEquals(repaired, f.store.readConfig())
         } finally {
             f.close()
         }

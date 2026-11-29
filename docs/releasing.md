@@ -29,9 +29,9 @@ cached generated files. For direct package builds, first run
 
 Local `scripts/package-linux.sh` cross-builds amd64 and arm64 musl binaries
 with Zig and produces Debian packages, RPM packages and minimal binary tar.gz
-archives. Use `--binaries-only` to skip both system package formats. RPMs in
-`dist/` use public names such as `edge-v0.1.1-amd64.rpm`; their filenames use
-amd64/arm64, while their internal RPM architectures are x86_64/aarch64. Each
+archives. Use `--binaries-only` to skip both system package formats. Linux artifacts in
+`dist/` use `<package>-v<version>-<arch>` with amd64/arm64 in the filename.
+RPM packages use x86_64/aarch64 in their package metadata. Each binary
 archive contains only the executable, LICENSE and NOTICE under a versioned
 top-level directory; it does not include configuration, service units or
 install scripts. Static linking removes libc dependencies, but runtime commands

@@ -41,8 +41,7 @@ suspend fun Context.readVaultProfiles(): VaultProfiles = withContext(Dispatchers
 }
 
 suspend fun Context.readVaultConfig(profileName: String? = null): VaultConfig = withContext(Dispatchers.IO) {
-    val store = configStore().read()
-    if (profileName == null) store.selected else store.profiles.firstOrNull { it.name == profileName }
+    configStore().readConfig(profileName)
 } ?: VaultConfig()
 
 suspend fun Context.writeVaultConfig(config: VaultConfig, originalName: String? = null): Unit =
@@ -50,9 +49,7 @@ suspend fun Context.writeVaultConfig(config: VaultConfig, originalName: String? 
         configStore().write(config, originalName)
     }
 
-internal fun Context.observeVaultProfiles() = configStore().observeProfiles { error ->
-    Log.w(TAG, "Could not refresh profiles", error)
-}
+internal fun Context.observeVaultProfiles() = configStore().observeProfiles()
 
 internal suspend fun Context.recordVaultHostLatency(name: String, host: String, port: Int, milliseconds: Long) {
     configStore().recordHostLatency(name, host, port, milliseconds)

@@ -170,7 +170,7 @@ arm64 where appropriate):
 
 ```bash
 # Debian/Ubuntu
-sudo apt install ./dist/edge_0.1.1-1_amd64.deb
+sudo apt install ./dist/edge-v0.1.1-amd64.deb
 
 # Fedora and other DNF-based distributions
 sudo dnf install ./dist/edge-v0.1.1-amd64.rpm

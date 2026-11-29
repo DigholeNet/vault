@@ -20,9 +20,86 @@ use crate::interface::{FamilyExits, Interface};
 const TABLE: &str = "24242";
 const MARK: u32 = 0x564c5401;
 const MARK_TEXT: &str = "0x564c5401";
+const RULE_MARK: &str = "0x564c5401/0xffffffff";
 const PRIORITY: &str = "100";
 const REJECT_PRIORITY: &str = "101";
 const PROTOCOL: &str = "242";
+// ip -N prints FR_ACT_UNREACHABLE as its numeric value.
+const UNREACHABLE: &str = "7";
+const LOOKUP: &[&str] = &[
+    "rule", "priority", PRIORITY, "fwmark", RULE_MARK, "protocol", PROTOCOL, "lookup", TABLE,
+];
+const REJECT: &[&str] = &[
+    "rule",
+    "priority",
+    REJECT_PRIORITY,
+    "fwmark",
+    RULE_MARK,
+    "protocol",
+    PROTOCOL,
+    "unreachable",
+];
+
+/// Recover kernel state left by an interrupted Edge while holding the namespace lock.
+pub fn recover() {
+    for family in ["-4", "-6"] {
+        if let Err(error) = recover_family(family) {
+            warn!(family, "Could not recover Vault peer routing: {error:#}");
+        }
+    }
+}
+
+fn recover_family(family: &str) -> anyhow::Result<()> {
+    let rules = ip(family, &["rule", "show"])?;
+    for (rule, priority, action) in [
+        (LOOKUP, PRIORITY, &["lookup", TABLE][..]),
+        (REJECT, REJECT_PRIORITY, &[UNREACHABLE][..]),
+    ] {
+        let priority = format!("{priority}:");
+        let fields = [priority.as_str(), "from", "all", "fwmark", MARK_TEXT]
+            .into_iter()
+            .chain(action.iter().copied())
+            .chain(["proto", PROTOCOL]);
+        if rules
+            .lines()
+            .any(|line| line.split_whitespace().eq(fields.clone()))
+        {
+            let mut args = vec!["rule", "del"];
+            args.extend_from_slice(&rule[1..]);
+            ip(family, &args)?;
+        }
+    }
+
+    // The table/protocol pair also identifies routes installed before either rule.
+    let routes = ip(
+        family,
+        &["route", "show", "table", "all", "proto", PROTOCOL],
+    )?;
+    if uses_table(&routes) {
+        ip(
+            family,
+            &["route", "flush", "table", TABLE, "proto", PROTOCOL],
+        )?;
+    }
+    Ok(())
+}
+
+fn uses_table(routes: &str) -> bool {
+    routes.lines().any(|line| {
+        let fields = line.split_whitespace();
+        fields
+            .clone()
+            .zip(fields.skip(1))
+            .any(|pair| pair == ("table", TABLE))
+    })
+}
+
+fn ip(family: &str, args: &[&str]) -> anyhow::Result<String> {
+    let output =
+        vault_core::util::checked_output(Command::new("ip").args(["-N", family]).args(args))
+            .with_context(|| format!("ip {family} {}", args.join(" ")))?;
+    Ok(String::from_utf8(output.stdout)?)
+}
 
 pub struct PeerRouting {
     state: Arc<Mutex<[Option<Policy>; 2]>>,
@@ -174,14 +251,7 @@ impl Policy {
             "an existing rule takes precedence over the peer routing table or uses its socket mark"
         );
         let all = policy.run(&["route", "show", "table", "all"])?;
-        anyhow::ensure!(
-            !all.lines().any(|line| line
-                .split_whitespace()
-                .collect::<Vec<_>>()
-                .windows(2)
-                .any(|fields| fields == ["table", TABLE])),
-            "routing table {TABLE} is already in use"
-        );
+        anyhow::ensure!(!uses_table(&all), "routing table {TABLE} is already in use");
 
         for prefix in iface.prefixes() {
             policy.add(&[
@@ -214,20 +284,8 @@ impl Policy {
             route.extend(["via", gateway, "onlink"]);
         }
         policy.add(&route)?;
-        policy.add(&[
-            "rule",
-            "priority",
-            REJECT_PRIORITY,
-            "fwmark",
-            MARK_TEXT,
-            "protocol",
-            PROTOCOL,
-            "unreachable",
-        ])?;
-        policy.add(&[
-            "rule", "priority", PRIORITY, "fwmark", MARK_TEXT, "protocol", PROTOCOL, "lookup",
-            TABLE,
-        ])?;
+        policy.add(REJECT)?;
+        policy.add(LOOKUP)?;
 
         for server in servers
             .iter()
@@ -261,11 +319,7 @@ impl Policy {
     }
 
     fn run(&self, args: &[&str]) -> anyhow::Result<String> {
-        let output = vault_core::util::checked_output(
-            Command::new("ip").args(["-N", self.family]).args(args),
-        )
-        .with_context(|| format!("ip {} {}", self.family, args.join(" ")))?;
-        Ok(String::from_utf8(output.stdout)?)
+        ip(self.family, args)
     }
 
     fn add(&mut self, route: &[&str]) -> anyhow::Result<()> {
@@ -321,4 +375,48 @@ fn allow_lan(
                     _ => true,
                 }
         })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    #[ignore = "requires an isolated Linux network namespace"]
+    fn netns_recover() {
+        assert_eq!(
+            std::env::var("VAULT_NETWORK_TEST_NAMESPACE").as_deref(),
+            Ok("1")
+        );
+        ip("-4", &["link", "set", "lo", "up"]).unwrap();
+        for (family, block) in [("-4", "192.0.2.0/24"), ("-6", "2001:db8::/32")] {
+            let run = |args: &[&str]| ip(family, args).unwrap();
+            for rule in [REJECT, LOOKUP] {
+                let mut args = vec!["rule", "add"];
+                args.extend(rule[1..].iter().map(
+                    |&arg| {
+                        if arg == RULE_MARK { MARK_TEXT } else { arg }
+                    },
+                ));
+                run(&args);
+            }
+            run(&["rule", "add", "priority", PRIORITY, "lookup", "main"]);
+            run(&[
+                "route", "add", "default", "dev", "lo", "table", TABLE, "proto", PROTOCOL,
+            ]);
+            run(&[
+                "route", "add", block, "dev", "lo", "table", TABLE, "proto", "static",
+            ]);
+
+            recover_family(family).unwrap();
+            recover_family(family).unwrap();
+
+            let rules = run(&["rule", "show"]);
+            assert!(!rules.contains(MARK_TEXT));
+            assert!(rules.lines().any(|line| line.starts_with("100:")));
+            let routes = run(&["route", "show", "table", TABLE]);
+            assert!(!routes.contains("default"));
+            assert!(routes.contains(block));
+        }
+    }
 }

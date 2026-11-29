@@ -11,12 +11,9 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.mapNotNull
-import kotlinx.coroutines.withContext
 
 internal object ConfigKeys {
     val SELECTED_PROFILE = stringPreferencesKey("selected_profile")
@@ -53,17 +50,27 @@ internal class VaultConfigStore(
     private val clearLegacyPassword: () -> Unit
 ) {
     suspend fun read(): VaultProfiles {
-        var result = VaultProfiles()
-        dataStore.edit { prefs ->
+        val prefs = dataStore.edit { prefs ->
             ConfigKeys.LEGACY.forEach { key -> prefs.remove(key) }
-            val names = prefs[ConfigKeys.PROFILE_NAMES].orEmpty().sortedBy(String::lowercase)
-            val profiles = names.map { name -> readProfile(prefs, name) }
-            val selected = prefs[ConfigKeys.SELECTED_PROFILE].takeIf(names::contains) ?: names.firstOrNull()
+            val selected = selectedName(prefs)
             if (selected != prefs[ConfigKeys.SELECTED_PROFILE]) {
                 if (selected == null) prefs.remove(ConfigKeys.SELECTED_PROFILE)
                 else prefs[ConfigKeys.SELECTED_PROFILE] = selected
             }
-            result = VaultProfiles(profiles, selected)
+            prefs[ConfigKeys.PROFILE_NAMES].orEmpty().forEach { retryFallback(prefs, it) }
+        }
+        clearLegacyPassword()
+        return readProfiles(prefs)
+    }
+
+    suspend fun readConfig(name: String? = null): VaultConfig? {
+        var result: VaultConfig? = null
+        dataStore.edit { prefs ->
+            ConfigKeys.LEGACY.forEach { key -> prefs.remove(key) }
+            val target = name ?: selectedName(prefs)
+            if (target != null && target in prefs[ConfigKeys.PROFILE_NAMES].orEmpty()) {
+                result = readProfile(prefs, target).copy(password = readPassword(prefs, target))
+            }
         }
         clearLegacyPassword()
         return result
@@ -95,26 +102,17 @@ internal class VaultConfigStore(
         clearLegacyPassword()
     }
 
-    private data class ProfileListState(val selectedProfileName: String?, val hostLatencies: Map<String, Long>)
+    fun observeProfiles() = dataStore.data.map(::readProfiles).distinctUntilChanged()
 
-    private fun observeProfileList() = dataStore.data.map { prefs ->
-        val hostLatencies = prefs[ConfigKeys.PROFILE_NAMES].orEmpty().mapNotNull { name ->
-            prefs[latencyKey(name)]?.let { name to it }
-        }.toMap()
-        ProfileListState(prefs[ConfigKeys.SELECTED_PROFILE], hostLatencies)
-    }.distinctUntilChanged()
-
-    @Suppress("TooGenericExceptionCaught") // A failed read must not stop later profile updates.
-    fun observeProfiles(onReadError: (Exception) -> Unit) = observeProfileList().mapNotNull {
-        try {
-            withContext(Dispatchers.IO) { read() }
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (error: Exception) {
-            onReadError(error)
-            null
-        }
+    private fun selectedName(prefs: Preferences): String? {
+        val names = prefs[ConfigKeys.PROFILE_NAMES].orEmpty()
+        return prefs[ConfigKeys.SELECTED_PROFILE].takeIf(names::contains) ?: names.minByOrNull(String::lowercase)
     }
+
+    private fun readProfiles(prefs: Preferences) = VaultProfiles(
+        prefs[ConfigKeys.PROFILE_NAMES].orEmpty().sortedBy(String::lowercase).map { readProfile(prefs, it) },
+        selectedName(prefs)
+    )
 
     suspend fun recordHostLatency(name: String, host: String, port: Int, milliseconds: Long) {
         dataStore.edit { prefs ->
@@ -156,27 +154,30 @@ internal class VaultConfigStore(
         dataStore.edit { prefs -> prefs[ConfigKeys.PROBE_DOMAINS] = domains }
     }
 
-    private fun readProfile(prefs: MutablePreferences, name: String): VaultConfig {
+    private fun readPassword(prefs: MutablePreferences, name: String): String {
         val encrypted = prefs[stringPreferencesKey(key(name, "password_encrypted"))]
-        val plaintext = prefs[stringPreferencesKey(key(name, "password"))]
-        val fallback = prefs[booleanPreferencesKey(key(name, "password_fallback"))] == true
-        val password = when {
-            encrypted != null -> decrypt(encrypted)
-            plaintext != null && fallback -> plaintext
-            else -> ""
-        }
-        if (encrypted == null && plaintext != null && fallback) storePassword(prefs, name, password)
-        return VaultConfig(
+        return encrypted?.let(decrypt) ?: retryFallback(prefs, name).orEmpty()
+    }
+
+    private fun retryFallback(prefs: MutablePreferences, name: String): String? {
+        if (prefs[booleanPreferencesKey(key(name, "password_fallback"))] != true ||
+            prefs[stringPreferencesKey(key(name, "password_encrypted"))] != null
+        ) return null
+        val password = prefs[stringPreferencesKey(key(name, "password"))] ?: return null
+        storePassword(prefs, name, password)
+        return password
+    }
+
+    private fun readProfile(prefs: Preferences, name: String) =
+        VaultConfig(
             name = name,
             host = prefs[stringPreferencesKey(key(name, "host"))].orEmpty(),
             port = prefs[intPreferencesKey(key(name, "port"))] ?: VaultConfig().port,
             dnsIpv4 = prefs[stringPreferencesKey(key(name, "dns_ipv4"))].orEmpty(),
             dnsIpv6 = prefs[stringPreferencesKey(key(name, "dns_ipv6"))].orEmpty(),
             mtu = prefs[stringPreferencesKey(key(name, "mtu"))].orEmpty(),
-            password = password,
             hostLatencyMs = prefs[latencyKey(name)]
         )
-    }
 
     private fun writeProfile(prefs: MutablePreferences, config: VaultConfig) {
         storePassword(prefs, config.name, config.password)
