@@ -488,12 +488,6 @@ class VaultVpnService : VpnService() {
         requestedProfileName = null
         saveVpnState(false, "", "", "")
 
-        // Each cleanup step is independent; one failure must not skip the others.
-        try {
-            unregisterNetworkCallback()
-        } catch (_: Exception) {
-        }
-
         // Close Edge first to stop producing data, then close I/O channels.
         // Rust shutdown joins worker threads and can block; this method runs
         // on the main thread (handleDisconnect/onRevoke/onDestroy), so the
@@ -767,6 +761,8 @@ class VaultVpnService : VpnService() {
     override fun onDestroy() {
         trace("SERVICE_DESTROY")
         Log.d(TAG, "onDestroy called")
+        // Keep tracking physical networks between tunnels in this service.
+        unregisterNetworkCallback()
         // Always cleanup regardless of serviceRunning state.
         // The service may be destroyed by the system while serviceRunning
         // is already false (e.g. after disconnect) or while still true

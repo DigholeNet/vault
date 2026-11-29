@@ -197,9 +197,14 @@ extension PacketTunnelProvider {
     }
 
     func advanceRoutePreparation() {
-        guard let preparation = routePreparation, !clearingRouteSettings,
-              tunnelSettings.outstanding == nil else { return }
-        guard preparation.isPending, physicalPath.snapshot == preparation.path, !stopRequested else {
+        guard !stopRequested, !clearingRouteSettings, tunnelSettings.outstanding == nil else { return }
+        // Queued settings may carry old exclusions. Drain them before preparing new routes.
+        if let next = tunnelSettings.next() {
+            applySettings(next)
+            return
+        }
+        guard let preparation = routePreparation else { return }
+        guard preparation.isPending, physicalPath.snapshot == preparation.path else {
             preparation.finish(false)
             routePreparation = nil
             return
@@ -237,7 +242,6 @@ extension PacketTunnelProvider {
             if routePreparation === applyingPreparation.request { routePreparation = nil }
         }
         advanceRoutePreparation()
-        if let next = tunnelSettings.next() { applySettings(next) }
         return true
     }
 

@@ -588,7 +588,6 @@ extension PacketTunnelProvider {
         edge?.setPeerMTU(update.configuration.mtu)
         confirmSetup(applied: update.configuration)
         advanceRoutePreparation()
-        if let next = tunnelSettings.next() { applySettings(next) }
     }
 
     private func handleSettingsFailure(_ error: Error, update: TunnelSettingsState.Update) {
