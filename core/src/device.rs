@@ -16,12 +16,12 @@ use std::os::fd::AsRawFd;
 use std::os::fd::RawFd;
 use std::str::FromStr;
 
-use pnet::packet::Packet;
-use pnet::packet::arp::ArpPacket;
-use pnet::packet::ethernet::{EtherType, EtherTypes};
-use pnet::packet::ipv4::Ipv4Packet;
-use pnet::packet::ipv6::Ipv6Packet;
-use pnet::util::MacAddr;
+use pnet_base::MacAddr;
+use pnet_packet::Packet;
+use pnet_packet::arp::ArpPacket;
+use pnet_packet::ethernet::{EtherType, EtherTypes};
+use pnet_packet::ipv4::Ipv4Packet;
+use pnet_packet::ipv6::Ipv6Packet;
 use serde::Deserialize;
 use serde::Serialize;
 use tracing::{info, warn};
@@ -71,7 +71,7 @@ pub fn parse(r#type: &DeviceType, data: &[u8]) -> anyhow::Result<DevicePacket> {
         }
 
         DeviceType::Tap => {
-            let ethernet_frame = pnet::packet::ethernet::EthernetPacket::new(data);
+            let ethernet_frame = pnet_packet::ethernet::EthernetPacket::new(data);
             if let Some(ethernet_frame) = ethernet_frame {
                 match ethernet_frame.get_ethertype() {
                     EtherTypes::Arp => {
@@ -141,13 +141,13 @@ fn parse_tun_ip(data: &[u8]) -> Option<(IpAddr, IpAddr)> {
     let &first = data.first()?;
     let version = first >> 4;
     match version {
-        4 => pnet::packet::ipv4::Ipv4Packet::new(data).map(|ipv4_packet| {
+        4 => pnet_packet::ipv4::Ipv4Packet::new(data).map(|ipv4_packet| {
             (
                 IpAddr::V4(ipv4_packet.get_source()),
                 IpAddr::V4(ipv4_packet.get_destination()),
             )
         }),
-        6 => pnet::packet::ipv6::Ipv6Packet::new(data).map(|ipv6_packet| {
+        6 => pnet_packet::ipv6::Ipv6Packet::new(data).map(|ipv6_packet| {
             (
                 IpAddr::V6(ipv6_packet.get_source()),
                 IpAddr::V6(ipv6_packet.get_destination()),

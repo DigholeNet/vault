@@ -27,8 +27,7 @@ webpki-roots = "1"
 socket2 = {version = "0.6", features = ["all"]}
 serde.workspace = true
 spake2 = {version = "0.5.0-pre.0", features = ["getrandom"]}
-tokio = {version = "1", features = ["full"]}
-toml.workspace = true
+tokio = {version = "1", features = ["macros", "net", "rt-multi-thread", "signal", "sync", "time"]}
 tracing.workspace = true
 # tracing-subscriber is needed on all platforms: logger/shared.rs routes
 # tracing records into the mobile clients' shared log file.
@@ -46,10 +45,12 @@ caps = {version = "0.5"}
 clap = {version = "4", features = ["derive"]}
 daemonize = {version = "0.5"}
 dashmap = {version = "6"}
-once_cell = {version = "1"}
-pnet = {version = "0.35"}
+pnet_base = "0.35"
+pnet_datalink = "0.35"
+pnet_packet = "0.35"
 privdrop = {version = "0.5"}
 time.workspace = true
+toml.workspace = true
 tracing-appender.workspace = true
 
 [build-dependencies]

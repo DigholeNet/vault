@@ -166,7 +166,7 @@ impl PeerRouting {
             // the physical snapshot and its routes.
             let mut addresses = policy.addresses.clone();
             addresses.extend(
-                pnet::datalink::interfaces()
+                pnet_datalink::interfaces()
                     .into_iter()
                     .flat_map(|interface| interface.ips.into_iter().map(|network| network.ip())),
             );
@@ -218,7 +218,7 @@ struct Policy {
     interface: String,
     addresses: Vec<IpAddr>,
     server_sources: HashMap<IpAddr, IpAddr>,
-    prefixes: Vec<pnet::ipnetwork::IpNetwork>,
+    prefixes: Vec<ipnetwork::IpNetwork>,
     gateway: Option<std::net::Ipv4Addr>,
 }
 
@@ -360,7 +360,7 @@ fn allow_lan(
     local: IpAddr,
     remote: IpAddr,
     addresses: &[IpAddr],
-    prefixes: &[pnet::ipnetwork::IpNetwork],
+    prefixes: &[ipnetwork::IpNetwork],
 ) -> bool {
     usable_lan(remote)
         && !addresses.contains(&remote)
@@ -368,7 +368,7 @@ fn allow_lan(
             prefix.contains(local)
                 && prefix.contains(remote)
                 && match prefix {
-                    pnet::ipnetwork::IpNetwork::V4(prefix) if prefix.prefix() < 31 => {
+                    ipnetwork::IpNetwork::V4(prefix) if prefix.prefix() < 31 => {
                         IpAddr::V4(prefix.network()) != remote
                             && IpAddr::V4(prefix.broadcast()) != remote
                     }

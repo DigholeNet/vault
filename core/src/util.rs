@@ -95,7 +95,7 @@ fn get_default_physical_iface() -> Option<String> {
     }
     // No IPv4 default route (IPv6-only host, or /proc unavailable): fall
     // back to the first running non-loopback interface.
-    let interfaces = pnet::datalink::interfaces();
+    let interfaces = pnet_datalink::interfaces();
     for interface in interfaces {
         if interface.is_running() && !interface.is_loopback() {
             return Some(interface.name);

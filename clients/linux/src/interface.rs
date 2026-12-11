@@ -102,7 +102,7 @@ pub fn get_default_physical_interface(server: IpAddr, tun: &str) -> anyhow::Resu
         "default",
     ]))?;
     let routes: Vec<DefaultRoute> = serde_json::from_slice(&output.stdout)?;
-    let interfaces = pnet::datalink::interfaces();
+    let interfaces = pnet_datalink::interfaces();
     let running: Vec<_> = interfaces
         .iter()
         .filter(|iface| iface.is_running() && !iface.is_loopback())

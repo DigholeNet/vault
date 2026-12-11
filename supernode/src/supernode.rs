@@ -155,7 +155,7 @@ impl<TS: TimeSource> SuperNode<TS> {
         // Reserve local interface addresses that fall inside the pools so they
         // are never assigned to clients (e.g. when the server's real IPv6
         // overlaps with the TUN subnet).
-        for i in &pnet::datalink::interfaces() {
+        for i in &pnet_datalink::interfaces() {
             if i.is_loopback() {
                 continue;
             }

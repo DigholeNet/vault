@@ -12,8 +12,9 @@ version.workspace = true
 [dependencies]
 anyhow.workspace = true
 dashmap = {version = "6"}
+ipnetwork = "0.20"
 libc = "0.2"
-pnet = {version = "0.35"}
+pnet_datalink = "0.35"
 serde.workspace = true
 serde_json = {version = "1"}
 toml = {workspace = true}
