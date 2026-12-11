@@ -17,7 +17,7 @@ test = []
 
 [dependencies]
 anyhow.workspace = true
-curve25519-dalek = "4.1"
+curve25519-dalek = "5.1"
 hex.workspace = true
 libc = {version = "0.2"}
 prost = {version = "0.13"}
@@ -26,7 +26,7 @@ rustls = {version = "0.23", default-features = false, features = ["ring", "std",
 webpki-roots = "1"
 socket2 = {version = "0.6", features = ["all"]}
 serde.workspace = true
-spake2 = {version = "0.4"}
+spake2 = {version = "0.5.0-pre.0", features = ["getrandom"]}
 tokio = {version = "1", features = ["full"]}
 toml.workspace = true
 tracing.workspace = true

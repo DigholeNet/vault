@@ -134,15 +134,18 @@ class VaultConfigStoreTest {
         try {
             f.store.write(first)
             f.store.write(second)
-            val update = async {
-                f.store.observeProfiles().first { snapshot ->
-                    snapshot.profiles.any { it.name == second.name && it.hostLatencyMs == 0L }
-                }
+            val initial = CompletableDeferred<Unit>()
+            val updates = async {
+                f.store.observeProfiles().onEach { initial.complete(Unit) }.take(2).toList()
             }
+            initial.await()
             f.store.recordHostLatency(second.name, second.host, second.port, 0)
-            assertEquals(second.copy(password = "", hostLatencyMs = 0), update.await().profiles.single { it.name == second.name })
-            assertNull(f.store.read().selected?.hostLatencyMs)
-            assertEquals(0L, f.store.read().profiles.first { it.name == second.name }.hostLatencyMs)
+            val (before, after) = updates.await()
+            assertNull(before.profiles.single { it.name == second.name }.hostLatencyMs)
+            assertEquals(second.copy(password = "", hostLatencyMs = 0), after.profiles.single { it.name == second.name })
+            val stored = f.store.read()
+            assertNull(stored.selected?.hostLatencyMs)
+            assertEquals(0L, stored.profiles.single { it.name == second.name }.hostLatencyMs)
 
             val renamed = second.copy(name = "Work")
             f.store.write(renamed, originalName = second.name)
