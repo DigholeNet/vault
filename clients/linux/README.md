@@ -27,6 +27,8 @@ clients/linux/
 │   ├── edge.rs                 # Client session and TUN adapter
 │   ├── config.rs               # TOML configuration
 │   ├── dns.rs                  # resolved/NetworkManager DNS setup and cleanup
+│   ├── refresh.rs              # Disconnected server DNS refresh
+│   ├── peer_routes.rs          # Physical routing for marked peer sockets
 │   ├── routes.rs               # Route ownership and rollback
 │   ├── interface.rs            # Physical-interface discovery
 │   └── storage.rs              # Persistent device ID
@@ -121,6 +123,28 @@ packaged service tracks changes to the resolver target and read-only host view,
 including when the resolver file is already bind-mounted. On replacement, Edge
 exits and systemd restarts it with a fresh writable mount.
 Edge never changes NetworkManager's physical-interface connection settings.
+
+### Server reachability and recovery
+
+Edge selects a physical path for each server IP. It respects a kernel-selected
+policy table or existing host route. In the main table, it prefers the longest
+matching prefix and then the lowest metric, excluding its own pins and tunnel.
+A directly connected server can work without a default gateway. If candidates
+of the same family require different paths or use externally managed host routes,
+Edge keeps that family on relay so a shared peer socket mark cannot redirect it.
+
+After about ten seconds disconnected, Edge retries server hostname resolution
+in the background, normally at 30-second intervals. A physical path change can
+trigger an earlier retry. IP literals skip this step. If system lookup fails,
+Edge may query A and AAAA records for the configured multi-label server name
+through a physical interface using non-loopback host DNS servers. This does
+not remove the tunnel defaults or change DNS for other applications. Failed
+or unroutable answers leave the previous candidates available for retries.
+New routes are applied before the session resumes.
+
+An unexpected TUN reader exit fails the process after cleanup. The packaged
+systemd unit restarts Edge on failure. Standalone deployments should supervise
+the process if they require automatic restart.
 
 ### Peer-to-peer traffic
 

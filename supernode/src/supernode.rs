@@ -12,7 +12,7 @@ use vault_core::device::{Address, DeviceType, Ipv4, Ipv6, parse};
 use vault_core::metrics::forwarding::{ForwardingMetrics, IoEvent, PeerEvent};
 use vault_core::{
     Algorithm, Buffer, CryptoCore, Handshake, PROTOCOL_VERSION, Peer, PeerId, Peers, Role,
-    SysSignal, Time, TimeSource, WaitImpl, WaitResult, create_ecdh_keypair,
+    SysSignal, SystemTimeSource, Time, TimeSource, WaitImpl, WaitResult, create_ecdh_keypair,
     device::{self, TunTapDevice},
     pake, protocol, select_algorithm, supported_algorithms,
 };
@@ -70,7 +70,6 @@ pub struct SuperNode<TS: TimeSource> {
     /// Per-source-IP INIT rate limiting and failure-based banning.
     init_limiter: InitLimiter<TS>,
     replay: HandshakeReplay,
-    next_check_time: Time,
     supported_algorithms: Vec<Algorithm>,
     id: PeerId,
     metrics: ForwardingMetrics,
@@ -244,7 +243,6 @@ impl<TS: TimeSource> SuperNode<TS> {
             init_limiter: InitLimiter::default(),
             replay: HandshakeReplay::default(),
             _network: network,
-            next_check_time: TS::now(),
             supported_algorithms: supported_algorithms(),
             id: PeerId::default(),
             metrics,
@@ -259,7 +257,12 @@ impl<TS: TimeSource> SuperNode<TS> {
 
         let mut buffer = Buffer::new(128);
         let mut next_introduction_check = Instant::now();
+        let mut next_maintenance = Instant::now();
         for evt in waiter {
+            // Shutdown must not wait for maintenance or for wall time to catch up.
+            if self.signal.is_exited() {
+                break;
+            }
             // HOT PATH
             match evt {
                 WaitResult::Error(err) => {
@@ -277,13 +280,11 @@ impl<TS: TimeSource> SuperNode<TS> {
                 }
             }
 
-            if self.next_check_time < TS::now() {
-                if self.signal.is_exited() {
-                    break;
-                }
-                self.next_check_time = TS::now() + 1;
-                let started = Instant::now();
-                self.replay.sweep(TS::now());
+            let started = Instant::now();
+            if started >= next_maintenance {
+                next_maintenance = started + std::time::Duration::from_secs(1);
+                // Replay records share the clock used to validate wire timestamps.
+                self.replay.sweep(SystemTimeSource::now());
                 // Unconfirmed attempts may be cancelled Happy-Eyeballs losers
                 // or lost responses. Reclaim them without banning the NAT IP.
                 expire_pending(
@@ -381,8 +382,12 @@ impl<TS: TimeSource> SuperNode<TS> {
                             .as_slice()
                             .try_into()
                             .map_err(|_| anyhow::anyhow!("invalid request public key"))?;
-                        self.replay
-                            .check(r.id, request_key, r.timestamp, TS::now())?;
+                        self.replay.check(
+                            r.id,
+                            request_key,
+                            r.timestamp,
+                            SystemTimeSource::now(),
+                        )?;
                         if self.pending.len() >= MAX_PENDING_HANDSHAKES
                             && !self.pending.contains_key(&addr)
                         {
@@ -429,7 +434,7 @@ impl<TS: TimeSource> SuperNode<TS> {
                                     .map_or(0, |ip| ip.prefix_len() as i32),
                                 addr.ip(),
                                 epoch,
-                                TS::now(),
+                                SystemTimeSource::now(),
                                 &r.public_key_data,
                                 &pake_key,
                                 buffer.as_ref(),
@@ -515,7 +520,7 @@ impl<TS: TimeSource> SuperNode<TS> {
                     buffer,
                     peer.crypto(),
                     &self.id,
-                    TS::now(),
+                    SystemTimeSource::now(),
                     Some(ping.ts),
                 )?;
                 self.socket.send_to(buffer.as_ref(), addr)?;
@@ -752,7 +757,11 @@ impl<TS: TimeSource> SuperNode<TS> {
             return None;
         }
         let mut pending = self.pending.remove(addr).expect("presence checked above");
-        if let Err(e) = pending.commit(&mut self.ip_manager, &mut self.replay, TS::now()) {
+        if let Err(e) = pending.commit(
+            &mut self.ip_manager,
+            &mut self.replay,
+            SystemTimeSource::now(),
+        ) {
             warn!("Pending handshake from {} could not commit: {}", addr, e);
             if let Err(e) = self.ip_manager.cancel(pending.reservation) {
                 error!("Cancel IP reservation error: {:?}", e);

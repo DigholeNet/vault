@@ -13,10 +13,10 @@ Both cancel on session/network changes. No platform implements a second plan,
 protocol, retry loop or verdict calculation.
 
 Apple's Rust adapter is in
-[`RustDiagnostics.swift`](../clients/apple/VaultCore/Sources/VaultCore/RustDiagnostics.swift);
-the app drives runs in [`DiagnosticsViewModel.swift`](../clients/apple/Vault/DiagnosticsViewModel.swift)
+[`RustDiagnostics.swift`](../clients/apple/VaultCore/Sources/VaultCore/Diagnostics/RustDiagnostics.swift);
+the app drives runs in [`DiagnosticsViewModel.swift`](../clients/apple/Vault/Diagnostics/DiagnosticsViewModel.swift)
 and forwards provider operations through
-[`VpnManager+Diagnostics.swift`](../clients/apple/Vault/VpnManager+Diagnostics.swift)
+[`VpnManager+Diagnostics.swift`](../clients/apple/Vault/Connection/VpnManager+Diagnostics.swift)
 and [`ProviderDiagnostics.swift`](../clients/apple/TunnelProvider/ProviderDiagnostics.swift).
 Android's adapter is in
 [`DiagnosticsViewModel.kt`](../clients/android/app/src/main/java/net/dighole/vault/DiagnosticsViewModel.kt);

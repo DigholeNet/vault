@@ -231,6 +231,42 @@ async fn failed_config_never_activates() {
 }
 
 #[tokio::test]
+async fn server_change() {
+    let (server, handle) = run_mock_server("password").await;
+    let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel();
+    let session = ClientSession::start(
+        ClientConfig {
+            password: "password".into(),
+            hosts: vec!["::1".into()],
+            port: server.port(),
+            id: PeerId([8; 16]),
+            device_name: String::new(),
+            platform: "linux".into(),
+            managed_transport: false,
+            peer_socket_setup: None,
+            socket_protect: None,
+        },
+        Arc::new(TestCallbacks { events: tx }),
+    )
+    .unwrap();
+    session.pause_transport().unwrap();
+    assert!(session.resume_with_candidates(vec![]).is_err());
+    session.resume_with_candidates(vec![server]).unwrap();
+    timeout(Duration::from_secs(5), async {
+        while let Some(event) = rx.recv().await {
+            if matches!(event, Event::IpAssigned(..)) {
+                return;
+            }
+        }
+        panic!("session closed before connecting to replacement server");
+    })
+    .await
+    .unwrap();
+    session.shutdown().unwrap();
+    handle.abort();
+}
+
+#[tokio::test]
 async fn reconnect_session() {
     let (server, handle) = vault_core::test_utils::run_mock_server_sessions("password", 3).await;
     let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel();

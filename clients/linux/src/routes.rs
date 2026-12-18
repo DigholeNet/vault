@@ -234,6 +234,7 @@ impl RouteState {
                     && route.prefix == prefix
                     && route.source.is_none()
                     && route.interface != self.tun
+                    && !self.installed.contains(&route)
                     && !recovered.contains(&route)
                 {
                     recovered.push(route);
@@ -309,21 +310,43 @@ impl RouteState {
         Ok(())
     }
 
-    /// Install one host route per server candidate, choosing the interface
-    /// and gateway by address family, so every raced handshake address
-    /// bypasses the tunnel. A family whose physical exit is gone (None)
-    /// gets its owned host routes removed instead of keeping a stale
-    /// gateway.
+    #[cfg(test)]
     pub fn set_hosts(
         &mut self,
         v4: Option<(&str, Option<IpAddr>)>,
         v6: Option<(&str, Option<IpAddr>)>,
     ) -> anyhow::Result<()> {
+        self.update_hosts(
+            self.servers.clone(),
+            |server| if server.is_ipv6() { v6 } else { v4 },
+        )
+    }
+
+    /// Remove only obsolete Edge pins and reconcile each remaining destination.
+    pub fn update_hosts<'a>(
+        &mut self,
+        servers: Vec<IpAddr>,
+        path: impl Fn(IpAddr) -> Option<(&'a str, Option<IpAddr>)>,
+    ) -> anyhow::Result<()> {
+        if servers != self.servers {
+            for index in (0..self.installed.len()).rev() {
+                let route = &self.installed[index];
+                if route.interface != self.tun
+                    && !servers.iter().any(|ip| {
+                        route.prefix == format!("{ip}/{}", if ip.is_ipv6() { 128 } else { 32 })
+                    })
+                {
+                    self.remove_owned(index)?;
+                }
+            }
+            self.servers = servers;
+            self.recovered = false;
+        }
         self.recover_hosts()?;
         for server in self.servers.clone() {
             let ipv6 = server.is_ipv6();
             let prefix = format!("{}/{}", server, if ipv6 { 128 } else { 32 });
-            match if ipv6 { v6 } else { v4 } {
+            match path(server) {
                 Some((interface, gateway)) => self.install(OwnedRoute {
                     ipv6,
                     prefix,
@@ -481,6 +504,58 @@ mod tests {
             ),
             state,
         )
+    }
+
+    #[test]
+    fn pin_refresh() {
+        let (guard, state) = fixture();
+        let original = state.lock().unwrap().routes.clone();
+        let shared = guard.shared();
+        let mut routes = shared.lock().unwrap();
+        let old = "203.0.113.1".parse().unwrap();
+        let lan = "192.0.2.8".parse().unwrap();
+        let new = "198.51.100.2".parse().unwrap();
+        routes
+            .update_hosts(vec![old, lan], |ip| {
+                if ip == lan {
+                    Some(("eth1", None))
+                } else {
+                    Some(("eth0", Some("192.0.2.1".parse().unwrap())))
+                }
+            })
+            .unwrap();
+        routes.set_default("10.0.0.2".parse().unwrap()).unwrap();
+        routes
+            .update_hosts(vec![lan, new], |ip| {
+                if ip == lan {
+                    Some(("eth1", None))
+                } else {
+                    Some(("eth2", Some("198.51.100.1".parse().unwrap())))
+                }
+            })
+            .unwrap();
+        assert_eq!(routes.installed.len(), 4);
+        assert!(
+            routes.installed.iter().any(|r| r.prefix == "192.0.2.8/32"
+                && r.interface == "eth1"
+                && r.gateway.is_none())
+        );
+        assert!(
+            routes
+                .installed
+                .iter()
+                .any(|r| r.prefix == "198.51.100.2/32" && r.interface == "eth2")
+        );
+        assert_eq!(
+            routes
+                .installed
+                .iter()
+                .filter(|r| r.interface == "vpn0")
+                .count(),
+            2
+        );
+        routes.restore().unwrap();
+        assert_eq!(state.lock().unwrap().routes, original);
     }
 
     #[test]
@@ -887,9 +962,21 @@ mod tests {
         ip("link set vault-eth up");
         ip("addr add 192.0.2.2/24 dev vault-eth");
         ip("-6 addr add 2001:db8::2/64 dev vault-eth nodad");
+        let physical = |address: &str| {
+            crate::interface::physical_interface(address.parse().unwrap(), "vault-tun").unwrap()
+        };
+        assert_eq!(physical("192.0.2.4").gateway, None);
         ip("route add default via 192.0.2.1 dev vault-eth metric 0");
         ip("-6 route add default via 2001:db8::1 dev vault-eth metric 100");
         ip("route add 203.0.113.1/32 via 192.0.2.254 dev vault-eth metric 20");
+        assert_eq!(
+            physical("203.0.113.1").gateway,
+            Some("192.0.2.254".parse().unwrap())
+        );
+        assert_eq!(
+            physical("2001:db9::1").gateway,
+            Some("2001:db8::1".parse().unwrap())
+        );
         let _tun =
             vault_core::device::TunTapDevice::new("vault-tun", vault_core::device::DeviceType::Tun)
                 .unwrap();

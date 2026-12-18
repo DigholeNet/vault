@@ -393,6 +393,7 @@ async fn resolve_candidates_async(
 }
 
 struct ClientState {
+    routed_candidates: Option<Vec<SocketAddr>>,
     is_active: bool,
     connection_generation: u64,
     network_generation: u64,
@@ -486,11 +487,11 @@ impl ClientSession {
         });
 
         let session = Self { inner };
-        session.spawn_run_loop()?;
+        session.spawn_run_loop(None)?;
         Ok(session)
     }
 
-    fn spawn_run_loop(&self) -> Result<(), ClientError> {
+    fn spawn_run_loop(&self, candidates: Option<Vec<SocketAddr>>) -> Result<(), ClientError> {
         let mut state = self.lock_state()?;
 
         if state.is_closing {
@@ -500,6 +501,9 @@ impl ClientSession {
             return Err(ClientError::AlreadyConnected);
         }
 
+        if let Some(addresses) = candidates {
+            state.routed_candidates = Some(addresses);
+        }
         let (shutdown_tx, shutdown_rx) = mpsc::channel(1);
         let (reconnect_tx, reconnect_rx) = mpsc::channel(1);
         state.reconnect_tx = Some(reconnect_tx);
@@ -642,7 +646,23 @@ impl ClientSession {
 
     /// Restart a paused transport, retaining the configured tunnel and counters.
     pub fn resume_transport(&self) -> Result<(), ClientError> {
-        self.spawn_run_loop()
+        self.spawn_run_loop(None)
+    }
+
+    /// Resume only after the platform has installed bypass routes for these
+    /// candidates. Keep them across retries until the next physical path change.
+    pub fn resume_with_candidates(
+        &self,
+        mut addresses: Vec<SocketAddr>,
+    ) -> Result<(), ClientError> {
+        if self.inner.config.managed_transport
+            || addresses.is_empty()
+            || addresses.iter().any(|a| a.port() != self.inner.config.port)
+        {
+            return Err(ClientError::DnsFailed("invalid routed candidates".into()));
+        }
+        addresses.sort_by_key(SocketAddr::is_ipv4);
+        self.spawn_run_loop(Some(addresses))
     }
 
     fn stop_transport(&self, closing: bool) -> Result<(), ClientError> {
@@ -781,6 +801,7 @@ impl ClientState {
 
     fn new() -> Self {
         Self {
+            routed_candidates: None,
             is_active: false,
             connection_generation: 0,
             network_generation: 0,
@@ -1459,6 +1480,15 @@ impl ClientInner {
     /// platform resolves before the tunnel comes up); a lookup failure for
     /// one host does not discard the others.
     async fn resolve_candidates(&self) -> Result<Vec<SocketAddr>, ClientError> {
+        if let Some(addresses) = self
+            .state
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .routed_candidates
+            .clone()
+        {
+            return Ok(addresses);
+        }
         resolve_candidates_async(&self.config.hosts, self.config.port).await
     }
 

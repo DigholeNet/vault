@@ -30,7 +30,8 @@ impl Context<'_> {
     fn remaining(&self) -> io::Result<Duration> {
         if self.cancellation.is_cancelled() {
             return Err(io::Error::new(
-                io::ErrorKind::Interrupted,
+                // rustls retries Interrupted indefinitely, even past our deadline.
+                io::ErrorKind::ConnectionAborted,
                 "diagnostic cancelled",
             ));
         }
@@ -71,7 +72,7 @@ fn io_error(kind: ErrorKind, value: io::Error) -> Failure {
     let kind = match value.kind() {
         io::ErrorKind::PermissionDenied => ErrorKind::Permission,
         io::ErrorKind::TimedOut => ErrorKind::Timeout,
-        io::ErrorKind::Interrupted => ErrorKind::Unavailable,
+        io::ErrorKind::Interrupted | io::ErrorKind::ConnectionAborted => ErrorKind::Unavailable,
         _ => kind,
     };
     error(kind, value)
@@ -618,6 +619,44 @@ mod tests {
             ErrorKind::Timeout
         );
         assert!(started.elapsed() < Duration::from_secs(1));
+    }
+
+    #[test]
+    fn tls_cancel() {
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let addr = listener.local_addr().unwrap();
+        let cancellation = Arc::new(Cancellation::default());
+        let flag = cancellation.clone();
+        let (tx, rx) = std::sync::mpsc::channel();
+        let worker = thread::spawn(move || {
+            let result = execute(
+                &Operation::Https {
+                    address: Some(addr.ip()),
+                    port: addr.port(),
+                },
+                "example.com",
+                Duration::from_secs(5),
+                &DefaultNetwork,
+                &flag,
+            );
+            let _ = tx.send(result);
+        });
+        // Leave the server silent after ClientHello so the client waits in rustls.
+        let (mut socket, _) = listener.accept().unwrap();
+        socket
+            .set_read_timeout(Some(Duration::from_secs(2)))
+            .unwrap();
+        socket.read_exact(&mut [0; 5]).unwrap();
+        thread::sleep(Duration::from_millis(80));
+        cancellation.cancel();
+        assert!(matches!(
+            rx.recv_timeout(Duration::from_secs(1)).unwrap(),
+            Observation::Failed(Failure {
+                kind: ErrorKind::Unavailable,
+                ..
+            })
+        ));
+        worker.join().unwrap();
     }
 
     #[test]

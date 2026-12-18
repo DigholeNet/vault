@@ -8,7 +8,6 @@ use std::os::fd::AsRawFd;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, mpsc::Sender};
 use std::thread::JoinHandle;
-use std::time::Duration;
 use tracing::{debug, info, warn};
 use vault_core::client::{
     ClientCallbacks, ClientConfig, ClientSession, PeerSocketSetup, TrafficStats, TunnelSetup,
@@ -27,7 +26,7 @@ pub type Assignment = (TunnelAssignment, Arc<TunnelSetup>);
 pub struct Edge {
     session: Arc<ClientSession>,
     stop: Arc<AtomicBool>,
-    reader: Option<JoinHandle<()>>,
+    reader: Option<JoinHandle<anyhow::Result<()>>>,
 }
 
 impl Edge {
@@ -53,12 +52,8 @@ impl Edge {
             }
         };
 
-        // The TUN fd stays in blocking mode: the reader thread sleeps in the
-        // kernel until a packet arrives instead of polling a non-blocking fd.
-
         // Pass every resolved server address as an IP literal so the session
-        // races them Happy-Eyeballs style and each one matches an installed
-        // host route.
+        // races only candidates with a verified physical route.
         let device_name = std::fs::read_to_string("/proc/sys/kernel/hostname")
             .map(|s| s.trim().to_string())
             .unwrap_or_default();
@@ -108,23 +103,23 @@ impl Edge {
                             if error.kind() == io::ErrorKind::Interrupted {
                                 continue;
                             }
-                            warn!("Could not wait for TUN readability: {error}");
-                            break;
+                            return Err(error).context("wait for TUN readability");
                         }
                         if ready == 0 || stop.load(Ordering::Relaxed) {
                             continue;
                         }
-                        if tun.revents & libc::POLLIN == 0 {
-                            warn!(events = tun.revents, "TUN is no longer readable");
-                            break;
-                        }
+                        anyhow::ensure!(
+                            tun.revents == libc::POLLIN,
+                            "unexpected TUN poll events: {:#x}",
+                            tun.revents
+                        );
                         match device.read(&mut buffer) {
                             Ok(len) if len > 0 => {
                                 if let Err(e) = session.write_packet(buffer.as_ref().to_vec()) {
                                     debug!("Uplink packet dropped, session not connected: {}", e);
                                 }
                             }
-                            Ok(_) => {}
+                            Ok(_) => anyhow::bail!("TUN reader reached EOF"),
                             Err(e)
                                 if e.downcast_ref::<io::Error>().is_some_and(|e| {
                                     matches!(
@@ -132,12 +127,10 @@ impl Edge {
                                         io::ErrorKind::WouldBlock | io::ErrorKind::Interrupted
                                     )
                                 }) => {}
-                            Err(e) => {
-                                debug!("TUN read failed: {}", e);
-                                std::thread::sleep(Duration::from_millis(10));
-                            }
+                            Err(e) => return Err(e).context("read TUN packet"),
                         }
                     }
+                    Ok(())
                 })?
         };
 
@@ -146,6 +139,10 @@ impl Edge {
             stop,
             reader: Some(reader),
         })
+    }
+
+    pub fn check_reader(&mut self) -> anyhow::Result<()> {
+        reader_status(&mut self.reader)
     }
 
     pub fn traffic_stats(&self) -> TrafficStats {
@@ -165,8 +162,8 @@ impl Edge {
         Ok(())
     }
 
-    pub fn resume_transport(&self) -> anyhow::Result<()> {
-        self.session.resume_transport()?;
+    pub fn resume_transport(&self, hosts: Vec<SocketAddr>) -> anyhow::Result<()> {
+        self.session.resume_with_candidates(hosts)?;
         Ok(())
     }
 
@@ -209,5 +206,41 @@ impl ClientCallbacks for EdgeCallbacks {
 
     fn on_error(&self, error: String) {
         warn!("Session error: {}", error);
+    }
+}
+
+fn reader_status(reader: &mut Option<JoinHandle<anyhow::Result<()>>>) -> anyhow::Result<()> {
+    if reader.as_ref().is_some_and(JoinHandle::is_finished) {
+        reader
+            .take()
+            .unwrap()
+            .join()
+            .map_err(|_| anyhow::anyhow!("TUN reader panicked"))??;
+        anyhow::bail!("TUN reader exited unexpectedly");
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn reader_exit() {
+        for failure in [false, true] {
+            let mut reader = Some(std::thread::spawn(move || {
+                anyhow::ensure!(!failure, "TUN read failed");
+                Ok(())
+            }));
+            while !reader.as_ref().unwrap().is_finished() {
+                std::thread::yield_now();
+            }
+            let message = reader_status(&mut reader).unwrap_err().to_string();
+            assert!(message.contains(if failure {
+                "read failed"
+            } else {
+                "unexpectedly"
+            }));
+            assert!(reader.is_none());
+        }
     }
 }

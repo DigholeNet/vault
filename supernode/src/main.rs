@@ -8,13 +8,27 @@ mod imp {
     use crate::supernode::SuperNode;
     use dashmap::DashMap;
     use vault_core::{
-        SystemTimeSource, app_main,
+        TimeSource, app_main,
         logger::rolling::{LoggerGuard, cli_log_levels, init_logger},
     };
 
+    // Peer activity, leases (in-memory SQLite), pending handshakes and
+    // limiter windows live only for this process. Never use these seconds
+    // as a wire timestamp or to validate a remote clock.
+    #[derive(Default, Clone, Copy)]
+    struct ElapsedTime;
+
+    impl TimeSource for ElapsedTime {
+        fn now() -> vault_core::Time {
+            use std::{sync::OnceLock, time::Instant};
+            static START: OnceLock<Instant> = OnceLock::new();
+            START.get_or_init(Instant::now).elapsed().as_secs() as i64
+        }
+    }
+
     pub fn run() -> anyhow::Result<()> {
         app_main::<SuperNodeConfig, _, _>("supernode", logger_init, |signal, config| {
-            let node = SuperNode::<SystemTimeSource>::new(config, signal).inspect_err(|error| {
+            let node = SuperNode::<ElapsedTime>::new(config, signal).inspect_err(|error| {
                 tracing::error!("Supernode initialization failed: {error:#}");
             })?;
             node.run()

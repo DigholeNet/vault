@@ -193,6 +193,13 @@ File locations (Debian and RPM):
 - systemd units: `/lib/systemd/system/` (Debian) or `/usr/lib/systemd/system/` (RPM)
 - Manpage: `/usr/share/man/man1/supernode.1.gz`
 
+## Timekeeping
+
+Maintenance scheduling, pending handshakes, peer inactivity, in-memory leases
+and rate limits use monotonic time. The event loop checks shutdown independently
+of the maintenance timer. Keep the system clock synchronized for protocol
+timestamps, handshake validation and the associated replay cache.
+
 ## Network configuration
 
 The server configures [host forwarding](#automatic-host-forwarding) and installs

@@ -562,7 +562,7 @@ jobs:
       - name: Create GitHub Release
         # Releases need a tag; manual (workflow_dispatch) runs only produce
         # artifacts for verification.
-        if: startsWith(github.ref, 'refs/tags/')
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v3
         with:
           name: Vault ${{ needs.version-gate.outputs.version }}

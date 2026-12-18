@@ -628,6 +628,43 @@ impl DnsGuard {
         Ok(())
     }
 
+    /// Read the pre-tunnel resolver list without changing system DNS.
+    pub fn physical_resolvers(&self) -> Vec<IpAddr> {
+        let text = if let Some(resolver) = &self.resolver_file {
+            let file = &resolver.file;
+            let Ok((handle, bytes)) = ResolverFile::open(&file.live, false) else {
+                return vec![];
+            };
+            let Ok(metadata) = handle.metadata() else {
+                return vec![];
+            };
+            file.read_edit()
+                .ok()
+                .flatten()
+                .and_then(|edit| edit.restore_contents(file_identity(&metadata), &bytes, false))
+                .unwrap_or_else(|| String::from_utf8_lossy(&bytes).into_owned())
+        } else {
+            // The resolved stub points at loopback. Exclude the VPN link.
+            let Ok(output) = resolvectl(&["dns".into()]) else {
+                return vec![];
+            };
+            let tun = &self.resolved.as_ref().unwrap().link;
+            return output
+                .lines()
+                .filter(|line| !line.contains(&format!("({tun}):")))
+                .filter_map(|line| line.split_once(':'))
+                .flat_map(|(_, ips)| ips.split_whitespace())
+                .filter_map(|ip| ip.parse::<IpAddr>().ok())
+                .filter(|ip| !ip.is_loopback())
+                .collect();
+        };
+        resolv_conf_servers(&text)
+            .into_iter()
+            .filter_map(|ip| ip.parse::<IpAddr>().ok())
+            .filter(|ip| !ip.is_loopback())
+            .collect()
+    }
+
     pub fn set_servers(&mut self, servers: &[String]) -> anyhow::Result<()> {
         anyhow::ensure!(!servers.is_empty(), "no DNS servers selected");
         validate_servers(servers)?;
@@ -728,6 +765,10 @@ mod tests {
         assert!(guard.ensure_applied().unwrap());
         assert!(!guard.ensure_applied().unwrap());
         assert_eq!(
+            guard.physical_resolvers(),
+            vec!["192.0.2.1".parse::<IpAddr>().unwrap()]
+        );
+        assert_eq!(
             std::fs::read_to_string(&fixture.live).unwrap(),
             "# DNS settings\nsearch local\nnameserver 2001:db8::53\noptions edns0"
         );
@@ -736,6 +777,38 @@ mod tests {
         guard.restore().unwrap();
         assert!(link.is_symlink());
         assert_eq!(std::fs::read_to_string(&fixture.live).unwrap(), original);
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn refresh_guards() {
+        use crate::refresh::Refresh;
+        let fixture = Fixture::new();
+        let guard = file_fallback(&fixture.live);
+        let mut refresh = Refresh::new();
+        refresh.invalidate();
+        for host in ["127.0.0.1", "[::1]"] {
+            assert!(refresh.poll(host, 1234, "vpn", &guard, false).is_none());
+        }
+        assert!(
+            refresh
+                .poll("localhost", 1234, "vpn", &guard, false)
+                .is_none()
+        );
+        refresh.invalidate();
+        let start = Instant::now();
+        loop {
+            if let Some(addresses) = refresh.poll("localhost", 1234, "vpn", &guard, false) {
+                assert!(
+                    addresses
+                        .iter()
+                        .any(|addr| addr.ip().is_loopback() && addr.port() == 1234)
+                );
+                break;
+            }
+            assert!(start.elapsed() < Duration::from_secs(5));
+            std::thread::sleep(Duration::from_millis(10));
+        }
     }
 
     #[test]

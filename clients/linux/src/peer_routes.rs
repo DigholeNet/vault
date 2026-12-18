@@ -15,7 +15,7 @@ use serde_json::Value;
 use tracing::warn;
 use vault_core::client::{Gateway, PeerSocket, PeerSocketSetup};
 
-use crate::interface::{FamilyExits, Interface};
+use crate::interface::{Interface, PhysicalExits};
 
 const TABLE: &str = "24242";
 const MARK: u32 = 0x564c5401;
@@ -114,15 +114,15 @@ impl PeerRouting {
         }
     }
 
-    pub fn update(&self, exits: Option<&FamilyExits>, servers: &[SocketAddr]) {
+    pub fn update(&self, exits: Option<&PhysicalExits>, servers: &[SocketAddr]) {
         let mut state = self.state.lock().unwrap_or_else(|e| e.into_inner());
         *state = [None, None];
         let Some(exits) = exits else {
             return;
         };
         for (slot, iface) in [
-            exits.v4.as_ref().filter(|iface| iface.ipv4_direct()),
-            exits.v6.as_ref(),
+            exits.shared_exit(false).filter(|iface| iface.ipv4_direct()),
+            exits.shared_exit(true),
         ]
         .into_iter()
         .enumerate()

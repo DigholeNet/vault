@@ -39,10 +39,17 @@ This copy persists after disconnecting; the password is not confined to Keychain
 memory. On Android it is protected by Android Keystore, with a plaintext fallback in
 app-private DataStore when encrypted storage fails. Password ciphertext and the
 other VPN settings are committed together in DataStore; the encryption key stays
-in Keystore. Legacy encrypted SharedPreferences entries are removed after a
-successful migration, and plaintext fallback entries are encrypted when Keystore
-recovers. Linux configuration files
+in Keystore. Android does not migrate old single-profile settings or credentials.
+Reading or saving profiles clears the legacy settings and attempts to remove the
+old SharedPreferences password. Record these settings before upgrading and
+re-create the profile afterward. For current profiles, reading a profile or the
+profile list retries encryption of plaintext fallback entries when Keystore recovers. Linux configuration files
 contain the password in plaintext and should be readable only by the administrator.
+
+When disconnected, Linux Edge periodically resolves the configured server
+hostname again. If system resolution fails, it can send ordinary DNS queries
+for that hostname outside the tunnel to non-loopback resolvers from the host
+configuration. Those resolvers and the physical network can observe the name.
 
 ### Active diagnostics and settings validation
 
