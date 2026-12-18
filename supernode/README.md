@@ -1,5 +1,7 @@
 # Vault Supernode
 
+[Network troubleshooting](../docs/troubleshooting.md)
+
 The Linux server of [Vault VPN](../README.md) authenticates edge clients over
 encrypted UDP, assigns VPN addresses, introduces eligible peers and relays
 traffic. Peer traffic starts on relay and can switch to direct encrypted UDP

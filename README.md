@@ -82,13 +82,19 @@ English interfaces on Android, iOS and macOS. Expand each gallery to see all pag
 Each client keeps an encrypted session with the Supernode. For traffic to another
 assigned VPN address, eligible peers start with relay and switch to direct UDP
 after a full-size probe succeeds. Internet traffic continues through the
-Supernode. Path selection and fallback are implemented in `core/src/discovery.rs`
-and `core/src/peer_path.rs`.
+Supernode. Path selection and fallback are implemented in [discovery](core/src/discovery/mod.rs)
+and [peer paths](core/src/peer_path.rs).
 
 ### Design principles
 
 **1. One implementation of the protocol and security logic.**
 `core/` (vault-core) owns all protocol behavior: packet encoding (protobuf), SPAKE2 password-authenticated key exchange (PAKE — no password-derived verifier crosses the wire, so captured handshakes do not enable offline dictionary attacks), X25519 ECDH key agreement with HKDF-derived session keys bound to the PAKE exchange, AEAD encryption (AES-128/256-GCM, ChaCha20-Poly1305 — negotiated by measured speed) with counter nonces and a sliding replay window, heartbeat keepalive (10s interval / 30s timeout), exponential-backoff reconnect (1s→60s), and traffic statistics. The entire client session state machine lives in `ClientSession`, so all platforms share the protocol and core recovery policy. OS lifecycle, routing and network discovery remain platform-specific; see the component READMEs.
+
+The [session](core/src/client/mod.rs) owns one connection loop. Its lifecycle is
+paused, running, pausing or closed. Running includes handshake and retries.
+The shared status reports connected only after platform setup completes and
+the uplink queue is installed. Each attempt has a generation, even when the
+assigned IP stays the same. Shutdown is terminal.
 
 **2. Clients are thin platform adapters.**
 The core also owns settings validation, peer-ID encoding, server-candidate resolution, typed tunnel assignments, DNS/MTU policy and shared file-log operations. Each client handles: TUN fd I/O, applying routes/DNS through OS APIs, OS VPN lifecycle, config persistence, and UI. Mobile platforms bridge to the core through UniFFI:
@@ -327,6 +333,7 @@ release workflow. Release mechanics, signing keys, and provisioning profiles:
   [Linux client](clients/linux/README.md) ·
   [UniFFI bridge](clients/bridge/README.md)
 - [docs/protocol.md](docs/protocol.md) — wire protocol: message types, handshake, encryption format
+- [Network troubleshooting](docs/troubleshooting.md) — connection, routing, DNS and relay issues
 - [docs/diagnostics-engine.md](docs/diagnostics-engine.md) — shared mobile diagnostics, network scopes and verification
 - [docs/performance.md](docs/performance.md) — protocol costs, timers and measurement guidance
 - [docs/releasing.md](docs/releasing.md) — release process and signing keys

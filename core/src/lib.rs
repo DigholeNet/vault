@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
-// Server CLI entry (daemonize/privdrop); not applicable on iOS clients.
-#[cfg(not(target_os = "ios"))]
+// Linux daemon support and portable host tests.
+#[cfg(any(target_os = "linux", all(test, target_os = "macos")))]
 mod app;
 mod buf;
 pub mod client;
@@ -8,14 +8,13 @@ mod crypto;
 pub mod diagnostics;
 mod discovery;
 mod gateway;
-// TUN device and epoll are used on Linux/Android only (supernode and the
-// Linux edge client); excluded on Apple platforms.
-#[cfg(any(target_os = "linux", target_os = "android"))]
+// TUN device and epoll are used on Linux by the server and Edge.
+#[cfg(target_os = "linux")]
 pub mod device;
-#[cfg(any(target_os = "linux", target_os = "android"))]
+#[cfg(target_os = "linux")]
 mod epoll;
 // Logging backends: `logger::shared` (mobile, all platforms) and
-// `logger::rolling` (server/edge daemons, not on iOS).
+// `logger::rolling` (Linux daemons).
 pub mod logger;
 pub mod metrics;
 pub mod pake;
@@ -23,12 +22,13 @@ mod peer;
 mod peer_path;
 pub mod protocol;
 pub mod settings;
+#[cfg(any(target_os = "linux", all(test, target_os = "macos")))]
 mod signal;
 #[cfg(feature = "test")]
 pub mod test_utils;
 pub mod util;
 
-#[cfg(not(target_os = "ios"))]
+#[cfg(any(target_os = "linux", all(test, target_os = "macos")))]
 pub use app::app_main;
 #[cfg(target_os = "linux")]
 pub use app::app_main_with_profiles;
@@ -39,9 +39,9 @@ pub use crypto::create_ecdh_keypair;
 pub use crypto::select_algorithm;
 pub use crypto::supported_algorithms;
 pub use crypto::valid_peer_public_key;
-#[cfg(any(target_os = "linux", target_os = "android"))]
+#[cfg(target_os = "linux")]
 pub use epoll::EpollWait as WaitImpl;
-#[cfg(any(target_os = "linux", target_os = "android"))]
+#[cfg(target_os = "linux")]
 pub use epoll::WaitResult;
 pub use peer::Peer;
 pub use peer::PeerId;
@@ -49,6 +49,7 @@ pub use peer::Peers;
 use ring::aead::AES_128_GCM;
 use ring::aead::AES_256_GCM;
 use ring::aead::CHACHA20_POLY1305;
+#[cfg(any(target_os = "linux", all(test, target_os = "macos")))]
 pub use signal::SysSignal;
 
 /// Wire protocol version carried in handshake requests; the supernode

@@ -2,6 +2,7 @@
 //! Exercise metrics through actual UDP receive/decrypt/callback work, not
 //! just the counter helpers. Subscribers are scoped to each data-loop future.
 
+use crate::client::downlink::{enqueue_downlink, try_enqueue_peer};
 use crate::client::*;
 use std::collections::BTreeMap;
 use std::fmt;

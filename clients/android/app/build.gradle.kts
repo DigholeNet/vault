@@ -1,5 +1,11 @@
+import java.nio.file.Files
+import java.nio.file.attribute.PosixFilePermissions
 import java.util.Base64
 import java.util.Properties
+import java.util.UUID
+import org.gradle.api.flow.FlowAction
+import org.gradle.api.flow.FlowParameters
+import org.gradle.api.flow.FlowScope
 
 plugins {
     alias(libs.plugins.android.application)
@@ -10,6 +16,20 @@ plugins {
 val androidTargets = rootProject.extra["androidTargets"] as Map<String, String>
 @Suppress("UNCHECKED_CAST")
 val debugAbis = rootProject.extra["debugAbis"] as Set<String>
+
+interface SigningServices {
+    @get:Inject val flowScope: FlowScope
+}
+
+abstract class RemoveKeystore : FlowAction<RemoveKeystore.Params> {
+    interface Params : FlowParameters {
+        @get:Input val keystorePath: Property<String>
+    }
+
+    override fun execute(parameters: Params) {
+        Files.deleteIfExists(File(parameters.keystorePath.get()).toPath())
+    }
+}
 
 val licenseAssets = tasks.register<Sync>("copyLicenseNotices") {
     from(rootProject.file("../..")) { include("LICENSE", "NOTICE") }
@@ -64,12 +84,13 @@ android {
             val keyAliasValue = localProps?.getProperty("signing.keyAlias")
                 ?: System.getenv("ANDROID_SIGNING_KEY_ALIAS")
 
-            // The keystore travels as base64 text (same variable as CI), so
-            // no real keystore file ever needs to live in the repository
-            // tree; it is decoded into the build directory before signing.
-            // Debug APKs use the Android debug signing key.
-            val keystoreFile =
-                layout.buildDirectory.file("signing/vault-release.keystore").get().asFile
+            // Signing consumes this file after validation. Clean up at build
+            // completion, including failed builds and direct Gradle invocations.
+            val keystoreFile = layout.buildDirectory
+                .file("signing/vault-release-${UUID.randomUUID()}.keystore").get().asFile
+            objects.newInstance<SigningServices>().flowScope.always(RemoveKeystore::class.java) {
+                parameters.keystorePath.set(keystoreFile.absolutePath)
+            }
             tasks.matching { it.name == "validateSigningRelease" }.configureEach {
                 // The key may change without the alias changing; always refresh it.
                 outputs.upToDateWhen { false }
@@ -77,7 +98,14 @@ android {
                     if (keystoreBase64.isNullOrEmpty()) {
                         throw GradleException("Release signing keystore not configured")
                     }
-                    keystoreFile.parentFile?.mkdirs()
+                    val path = keystoreFile.toPath()
+                    Files.createDirectories(path.parent)
+                    if (Files.getFileStore(path.parent).supportsFileAttributeView("posix")) {
+                        val permissions = PosixFilePermissions.fromString("rw-------")
+                        Files.createFile(path, PosixFilePermissions.asFileAttribute(permissions))
+                    } else {
+                        Files.createFile(path)
+                    }
                     // Mime decoder: tolerates line-wrapped base64 output.
                     keystoreFile.writeBytes(Base64.getMimeDecoder().decode(keystoreBase64))
                 }

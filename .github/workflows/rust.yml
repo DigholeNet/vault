@@ -44,6 +44,31 @@ jobs:
       - name: Test
         run: cargo test --locked --workspace --features vault-core/test
 
+      - name: Check mobile core dependencies
+        run: |
+          for target in aarch64-linux-android aarch64-apple-ios aarch64-apple-darwin; do
+            cargo tree --locked -p vault-core --target "$target" -e normal --prefix none > "$RUNNER_TEMP/$target.txt"
+            if grep -E '^(clap|daemonize|privdrop|pnet_[a-z_]+|tracing-appender) v' "$RUNNER_TEMP/$target.txt"; then
+              echo "Unexpected daemon dependency for $target"
+              exit 1
+            fi
+          done
+
+      - name: Measure packet round trips
+        if: github.event_name == 'push' || github.event_name == 'pull_request'
+        shell: bash
+        run: |
+          cargo bench --locked -p vault-core --bench packet > "$RUNNER_TEMP/packet.csv"
+          {
+            echo '### Packet round trip (median ns)'
+            echo '```'
+            git rev-parse HEAD
+            rustc -Vv
+            lscpu | grep 'Model name'
+            cat "$RUNNER_TEMP/packet.csv"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Test ICMP loopback with ping socket permission
         run: |
           ping_test_gid="$(id -g)"

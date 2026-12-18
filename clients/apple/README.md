@@ -1,5 +1,7 @@
 # Vault for iOS & macOS
 
+[Network troubleshooting](../../docs/troubleshooting.md)
+
 SwiftUI clients using NetworkExtension and the shared [Rust VPN core](../../core/).
 The app requires iOS 18.5+ or macOS 15.5+; the Swift package supports iOS 18+
 and macOS 15+. Build with full Xcode, a Swift 6 toolchain (Swift 5 language mode),

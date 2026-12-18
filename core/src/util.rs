@@ -29,7 +29,7 @@ pub fn successful_output(
 /// Name of the interface owning the default route. Returns an error
 /// instead of panicking because hosts without a physical NIC (containers)
 /// would otherwise crash at startup.
-#[cfg(not(target_os = "ios"))]
+#[cfg(target_os = "linux")]
 pub fn default_interface() -> anyhow::Result<String> {
     get_default_physical_iface()
         .ok_or_else(|| anyhow::anyhow!("no running non-loopback network interface found"))
@@ -72,7 +72,7 @@ fn run_command_inner(program: &str, args: &[&str], log_failure: bool) -> bool {
     }
 }
 
-#[cfg(not(target_os = "ios"))]
+#[cfg(target_os = "linux")]
 fn get_default_physical_iface() -> Option<String> {
     // Prefer the interface owning the default route: the tunnel MTU is
     // derived from it, and picking any other running interface (docker0, a

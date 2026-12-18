@@ -15,10 +15,22 @@ number from the Git commit count, appending a timestamp for tracked local
 changes. Direct app builds are therefore not substitutes for the versioned
 packaging entry points.
 
-`rust-toolchain.toml` selects rolling `stable`, with Rust 1.98 as the declared
-minimum. Cargo.lock fixes Rust dependency resolution, not the compiler or all
-external tools. Record compiler, SDK, NDK, Xcode and packaging-tool versions
-when diagnosing or reproducing a build.
+The [release workflow](../.github/workflows/release.yml) sets
+`RUSTUP_TOOLCHAIN` for packaging jobs. Use that exact version for local
+reproduction. Development and compatibility checks still follow stable Rust.
+Cargo builds use the workspace lockfile, including Apple binding generation.
+
+| Packaging job | Pinned tools |
+|---|---|
+| All | Rust 1.99.1 |
+| Linux | cargo-deb 3.8.0, cargo-generate-rpm 0.21.1, cargo-zigbuild 0.23.4, Zig 0.17.0 |
+| Android | Temurin 25.0.2+10 for Gradle, NDK 30.0.16248370, cargo-ndk 4.1.2 |
+| Apple | macOS 26 runner, Xcode 26.5 build 17F42 |
+
+Update the workflow and this table together. Validate changes with a manual
+artifact build before tagging. Runner images, package-manager dependencies
+such as protoc and signing timestamps can still vary. Record their versions
+when comparing builds.
 
 Linux packaging regenerates manpages explicitly before `cargo deb` or
 `cargo generate-rpm`; it does not rely on Cargo build-script side effects or

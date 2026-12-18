@@ -86,3 +86,12 @@ jobs:
 
       - name: Check NDK selection, run app unit tests and build debug APK
         run: ./gradlew :vaultcore:testNdkPlatformSelection :app:testDebugUnitTest :app:assembleDebug --no-daemon
+
+      - name: Verify single-ABI debug alongside release JNI
+        run: |
+          ./gradlew :app:assembleDebug :vaultcore:mergeReleaseJniLibFolders -PvaultDebugAbi=arm64-v8a --no-daemon
+          apk=app/build/outputs/apk/debug/app-debug.apk
+          test "$(unzip -Z1 "$apk" | grep '/libvault_bridge.so$')" = lib/arm64-v8a/libvault_bridge.so
+          for abi in arm64-v8a armeabi-v7a x86_64; do
+            test -s "vaultcore/build/intermediates/merged_jni_libs/release/mergeReleaseJniLibFolders/out/$abi/libvault_bridge.so"
+          done

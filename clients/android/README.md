@@ -1,5 +1,7 @@
 # Vault for Android
 
+[Network troubleshooting](../../docs/troubleshooting.md)
+
 The Android client of the [Vault VPN](../../README.md) system — a secure,
 high-performance VPN app built with Kotlin and modern Android architecture.
 All protocol logic (handshake, peer discovery, path verification, heartbeat,

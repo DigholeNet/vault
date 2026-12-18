@@ -703,18 +703,18 @@ class VaultVpnService : VpnService() {
                                     emitVpnEvent(VpnStatusEvent.Reconnecting)
                                 }
                             }
-                        }
 
-                        emitVpnEvent(
-                            VpnStatusEvent.TrafficStats(
-                                stats.bytesSent,
-                                stats.bytesReceived,
-                                stats.sendSpeed,
-                                stats.receiveSpeed,
-                                stats.packetsSent,
-                                stats.packetsReceived
+                            emitVpnEvent(
+                                VpnStatusEvent.TrafficStats(
+                                    stats.bytesSent,
+                                    stats.bytesReceived,
+                                    stats.sendSpeed,
+                                    stats.receiveSpeed,
+                                    stats.packetsSent,
+                                    stats.packetsReceived
+                                )
                             )
-                        )
+                        }
                     }
                 } catch (e: CancellationException) {
                     throw e

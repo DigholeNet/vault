@@ -1,5 +1,7 @@
 # Vault Edge - Linux VPN Client
 
+[Network troubleshooting](../../docs/troubleshooting.md)
+
 The Linux client of the [Vault VPN](../../README.md) system.
 Built on the platform-independent client session provided by
 [`vault-core`](../../core) — the same session

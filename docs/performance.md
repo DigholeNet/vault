@@ -1,10 +1,27 @@
 # Performance
 
-There is no reproducible throughput, latency, CPU or battery benchmark suite
-published yet. Historical development notes lacked the exact source revision,
-tool versions, commands, sampling method and raw results; their numerical
-estimates are omitted until those conditions can be recorded and reproduced.
-No throughput, connection-time or battery-life guarantee is made.
+## Packet round trip
+
+Run from the repository root on an idle machine with the same compiler and
+power settings for each revision.
+
+```bash
+git rev-parse HEAD
+rustc -Vv
+cargo bench --locked -p vault-core --bench packet > packet.csv
+```
+
+The [benchmark](../core/benches/packet.rs) reuses one buffer and measures
+payload copy, framing, authenticated encryption, decryption and replay checks.
+It exercises all three algorithms at 64, 512 and 1400 bytes. Each case discards
+one warm-up batch and reports the median nanoseconds per packet across nine
+batches of 20,000 packets. Lower is faster. Key setup, network I/O and OS tunnel
+processing are outside the timed loop.
+
+Linux CI records the revision, compiler, CPU model and CSV in the workflow
+summary. Compare matching CPU models and repeat locally before attributing
+a difference to a code change. Shared runners have variable load, so timing
+does not gate merges. Use the deployment checks below for end-to-end behavior.
 
 ## Protocol costs and timers
 

@@ -35,7 +35,7 @@ toml = "0.9"
 tracing = {version = "0.1"}
 tracing-appender = {version = "0.2"}
 tracing-log = {version = "0.2"}
-tracing-subscriber = {version = "0.3", features = ["env-filter", "fmt", "time"]}
+tracing-subscriber = {version = "0.3", features = ["fmt"]}
 zeroize = { version = "1" }
 
 [profile.release]

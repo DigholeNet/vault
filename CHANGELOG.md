@@ -5,6 +5,12 @@ Notable changes to Vault are recorded here using the
 
 ## [0.1.1] - Unreleased
 
+### Breaking changes when upgrading from 0.1.0
+
+- **Before upgrading**, securely record each client's server address, port, password, DNS and MTU settings. Back up the Linux Edge TOML file. Android clears legacy settings the first time the new app reads or saves profiles.
+- **Upgrade Supernode and all clients in the same maintenance window.** Protocol v2 is incompatible with v1. Mixed versions cannot connect. If you roll back, restore both sides to 0.1.0 and restore the old settings.
+- **Re-create client profiles** after upgrading. Settings are not migrated automatically. On Linux, rewrite flat Edge TOML files using named `[profiles.<name>]` sections.
+
 ### Added
 
 - Encrypted P2P connections on Linux, Android, iOS and macOS with automatic peer discovery and Supernode relay fallback.
@@ -12,10 +18,6 @@ Notable changes to Vault are recorded here using the
 - Automatic Linux VPN DNS on systems where NetworkManager manages `resolv.conf`.
 - Server-observed public IP in the Android, iOS and macOS status screens and in Linux connection logs.
 - Multiple named Supernode profiles on Linux, Android, iOS and macOS, with serialized profile switching and per-profile credential storage.
-
-### Changed
-
-- Client connection settings are not migrated to the new profile format. Re-create profiles after upgrading; Linux flat Edge TOML files must be rewritten with named `[profiles.<name>]` sections.
 
 ### Fixed
 

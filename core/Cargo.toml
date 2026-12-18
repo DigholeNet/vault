@@ -27,7 +27,7 @@ webpki-roots = "1"
 socket2 = {version = "0.6", features = ["all"]}
 serde.workspace = true
 spake2 = {version = "0.5.0-pre.0", features = ["getrandom"]}
-tokio = {version = "1", features = ["macros", "net", "rt-multi-thread", "signal", "sync", "time"]}
+tokio = {version = "1", features = ["macros", "net", "rt-multi-thread", "sync", "time"]}
 tracing.workspace = true
 # tracing-subscriber is needed on all platforms: logger/shared.rs routes
 # tracing records into the mobile clients' shared log file.
@@ -39,15 +39,27 @@ zeroize.workspace = true
 [target.'cfg(target_os = "linux")'.dependencies]
 caps = {version = "0.5"}
 
-# Dependencies used on Linux/Android (TUN device, daemonize, CLI parsing);
-# excluded on iOS, which uses the platform VPN extension.
-[target.'cfg(not(target_os = "ios"))'.dependencies]
-clap = {version = "4", features = ["derive"]}
-daemonize = {version = "0.5"}
-dashmap = {version = "6"}
+# Only the Linux binaries own TUN devices and daemon lifecycle.
 pnet_base = "0.35"
 pnet_datalink = "0.35"
 pnet_packet = "0.35"
+tokio = {version = "1", features = ["signal"]}
+tracing-subscriber = {workspace = true, features = ["env-filter", "time"]}
+clap = {version = "4", features = ["derive"]}
+daemonize = {version = "0.5"}
+dashmap = {version = "6"}
+privdrop = {version = "0.5"}
+time.workspace = true
+toml.workspace = true
+tracing-appender.workspace = true
+
+# Keep portable daemon tests on macOS without linking CLI dependencies into the app.
+[target.'cfg(target_os = "macos")'.dev-dependencies]
+tokio = {version = "1", features = ["signal"]}
+tracing-subscriber = {workspace = true, features = ["env-filter", "time"]}
+clap = {version = "4", features = ["derive"]}
+daemonize = {version = "0.5"}
+dashmap = {version = "6"}
 privdrop = {version = "0.5"}
 time.workspace = true
 toml.workspace = true
@@ -58,5 +70,9 @@ prost-build = {version = "0.13"}
 
 [[test]]
 name = "client"
-path = "tests/client/integration.rs"
+path = "tests/client.rs"
 required-features = ["test"]
+
+[[bench]]
+name = "packet"
+harness = false

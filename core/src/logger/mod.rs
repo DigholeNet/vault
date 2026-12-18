@@ -4,12 +4,12 @@
 //! - [`shared`] (all platforms): mobile clients via vault-bridge. A single
 //!   log file owned and rotated by the platform app, appended line-by-line
 //!   without holding an fd; also home of the panic hook.
-//! - `rolling` (not on iOS): server and standalone edge daemons. Per-target
+//! - `rolling` (Linux): server and standalone edge daemons. Per-target
 //!   daily rolling files with asynchronous buffering; entry point is
-//!   [`rolling::init_logger`].
+//!   `rolling::init_logger`.
 
-#[cfg(not(target_os = "ios"))]
+#[cfg(any(target_os = "linux", all(test, target_os = "macos")))]
 mod daily;
-#[cfg(not(target_os = "ios"))]
+#[cfg(any(target_os = "linux", all(test, target_os = "macos")))]
 pub mod rolling;
 pub mod shared;
