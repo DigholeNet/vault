@@ -34,6 +34,7 @@ import java.text.NumberFormat
 
 class ConfigureFragment : Fragment() {
     private var fields = emptyList<EditText>()
+    private val editedFields = mutableSetOf<Int>()
     private var profiles = VaultProfiles()
     private var originalName: String? = null
     private var saving = false
@@ -47,6 +48,8 @@ class ConfigureFragment : Fragment() {
         inflater.inflate(R.layout.fragment_configure, container, false)
 
     override fun onViewCreated(view: View, state: Bundle?) {
+        editedFields.clear()
+        state?.getIntArray("editedFields")?.let { editedFields.addAll(it.toList()) }
         fields = listOf(
             R.id.edtProfileName, R.id.edtHost, R.id.edtPort, R.id.edtPassword,
             R.id.edtMtu, R.id.edtDnsIpv4, R.id.edtDnsIpv6
@@ -60,7 +63,12 @@ class ConfigureFragment : Fragment() {
         }
         LanguageSelector(this, view.findViewById(R.id.languageSpinner)).bind()
         fields.forEach { field ->
-            field.doAfterTextChanged { if (loaded && !loading) updateValidation() }
+            field.doAfterTextChanged {
+                if (loaded && !loading) {
+                    editedFields.add(field.id)
+                    updateValidation()
+                }
+            }
             (activity as? MainActivity)?.dismissKeyboardOnDone(field)
         }
         view.findViewById<View>(R.id.action_save).setOnClickListener { save() }
@@ -260,6 +268,7 @@ class ConfigureFragment : Fragment() {
     }
 
     private fun setFields(config: VaultConfig) {
+        editedFields.clear()
         loading = true
         val values = listOf(
             config.name, config.host, config.port.toString(), config.password, config.mtu,
@@ -282,8 +291,9 @@ class ConfigureFragment : Fragment() {
         fields[0].isEnabled = !saving && loaded && editing && !active
         val errors = validationErrors(fields.map { it.text.toString() })
         fields.zip(errors).forEach { (field, error) ->
+            val showError = loaded && editing && (originalName != null || field.id in editedFields)
             (field.parent.parent as? com.google.android.material.textfield.TextInputLayout)?.error =
-                if (loaded && editing && error != null) getString(error) else null
+                if (showError && error != null) getString(error) else null
         }
         view?.findViewById<View>(R.id.action_save)?.isEnabled =
             loaded && editing && !saving && errors.all { it == null }
@@ -421,7 +431,10 @@ class ConfigureFragment : Fragment() {
             outState.putBoolean("editing", editing)
             outState.putString("originalName", originalName)
             outState.putBoolean("editingNew", editing && originalName == null)
-            if (editing) outState.putStringArrayList("draft", ArrayList(fields.map { it.text.toString() }))
+            if (editing) {
+                outState.putStringArrayList("draft", ArrayList(fields.map { it.text.toString() }))
+                outState.putIntArray("editedFields", editedFields.toIntArray())
+            }
         }
     }
 

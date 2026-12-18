@@ -13,7 +13,7 @@
             app:shapeAppearanceOverlay="@style/AboutAppIconShape"/>
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:layout_marginTop="12dp" android:text="@string/app_name"
-            android:textColor="@color/vault_text" android:textSize="30sp" android:textStyle="bold"/>
+            android:textColor="@color/vault_text" android:textSize="28sp" android:textStyle="bold"/>
         <TextView android:id="@+id/tvVersion" android:layout_width="wrap_content"
             android:layout_height="wrap_content" android:layout_marginTop="6dp" android:gravity="center"
             android:text="@string/version_unknown" android:textAppearance="@style/TextAppearance.Vault.Supporting"/>
@@ -27,7 +27,7 @@
             android:drawablePadding="8dp" app:drawableStartCompat="@drawable/ic_globe"
             app:drawableTint="@color/vault_blue"
             android:text="@string/website" android:textColor="@color/vault_blue"
-            android:textDirection="ltr" android:textSize="14sp" android:textStyle="bold"/>
+            android:textDirection="ltr" android:textSize="13sp" android:textStyle="bold"/>
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:layout_marginTop="16dp" android:text="@string/copyright"
             android:textAppearance="@style/TextAppearance.Vault.Supporting"/>

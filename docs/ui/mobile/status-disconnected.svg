@@ -66,9 +66,12 @@
 
       <rect x="20" y="196" width="334" height="224" rx="24" fill="#EDF0F5" stroke="#DEE2EC"/>
       <text x="187" y="236" text-anchor="middle" font-size="21" font-weight="700" fill="#475569">Disconnected</text>
-      <circle cx="187" cy="288" r="38" fill="#FFFFFF" stroke="#DEE2EC"/>
-      <use xlink:href="#i-power" x="168" y="269" width="38" height="38" color="#4F46E5"/>
-      <text x="187" y="355" text-anchor="middle" font-size="15" font-weight="600" fill="#4F46E5">Connect</text>
+      <g aria-label="Connect">
+        <rect x="107" y="244" width="160" height="122" rx="20" fill="transparent"/>
+        <circle cx="187" cy="288" r="38" fill="#FFFFFF" stroke="#DEE2EC"/>
+        <use xlink:href="#i-power" x="168" y="269" width="38" height="38" color="#4F46E5"/>
+        <text x="187" y="355" text-anchor="middle" font-size="15" font-weight="600" fill="#4F46E5">Connect</text>
+      </g>
       <text x="187" y="380" text-anchor="middle" font-size="12" fill="#526078">Using Work network</text>
 
       <g transform="translate(20 436)">

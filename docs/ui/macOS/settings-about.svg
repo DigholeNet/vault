@@ -53,16 +53,14 @@
       <rect x="16" y="192" width="118" height="40" rx="14" fill="#EEF0FF"/>
       <use xlink:href="#i-info" x="33" y="204" width="16" height="16" color="#4F46E5"/>
       <text x="57" y="217" font-size="15" fill="#4F46E5" font-weight="600">About</text>
-      <path d="M151 33h648v609a9 9 0 0 1-9 9H151Z" fill="#FFFFFF"/>
-      <use xlink:href="#repoAppIcon" x="437" y="68" width="76" height="76"/>
-      <text x="475" y="179" font-size="30" fill="#172033" font-weight="700" text-anchor="middle">Vault</text>
-      <text x="475" y="203" font-size="10" fill="#526078" text-anchor="middle">Version 0.1.1 · Build 128</text>
-      <text x="475" y="239" font-size="13" fill="#334155" text-anchor="middle">A secure VPN client for cross-regional connectivity.</text>
-      <a xlink:href="https://github.com/DigholeNet/vault" aria-label="Open https://github.com/DigholeNet/vault">
-        <use xlink:href="#i-globe" x="372" y="257" width="13" height="13" color="#4F46E5"/>
-        <text x="391" y="268" font-size="11" fill="#4F46E5" font-weight="600">https://github.com/DigholeNet/vault</text>
-      </a>
-      <text x="475" y="303" font-size="10" fill="#526078" text-anchor="middle">© 2026 Dighole Team</text>
+<use xlink:href="#repoAppIcon" x="431" y="197" width="88" height="88" color="#526078"/>
+<text x="475" y="324" font-size="30" font-weight="700" text-anchor="middle" fill="#172033">Vault</text>
+<text x="475" y="351" font-size="13" font-weight="400" text-anchor="middle" fill="#526078">Version 0.1.1 · Build 128</text>
+<text x="475" y="391" font-size="13" font-weight="400" text-anchor="middle" fill="#172033">A secure VPN client for cross-regional connectivity.</text>
+<a xlink:href="https://github.com/DigholeNet/vault"><use xlink:href="#i-globe" x="353" y="408" width="16" height="16" color="#526078"/>
+<text x="378" y="421" font-size="13" font-weight="600" text-anchor="start" fill="#4F46E5">https://github.com/DigholeNet/vault</text>
+</a>
+<text x="475" y="473" font-size="12" font-weight="400" text-anchor="middle" fill="#526078">© 2026 Dighole Team</text>
     </g>
   </g>
 </svg>

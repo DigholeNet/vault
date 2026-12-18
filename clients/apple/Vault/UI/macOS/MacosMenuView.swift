@@ -31,9 +31,6 @@ struct MacosMenuView: View {
     private enum Action: CaseIterable { case connection, settings, diagnostics, quit }
     @State private var focusedAction: Action?
 
-    private static let neutralConnectionTitle = Color(vaultLight: "475569", dark: "F1F5F9")
-    private static let connectionControlSurface = Color(vaultLight: "FFFFFF", dark: "2A3045")
-
     private var phase: VaultConnectionPhase { appData.macConnectionPhase }
     private var noProfile: Bool { phase == .disconnected && config.profiles.isEmpty }
     private var statusTitle: String {
@@ -47,7 +44,7 @@ struct MacosMenuView: View {
     }
     private var emphasizesBadge: Bool { phase == .connected || phase == .connecting || phase == .reconnecting }
     private var connectionControlEnabled: Bool {
-        phase != .connecting && phase != .disconnecting && appData.canToggleConnection
+        phase != .disconnecting && appData.canToggleConnection
     }
 
     var body: some View {
@@ -58,9 +55,7 @@ struct MacosMenuView: View {
                     .font(.system(size: 18, weight: .bold))
                     .foregroundStyle(VaultTheme.textPrimary)
                 Spacer()
-                if phase != .failed && phase != .permissionRequired {
-                    VaultStatusBadge(title: statusTitle, active: emphasizesBadge)
-                }
+                VaultStatusBadge(title: statusTitle, active: emphasizesBadge)
             }
             Divider().overlay(VaultTheme.outline)
 
@@ -109,7 +104,8 @@ struct MacosMenuView: View {
             .foregroundStyle(VaultTheme.textSecondary)
         }
         .font(.body)
-        .padding(14)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
         .frame(width: 340)
         .fixedSize(horizontal: false, vertical: true)
         .background(VaultTheme.background)
@@ -222,32 +218,28 @@ struct MacosMenuView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             if allowsSwitching {
                 Text(languageManager.tr("Switch Profile"))
-                    .font(.system(size: 10))
+                    .font(.system(size: 12))
                     .foregroundStyle(VaultTheme.textSecondary)
                 Image(systemName: "chevron.right")
                     .font(.system(size: 11))
-                    .foregroundStyle(VaultTheme.textDisabled)
+                    .foregroundStyle(VaultTheme.textSecondary)
                     .accessibilityHidden(true)
             }
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 8)
-        .frame(minHeight: 52)
+        .frame(minHeight: 46)
         .contentShape(Rectangle())
-        .background(VaultTheme.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(VaultTheme.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         .overlay {
-            RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(VaultTheme.outline)
+            RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(VaultTheme.outline)
         }
     }
 
     private var connectionHero: some View {
         let connected = phase == .connected
         return VStack(spacing: 0) {
-            Text(statusTitle)
-                .font(.system(size: 18, weight: .bold))
-                .foregroundStyle(connectionTitleColor)
-            connectionButton.padding(.top, 12)
-
+            connectionButton
             if connected, let since = appData.connectedSince {
                 ConnectionDurationView(
                     since: since,
@@ -257,24 +249,18 @@ struct MacosMenuView: View {
                     verticalPadding: 0
                 )
                 .padding(.top, 10)
-            } else if phase.isBusy {
-                Text(languageManager.tr(phase == .reconnecting ? "Disconnect" : "Please wait…"))
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(phase == .reconnecting ? VaultTheme.primary : VaultTheme.textSecondary)
-                    .accessibilityHidden(phase == .reconnecting)
-                    .padding(.top, 10)
+            } else if !connected {
+                Text(connectionDetail)
+                    .font(.system(size: 12))
+                    .foregroundStyle(VaultTheme.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 6)
             }
-
-            Text(connectionDetail)
-                .font(.system(size: 11))
-                .foregroundStyle(connected ? VaultTheme.heroSecondary : VaultTheme.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 8)
         }
         .multilineTextAlignment(.center)
         .padding(.horizontal, 20)
         .padding(.vertical, 18)
-        .frame(minHeight: connected ? 190 : 170, alignment: .top)
+        .frame(minHeight: connected ? 186 : 162, alignment: .top)
         .frame(maxWidth: .infinity)
         .background(connected ? VaultTheme.heroSurface : VaultTheme.surfaceMuted)
         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
@@ -284,24 +270,13 @@ struct MacosMenuView: View {
         }
     }
 
-    private var connectionTitleColor: Color {
-        switch phase {
-        case .connected: VaultTheme.heroText
-        case .connecting, .reconnecting: VaultTheme.textPrimary
-        case .disconnected, .disconnecting, .failed, .permissionRequired: Self.neutralConnectionTitle
-        }
-    }
-
     private var connectionDetail: String {
         switch phase {
         case .disconnected:
-            if let name = config.selectedProfileName { return languageManager.tr("Using profile: %@", name) }
-            return languageManager.tr("No server configuration has been added.")
-        case .connecting, .reconnecting:
-            return languageManager.tr("Establishing a secure tunnel")
-        case .connected:
-            let action = languageManager.tr("Disconnect")
-            return vpnManager.activeProfileName.map { "\($0) · \(action)" } ?? action
+            return languageManager.tr(noProfile ? "No server configuration has been added." : "Start an encrypted tunnel")
+        case .connecting: return languageManager.tr("Establishing a secure tunnel")
+        case .reconnecting: return languageManager.tr("Restoring the secure tunnel")
+        case .connected: return ""
         case .disconnecting:
             return languageManager.tr("Closing the secure tunnel")
         case .failed:
@@ -312,27 +287,18 @@ struct MacosMenuView: View {
     }
 
     private var connectionButton: some View {
-        let title = languageManager.tr(noProfile ? "Add Profile" : appData.connectionActionTitle)
+        let title = languageManager.tr(phase.actionTitle(noProfile: noProfile))
         return Button(action: toggleConnection) {
-            VaultConnectionIcon(
-                phase: phase, size: 64, symbolSize: 32,
-                fill: phase == .connected ? VaultTheme.heroText : Self.connectionControlSurface,
-                glyphColor: phase == .connected ? VaultTheme.heroPower : nil,
-                showsAddSymbol: noProfile,
-                showsProgressRing: true
-            )
+            VaultConnectionActionLabel(phase: phase, noProfile: noProfile)
         }
         .buttonStyle(VaultConnectionPressStyle(showsDisabledAppearance: false))
-        .contentShape(.interaction, Circle())
         .disabled(!connectionControlEnabled)
         .help(title)
         .accessibilityLabel(title)
-        .accessibilityHidden(phase == .connecting || phase == .disconnecting)
         .macosKeyboardAction(
             focus: $focusedAction,
             id: .connection,
             enabled: connectionControlEnabled,
-            circular: true,
             action: toggleConnection
         )
     }

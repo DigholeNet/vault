@@ -14,6 +14,7 @@ struct IosConfigureView: View {
     @ScaledMetric(relativeTo: .body) private var fieldTextSize = 16.0
     @State private var pageWidth: CGFloat = .infinity
     @State private var isSecured = true
+    @FocusState private var passwordFocused: Bool
     @State private var draft = ConnectionDraft()
     @State private var loadedPassword = ""
     @State private var originalName: String?
@@ -290,13 +291,17 @@ struct IosConfigureView: View {
                                     }
                                 }
                                 .textInputAutocapitalization(.never)
-                                Button { isSecured.toggle() } label: {
+                                .focused($passwordFocused)
+                                Button {
+                                    isSecured.toggle()
+                                    passwordFocused = true
+                                } label: {
                                     Image(systemName: isSecured ? "eye.slash" : "eye")
                                         .frame(width: 44, height: 44)
                                         .contentShape(Rectangle())
                                 }
                                 .foregroundStyle(VaultTheme.textSecondary)
-                                .accessibilityLabel(Text(isSecured ? "Show password" : "Hide password"))
+                                .accessibilityLabel(languageManager.tr(isSecured ? "Show password" : "Hide password"))
                             }
                         }
                     }
@@ -323,7 +328,7 @@ struct IosConfigureView: View {
 
                     if let feedback {
                         message(languageManager.tr(feedback), error: true)
-                    } else if let validationError {
+                    } else if let validationError, originalName != nil || draft != ConnectionDraft() {
                         message(languageManager.tr(validationError), error: true)
                     }
                     if config.canRetryPassword(for: originalName) {

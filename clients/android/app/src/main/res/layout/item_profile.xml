@@ -21,7 +21,7 @@
                 android:layout_marginStart="10dp" android:layout_weight="1" android:orientation="vertical">
                 <TextView android:id="@+id/profileName" android:layout_width="match_parent"
                     android:layout_height="wrap_content" android:textAppearance="@style/TextAppearance.Vault.CardTitle"
-                    android:textSize="14sp" android:textStyle="normal" android:textFontWeight="600" android:includeFontPadding="false"/>
+                    android:textSize="13sp" android:textStyle="normal" android:textFontWeight="600" android:includeFontPadding="false"/>
                 <TextView android:id="@+id/profileServer" android:layout_width="match_parent"
                     android:layout_height="wrap_content" android:layout_marginTop="4dp" android:includeFontPadding="false"
                     android:fontFamily="monospace" android:textAppearance="@style/TextAppearance.Vault.Supporting"/>

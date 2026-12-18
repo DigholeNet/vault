@@ -71,7 +71,10 @@ final class VaultUITests: XCTestCase {
         XCTAssertTrue(connection.waitForExistence(timeout: 10), app.debugDescription)
         XCTAssertTrue(connection.isEnabled)
         XCTAssertFalse(connection.frame.isEmpty)
-        XCTAssertEqual(connection.frame.width, 76, accuracy: 2)
+        XCTAssertEqual(app.buttons.matching(identifier: "vpn.connection").count, 1)
+        XCTAssertGreaterThanOrEqual(connection.frame.width.rounded(), 160)
+        XCTAssertGreaterThanOrEqual(connection.frame.height.rounded(), 122)
+        XCTAssertEqual(connection.label, app.staticTexts["No configuration"].exists ? "Add Profile" : "Connect")
         XCTAssertTrue(
             app.windows.firstMatch.frame.contains(connection.frame),
             "Connection control is outside the app window: \(connection.frame)"

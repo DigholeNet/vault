@@ -18,13 +18,11 @@
     <string name="test_targets">测试目标</string>
     <string name="log_selection_hint">日志用于连接排查，可选择文本后复制。</string>
     <string name="switch_profile_short">切换配置</string>
-    <string name="profile_disconnect_format">%1$s · 点击断开</string>
     <string name="profile_details">配置详情</string>
     <string name="version_about_format">版本 %1$s · BUILD %2$s</string>
     <string name="profile_active">使用中</string>
     <string name="status_failed">连接失败</string>
     <string name="retry">重试</string>
-    <string name="status_tap_to_retry">点击重试</string>
     <string name="status_permission_required">需要 VPN 权限</string>
     <string name="status_authorize">重新授权</string>
     <string name="status_permission_detail">需要系统授权才能连接。</string>
@@ -43,10 +41,9 @@
     <string name="status_on">已链接</string>
     <string name="status_running">运行中</string>
     <string name="status_connecting">连接中…</string>
-    <string name="status_tap_to_connect">点击连接</string>
-    <string name="status_tap_to_disconnect">点击断开</string>
+    <string name="status_connect">连接</string>
+    <string name="status_disconnect">断开连接</string>
     <string name="status_configure_first">请先配置服务器</string>
-    <string name="toggle_vpn_description">切换 VPN</string>
 
     <!-- Configure Fragment -->
     <string name="cancel_description">取消</string>
@@ -159,8 +156,9 @@
     <string name="status_no_profile">无配置</string>
     <string name="status_no_profile_detail">尚未添加服务器配置</string>
     <string name="status_wait">请稍候…</string>
+    <string name="status_reconnecting_detail">正在恢复安全隧道</string>
     <string name="status_connecting_detail">正在建立安全隧道</string>
-    <string name="status_disconnecting">断开中</string>
+    <string name="status_disconnecting">正在断开…</string>
     <string name="status_disconnecting_detail">正在关闭安全隧道</string>
     <string name="status_cancel_connection">取消连接</string>
     <string name="status_using_profile">使用配置：%1$s</string>

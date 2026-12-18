@@ -53,24 +53,28 @@
       <text x="57" y="169" font-size="15" fill="#526078">Status</text>
       <use xlink:href="#i-info" x="33" y="204" width="16" height="16" color="#526078"/>
       <text x="57" y="217" font-size="15" fill="#526078">About</text>
-      <rect x="178" y="58" width="594" height="168" rx="12" fill="#FFFFFF"/>
-      <text x="192" y="84" font-size="13" fill="#172033">Launch at Login</text>
-      <rect x="724" y="69" width="34" height="20" rx="10" fill="#D5DAE3"/>
-      <circle cx="734" cy="79" r="8" fill="#FFFFFF"/>
-      <path d="M192 100h566" stroke="#DEE2EC"/>
-      <text x="192" y="126" font-size="13" fill="#172033">Connect when Vault opens</text>
-      <rect x="724" y="111" width="34" height="20" rx="10" fill="#4F46E5"/>
-      <circle cx="748" cy="121" r="8" fill="#FFFFFF"/>
-      <path d="M192 142h566" stroke="#DEE2EC"/>
-      <text x="192" y="168" font-size="13" fill="#172033">Show in Dock</text>
-      <rect x="724" y="153" width="34" height="20" rx="10" fill="#D5DAE3"/>
-      <circle cx="734" cy="163" r="8" fill="#FFFFFF"/>
-      <path d="M192 184h566" stroke="#DEE2EC"/>
-      <text x="192" y="210" font-size="13" fill="#172033">Language</text>
-      <rect x="634" y="192" width="124" height="26" rx="6" fill="#FAFAFD" stroke="#DEE2EC"/>
-      <text x="644" y="210" font-size="13" fill="#172033">English</text>
-      <use xlink:href="#i-chevron" x="738" y="199" width="12" height="12" color="#526078" transform="rotate(90 744 205)"/>
-      <text x="192" y="248" font-size="13" fill="#526078">Closing a window keeps the VPN running. Quit ends the connection.</text>
+<text x="170" y="73" font-size="22" font-weight="700" text-anchor="start" fill="#172033">General</text>
+<text x="170" y="113" font-size="15" font-weight="600" text-anchor="start" fill="#172033">Startup</text>
+<rect x="170" y="126" width="610" height="104" rx="14" fill="#FFFFFF"/>
+<path d="M186 178h578" stroke="#DEE2EC"/>
+<text x="170" y="274" font-size="15" font-weight="600" text-anchor="start" fill="#172033">Appearance</text>
+<rect x="170" y="287" width="610" height="104" rx="14" fill="#FFFFFF"/>
+<path d="M186 339h578" stroke="#DEE2EC"/>
+<text x="186" y="157" font-size="13" font-weight="400" text-anchor="start" fill="#172033">Launch at Login</text>
+<rect x="730" y="142" width="34" height="20" rx="10" fill="#D5DAE3"/>
+<circle cx="740" cy="152" r="8" fill="#FFFFFF"/>
+<text x="186" y="209" font-size="13" font-weight="400" text-anchor="start" fill="#172033">Connect when Vault opens</text>
+<rect x="730" y="194" width="34" height="20" rx="10" fill="#4F46E5"/>
+<circle cx="754" cy="204" r="8" fill="#FFFFFF"/>
+<text x="186" y="318" font-size="13" font-weight="400" text-anchor="start" fill="#172033">Show in Dock</text>
+<rect x="730" y="303" width="34" height="20" rx="10" fill="#D5DAE3"/>
+<circle cx="740" cy="313" r="8" fill="#FFFFFF"/>
+<text x="186" y="370" font-size="13" font-weight="400" text-anchor="start" fill="#172033">Language</text>
+<rect x="620" y="350" width="144" height="30" rx="8" fill="#FAFAFD" stroke="#748199"/>
+<text x="632" y="370" font-size="13" font-weight="400" text-anchor="start" fill="#172033">English</text>
+<path d="m742 363 5 5 5-5" fill="none" stroke="#526078" stroke-width="1.6"/>
+<use xlink:href="#i-info" x="170" y="411" width="16" height="16" color="#526078"/>
+<text x="194" y="424" font-size="12" font-weight="400" text-anchor="start" fill="#526078">Closing a window keeps the VPN running. Quit ends the connection.</text>
     </g>
   </g>
 </svg>

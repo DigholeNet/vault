@@ -13,8 +13,10 @@ struct ConnectionDurationView: View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
             let elapsed = DiagnosticsPresentation.connectionDuration(context.date.timeIntervalSince(since))
             Text(elapsed)
-                .font(.system(size: size, weight: .light, design: design))
+                .font(.system(size: size, weight: .regular, design: design))
                 .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.65)
                 .tracking(2)
                 .foregroundStyle(color)
 #if !os(macOS)

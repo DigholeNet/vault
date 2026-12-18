@@ -42,12 +42,12 @@ struct MacosStatusView: View {
                     if lastLogCopy != nil {
                         HStack(spacing: 4) {
                             VaultStatusIcon(kind: .passed, size: 16)
-                            Text(languageManager.tr("Copied to clipboard.")).font(.caption)
+                            Text(languageManager.tr("Copied to clipboard.")).font(.system(size: 12))
                         }
                         .foregroundStyle(VaultTheme.primary)
                     } else if let message = model.logMessage {
                         Text(languageManager.tr(message))
-                            .font(.caption)
+                            .font(.system(size: 12))
                             .foregroundStyle(VaultTheme.textSecondary)
                     }
                     Button {
@@ -107,15 +107,15 @@ struct MacosStatusView: View {
                 .frame(width: 260)
                 HStack(spacing: 8) {
                     Image(systemName: "magnifyingglass")
-                        .foregroundStyle(VaultTheme.textDisabled)
+                        .foregroundStyle(VaultTheme.textSecondary)
                     TextField(languageManager.tr("Search logs"), text: $model.logSearch)
                         .textFieldStyle(.plain)
                 }
                 .padding(.horizontal, 12)
                 .frame(minHeight: 36)
-                .background(VaultTheme.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .background(VaultTheme.fieldSurface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .overlay {
-                    RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(VaultTheme.outline)
+                    RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(VaultTheme.fieldOutline)
                 }
             }
             .padding(16)
@@ -181,6 +181,7 @@ private struct MacosConnectionDiagnostics: View {
     @ObservedObject var model: DiagnosticsViewModel
     @EnvironmentObject var appData: AppData
     @EnvironmentObject var languageManager: LanguageManager
+    @State private var expandedChecks: Set<String> = []
     private var result: DiagnosticsResult? { model.result }
     private var running: Bool { model.running }
     private var startedAt: TimeInterval? { model.startedAt }
@@ -199,6 +200,9 @@ private struct MacosConnectionDiagnostics: View {
                     .vaultCard()
                     sessionAddresses.vaultCard(padding: 14)
                     checkTable
+                        .onChange(of: startedAt) { _, start in
+                            if start != nil { expandedChecks.removeAll() }
+                        }
                     Text(languageManager.tr(DiagnosticsPresentation.pingNote))
                         .font(.system(size: 12))
                         .foregroundStyle(VaultTheme.textSecondary)
@@ -226,34 +230,7 @@ private struct MacosConnectionDiagnostics: View {
                             ForEach(domains, id: \.self) { domain in
                                 DisclosureGroup(domain) {
                                     if let probes = result.probes, probes.contains(where: { $0.domain == domain }) {
-                                        VStack(alignment: .leading, spacing: 12) {
-                                            ForEach(probes.filter { $0.domain == domain }, id: \.id) { probe in
-                                                HStack(alignment: .top, spacing: 8) {
-                                                    VaultStatusIcon(kind: probe.succeeded ? .passed : .failed, size: 20)
-                                                        .foregroundStyle(probe.succeeded ? VaultTheme.primary : VaultTheme.danger)
-                                                    VStack(alignment: .leading, spacing: 4) {
-                                                        Text(languageManager.tr(DiagnosticsPresentation.label(for: probe.stage)))
-                                                            .font(.body.weight(.medium))
-                                                        Text(probe.displayDetail)
-                                                            .font(.system(.body, design: .monospaced))
-                                                            .foregroundStyle(VaultTheme.textSecondary)
-                                                            .textSelection(.enabled)
-                                                            .fixedSize(horizontal: false, vertical: true)
-                                                        if let tls = probe.tlsDurationMs {
-                                                            Text("TLS  \(tls) ms")
-                                                                .font(.system(.body, design: .monospaced))
-                                                                .foregroundStyle(VaultTheme.textSecondary)
-                                                        }
-                                                    }
-                                                    Spacer(minLength: 8)
-                                                    Text("\(probe.durationMs) ms")
-                                                        .font(.system(.body, design: .monospaced))
-                                                }
-                                            }
-                                        }
-                                        .padding(12)
-                                        .frame(maxWidth: .infinity, alignment: .leading)
-                                        .background(VaultTheme.surfaceSubtle, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                        probeDetails(probes.filter { $0.domain == domain }, byDomain: true)
                                     } else {
                                         Text(result.lines.filter { $0.contains(domain) }.joined(separator: "\n"))
                                             .font(.system(.body, design: .monospaced))
@@ -374,13 +351,46 @@ private struct MacosConnectionDiagnostics: View {
         }
     }
 
+    private func probeDetails(_ probes: [DiagnosticProbe], byDomain: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            ForEach(probes, id: \.id) { probe in
+                HStack(alignment: .top, spacing: 8) {
+                    VaultStatusIcon(kind: probe.succeeded ? .passed : .failed, size: 20)
+                        .foregroundStyle(probe.succeeded ? VaultTheme.primary : VaultTheme.danger)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(byDomain ? languageManager.tr(checkLabel(probe.stage)) : probe.domain)
+                            .textSelection(.enabled)
+                            .font(.body.weight(.medium))
+                        Text(probe.displayDetail)
+                            .font(.system(.body, design: .monospaced))
+                            .foregroundStyle(VaultTheme.textSecondary)
+                            .textSelection(.enabled)
+                            .fixedSize(horizontal: false, vertical: true)
+                        if let tls = probe.tlsDurationMs {
+                            Text("TLS  \(tls) ms")
+                                .font(.system(.body, design: .monospaced))
+                                .foregroundStyle(VaultTheme.textSecondary)
+                        }
+                    }
+                    Spacer(minLength: 8)
+                    Text("\(probe.durationMs) ms")
+                        .font(.system(.body, design: .monospaced))
+                }
+            }
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(VaultTheme.surfaceSubtle, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+
     private var checkTable: some View {
         VStack(spacing: 0) {
             HStack {
                 Text(languageManager.tr("Check"))
                 Spacer()
                 Text(languageManager.tr("Result")).frame(width: 80)
-                Text(languageManager.tr("Average duration")).frame(width: 100, alignment: .trailing)
+                Text(languageManager.tr("Average duration")).frame(width: 126, alignment: .trailing)
+                Color.clear.frame(width: 16, height: 1)
             }
             .font(.system(size: 13, weight: .semibold))
             .foregroundStyle(VaultTheme.textSecondary)
@@ -388,7 +398,9 @@ private struct MacosConnectionDiagnostics: View {
             .background(VaultTheme.surfaceMuted)
             ForEach(DiagnosticsPresentation.visibleChecks(result), id: \.self) { id in
                 let row = DiagnosticsPresentation.checkRow(id, result: result, running: running && !model.cancelRequested)
-                HStack(spacing: 8) {
+                let probes = result?.probes?.filter { $0.stage == id } ?? []
+                let expanded = !probes.isEmpty && expandedChecks.contains(id)
+                let label = HStack(spacing: 8) {
                     if row.active {
                         ProgressView().controlSize(.mini).frame(width: 22)
                     } else {
@@ -409,7 +421,7 @@ private struct MacosConnectionDiagnostics: View {
                     if row.state != nil {
                         Text(row.durationMs.map { "\($0) ms" } ?? "—")
                             .font(.system(.body, design: .monospaced))
-                            .frame(width: 100, alignment: .trailing)
+                            .frame(width: 126, alignment: .trailing)
                             .help(languageManager.tr(DiagnosticsPresentation.pingCheckIDs.contains(id)
                                     ? "Mean round-trip time of received replies."
                                     : "Mean request time, including failures and retries."))
@@ -419,14 +431,36 @@ private struct MacosConnectionDiagnostics: View {
                                 .font(.system(.body, design: .monospaced))
                                 .foregroundStyle(VaultTheme.textSecondary)
                         }
-                        .frame(width: 100, alignment: .trailing)
+                        .frame(width: 126, alignment: .trailing)
                     } else {
                         Text("—")
-                            .foregroundStyle(VaultTheme.textDisabled)
-                            .frame(width: 100, alignment: .trailing)
+                            .foregroundStyle(VaultTheme.textSecondary)
+                            .frame(width: 126, alignment: .trailing)
                     }
+                    Image(systemName: "chevron.right")
+                        .foregroundStyle(VaultTheme.textSecondary)
+                        .rotationEffect(.degrees(expanded ? 90 : 0))
+                        .frame(width: 16)
+                        .opacity(probes.isEmpty ? 0 : 1)
+                        .accessibilityHidden(true)
                 }
-                .padding(14)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 10)
+                .contentShape(Rectangle())
+                if probes.isEmpty {
+                    label
+                } else {
+                    Button {
+                        if expanded { expandedChecks.remove(id) } else { expandedChecks.insert(id) }
+                    } label: { label }
+                    .buttonStyle(.plain)
+                    .accessibilityValue(languageManager.tr(expanded ? "Expanded" : "Collapsed"))
+                }
+                if expanded {
+                    probeDetails(probes, byDomain: false)
+                        .padding(.horizontal, 14)
+                        .padding(.bottom, 10)
+                }
                 if id != DiagnosticsPresentation.visibleChecks(result).last {
                     Divider().overlay(VaultTheme.outline)
                 }

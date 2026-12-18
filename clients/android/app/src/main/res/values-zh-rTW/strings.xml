@@ -18,13 +18,11 @@
     <string name="test_targets">測試目標</string>
     <string name="log_selection_hint">日誌用於連線排查，可選取文字後複製。</string>
     <string name="switch_profile_short">切換配置</string>
-    <string name="profile_disconnect_format">%1$s · 點擊斷線</string>
     <string name="profile_details">配置詳情</string>
     <string name="version_about_format">版本 %1$s · BUILD %2$s</string>
     <string name="profile_active">使用中</string>
     <string name="status_failed">連線失敗</string>
     <string name="retry">重試</string>
-    <string name="status_tap_to_retry">點擊重試</string>
     <string name="status_permission_required">需要 VPN 權限</string>
     <string name="status_authorize">重新授權</string>
     <string name="status_permission_detail">需要系統授權才能連線。</string>
@@ -43,10 +41,9 @@
     <string name="status_on">已連線</string>
     <string name="status_running">運行中</string>
     <string name="status_connecting">連線中…</string>
-    <string name="status_tap_to_connect">點擊連線</string>
-    <string name="status_tap_to_disconnect">點擊斷線</string>
+    <string name="status_connect">連線</string>
+    <string name="status_disconnect">中斷連線</string>
     <string name="status_configure_first">請先設定伺服器</string>
-    <string name="toggle_vpn_description">切換 VPN</string>
 
     <!-- Configure Fragment -->
     <string name="cancel_description">取消</string>
@@ -159,6 +156,7 @@
     <string name="status_no_profile">無配置</string>
     <string name="status_no_profile_detail">尚未新增伺服器配置</string>
     <string name="status_wait">請稍候…</string>
+    <string name="status_reconnecting_detail">正在恢復安全通道</string>
     <string name="status_connecting_detail">正在建立安全通道</string>
     <string name="status_disconnecting">斷線中</string>
     <string name="status_disconnecting_detail">正在關閉安全通道</string>

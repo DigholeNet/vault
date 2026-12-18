@@ -27,7 +27,7 @@
     <color name="configure_body">@color/vault_text</color>
     <color name="configure_label">@color/vault_text_secondary</color>
     <color name="configure_supporting">@color/vault_text_secondary</color>
-    <color name="configure_placeholder">@color/vault_text_disabled</color>
+    <color name="configure_placeholder">@color/vault_text_secondary</color>
     <color name="vault_diagnostic_field">#FAFAFD</color>
     <color name="vault_diagnostic_field_outline">#748199</color>
     <color name="vault_diagnostic_warning_surface">#FFFBEB</color>
@@ -35,4 +35,5 @@
     <color name="vault_diagnostic_expanded_outline">#C7D2FE</color>
     <color name="connection_permission">#A16207</color>
     <color name="status_progress">@color/vault_blue</color>
+    <color name="connection_focus">#6476DC</color>
 </resources>

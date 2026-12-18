@@ -6,6 +6,14 @@ struct AboutContent: View {
     @EnvironmentObject private var languageManager: LanguageManager
     @ScaledMetric(relativeTo: .largeTitle) private var titleSize = 30.0
 
+    #if os(macOS)
+    private let versionFont = Font.system(size: 13)
+    private let copyrightFont = Font.system(size: 12)
+    #else
+    private let versionFont = Font.footnote
+    private let copyrightFont = Font.caption
+    #endif
+
     private static let repository = URL(string: "https://github.com/DigholeNet/vault")!
 
     var body: some View {
@@ -18,7 +26,7 @@ struct AboutContent: View {
                 Bundle.main.appVersionShort,
                 Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "0"
             ))
-            .font(.footnote)
+            .font(versionFont)
             .foregroundStyle(VaultTheme.textSecondary)
             .padding(.top, 6)
 
@@ -44,7 +52,7 @@ struct AboutContent: View {
             .padding(.top, 8)
 
             Text(verbatim: "© 2026 Dighole Team")
-                .font(.caption)
+                .font(copyrightFont)
                 .foregroundStyle(VaultTheme.textSecondary)
                 .padding(.top, 16)
         }

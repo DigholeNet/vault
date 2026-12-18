@@ -36,6 +36,9 @@ internal data class VpnUiState(
     val ipv6: String = "",
     val publicIp: String = ""
 ) {
+    fun showDisconnecting(status: VpnStatusEvent?, feedbackActive: Boolean): Boolean =
+        isDisconnecting || (feedbackActive && status == VpnStatusEvent.Disconnected)
+
     fun applying(event: VpnStatusEvent): VpnUiState = when (event) {
         is VpnStatusEvent.Connecting -> VpnUiState(isConnecting = true)
         is VpnStatusEvent.Connected -> VpnUiState(

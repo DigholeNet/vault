@@ -2,7 +2,9 @@
 
 This specification covers Status, Configure, Diagnostics, Runtime Logs, and About on Android, iOS, and macOS. The clients share an information hierarchy, status messages, action meanings, and icon shapes. Navigation, input, windows, and system feedback follow each platform’s conventions.
 
-[View the Vault visual guidelines](vault-ui-concept.svg)
+[Browse the Mobile and macOS mockups](index.html) · [View the Vault visual guidelines](vault-ui-concept.svg)
+
+Open `index.html` locally to review the SVGs at their original sizes. The [minimum window examples](index.html#minimum) show a scrolled profile editor at 680 × 520pt and Diagnostics and Runtime Logs at 960 × 720pt.
 
 | Screen | Android and iOS | macOS |
 | --- | --- | --- |
@@ -28,11 +30,11 @@ The values below are baselines at the default system text size. Android uses dp 
 | Component | Android | iOS | macOS |
 | --- | --- | --- | --- |
 | Minimum action area | 48 × 48dp | 44 × 44pt | 28 × 28pt for custom controls. Use standard sizes for native controls. |
-| Typography | Page title 28sp, card title 16sp, body and actions 14–16sp, labels and technical details 12sp | Page title 28pt, card title 16pt, body 17pt, actions 15pt, labels and technical details 12–13pt | Content title 22pt, card title 15pt, body and actions 13pt, technical details 12pt |
+| Typography | Page title 25–26sp, editor title 17sp, card title 15sp, body 13sp, actions 12–14sp, labels and technical details 11.5sp, navigation 10.5sp | Page title 28pt, card title 16pt, body 17pt, actions 15pt, labels and technical details 12–13pt | Content title 22pt, card title 15pt, body and actions 13pt, technical details 12pt |
 | Pages and cards | 20dp page inset, 16dp at widths of 360dp or less, 16dp group spacing and card padding, 20dp radius | 20pt page inset, 16pt at widths of 360pt or less, 16pt group spacing and card padding, 20pt radius | 20pt window content inset, 16pt popover inset, 12–16pt group spacing and card padding, 14pt radius |
 | Buttons and fields | Buttons at least 48dp high and inputs at least 52dp high | Buttons at least 44pt high and inputs at least 48pt high | Custom buttons and fields at least 28pt high, with 36pt recommended for form rows |
 | Navigation and switching | Four bottom destinations with 12sp labels and 24dp icons. Each target is at least 52dp high. Use 6dp above and below the bar, plus the system bottom inset. Use 6dp of top and bottom padding inside each destination. Leave 2dp between the active indicator and the label. The bar grows with its labels. Diagnostic segments are at least 48dp high. | Native `TabView` and `NavigationStack`. Diagnostic segments have a minimum 44pt action area. System navigation uses system text sizes. | A 340pt menu bar popover. Settings and Diagnostics use native windows, with sidebar rows at least 32pt high. |
-| Connection card | 24dp radius, 76dp power button, 38dp icon | 24pt radius, 76pt power button, 38pt icon | 20pt popover card radius, 64pt power button, 32pt icon |
+| Connection card | 24dp radius, 70dp power button with a 35dp icon below 390dp window width, 76dp button with a 38dp icon otherwise | 24pt radius, 76pt power button, 38pt icon | 20pt popover card radius, 64pt power button, 32pt icon |
 
 Icons may be smaller than their action areas. Make the full row interactive for profile selectors, expandable diagnostics, and toggles. Size secondary icons according to the table. Use system fonts for body and status text, with system font fallback for languages such as Chinese and Japanese. Use tabular numerals for durations and traffic metrics, and the system monospaced font for addresses and logs. On macOS, use the system control font and verify the minimum window sizes and display scaling.
 
@@ -68,8 +70,11 @@ Diagnostic and selected-profile status markers use a single outline circle with 
 | Failure and destructive foreground / failure surface | `#BE123C` / `#FFF1F2` | `#FDA4AF` / `#3B1D2A` |
 | Permission foreground | `#A16207` | `#FACC15` |
 | Diagnostic warning foreground / surface | `#92400E` / `#FFFBEB` | `#FCD34D` / `#372A19` |
-| Decorative divider / editable field outline | `#DEE2EC` / `#748199` | `#30374E` / `#838FA9` |
+| Field background / editable field outline | `#FAFAFD` / `#748199` | `#20253A` / `#838FA9` |
+| Decorative divider | `#DEE2EC` | `#30374E` |
 | Disabled or decorative elements | `#8A96A8` | `#8A96A8` |
+
+Use one SVG per layout. Apply the dark colors by role and keep spacing, hierarchy, and action areas unchanged. The [appearance reference](index.html#colors) shows both palettes and sample controls. Use secondary text for hints. Reserve the permission color for the shield on neutral surfaces. Check both appearances in the running clients.
 
 Body text, functional labels, and errors must reach 4.5:1 against their actual background. Icons needed to identify actions, editable field outlines, and focus rings must reach 3:1. Express status through text and an icon. Combine decorative graphics with their parent control for accessibility, and give icon-only buttons an action name and the applicable selected or expanded state. [WCAG text contrast](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) · [WCAG non-text contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)
 

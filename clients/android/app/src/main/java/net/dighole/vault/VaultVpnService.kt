@@ -123,7 +123,7 @@ class VaultVpnService : VpnService() {
         }
         when (intent.action) {
             ACTION_CONNECT -> handleConnect(intent)
-            ACTION_DISCONNECT -> handleDisconnect()
+            ACTION_DISCONNECT -> requestClose(null)
         }
         return START_REDELIVER_INTENT
     }
@@ -138,26 +138,29 @@ class VaultVpnService : VpnService() {
 
     private fun handleProfileSwitch(intent: Intent, profileName: String?): Boolean {
         if (switchGate.closing) {
-            if (profileName != null) {
-                switchGate.begin(Intent(intent))
-                (application as VaultApplication).requestedProfileName = profileName
-            }
+            if (profileName != null) requestClose(intent)
             return true
         }
-        if ((serviceRunning.get() || connectJob?.isActive == true) && requestedProfileName != null) {
-            if (profileName == requestedProfileName) return true
-            if (profileName != null && switchGate.begin(Intent(intent))) {
-                (application as VaultApplication).requestedProfileName = profileName
-                performCleanup {
-                    mainExecutor.execute {
-                        val next = switchGate.complete()
-                        if (next != null) handleConnect(next)
-                    }
-                }
-                return true
+        if (!serviceRunning.get() && connectJob?.isActive != true) return false
+        if (requestedProfileName == null || profileName == null) return false
+        if (profileName != requestedProfileName) requestClose(intent)
+        return true
+    }
+
+    private fun requestClose(next: Intent?) {
+        (application as VaultApplication).requestedProfileName = next?.getStringExtra(EXTRA_PROFILE_NAME)
+        if (!switchGate.begin(next?.let { Intent(it) })) return
+        performCleanup {
+            // Revocation or destruction may have cancelled this close.
+            if (!switchGate.closing) return@performCleanup
+            val pending = switchGate.complete()
+            if (pending != null) {
+                handleConnect(pending)
+            } else {
+                emitVpnEvent(VpnStatusEvent.Disconnected)
+                stopAfterCleanup()
             }
         }
-        return false
     }
 
     // Native/Android setup can throw varied exceptions; cancellation is rethrown.
@@ -454,6 +457,10 @@ class VaultVpnService : VpnService() {
         Log.d(TAG, "handleDisconnect called")
         switchGate.cancel()
         performCleanup()
+        stopAfterCleanup()
+    }
+
+    private fun stopAfterCleanup() {
         try {
             stopForeground(STOP_FOREGROUND_REMOVE)
             stopSelf()
@@ -465,7 +472,8 @@ class VaultVpnService : VpnService() {
 
     private fun performCleanup(onClosed: (() -> Unit)? = null) = sessionGate.stop {
         trace("CLEANUP_BEGIN")
-        val preserveError = (application as VaultApplication).currentVpnStatus is VpnStatusEvent.Error
+        val app = application as VaultApplication
+        val preserveError = app.currentVpnStatus is VpnStatusEvent.Error
         initialConnectionTimeoutJob?.cancel()
         initialConnectionTimeoutJob = null
         serviceRunning.set(false)
@@ -483,8 +491,8 @@ class VaultVpnService : VpnService() {
         finalStatus?.let(::submitHostLatency)
         connectedEvent = null
         lastCoreConnected = null
-        (application as VaultApplication).activeProfileName = null
-        if (onClosed == null) (application as VaultApplication).requestedProfileName = null
+        app.activeProfileName = null
+        if (onClosed == null) app.requestedProfileName = null
         requestedProfileName = null
         saveVpnState(false, "", "", "")
 
@@ -512,9 +520,10 @@ class VaultVpnService : VpnService() {
         } catch (_: Exception) {
         }
 
-        when {
-            onClosed != null -> emitVpnEvent(VpnStatusEvent.Disconnecting)
-            !preserveError -> emitVpnEvent(VpnStatusEvent.Disconnected)
+        if (onClosed != null) {
+            if (app.currentVpnStatus != VpnStatusEvent.Disconnecting) emitVpnEvent(VpnStatusEvent.Disconnecting)
+        } else if (!preserveError && app.currentVpnStatus != VpnStatusEvent.Disconnected) {
+            emitVpnEvent(VpnStatusEvent.Disconnected)
         }
         if (edgeToClose == null && onClosed != null) mainExecutor.execute(onClosed)
     }

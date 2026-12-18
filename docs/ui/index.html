@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vault · Design gallery</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f7fb;color:#172033;font:15px/1.5 system-ui,sans-serif}
+header{background:white;border-bottom:1px solid #dee2ec}
+header div,main{max-width:1240px;margin:auto;padding:0 clamp(16px,4vw,56px)}
+header div,nav,.row,.controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header div,.row{justify-content:space-between}
+header div{padding-block:16px}
+strong{font-size:21px;letter-spacing:-.5px}
+strong span{font-weight:400;color:#526078;font-size:15px;margin-left:12px}
+a,button{color:#526078;text-decoration:none;font:inherit}
+nav a,button{padding:9px 13px;border:0;background:none;border-radius:10px;font-weight:600;cursor:pointer}
+nav a:hover,button:hover{background:#edf0f5}
+[aria-current=page],button[aria-pressed=true]{background:#eef0ff;color:#4f46e5}
+:focus-visible{outline:3px solid #4f46e5;outline-offset:3px}
+h1{font-size:30px;letter-spacing:-.6px;margin:0}
+h2{font-size:18px;margin:32px 0 14px}
+.row{margin-top:32px}
+.controls{background:white;padding:4px;border-radius:13px;gap:2px}
+.grid{display:grid;gap:26px;grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--size,420px)),1fr))}
+figure{margin:0;min-width:0}
+figcaption{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 10px;font-weight:600}
+small,p{color:#526078;font-weight:400}
+.stage{width:100%;display:flex;align-items:flex-start;justify-content:center;background:#e4e8f1;padding:24px;border-radius:18px;cursor:zoom-in}
+img{max-width:100%;height:auto;display:block}
+.stage img{filter:drop-shadow(0 6px 8px #18244d13)}
+.stage .crop img{filter:none}
+.crop{position:relative;overflow:hidden;display:block;max-width:100%}
+.crop img{position:absolute;max-width:none}
+.single{max-width:1008px;margin-inline:auto}
+.single .stage{padding:20px}
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin:20px auto;max-width:1008px}
+.jump button{padding:7px 12px;font-size:14px;color:#3730a3;background:#eef0ff;border:1px solid #dce0ff}
+.jump button:hover{background:#dce0ff}
+section{scroll-margin-top:16px}
+figure small{font-variant-numeric:tabular-nums;white-space:nowrap}
+figcaption{gap:10px}
+dialog{border:none;padding:0;background:#e4e8f1;color:inherit;border-radius:16px;
+  width:min(96vw,1660px);max-width:none;height:min(94vh,var(--height,94vh));height:min(94dvh,var(--height,94dvh));max-height:none}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:#0f1220bf}
+body:has(dialog[open]){overflow:hidden}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:white;padding:12px 18px}
+.toolbar h2{margin:0;font-size:16px}
+.toolbar div{display:flex;gap:4px;align-items:center}
+.toolbar button{padding:8px 12px;background:#edf0f5;color:#172033}
+.toolbar button:hover{background:#dee2ec}
+.toolbar button:disabled{opacity:.4;cursor:default}
+.toolbar output{text-align:center;min-width:54px;font-variant-numeric:tabular-nums}
+.viewport{position:relative;flex:1;overflow:auto;overscroll-behavior:contain;display:flex;min-height:0}
+.viewport .frame{flex:none;margin:auto;max-width:none}
+.viewport .frame:not(.crop){height:auto}
+.viewport:focus-visible{outline-offset:-3px}
+@media(max-width:700px){
+  .toolbar{padding:8px 10px}
+  .toolbar button{padding:7px 9px}
+  .toolbar div{flex-wrap:wrap}
+  .palette{padding:14px}
+  .toolbar h2{width:100%}
+  .single .stage{padding:8px}
+  .grid{gap:18px}
+  header div{padding-block:12px}
+  header nav{width:100%;gap:3px;font-size:13px}
+  header nav a{padding:8px 6px}
+}
+.stage:hover{background:#dce1f0}
+.palette{padding:24px;border-radius:18px;background:var(--page);color:var(--text);border:1px solid var(--line)}
+.sample{padding:20px;background:var(--card);border-radius:14px}
+.field{background:var(--field);border:1px solid var(--outline);border-radius:8px;padding:9px;margin:12px 0;color:var(--secondary)}
+.action{display:inline-block;padding:7px 22px;background:var(--accent);color:var(--on);border-radius:9px}
+.swatch{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.swatch i{width:22px;height:22px;border:1px solid var(--line);border-radius:7px}
+code{margin-left:auto}
+main{padding-bottom:60px}
+@media(max-width:620px){nav{gap:0}nav a,button{padding:8px 10px}.stage{padding:12px}.row{margin-top:20px}h1{font-size:24px}}
+</style>
+<header><div><strong>Vault<span>Design gallery</span></strong>
+<nav aria-label="Gallery sections"><a href="#mobile">Mobile</a><a href="#macos">macOS</a><a href="#colors">Color palette</a><a href="#board">Design board</a></nav></div></header>
+<main></main>
+<dialog aria-labelledby="preview-title">
+  <div class="toolbar">
+    <h2 id="preview-title"></h2>
+    <div>
+      <button id="fit">Fit</button>
+      <button id="actual">100%</button>
+      <button id="out" aria-label="Zoom out">−</button>
+      <output aria-label="Zoom level"></output>
+      <button id="in" aria-label="Zoom in">+</button>
+      <button id="close" autofocus>Close</button>
+    </div>
+  </div>
+  <div class="viewport" tabindex="0" aria-label="Scrollable preview"></div>
+</dialog>
+<script>
+const main=document.querySelector('main')
+// Crops use the original SVG coordinate system. The source files stay intact.
+const board='vault-ui-concept'
+const controls='connection-controls'
+const groups={
+  mobile:[
+    ['Connection',300,[['status-disconnected','Disconnected'],['status-connected','Connected']]],
+    ['Profiles and app information',285,[['profiles','Profiles'],['profile-detail','Profile details'],['about','About']]],
+    ['Diagnostics and logs',300,[['diagnostics','Connection checks'],['runtime-logs','Runtime logs']]],
+    ['Connection controls',335,[
+      ...['No configuration','Disconnected','Connecting','Connected','Reconnecting',
+        'Disconnecting','Connection failed','VPN permissions'].map((label,i)=>
+          [controls,label,[24+(i%4)*384,112+Math.floor(i/4)*248,384,248]])
+    ]],
+    ['Layout and accessibility',335,[
+      [controls,'Narrow layout',[20,706,352,304]],
+      [controls,'Touch area',[408,708,384,292]],
+      [controls,'Keyboard focus',[792,708,384,292]],
+      [controls,'Large text',[1176,708,384,292]]
+    ]]
+  ],
+  macos:[
+    ['Menu bar',320,[['menu-disconnected','Disconnected'],['menu-connected','Connected']]],
+    ['Settings',800,[['settings-general','General'],['settings-profiles','Profiles'],['settings-status','Status'],['settings-about','About']]],
+    ['Diagnostics and logs',800,[['diagnostics','Connection checks'],['runtime-logs','Runtime logs']]]
+  ],
+  minimum:[
+    ['Settings',800,[['settings-profiles-minimum','Profiles · Scrolled form']]],
+    ['Diagnostics and logs',800,[['diagnostics-minimum','Connection checks'],['runtime-logs-minimum','Runtime logs']]]
+  ],
+  board:[
+    ['Connection states',800,[
+      [board,'No configuration',[48,514,1088,512]],
+      [board,'Disconnected',[1592,1534,1088,512]],
+      [board,'Connecting',[1136,514,1088,512]],
+      [board,'Connected',[2224,514,1088,512]],
+      [board,'Reconnecting',[48,1024,1088,512]],
+      [board,'Disconnecting',[1136,1024,1088,512]],
+      [board,'Connection failed',[2224,1024,1088,512]],
+      [board,'VPN permissions',[48,1534,1544,512]]
+    ]],
+    ['Profile editing',480,['Field validation','Saving','Active profile','Credential storage'].map(
+      (label,i)=>[board,label,[48+i*816,2246,816,420]])],
+    ['Diagnostics and logs',800,[
+      ...['Disconnected','Running checks','Incomplete results'].map(
+        (label,i)=>[board,label,[48+i*1088,2878,1088,420]]),
+      [board,'Log states · Empty and loading',[64,3312,1616,350]],
+      [board,'Log states · Clearing and copying',[1680,3312,1616,350]],
+      ...['Running','Cancelling','Cancelled'].map(
+        (label,i)=>[board,label,[48+i*1088,3802,1088,216]])
+    ]],
+    ['Dark appearance',480,[[board,'Disconnected',[48,4198,792,674]],[board,'Connected',[840,4198,792,674]]]],
+    ['Implementation',480,['Typography and accessibility','Layout and reflow','Controls and icons','Data and localization'].map(
+      (label,i)=>[board,label,[48+i*816,5048,816,590]])],
+    ['Failure and recovery',800,[
+      [board,'Failure across platforms',[40,7390,1210,844]],
+      [board,'Mobile transitions',[40,8530,1004,770]],
+      [board,'Menu bar transitions',[1056,8530,1350,770]],
+      [board,'WAN address details',[2540,8530,780,770]]
+    ]]
+  ]
+}
+const roles=[
+ ['page','Page','F6F7FB','0F1220'],['card','Card','FFFFFF','171B2E'],
+ ['text','Primary text','172033','F1F5F9'],['secondary','Secondary text and hints','526078','A7B0C2'],
+ ['accent','Accent','4F46E5','A5B4FC'],['on','Text on accent','FFFFFF','1E1B4B'],
+ ['muted','Neutral surface','EDF0F5','20253A'],['selected','Selected surface','EEF0FF','292D55'],
+ ['hero','Connected card','18244D','25355F'],['primary','Connected title','F1F5F9','F1F5F9'],
+ ['detail','Connected details','D7DFEF','D7DFEF'],['field','Field','FAFAFD','20253A'],
+ ['outline','Field outline','748199','838FA9'],['line','Divider','DEE2EC','30374E'],
+ ['error','Errors and deletion','BE123C','FDA4AF'],['failure','Error surface','FFF1F2','3B1D2A'],
+ ['permission','Permission icon','A16207','FACC15'],['warning','Diagnostic warning','92400E','FCD34D'],
+ ['warningBg','Warning surface','FFFBEB','372A19'],['disabled','Disabled elements','8A96A8','8A96A8']
+]
+function palette(column,title){
+  const vars=roles.map(r=>'--'+r[0]+':#'+r[column]).join(';')
+  return '<section class="palette" style="'+vars+'"><div class="sample"><b>'+title+
+    '</b><div class="field">vpn.example.com</div><span class="action">Save</span></div>'+
+    roles.map(r=>'<div class="swatch"><i style="background:#'+r[column]+'"></i>'+r[1]+'<code>#'+r[column]+'</code></div>').join('')+'</section>'
+}
+const dialog=document.querySelector('dialog')
+const viewport=dialog.querySelector('.viewport')
+const byId=id=>document.getElementById(id)
+let frame, width, height, zoom, mode
+function resize(next,reset=false){
+  const fit=Math.min(4,(viewport.clientWidth-24)/width,(viewport.clientHeight-24)/height)
+  const x=(viewport.scrollLeft+viewport.clientWidth/2-frame.offsetLeft)/frame.offsetWidth
+  const y=(viewport.scrollTop+viewport.clientHeight/2-frame.offsetTop)/frame.offsetHeight
+  mode=next
+  zoom=next==='fit'?fit:Math.max(Math.min(fit,1),Math.min(4,next))
+  frame.style.width=width*zoom+'px'
+  dialog.querySelector('output').value=Math.round(zoom*100)+'%'
+  byId('out').disabled=zoom<=Math.min(fit,1)
+  byId('in').disabled=zoom>=4
+  viewport.scrollLeft=reset?0:x*frame.offsetWidth-viewport.clientWidth/2
+  viewport.scrollTop=reset?0:y*frame.offsetHeight-viewport.clientHeight/2
+}
+function openPreview(source,label,full=false){
+  const img=source.querySelector('img')
+  if(!img.naturalWidth)return
+  const crop=full?null:source.querySelector('.crop')
+  width=crop?Number(crop.dataset.width):img.naturalWidth
+  height=crop?Number(crop.dataset.height):img.naturalHeight
+  frame=(crop||img).cloneNode(true)
+  frame.classList.add('frame')
+  byId('preview-title').textContent=label
+  viewport.replaceChildren(frame)
+  // Leave room for the toolbar on short, wide illustrations.
+  const fittedHeight=Math.min(innerWidth*.96-24,1636)*height/width
+  dialog.style.setProperty('--height',Math.max(350,fittedHeight+150)+'px')
+  dialog.showModal()
+  resize(full?Math.min(1,(viewport.clientWidth-24)/width):'fit',true)
+}
+byId('close').onclick=()=>dialog.close()
+byId('fit').onclick=()=>resize('fit',true)
+byId('actual').onclick=()=>resize(1)
+byId('in').onclick=()=>resize(zoom*1.4)
+byId('out').onclick=()=>resize(zoom/1.4)
+dialog.onclick=e=>{if(e.target===dialog||e.target===viewport)dialog.close()}
+window.addEventListener('resize',()=>{if(dialog.open)resize(mode)})
+function render(){
+  if(dialog.open)dialog.close()
+  const hash=location.hash.slice(1)
+  const page=['mobile','macos','minimum','colors','board'].includes(hash)?hash:'macos'
+  const mac=page==='minimum'||page==='macos'
+  document.querySelectorAll('nav a').forEach(a=>{
+    if(a.hash==='#'+(mac?'macos':page))a.setAttribute('aria-current','page')
+    else a.removeAttribute('aria-current')
+  })
+  if(page==='colors'){
+    main.innerHTML='<div class="row"><h1>Color palette</h1></div><p>Both appearances share one layout. Use at least 4.5:1 contrast for text and 3:1 for essential icons, focus rings and field outlines.</p><div class="grid">'+palette(2,'Light')+palette(3,'Dark')+'</div>'
+    return
+  }
+  const folder=mac?'macOS/':page==='mobile'?'mobile/':''
+  const title=mac?'macOS':page==='mobile'?'Mobile · Android and iOS':'Design board'
+  main.innerHTML='<div class="row"><h1>'+title+'</h1>'+(mac?'<div class="controls"><button aria-pressed="'+(page==='macos')+'" data-view="macos">Default size</button><button aria-pressed="'+(page==='minimum')+'" data-view="minimum">Minimum size</button></div>':'')+'</div><p>Select a preview to zoom in.</p>'
+  main.querySelectorAll('button').forEach(b=>b.onclick=()=>location.hash=b.dataset.view)
+  const jump=document.createElement('div')
+  jump.className='jump'
+  if(page==='board')main.append(jump)
+  for(const [name,size,items] of groups[page]){
+    const section=document.createElement('section')
+    if(size>=800)section.className='single'
+    if(items[0][0]===controls)section.dataset.sheet=controls
+    section.innerHTML='<h2>'+name+'</h2><div class="grid" style="--size:'+size+'px"></div>'
+    main.append(section)
+    if(page==='board'){
+      const link=document.createElement('button')
+      link.textContent=name
+      link.onclick=()=>{
+        section.tabIndex=-1
+        section.focus({preventScroll:true})
+        section.scrollIntoView()
+      }
+      jump.append(link)
+    }
+    for(const [file,label,crop] of items){
+      const figure=document.createElement('figure')
+      figure.innerHTML='<figcaption>'+label+'<small></small></figcaption><button class="stage" aria-haspopup="dialog" aria-label="Preview '+label+'"></button>'
+      const stage=figure.querySelector('button')
+      const img=new Image()
+      img.alt=label
+      const caption=figure.querySelector('small')
+      if(crop){
+        const [x,y,w,h]=crop
+        const box=document.createElement('span')
+        box.className='crop'
+        box.dataset.width=w
+        box.dataset.height=h
+        box.style.width=w+'px'
+        box.style.aspectRatio=w+'/'+h
+        img.style.left=-100*x/w+'%'
+        img.style.top=-100*y/h+'%'
+        img.onload=()=>img.style.width=100*img.naturalWidth/w+'%'
+        box.append(img)
+        stage.append(box)
+      }else{
+        img.onload=()=>caption.textContent=img.naturalWidth+' × '+img.naturalHeight
+        stage.append(img)
+      }
+      img.src=folder+file+'.svg'
+      stage.onclick=()=>openPreview(stage,label)
+      section.lastElementChild.append(figure)
+    }
+  }
+  if(page==='board'||page==='mobile'){
+    const full=document.createElement('button')
+    const isBoard=page==='board'
+    full.textContent=isBoard?'View full board':'View full sheet'
+    full.className='controls'
+    full.setAttribute('aria-haspopup','dialog')
+    const section=isBoard?main:main.querySelector('[data-sheet]')
+    const heading=isBoard?main.querySelector('.row'):section.querySelector('h2')
+    heading.classList.add('row')
+    heading.append(full)
+    full.onclick=()=>openPreview(section.querySelector('.stage'),isBoard?'Design board':'Connection controls',true)
+  }
+}
+window.addEventListener('hashchange',render)
+render()
+</script>
+</html>

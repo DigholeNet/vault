@@ -33,6 +33,7 @@ struct MacosConfigureView: View {
     @State private var savedDraft = ConnectionDraft()
     @State private var originalName: String?
     @State private var revealsPassword = false
+    @FocusState private var passwordFocused: Bool
     @State private var feedback: String?
     @State private var isError = false
     @State private var loaded = false
@@ -81,8 +82,18 @@ struct MacosConfigureView: View {
             VStack(alignment: .leading, spacing: 0) {
                 Group {
                     if page == .about {
-                        ScrollView { about }
+                        GeometryReader { bounds in
+                            ScrollView {
+                                MacosAboutView().frame(minHeight: bounds.size.height)
+                            }
+                        }
                     } else {
+                        Text(languageManager.tr(page.rawValue))
+                            .font(.system(size: 22, weight: .bold))
+                            .foregroundStyle(VaultTheme.textPrimary)
+                            .padding(.horizontal, 20)
+                            .padding(.top, 18)
+                            .accessibilityAddTraits(.isHeader)
                         Form {
                             switch page {
                             case .profiles: profiles
@@ -95,12 +106,12 @@ struct MacosConfigureView: View {
                         .scrollContentBackground(.hidden)
                     }
                 }
-                if page == .profiles, let message = validationError ?? feedback {
+                if page == .profiles, let message = (dirty || originalName != nil ? validationError : nil) ?? feedback {
                     Text(languageManager.tr(message))
                         .font(.system(size: 12))
                         .foregroundStyle(isError || validationError != nil ? VaultTheme.danger : VaultTheme.textSecondary)
                         .textSelection(.enabled)
-                        .padding(.horizontal, 28)
+                        .padding(.horizontal, 20)
                         .padding(.bottom, 10)
                 }
                 if page == .profiles {
@@ -109,15 +120,15 @@ struct MacosConfigureView: View {
                         Button(languageManager.tr("Save"), action: save)
                             .buttonStyle(VaultPrimaryButtonStyle())
                             .keyboardShortcut("s")
-                            .frame(width: 140)
+                            .frame(width: 120)
                             .disabled(validationError != nil)
                     }
-                    .padding(.horizontal, 28)
+                    .padding(.horizontal, 20)
                     .padding(.bottom, 20)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(page == .about ? VaultTheme.surface : VaultTheme.background)
+            .background(VaultTheme.background)
         }
         .background(VaultTheme.background)
         .tint(VaultTheme.primary)
@@ -195,7 +206,7 @@ struct MacosConfigureView: View {
                             HStack(spacing: 4) {
                                 VaultStatusIcon(kind: .passed, size: 20)
                                 Text(languageManager.tr("In use"))
-                                    .font(.caption.weight(.semibold))
+                                    .font(.system(size: 12, weight: .semibold))
                             }
                             .foregroundStyle(VaultTheme.primary)
                             .accessibilityElement(children: .combine)
@@ -205,12 +216,18 @@ struct MacosConfigureView: View {
                 }
             }
             Section(languageManager.tr("Connection")) {
-                TextField(languageManager.tr("Profile Name"), text: $draft.name)
-                    .disabled(isActiveProfile)
-                TextField(languageManager.tr("Server"), text: $draft.host, prompt: Text("vpn.example.com"))
-                    .autocorrectionDisabled()
-                TextField(languageManager.tr("Port"), text: $draft.port)
-                HStack {
+                profileField("Profile Name", readOnly: isActiveProfile) {
+                    TextField(languageManager.tr("Profile Name"), text: $draft.name)
+                        .disabled(isActiveProfile)
+                }
+                profileField("Server") {
+                    TextField(languageManager.tr("Server"), text: $draft.host, prompt: Text("vpn.example.com"))
+                        .autocorrectionDisabled()
+                }
+                profileField("Port") {
+                    TextField(languageManager.tr("Port"), text: $draft.port)
+                }
+                profileField("Password") {
                     Group {
                         if revealsPassword {
                             TextField(languageManager.tr("Password"), text: $draft.password)
@@ -218,20 +235,36 @@ struct MacosConfigureView: View {
                             SecureField(languageManager.tr("Password"), text: $draft.password)
                         }
                     }
-                    Button { revealsPassword.toggle() } label: {
+                    .focused($passwordFocused)
+                    let title = languageManager.tr(revealsPassword ? "Hide password" : "Show password")
+                    Button {
+                        revealsPassword.toggle()
+                        passwordFocused = true
+                    } label: {
                         Image(systemName: revealsPassword ? "eye.slash" : "eye")
+                            .frame(width: 28, height: 28)
+                            .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain).help(languageManager.tr("Show or hide password"))
+                    .buttonStyle(.plain)
+                    .foregroundStyle(VaultTheme.textSecondary)
+                    .help(title)
+                    .accessibilityLabel(title)
                 }
-                TextField(languageManager.tr("MTU"), text: $draft.mtu, prompt: Text("1280–1427"))
+                profileField("MTU") {
+                    TextField(languageManager.tr("MTU"), text: $draft.mtu, prompt: Text("1280–1427"))
+                }
             }
             Section(languageManager.tr("DNS Servers")) {
-                TextField(languageManager.tr("IPv4 DNS"), text: $draft.dnsIpv4, prompt: Text("1.1.1.1, 8.8.8.8"))
-                    .autocorrectionDisabled()
-                TextField(languageManager.tr("IPv6 DNS"), text: $draft.dnsIpv6, prompt: Text("2001:4860:4860::8888, 2001:4860:4860::8844"))
-                    .autocorrectionDisabled()
+                profileField("IPv4 DNS") {
+                    TextField("IPv4 DNS", text: $draft.dnsIpv4, prompt: Text("1.1.1.1, 8.8.8.8"))
+                        .autocorrectionDisabled()
+                }
+                profileField("IPv6 DNS") {
+                    TextField("IPv6 DNS", text: $draft.dnsIpv6, prompt: Text("2001:4860:4860::8888, 2001:4860:4860::8844"))
+                        .autocorrectionDisabled()
+                }
                 Text(languageManager.tr("Leave empty for defaults. Only assigned tunnel families are used."))
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.system(size: 12)).foregroundStyle(VaultTheme.textSecondary)
             }
             if config.canRetryPassword(for: originalName) {
                 let error = config.passwordStorageError
@@ -275,34 +308,42 @@ struct MacosConfigureView: View {
                     Text(config.id).font(.system(.body, design: .monospaced))
                         .textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
                     Spacer()
-                    Button(languageManager.tr("Copy")) { copy(config.id) }
+                    copyButton(config.id)
                 }
             }
         }
     }
 
-    private var about: some View {
-        MacosAboutView().frame(maxWidth: .infinity)
-    }
-
     private var general: some View {
         Group {
-            Section {
+            Section(languageManager.tr("Startup")) {
                 Toggle(languageManager.tr("Launch at Login"), isOn: Binding(
                     get: { preferences.launchAtLogin }, set: { preferences.setLaunchAtLogin($0) }
                 ))
                 Toggle(languageManager.tr("Connect when Vault opens"), isOn: $preferences.autoConnect)
+            }
+            Section {
                 Toggle(languageManager.tr("Show in Dock"), isOn: $preferences.showInDock)
                 Picker(languageManager.tr("Language"), selection: $languageManager.language) {
                     ForEach(AppLanguage.allCases) { language in
                         Text(language.displayName).tag(language)
                     }
                 }
+            } header: {
+                Text(languageManager.tr("Appearance"))
             } footer: {
                 Text(languageManager.tr("Closing a window keeps the VPN running. Quit ends the connection."))
-                    .font(.body)
+                    .font(.system(size: 12))
+                    .foregroundStyle(VaultTheme.textSecondary)
             }
         }
+        .toggleStyle(.switch)
+    }
+
+    private func copyButton(_ value: String) -> some View {
+        Button(languageManager.tr("Copy")) { copy(value) }
+            .buttonStyle(VaultSecondaryButtonStyle())
+            .frame(width: 72)
     }
 
     private func addressRow(_ family: String, _ value: String) -> some View {
@@ -310,7 +351,7 @@ struct MacosConfigureView: View {
             Text(family).foregroundStyle(.secondary).frame(width: 45, alignment: .leading)
             Text(value).font(.system(.body, design: .monospaced)).textSelection(.enabled)
             Spacer()
-            Button(languageManager.tr("Copy")) { copy(value) }
+            copyButton(value)
         }
     }
 
@@ -371,6 +412,30 @@ struct MacosConfigureView: View {
     private func copy(_ text: String) {
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(text, forType: .string)
+    }
+}
+
+private extension MacosConfigureView {
+    func profileField<Content: View>(
+        _ key: String, readOnly: Bool = false, @ViewBuilder content: () -> Content
+    ) -> some View {
+        HStack(spacing: 12) {
+            Text(languageManager.tr(key))
+                .frame(width: 104, alignment: .leading)
+                .accessibilityHidden(true)
+            HStack(spacing: 4) { content() }
+                .labelsHidden()
+                .textFieldStyle(.plain)
+                .padding(.horizontal, 10)
+                .frame(maxWidth: .infinity, minHeight: 30)
+                .background(readOnly ? VaultTheme.surfaceMuted : VaultTheme.fieldSurface,
+                            in: RoundedRectangle(cornerRadius: 7))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 7)
+                        .strokeBorder(readOnly ? Color.clear : VaultTheme.fieldOutline)
+                        .allowsHitTesting(false)
+                }
+        }
     }
 }
 

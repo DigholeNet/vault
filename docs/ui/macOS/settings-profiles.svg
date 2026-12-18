@@ -66,46 +66,48 @@
       <text x="57" y="169" font-size="15" fill="#526078">Status</text>
       <use xlink:href="#i-info" x="33" y="204" width="16" height="16" color="#526078"/>
       <text x="57" y="217" font-size="15" fill="#526078">About</text>
-      <rect x="178" y="58" width="594" height="78" rx="12" fill="#FFFFFF"/>
-      <text x="192" y="84" font-size="13" fill="#172033">Profile</text>
-      <rect x="531" y="65" width="156" height="26" rx="6" fill="#FAFAFD" stroke="#DEE2EC"/>
-      <text x="541" y="83" font-size="13" fill="#172033">Work network</text>
-      <use xlink:href="#i-chevron" x="667" y="72" width="12" height="12" color="#526078" transform="rotate(90 673 78)"/>
-      <rect x="696" y="65" width="28" height="26" rx="6" fill="#FFFFFF" stroke="#DEE2EC"/>
-      <use xlink:href="#i-plus" x="702" y="70" width="16" height="16" color="#526078"/>
-      <rect x="730" y="65" width="28" height="26" rx="6" fill="#FFFFFF" stroke="#DEE2EC"/>
-      <use xlink:href="#trash" x="736" y="70" width="16" height="16" color="#BE123C"/>
-      <path d="M192 98h566" stroke="#DEE2EC"/>
-      <text x="192" y="122" font-size="12" fill="#526078" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">vpn.example.com:9527</text>
-      <use xlink:href="#i-check" x="696" y="107" width="20" height="20" color="#4F46E5"/>
-      <text x="721" y="122" font-size="10" fill="#4F46E5" font-weight="600">In use</text>
-      <text x="178" y="164" font-size="13" fill="#526078" font-weight="600">Connection</text>
-      <rect x="178" y="175" width="594" height="180" rx="12" fill="#FFFFFF"/>
-      <text x="192" y="198" font-size="13" fill="#172033">Profile Name</text>
-      <text x="758" y="198" font-size="13" fill="#172033" text-anchor="end">Work network</text>
-      <path d="M192 211h566" stroke="#DEE2EC"/>
-      <text x="192" y="234" font-size="13" fill="#172033">Server</text>
-      <text x="758" y="234" font-size="13" fill="#172033" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">vpn.example.com</text>
-      <path d="M192 247h566" stroke="#DEE2EC"/>
-      <text x="192" y="270" font-size="13" fill="#172033">Port</text>
-      <text x="758" y="270" font-size="13" fill="#172033" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">9527</text>
-      <path d="M192 283h566" stroke="#DEE2EC"/>
-      <text x="192" y="306" font-size="13" fill="#172033">Password</text>
-      <text x="732" y="306" font-size="13" fill="#172033" text-anchor="end">••••••••••</text>
-      <use xlink:href="#i-eye-off" x="742" y="293" width="16" height="16" color="#526078"/>
-      <path d="M192 319h566" stroke="#DEE2EC"/>
-      <text x="192" y="342" font-size="13" fill="#172033">MTU</text>
-      <text x="758" y="342" font-size="13" fill="#526078" text-anchor="end">1280–1427</text>
-      <text x="178" y="382" font-size="13" fill="#526078" font-weight="600">DNS Servers</text>
-      <rect x="178" y="393" width="594" height="72" rx="12" fill="#FFFFFF"/>
-      <text x="192" y="416" font-size="13" fill="#172033">IPv4 DNS</text>
-      <text x="758" y="416" font-size="13" fill="#526078" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">1.1.1.1, 8.8.8.8</text>
-      <path d="M192 429h566" stroke="#DEE2EC"/>
-      <text x="192" y="452" font-size="13" fill="#172033">IPv6 DNS</text>
-      <text x="758" y="452" font-size="13" fill="#526078" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">2001:4860:4860::8888, 2001:4860:4860::8844</text>
-      <text x="192" y="486" font-size="10" fill="#526078">Leave empty for defaults. Only assigned tunnel families are used.</text>
-      <rect x="632" y="596" width="140" height="36" rx="9" fill="#4F46E5"/>
-      <text x="702" y="619" font-size="13" fill="#FFFFFF" font-weight="600" text-anchor="middle">Save</text>
+<text x="170" y="73" font-size="22" font-weight="700" text-anchor="start" fill="#172033">Profiles</text>
+<rect x="170" y="92" width="610" height="80" rx="14" fill="#FFFFFF"/>
+<text x="186" y="122" font-size="13" font-weight="400" text-anchor="start" fill="#172033">Profile</text>
+<rect x="300" y="101" width="382" height="30" rx="8" fill="#FAFAFD" stroke="#748199"/>
+<text x="310" y="121" font-size="13" font-weight="400" text-anchor="start" fill="#172033">Work network</text>
+<path d="m658 114 5 5 5-5" fill="none" stroke="#526078" stroke-width="1.6"/>
+<rect x="696" y="101" width="30" height="30" rx="8" fill="#EDF0F5"/>
+<use xlink:href="#i-plus" x="703" y="108" width="16" height="16" color="#526078"/>
+<rect x="734" y="101" width="30" height="30" rx="8" fill="#EDF0F5"/>
+<use xlink:href="#trash" x="741" y="108" width="16" height="16" color="#BE123C"/>
+<text x="186" y="155" font-size="12" font-weight="400" text-anchor="start" fill="#526078" font-family="ui-monospace, Menlo, monospace">vpn.example.com:9527</text>
+<use xlink:href="#i-check" x="700" y="142" width="16" height="16" color="#4F46E5"/>
+<text x="722" y="155" font-size="12" font-weight="600" text-anchor="start" fill="#4F46E5">In use</text>
+<text x="170" y="199" font-size="15" font-weight="600" text-anchor="start" fill="#172033">Connection</text>
+<rect x="170" y="210" width="610" height="206" rx="14" fill="#FFFFFF"/>
+<text x="170" y="443" font-size="15" font-weight="600" text-anchor="start" fill="#172033">DNS servers</text>
+<rect x="170" y="454" width="610" height="92" rx="14" fill="#FFFFFF"/>
+<text x="186" y="238" font-size="13" font-weight="400" text-anchor="start" fill="#172033">Profile name</text>
+<rect x="300" y="218" width="464" height="30" rx="7" fill="#FAFAFD" stroke="#748199"/>
+<text x="310" y="238" font-size="13" font-weight="400" text-anchor="start" fill="#172033">Work network</text>
+<text x="186" y="278" font-size="13" font-weight="400" text-anchor="start" fill="#172033">Server</text>
+<rect x="300" y="258" width="464" height="30" rx="7" fill="#FAFAFD" stroke="#748199"/>
+<text x="310" y="278" font-size="13" font-weight="400" text-anchor="start" fill="#172033" font-family="ui-monospace, Menlo, monospace">vpn.example.com</text>
+<text x="186" y="318" font-size="13" font-weight="400" text-anchor="start" fill="#172033">Port</text>
+<rect x="300" y="298" width="464" height="30" rx="7" fill="#FAFAFD" stroke="#748199"/>
+<text x="310" y="318" font-size="13" font-weight="400" text-anchor="start" fill="#172033" font-family="ui-monospace, Menlo, monospace">9527</text>
+<text x="186" y="358" font-size="13" font-weight="400" text-anchor="start" fill="#172033">Password</text>
+<rect x="300" y="338" width="464" height="30" rx="7" fill="#FAFAFD" stroke="#748199"/>
+<text x="310" y="358" font-size="13" font-weight="400" text-anchor="start" fill="#172033">••••••••••</text>
+<use xlink:href="#i-eye-off" x="740" y="345" width="16" height="16" color="#526078"/>
+<text x="186" y="398" font-size="13" font-weight="400" text-anchor="start" fill="#172033">MTU</text>
+<rect x="300" y="378" width="464" height="30" rx="7" fill="#FAFAFD" stroke="#748199"/>
+<text x="310" y="398" font-size="13" font-weight="400" text-anchor="start" fill="#526078">1280–1427</text>
+<text x="186" y="485" font-size="13" font-weight="400" text-anchor="start" fill="#172033">IPv4 DNS</text>
+<rect x="300" y="465" width="464" height="30" rx="7" fill="#FAFAFD" stroke="#748199"/>
+<text x="310" y="485" font-size="12" font-weight="400" text-anchor="start" fill="#526078" font-family="ui-monospace, Menlo, monospace">1.1.1.1, 8.8.8.8</text>
+<text x="186" y="525" font-size="13" font-weight="400" text-anchor="start" fill="#172033">IPv6 DNS</text>
+<rect x="300" y="505" width="464" height="30" rx="7" fill="#FAFAFD" stroke="#748199"/>
+<text x="310" y="525" font-size="12" font-weight="400" text-anchor="start" fill="#526078" font-family="ui-monospace, Menlo, monospace">2001:4860:4860::8888, 2001:4860:4860::8844</text>
+<text x="186" y="568" font-size="12" font-weight="400" text-anchor="start" fill="#526078">Leave blank to use defaults for the assigned address families.</text>
+<rect x="660" y="600" width="120" height="32" rx="9" fill="#4F46E5"/>
+<text x="720.0" y="621" font-size="13" font-weight="600" text-anchor="middle" fill="#FFFFFF">Save</text>
     </g>
   </g>
 </svg>

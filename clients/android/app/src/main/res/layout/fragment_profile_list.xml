@@ -47,7 +47,7 @@
                         app:tint="@color/vault_text_secondary"/>
                 </FrameLayout>
                 <TextView android:id="@+id/languageLabel" android:layout_width="0dp"
-                    android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="13sp"
+                    android:layout_height="wrap_content" android:layout_marginStart="12dp" android:textSize="12.5sp"
                     android:layout_weight="1" android:text="@string/language"
                     android:textAppearance="@style/TextAppearance.Vault.Body"/>
                 <Spinner android:id="@+id/languageSpinner" android:layout_width="wrap_content"

@@ -31,9 +31,21 @@ enum VaultConnectionPhase: Hashable {
         }
     }
 
+    func actionTitle(noProfile: Bool) -> String {
+        switch self {
+        case .disconnected: noProfile ? "Add Profile" : "Connect"
+        case .connecting: "Cancel Connection"
+        case .connected, .reconnecting: "Disconnect"
+        case .disconnecting: "Please wait…"
+        case .failed: "Retry"
+        case .permissionRequired: "Authorize VPN"
+        }
+    }
+
     var color: Color {
         switch self {
-        case .connected, .connecting, .reconnecting, .disconnected, .disconnecting: VaultTheme.primary
+        case .connected, .connecting, .reconnecting, .disconnected: VaultTheme.primary
+        case .disconnecting: VaultTheme.textSecondary
         case .failed: VaultTheme.danger
         case .permissionRequired: VaultTheme.connectionPermission
         }
@@ -47,14 +59,45 @@ enum VaultConnectionPhase: Hashable {
     }
 }
 
-struct VaultConnectionIcon: View {
+struct VaultConnectionActionLabel: View {
+    let phase: VaultConnectionPhase
+    let noProfile: Bool
+    @EnvironmentObject private var languageManager: LanguageManager
+    @ScaledMetric(relativeTo: .body) private var actionSize = 15.0
+
+    var body: some View {
+        #if os(macOS)
+        let diameter: CGFloat = 64
+        #else
+        let diameter: CGFloat = 76
+        #endif
+        let connected = phase == .connected
+        VStack(spacing: 10) {
+            VaultConnectionIcon(
+                phase: phase, size: diameter, symbolSize: diameter / 2,
+                fill: connected ? VaultTheme.heroText : Color(vaultLight: "FFFFFF", dark: "2A3045"),
+                glyphColor: connected ? VaultTheme.heroPower : nil,
+                showsAddSymbol: noProfile
+            )
+            Text(languageManager.tr(phase.actionTitle(noProfile: noProfile)))
+                .font(.system(size: actionSize, weight: .semibold))
+                .foregroundStyle(connected ? VaultTheme.heroText :
+                    (phase == .disconnecting ? VaultTheme.textSecondary : VaultTheme.primary))
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.vertical, 6)
+        .frame(minWidth: 160, minHeight: diameter + 46)
+        .contentShape(Rectangle())
+    }
+}
+
+private struct VaultConnectionIcon: View {
     let phase: VaultConnectionPhase
     let size: CGFloat
     let symbolSize: CGFloat
     var fill: Color = VaultTheme.surface
     var glyphColor: Color?
     var showsAddSymbol = false
-    var showsProgressRing = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -71,24 +114,19 @@ struct VaultConnectionIcon: View {
     }
 
     @ViewBuilder private var glyph: some View {
-        if phase.isBusy && showsProgressRing {
+        if phase.isBusy {
             TimelineView(.animation(paused: reduceMotion)) { context in
                 let angle = context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 1.2) * 300
                 Circle()
                     .trim(from: 0, to: 0.61)
                     .stroke(
-                        VaultTheme.primary,
+                        phase.color,
                         style: StrokeStyle(lineWidth: 4, lineCap: .round)
                     )
                     .frame(width: size * 0.66, height: size * 0.66)
                     .rotationEffect(.degrees(reduceMotion ? -90 : angle))
             }
             .accessibilityHidden(true)
-        } else if phase.isBusy && !reduceMotion {
-            ProgressView()
-                .controlSize(size >= 80 ? .large : .regular)
-                .tint(phase.color)
-                .accessibilityHidden(true)
         } else {
             Image(systemName: symbol)
                 .font(.system(size: symbolSize, weight: .medium))

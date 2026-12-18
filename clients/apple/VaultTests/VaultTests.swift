@@ -4,6 +4,7 @@ import VaultCore
 import XCTest
 #if os(macOS)
 import SystemExtensions
+import SwiftUI
 #endif
 @testable import Vault
 
@@ -59,6 +60,18 @@ final class VaultTests: XCTestCase {
         XCTAssertEqual(VaultConnectionPhase.disconnecting.statusTitle(hasProfiles: true), "Disconnecting…")
     }
 
+    func testConnectionActionLabels() {
+        XCTAssertEqual(VaultConnectionPhase.disconnected.actionTitle(noProfile: true), "Add Profile")
+        let actions: [(VaultConnectionPhase, String)] = [
+            (.disconnected, "Connect"), (.connecting, "Cancel Connection"),
+            (.connected, "Disconnect"), (.reconnecting, "Disconnect"),
+            (.disconnecting, "Please wait…"), (.failed, "Retry"), (.permissionRequired, "Authorize VPN")
+        ]
+        for (phase, action) in actions {
+            XCTAssertEqual(phase.actionTitle(noProfile: false), action)
+        }
+    }
+
     func testConnectionToggle() {
         let data = AppData()
         for (status, enabled) in [(VpnStatus.disconnected, true), (.connecting, true), (.connected, true), (.disconnecting, false)] {
@@ -70,6 +83,29 @@ final class VaultTests: XCTestCase {
     }
 
     #if os(macOS)
+    @MainActor
+    func testMenuPopoverFitsAcrossConnectionPhases() throws {
+        let (config, _) = try makeConfig()
+        XCTAssertTrue(saveTestProfile(config, name: "Work network"))
+        let data = AppData()
+        let manager = VpnManager(config: config, appData: data)
+        for status in [VpnStatus.disconnected, .connecting, .connected, .disconnecting] {
+            data.vpnStatus = status
+            data.connectedSince = status == .connected ? Date() : nil
+            let menu = MacosMenuView(vpnManager: manager)
+                .environmentObject(config)
+                .environmentObject(data)
+                .environmentObject(LanguageManager.shared)
+            let host = NSHostingView(rootView: menu)
+            let size = host.fittingSize
+            XCTAssertEqual(size.width, 340, accuracy: 1)
+            XCTAssertGreaterThan(size.height, 250)
+            if status == .connected {
+                XCTAssertGreaterThan(size.height, 400)
+            }
+        }
+    }
+
     func testConnectionAction() {
         XCTAssertEqual(ConnectionAction(status: .disconnected, configured: false), .configure)
         XCTAssertEqual(ConnectionAction(status: .disconnected, configured: true), .connect)

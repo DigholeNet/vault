@@ -11,7 +11,7 @@
             app:icon="@drawable/ic_back" app:iconTint="@color/vault_text"/>
         <TextView android:layout_width="0dp" android:layout_height="wrap_content"
             android:layout_weight="1" android:text="@string/profile_details"
-            android:textAppearance="@style/TextAppearance.Vault.PageTitle.Compact"/>
+            android:textAppearance="@style/TextAppearance.Vault.EditorTitle"/>
         <com.google.android.material.button.MaterialButton android:id="@+id/action_save"
             style="@style/Widget.Vault.Configure.Action" android:layout_width="wrap_content"
             android:layout_height="wrap_content" android:enabled="false" android:text="@string/save_description"/>
@@ -35,7 +35,9 @@
                     </com.google.android.material.textfield.TextInputLayout>
                     <com.google.android.material.textfield.TextInputLayout style="@style/Widget.Vault.Configure.TextInput"
                         android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp" android:hint="@string/device_id">
+                        android:layout_marginTop="8dp" android:hint="@string/device_id"
+                        app:boxBackgroundColor="@color/vault_surface_muted"
+                        app:boxStrokeWidth="0dp" app:boxStrokeWidthFocused="0dp">
                         <com.google.android.material.textfield.TextInputEditText android:id="@+id/edtId"
                             style="@style/Widget.Vault.Configure.EditText" android:layout_width="match_parent"
                             android:layout_height="wrap_content" android:focusable="false"

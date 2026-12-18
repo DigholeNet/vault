@@ -54,10 +54,13 @@
     </symbol>
     <g id="connected-hero-content" text-anchor="middle" font-family="sans-serif">
       <text y="40" font-size="21" font-weight="700" fill="#F1F5F9">Connected</text>
-      <circle cy="92" r="38" fill="#F1F5F9"/>
-      <use xlink:href="#i-power" x="-19" y="73" width="38" height="38" color="#4F46E5"/>
-      <text y="166" font-size="26" font-family="monospace" font-weight="300" letter-spacing="2" fill="#F1F5F9">00:42:18</text>
-      <text y="190" font-size="12" fill="#D7DFEF">Work network · Disconnect</text>
+      <g aria-label="Disconnect">
+        <rect x="-80" y="48" width="160" height="122" rx="20" fill="transparent"/>
+        <circle cy="92" r="38" fill="#F1F5F9"/>
+        <use xlink:href="#i-power" x="-19" y="73" width="38" height="38" color="#4F46E5"/>
+        <text y="159" font-size="15" font-weight="600" fill="#F1F5F9">Disconnect</text>
+      </g>
+      <text y="199" font-size="26" font-family="monospace" font-weight="400" letter-spacing="2" fill="#F1F5F9">00:42:18</text>
     </g>
   </defs>
 

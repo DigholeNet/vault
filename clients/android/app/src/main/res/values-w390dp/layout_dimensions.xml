@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="vault_connection_diameter">76dp</dimen>
+    <dimen name="vault_connection_icon_padding">19dp</dimen>
+    <dimen name="vault_connection_progress_size">50dp</dimen>
+</resources>

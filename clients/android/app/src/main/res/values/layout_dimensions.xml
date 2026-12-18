@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <dimen name="vault_page_inset">16dp</dimen>
+    <dimen name="vault_connection_diameter">70dp</dimen>
+    <dimen name="vault_connection_icon_padding">17.5dp</dimen>
+    <dimen name="vault_connection_progress_size">46dp</dimen>
 </resources>

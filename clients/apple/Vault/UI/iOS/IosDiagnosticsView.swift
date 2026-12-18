@@ -153,7 +153,7 @@ struct IosDiagnosticsView: View {
                                         Spacer()
                                         Image(systemName: "chevron.right")
                                             .font(.system(size: 12))
-                                            .foregroundStyle(VaultTheme.textDisabled)
+                                            .foregroundStyle(VaultTheme.textSecondary)
                                     }
                                     .vaultCard()
                                 }
@@ -331,7 +331,7 @@ struct IosDiagnosticsView: View {
             if expandable {
                 Image(systemName: expanded ? "chevron.down" : "chevron.right")
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(VaultTheme.textDisabled)
+                    .foregroundStyle(VaultTheme.textSecondary)
                     .accessibilityHidden(true)
             }
         }

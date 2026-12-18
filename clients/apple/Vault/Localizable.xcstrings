@@ -1,6 +1,12 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Hide password" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "隐藏密码" } } } },
+    "Show password" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "显示密码" } } } },
+    "Start an encrypted tunnel" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "建立加密隧道" } } } },
+    "Restoring the secure tunnel" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "正在恢复安全隧道" } } } },
+    "Appearance" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "外观" } } } },
+    "Startup" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "启动" } } } },
     "%@ passed" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "%@ 通过" } } } },
     "Direct checks and runtime logs are available" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "应用直连检查与运行日志始终可用" } } } },
     "Connect to run the full tunnel checks." : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "连接后可检查完整隧道。" } } } },

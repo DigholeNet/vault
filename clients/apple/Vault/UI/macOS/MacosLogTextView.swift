@@ -13,9 +13,9 @@ struct LogTextView: NSViewRepresentable {
             view.isSelectable = true
             view.font = .monospacedSystemFont(ofSize: 12, weight: .regular)
             view.textContainerInset = NSSize(width: 16, height: 16)
-            view.backgroundColor = NSColor(Color(vaultHex: "171B2E"))
-            view.textColor = NSColor(Color(vaultHex: "C7D2FE"))
-            view.insertionPointColor = NSColor(Color(vaultHex: "C7D2FE"))
+            view.backgroundColor = NSColor(Color(vaultHex: "101729"))
+            view.textColor = NSColor(Color(vaultHex: "F1F5F9"))
+            view.insertionPointColor = NSColor(Color(vaultHex: "F1F5F9"))
         }
         return scroll
     }

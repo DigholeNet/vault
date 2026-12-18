@@ -6,7 +6,8 @@ internal class ProfileSwitchGate<T> {
         private set
     private var pending: T? = null
 
-    fun begin(request: T): Boolean {
+    // A null request closes the current tunnel without starting a replacement.
+    fun begin(request: T?): Boolean {
         pending = request
         if (closing) return false
         closing = true

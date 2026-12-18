@@ -47,7 +47,7 @@
                     android:layout_height="wrap_content"
                     android:text="@string/status_off"
                     android:textColor="@color/vault_blue_dark"
-                    android:textSize="12sp"
+                    android:textSize="11.5sp"
                     android:textStyle="bold"/>
             </LinearLayout>
         </LinearLayout>
@@ -79,7 +79,7 @@
                     android:layout_weight="1"
                     android:text="@string/add_profile"
                     android:textColor="@color/vault_text"
-                    android:textSize="14sp"
+                    android:textSize="13sp"
                     android:textStyle="bold"/>
             </LinearLayout>
             <LinearLayout android:id="@+id/profileSwitchAction"
@@ -90,7 +90,7 @@
                     android:layout_height="wrap_content"
                     android:text="@string/switch_profile_short"
                     android:textColor="@color/vault_text_secondary"
-                    android:textSize="12sp"/>
+                    android:textSize="11.5sp"/>
                 <ImageView
                     android:layout_width="16dp"
                     android:layout_height="16dp"
@@ -121,67 +121,86 @@
                 android:minHeight="24dp"
                 android:gravity="center"
                 android:includeFontPadding="false"
-                android:textSize="21sp"
+                android:textSize="20sp"
                 android:textStyle="bold"/>
-            <FrameLayout
-                android:id="@+id/connectionControl"
-                android:layout_width="76dp"
-                android:layout_height="76dp"
-                android:layout_marginTop="12dp">
-                <ImageButton
-                    android:id="@+id/btnToggleVpn"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:background="@drawable/vault_bg_connection_button_neutral"
-                    android:contentDescription="@string/toggle_vpn_description"
-                    android:padding="19dp"
-                    android:scaleType="fitCenter"
-                    android:src="@drawable/ic_disconnected"/>
-                <com.google.android.material.progressindicator.CircularProgressIndicator
-                    android:id="@+id/connectionProgress"
+            <LinearLayout
+                android:id="@+id/btnToggleVpn"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:minWidth="160dp"
+                android:minHeight="122dp"
+                android:paddingVertical="6dp"
+                android:paddingHorizontal="8dp"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:focusable="true"
+                android:defaultFocusHighlightEnabled="false"
+                android:clickable="true"
+                android:background="@drawable/vault_bg_connection_action">
+                <FrameLayout
+                    android:id="@+id/connectionControl"
+                    android:layout_width="@dimen/vault_connection_diameter"
+                    android:layout_height="@dimen/vault_connection_diameter"
+                    android:duplicateParentState="true"
+                    android:importantForAccessibility="noHideDescendants">
+                    <ImageView
+                        android:id="@+id/connectionIcon"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:background="@drawable/vault_bg_connection_button_neutral"
+                        android:duplicateParentState="true"
+                        android:padding="@dimen/vault_connection_icon_padding"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_disconnected"/>
+                    <com.google.android.material.progressindicator.CircularProgressIndicator
+                        android:id="@+id/connectionProgress"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:importantForAccessibility="no"
+                        android:indeterminate="true"
+                        android:visibility="gone"
+                        app:indicatorColor="@color/status_progress"
+                        app:indicatorInset="0dp"
+                        app:indicatorSize="@dimen/vault_connection_progress_size"
+                        app:trackColor="@android:color/transparent"
+                        app:trackThickness="4dp"/>
+                </FrameLayout>
+                <TextView
+                    android:id="@+id/tvConnectionAction"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_gravity="center"
+                    android:layout_marginTop="10dp"
+                    android:includeFontPadding="false"
+                    android:gravity="center"
                     android:importantForAccessibility="no"
-                    android:indeterminate="true"
-                    android:visibility="gone"
-                    app:indicatorColor="@color/status_progress"
-                    app:indicatorInset="0dp"
-                    app:indicatorSize="50dp"
-                    app:trackColor="@android:color/transparent"
-                    app:trackThickness="4dp"/>
-            </FrameLayout>
+                    android:text="@string/status_connect"
+                    android:textColor="@color/vault_blue"
+                    android:textSize="14sp"
+                    android:textStyle="bold"/>
+            </LinearLayout>
             <TextView
                 android:id="@+id/connectionDuration"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
+                android:layout_marginTop="4dp"
                 android:includeFontPadding="false"
                 android:fontFeatureSettings="tnum"
                 android:gravity="center"
                 android:letterSpacing="0.08"
                 android:textColor="@color/vault_hero_text"
-                android:textSize="26sp"
+                android:textSize="24sp"
                 android:visibility="gone"/>
-            <TextView
-                android:id="@+id/tvConnectionAction"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:includeFontPadding="false"
-                android:text="@string/status_tap_to_connect"
-                android:textColor="@color/vault_blue"
-                android:textSize="15sp"
-                android:textStyle="bold"/>
             <TextView
                 android:id="@+id/tvStatusDetail"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="2dp"
                 android:includeFontPadding="false"
                 android:gravity="center"
                 android:textColor="@color/vault_text_secondary"
-                android:textSize="12sp"
+                android:textSize="11.5sp"
                 android:visibility="gone"/>
         </LinearLayout>
 
@@ -237,7 +256,7 @@
                         android:layout_height="wrap_content" android:layout_marginStart="12dp"
                         android:layout_weight="1" android:fontFamily="monospace" android:gravity="end"
                         android:maxLines="1" android:ellipsize="middle"
-                        android:textColor="@color/vault_text" android:textIsSelectable="true" android:includeFontPadding="false" android:textSize="12sp"/>
+                        android:textColor="@color/vault_text" android:textIsSelectable="true" android:includeFontPadding="false" android:textSize="11.5sp"/>
                 </LinearLayout>
                 <View android:id="@+id/networkDivider" android:layout_width="match_parent"
                     android:layout_height="1dp" android:layout_marginVertical="7dp"
@@ -259,7 +278,7 @@
                         <TextView android:id="@+id/tvIpv4Address" android:layout_width="0dp"
                             android:layout_height="wrap_content" android:layout_marginStart="12dp"
                             android:layout_weight="1" android:fontFamily="monospace" android:gravity="end"
-                            android:textColor="@color/vault_text" android:textIsSelectable="true" android:includeFontPadding="false" android:textSize="12sp"/>
+                            android:textColor="@color/vault_text" android:textIsSelectable="true" android:includeFontPadding="false" android:textSize="11.5sp"/>
                     </LinearLayout>
                     <LinearLayout android:id="@+id/rowIpv6" android:layout_width="match_parent"
                         android:layout_height="wrap_content" android:layout_marginTop="8dp"
@@ -276,7 +295,7 @@
                         <TextView android:id="@+id/tvIpv6Address" android:layout_width="0dp"
                             android:layout_height="wrap_content" android:layout_marginStart="12dp"
                             android:layout_weight="1" android:fontFamily="monospace" android:gravity="end"
-                            android:textColor="@color/vault_text" android:textIsSelectable="true" android:includeFontPadding="false" android:textSize="12sp"/>
+                            android:textColor="@color/vault_text" android:textIsSelectable="true" android:includeFontPadding="false" android:textSize="11.5sp"/>
                     </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
@@ -308,7 +327,7 @@
                         <TextView android:id="@+id/tvSentSpeed" android:layout_width="wrap_content"
                             android:layout_height="wrap_content" android:layout_marginTop="5dp"
                             android:fontFamily="monospace" android:text="0.00 B/s"
-                            android:textColor="@color/vault_text" android:includeFontPadding="false" android:textSize="17sp" android:textStyle="bold"/>
+                            android:textColor="@color/vault_text" android:includeFontPadding="false" android:textSize="16sp" android:textStyle="bold"/>
                         <TextView android:id="@+id/tvSentBytes" android:layout_width="wrap_content"
                             android:layout_height="wrap_content" android:layout_marginTop="4dp"
                             android:text="0.00 B" android:textAppearance="@style/TextAppearance.Vault.Supporting"/>
@@ -331,7 +350,7 @@
                         <TextView android:id="@+id/tvReceivedSpeed" android:layout_width="wrap_content"
                             android:layout_height="wrap_content" android:layout_marginTop="5dp"
                             android:fontFamily="monospace" android:text="0.00 B/s"
-                            android:textColor="@color/vault_text" android:includeFontPadding="false" android:textSize="17sp" android:textStyle="bold"/>
+                            android:textColor="@color/vault_text" android:includeFontPadding="false" android:textSize="16sp" android:textStyle="bold"/>
                         <TextView android:id="@+id/tvReceivedBytes" android:layout_width="wrap_content"
                             android:layout_height="wrap_content" android:layout_marginTop="4dp"
                             android:text="0.00 B" android:textAppearance="@style/TextAppearance.Vault.Supporting"/>

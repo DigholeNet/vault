@@ -18,13 +18,11 @@
     <string name="test_targets">Test targets</string>
     <string name="log_selection_hint">Select log text to copy details for troubleshooting.</string>
     <string name="switch_profile_short">Switch profile</string>
-    <string name="profile_disconnect_format">%1$s · Tap to disconnect</string>
     <string name="profile_details">Profile Details</string>
     <string name="version_about_format">Version %1$s · BUILD %2$s</string>
     <string name="profile_active">In use</string>
     <string name="status_failed">Connection failed</string>
     <string name="retry">Retry</string>
-    <string name="status_tap_to_retry">Tap to retry</string>
     <string name="status_permission_required">VPN permission required</string>
     <string name="status_authorize">Authorize VPN</string>
     <string name="status_permission_detail">System permission is required to connect.</string>
@@ -43,10 +41,9 @@
     <string name="status_on">Connected</string>
     <string name="status_running">Running</string>
     <string name="status_connecting">Connecting…</string>
-    <string name="status_tap_to_connect">Tap to connect</string>
-    <string name="status_tap_to_disconnect">Tap to disconnect</string>
+    <string name="status_connect">Connect</string>
+    <string name="status_disconnect">Disconnect</string>
     <string name="status_configure_first">Please configure server first</string>
-    <string name="toggle_vpn_description">Toggle VPN</string>
     <string name="status_wan" translatable="false">WAN</string>
 
     <!-- Configure Fragment -->
@@ -160,6 +157,7 @@
     <string name="status_no_profile">No configuration</string>
     <string name="status_no_profile_detail">No server configuration has been added.</string>
     <string name="status_wait">Please wait…</string>
+    <string name="status_reconnecting_detail">Restoring the secure tunnel</string>
     <string name="status_connecting_detail">Establishing a secure tunnel</string>
     <string name="status_disconnecting">Disconnecting…</string>
     <string name="status_disconnecting_detail">Closing the secure tunnel</string>

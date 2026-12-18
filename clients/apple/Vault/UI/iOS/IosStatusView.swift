@@ -8,11 +8,9 @@ struct IosStatusView: View {
     @EnvironmentObject var appData: AppData
     @EnvironmentObject var config: VaultConfig
     @EnvironmentObject var languageManager: LanguageManager
-    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .title2) private var statusTitleSize = 21.0
     @ScaledMetric(relativeTo: .title) private var durationSize = 26.0
-    @ScaledMetric(relativeTo: .body) private var actionSize = 15.0
     @ScaledMetric(relativeTo: .caption) private var detailSize = 12.0
     @State private var pendingProfileSwitch: String?
 
@@ -36,7 +34,7 @@ struct IosStatusView: View {
     private var stacked: Bool { dynamicTypeSize.isAccessibilitySize || availableWidth <= 360 }
     @State private var availableWidth: CGFloat = .infinity
     private var statusTitle: String {
-        languageManager.tr(phase.statusTitle(hasProfiles: !config.profiles.isEmpty))
+        languageManager.tr(isConnected ? "Connected" : phase.statusTitle(hasProfiles: !config.profiles.isEmpty))
     }
 
     var body: some View {
@@ -112,27 +110,15 @@ struct IosStatusView: View {
         }
     }
 
-    private var connectionActionTitle: String {
-        switch phase {
-        case .disconnected: noProfile ? "Add Profile" : "Tap to connect"
-        case .connecting, .disconnecting: "Please wait…"
-        case .reconnecting, .connected: "Tap to disconnect"
-        case .failed: "Tap to retry"
-        case .permissionRequired: "Authorize VPN"
-        }
-    }
-
     private var connectionDetail: String? {
         switch phase {
         case .disconnected:
             noProfile ? languageManager.tr("No server configuration has been added.")
                 : config.selectedProfileName.map { languageManager.tr("Using profile: %@", $0) }
-        case .connecting, .reconnecting: languageManager.tr("Establishing a secure tunnel")
+        case .connecting: languageManager.tr("Establishing a secure tunnel")
+        case .reconnecting: languageManager.tr("Restoring the secure tunnel")
         case .disconnecting: languageManager.tr("Closing the secure tunnel")
-        case .connected:
-            (appData.runningProfileName ?? vpnManager.activeProfileName)
-                .map { "\($0) · \(languageManager.tr(connectionActionTitle))" }
-                ?? languageManager.tr(connectionActionTitle)
+        case .connected: nil
         case .failed, .permissionRequired:
             appData.connectionError.map { languageManager.tr($0) }
         }
@@ -145,13 +131,13 @@ struct IosStatusView: View {
                 .foregroundStyle(isConnected ? VaultTheme.heroText : VaultTheme.textPrimary)
 
             Button(action: toggleConnection) {
-                statusIcon
+                VaultConnectionActionLabel(phase: phase, noProfile: noProfile)
             }
             .buttonStyle(VaultConnectionPressStyle(showsDisabledAppearance: false))
             .disabled(phase == .disconnecting || !appData.canToggleConnection)
-            .accessibilityLabel(languageManager.tr(phase == .connecting ? "Cancel Connection" : connectionActionTitle))
+            .accessibilityLabel(languageManager.tr(phase.actionTitle(noProfile: noProfile)))
             .accessibilityIdentifier("vpn.connection")
-            .padding(.top, 12)
+            .padding(.top, 6)
 
             if phase == .connected {
                 ConnectionDurationView(
@@ -161,26 +147,15 @@ struct IosStatusView: View {
                     color: VaultTheme.heroText,
                     verticalPadding: 0
                 )
-                .padding(.top, 10)
-            } else {
-                Text(languageManager.tr(connectionActionTitle))
-                    .font(.system(size: actionSize, weight: .semibold))
-                    .foregroundStyle(phase == .connecting || phase == .disconnecting ? VaultTheme.textSecondary : VaultTheme.primary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .contentShape(Rectangle())
-                    .onTapGesture {
-                        if phase != .disconnecting && appData.canToggleConnection { toggleConnection() }
-                    }
-                    .accessibilityHidden(true)
-                    .padding(.top, 10)
+                .padding(.top, 4)
             }
 
             if let detail = connectionDetail {
                 Text(detail)
                     .font(.system(size: detailSize))
-                    .foregroundStyle(isConnected ? VaultTheme.heroSecondary : VaultTheme.textSecondary)
+                    .foregroundStyle(VaultTheme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 8)
+                    .padding(.top, 2)
             }
         }
         .multilineTextAlignment(.center)
@@ -200,19 +175,6 @@ struct IosStatusView: View {
         if noProfile { openNewProfile() }
         else if phase == .disconnected || phase == .failed || phase == .permissionRequired { vpnManager.connect() }
         else { vpnManager.disconnect() }
-    }
-
-    private var statusIcon: some View {
-        VaultConnectionIcon(
-            phase: phase,
-            size: 76,
-            symbolSize: 38,
-            fill: isConnected ? VaultTheme.heroText
-                : (colorScheme == .dark ? Color(vaultHex: "2A3045") : VaultTheme.surface),
-            glyphColor: phase == .connected ? VaultTheme.heroPower : nil,
-            showsAddSymbol: noProfile,
-            showsProgressRing: true
-        )
     }
 
     @ViewBuilder
@@ -273,7 +235,7 @@ struct IosStatusView: View {
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(VaultTheme.textPrimary)
                     Spacer()
-                    Image(systemName: "chevron.right").foregroundStyle(VaultTheme.textDisabled)
+                    Image(systemName: "chevron.right").foregroundStyle(VaultTheme.textSecondary)
                 }
                 .vaultCard(padding: 12, cornerRadius: 16)
             }
@@ -321,7 +283,7 @@ struct IosStatusView: View {
                     .foregroundStyle(VaultTheme.textSecondary)
                 Image(systemName: "chevron.right")
                     .font(.system(size: 11))
-                    .foregroundStyle(VaultTheme.textDisabled)
+                    .foregroundStyle(VaultTheme.textSecondary)
                     .accessibilityHidden(true)
             }
         }

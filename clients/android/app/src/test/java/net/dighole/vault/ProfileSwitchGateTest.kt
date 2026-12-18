@@ -20,6 +20,24 @@ class ProfileSwitchGateTest {
     }
 
     @Test
+    fun disconnectReplacesQueuedSwitch() {
+        val gate = ProfileSwitchGate<String>()
+        assertTrue(gate.begin("second"))
+        assertFalse(gate.begin(null))
+        assertTrue(gate.closing)
+        assertNull(gate.complete())
+        assertFalse(gate.closing)
+    }
+
+    @Test
+    fun reconnectWaitsForDisconnect() {
+        val gate = ProfileSwitchGate<String>()
+        assertTrue(gate.begin(null))
+        assertFalse(gate.begin("next"))
+        assertEquals("next", gate.complete())
+    }
+
+    @Test
     fun cancelDropsRequest() {
         val gate = ProfileSwitchGate<String>()
         gate.begin("second")

@@ -53,7 +53,7 @@
                         <EditText android:id="@id/edtDiagnosticDomains" android:layout_width="match_parent"
                             android:layout_height="wrap_content" android:inputType="textNoSuggestions"
                             android:singleLine="true" android:background="@null" android:padding="0dp"
-                            android:textSize="14sp" android:textColor="@color/vault_text"/>
+                            android:textSize="13sp" android:textColor="@color/vault_text"/>
                     </LinearLayout>
                     <TextView android:id="@+id/tvProbeHelp" android:layout_width="match_parent" android:layout_height="wrap_content"
                         android:layout_marginTop="6dp" android:text="@string/probe_help" android:accessibilityLiveRegion="polite"
@@ -129,7 +129,7 @@
                     android:layout_height="wrap_content" android:breakStrategy="simple"
                     android:fontFamily="monospace" android:hyphenationFrequency="none"
                     android:paddingHorizontal="16dp" android:scrollHorizontally="false" android:textColor="@color/vault_log_text"
-                    android:textIsSelectable="true" android:textSize="12sp"/>
+                    android:textIsSelectable="true" android:textSize="11.5sp"/>
             </ScrollView>
             <LinearLayout android:id="@+id/logState" android:layout_width="wrap_content"
                 android:layout_height="wrap_content" android:layout_gravity="center" android:gravity="center_vertical"

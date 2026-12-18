@@ -16,7 +16,7 @@
                 android:layout_marginStart="10dp" android:layout_weight="1" android:orientation="vertical">
                 <TextView android:id="@+id/checkTitle" android:layout_width="match_parent"
                     android:layout_height="wrap_content" android:textAppearance="@style/TextAppearance.Vault.CardTitle"
-                    android:textSize="13sp"/>
+                    android:textSize="12.5sp"/>
                 <TextView android:id="@+id/checkSummary" android:layout_width="match_parent"
                     android:layout_height="wrap_content" android:layout_marginTop="4dp"
                     android:textAppearance="@style/TextAppearance.Vault.Diagnostics.Secondary"/>
@@ -24,7 +24,7 @@
             <ImageView android:id="@+id/checkChevron" android:layout_width="16dp"
                 android:layout_height="16dp" android:layout_marginStart="8dp"
                 android:importantForAccessibility="no" android:src="@drawable/ic_chevron"
-                app:tint="@color/vault_text_disabled"/>
+                app:tint="@color/vault_text_secondary"/>
         </LinearLayout>
         <LinearLayout android:id="@+id/checkDetails" android:layout_width="match_parent"
             android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">

@@ -33,6 +33,16 @@ class StatusPresentationTest {
 
     private val connected = VpnStatusEvent.Connected("192.0.2.1", "2001:db8::1", "198.51.100.20")
 
+    @Test fun disconnectFeedbackOnlyExtendsSuccessfulCloses() {
+        val closing = VpnUiState().applying(connected).applying(VpnStatusEvent.Disconnecting)
+        assertTrue(closing.showDisconnecting(VpnStatusEvent.Disconnecting, false))
+        val stopped = closing.applying(VpnStatusEvent.Disconnected)
+        assertTrue(stopped.showDisconnecting(VpnStatusEvent.Disconnected, true))
+        assertFalse(stopped.showDisconnecting(VpnStatusEvent.Disconnected, false))
+        assertFalse(stopped.showDisconnecting(VpnStatusEvent.Error("failed"), true))
+        assertFalse(stopped.showDisconnecting(VpnStatusEvent.Connecting, true))
+    }
+
     @Test fun connecting() {
         val live = VpnUiState().applying(connected).applying(VpnStatusEvent.Connecting)
         assertEquals(VpnUiState().applying(VpnStatusEvent.Connecting), live)

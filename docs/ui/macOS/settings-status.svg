@@ -50,23 +50,24 @@
       <text x="57" y="169" font-size="15" fill="#4F46E5" font-weight="600">Status</text>
       <use xlink:href="#i-info" x="33" y="204" width="16" height="16" color="#526078"/>
       <text x="57" y="217" font-size="15" fill="#526078">About</text>
-      <text x="178" y="68" font-size="13" fill="#526078" font-weight="600">Tunnel Addresses</text>
-      <rect x="178" y="78" width="594" height="80" rx="12" fill="#FFFFFF"/>
-      <text x="192" y="103" font-size="13" fill="#526078">IPv4</text>
-      <text x="240" y="103" font-size="13" fill="#172033" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">192.168.10.4</text>
-      <rect x="696" y="84" width="62" height="28" rx="7" fill="#FFFFFF" stroke="#DEE2EC"/>
-      <text x="727.0" y="103" font-size="13" fill="#172033" text-anchor="middle">Copy</text>
-      <path d="M192 118h566" stroke="#DEE2EC"/>
-      <text x="192" y="143" font-size="13" fill="#526078">IPv6</text>
-      <text x="240" y="143" font-size="13" fill="#172033" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">fd00:24:8::16</text>
-      <rect x="696" y="124" width="62" height="28" rx="7" fill="#FFFFFF" stroke="#DEE2EC"/>
-      <text x="727.0" y="143" font-size="13" fill="#172033" text-anchor="middle">Copy</text>
-      <text x="192" y="180" font-size="10" fill="#526078">Assigned by the server. Addresses may change after reconnecting.</text>
-      <text x="178" y="217" font-size="13" fill="#526078" font-weight="600">Client Identifier</text>
-      <rect x="178" y="228" width="594" height="44" rx="12" fill="#FFFFFF"/>
-      <text x="192" y="255" font-size="13" fill="#172033" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">55023ab85c1147b8a35ab16f365c11ef</text>
-      <rect x="696" y="236" width="62" height="28" rx="7" fill="#FFFFFF" stroke="#DEE2EC"/>
-      <text x="727.0" y="255" font-size="13" fill="#172033" text-anchor="middle">Copy</text>
+<text x="170" y="73" font-size="22" font-weight="700" text-anchor="start" fill="#172033">Status</text>
+<text x="170" y="113" font-size="15" font-weight="600" text-anchor="start" fill="#172033">Tunnel addresses</text>
+<rect x="170" y="126" width="610" height="112" rx="14" fill="#FFFFFF"/>
+<path d="M186 182h578" stroke="#DEE2EC"/>
+<text x="186" y="159" font-size="13" font-weight="400" text-anchor="start" fill="#526078">IPv4</text>
+<text x="256" y="159" font-size="13" font-weight="400" text-anchor="start" fill="#172033" font-family="ui-monospace, Menlo, monospace">192.168.10.4</text>
+<rect x="692" y="138" width="72" height="32" rx="9" fill="#EEF0FF"/>
+<text x="728.0" y="159" font-size="13" font-weight="600" text-anchor="middle" fill="#3730A3">Copy</text>
+<text x="186" y="215" font-size="13" font-weight="400" text-anchor="start" fill="#526078">IPv6</text>
+<text x="256" y="215" font-size="13" font-weight="400" text-anchor="start" fill="#172033" font-family="ui-monospace, Menlo, monospace">fd00:24:8::16</text>
+<rect x="692" y="194" width="72" height="32" rx="9" fill="#EEF0FF"/>
+<text x="728.0" y="215" font-size="13" font-weight="600" text-anchor="middle" fill="#3730A3">Copy</text>
+<text x="186" y="260" font-size="12" font-weight="400" text-anchor="start" fill="#526078">Assigned by the server. Addresses may change after reconnecting.</text>
+<text x="170" y="308" font-size="15" font-weight="600" text-anchor="start" fill="#172033">Client identifier</text>
+<rect x="170" y="321" width="610" height="58" rx="14" fill="#FFFFFF"/>
+<text x="186" y="355" font-size="13" font-weight="400" text-anchor="start" fill="#172033" font-family="ui-monospace, Menlo, monospace">55023ab85c1147b8a35ab16f365c11ef</text>
+<rect x="692" y="334" width="72" height="32" rx="9" fill="#EEF0FF"/>
+<text x="728.0" y="355" font-size="13" font-weight="600" text-anchor="middle" fill="#3730A3">Copy</text>
     </g>
   </g>
 </svg>
