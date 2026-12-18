@@ -107,13 +107,20 @@ fallback to an unbound socket.
   IPv6 targets, the corresponding transport checks remain incomplete.
 - Optional gateway ICMP: two samples each at 64, min(1200, MTU), and MTU bytes;
   skip larger sizes if both baseline requests fail. Tunnel budget is 60s.
-- Application HTTPS gets its own 16s window. Application Ping samples IPv4
+- Application HTTPS gets its own 16s window. If TCP or TLS fails, it can try
+  one more system address, preferring the other IP family. The first attempt
+  gets half the remaining probe time when a second address exists. The client
+  sends the HTTP request only once. Each process permits four concurrent system
+  lookups. A timed-out lookup holds its slot until the resolver returns.
+- Application Ping samples IPv4
   `1.1.1.1` and IPv6 `2606:4700:4700::1111` twice each at 64 bytes, with 2s probe
   limits and a 24s combined application window.
 
 HTTPS is HTTP/1.1 GET `/`, with a bounded Range request and 64KiB response
 sample. Use the original domain for SNI and hostname verification even for
 fixed-IP connections. Use the shared Rust trust anchors. Rust reads and validates the raw response, rejecting truncated EOF bodies.
+TLS duration measures the successful handshake alone. Debug logs also record
+DNS, TCP and first-byte timings for the successful request.
 Only the validated status, byte count, TLS duration and leaf certificate SHA256
 fingerprint cross FFI/IPC; raw response bodies stay in Rust. HTTP 200–599 responses
 demonstrate connectivity; redirects and HTTP error statuses are observations,
@@ -141,9 +148,10 @@ bypass, never inferred from cached addresses. With no live tunnel address in eit
 family, route assessment is skipped and application HTTPS is the only required check.
 Informational application Ping may still probe both families and does not change the required-check verdict.
 
-DNS/TCP/HTTPS success counts domains, not candidate attempts. Failed candidates
-remain in details and timing samples but do not fail a domain if a retry
-succeeds. Durations average all attempts, including failed ones. Ping averages
+DNS/TCP/HTTPS success counts domains. Failed tunnel candidates remain in
+details and timing samples. A successful retry passes the domain. Application
+HTTPS reports one sample per domain, including time spent on a failed first
+address. TLS duration covers only the successful handshake. Ping averages
 reply RTT only; missing replies are informational and never alter the required
 connectivity verdict. All states are typed; localization belongs in the UI.
 

@@ -9,11 +9,18 @@ plugins {
     alias(libs.plugins.detekt) apply false
 }
 
-extra["androidTargets"] = linkedMapOf(
+val supportedTargets = linkedMapOf(
     "arm64-v8a" to "aarch64-linux-android",
     "armeabi-v7a" to "arm-linux-androideabi",
     "x86_64" to "x86_64-linux-android"
 )
+
+extra["androidTargets"] = supportedTargets
+val debugAbi = providers.gradleProperty("vaultDebugAbi").orNull
+require(debugAbi == null || debugAbi in supportedTargets) {
+    "vaultDebugAbi must be one of ${supportedTargets.keys}"
+}
+extra["debugAbis"] = debugAbi?.let { setOf(it) } ?: supportedTargets.keys
 
 fun readNdkVersion(ndkHome: File): String? {
     val sourceProperties = ndkHome.resolve("source.properties")

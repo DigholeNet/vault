@@ -7,7 +7,7 @@ use socket2::{Domain, Protocol, Socket, Type};
 use std::io::{self, Read, Write};
 use std::net::{IpAddr, Ipv4Addr, SocketAddr, TcpStream, ToSocketAddrs, UdpSocket};
 use std::os::fd::AsRawFd;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, OnceLock};
 use std::time::{Duration, Instant};
 
@@ -336,23 +336,84 @@ impl Write for DeadlineTcp<'_, '_> {
     }
 }
 
+// getaddrinfo cannot be interrupted. A cancelled caller leaves its permit
+// with the worker until the OS returns. Never reuse a result across networks.
+const MAX_LOOKUPS: usize = 4;
+static ACTIVE_LOOKUPS: AtomicUsize = AtomicUsize::new(0);
+
+struct LookupPermit(&'static AtomicUsize);
+
+impl LookupPermit {
+    fn acquire(active: &'static AtomicUsize) -> Result<Self, Failure> {
+        active
+            .try_update(Ordering::Relaxed, Ordering::Relaxed, |n| {
+                (n < MAX_LOOKUPS).then_some(n + 1)
+            })
+            .map_err(|_| error(ErrorKind::Unavailable, "system resolver busy"))?;
+        Ok(Self(active))
+    }
+}
+
+impl Drop for LookupPermit {
+    fn drop(&mut self) {
+        self.0.fetch_sub(1, Ordering::Relaxed);
+    }
+}
+
 fn resolve(domain: &str, port: u16, context: &Context<'_>) -> Result<Vec<SocketAddr>, Failure> {
-    // OS resolver calls cannot be interrupted. Keep the caller cancellable and
-    // bounded while the OS finishes its lookup on one short-lived thread.
+    context
+        .remaining()
+        .map_err(|e| io_error(ErrorKind::Dns, e))?;
+    let permit = LookupPermit::acquire(&ACTIVE_LOOKUPS)?;
     let (sender, receiver) = std::sync::mpsc::sync_channel(1);
     let domain = domain.to_owned();
-    std::thread::spawn(move || {
-        let _ = sender.send(
-            (domain.as_str(), port)
+    std::thread::Builder::new()
+        .name("vault-diagnostic-dns".into())
+        .spawn(move || {
+            let result = (domain.as_str(), port)
                 .to_socket_addrs()
-                .map(|a| a.collect()),
-        );
-    });
+                .map(|a| a.collect());
+            drop(permit);
+            let _ = sender.send(result);
+        })
+        .map_err(|e| io_error(ErrorKind::Dns, e))?;
     loop {
         match receiver.recv_timeout(context.slice().map_err(|e| io_error(ErrorKind::Dns, e))?) {
             Ok(result) => return result.map_err(|e| io_error(ErrorKind::Dns, e)),
             Err(std::sync::mpsc::RecvTimeoutError::Timeout) => continue,
             Err(_) => return Err(error(ErrorKind::Dns, "system resolver stopped")),
+        }
+    }
+}
+
+/// Preserve resolver preference and give the other address family a chance.
+/// Only application probes have multiple candidates. Tunnel probes stay pinned.
+fn try_addresses<T>(
+    addresses: &[SocketAddr],
+    context: &Context<'_>,
+    mut attempt: impl FnMut(SocketAddr, Instant) -> Result<T, Failure>,
+) -> Result<T, Failure> {
+    let Some((&first, rest)) = addresses.split_first() else {
+        return Err(error(ErrorKind::Connect, "no usable address"));
+    };
+    let second = rest
+        .iter()
+        .find(|a| a.is_ipv4() != first.is_ipv4())
+        .or_else(|| rest.iter().find(|a| **a != first));
+    let remaining = context
+        .remaining()
+        .map_err(|e| io_error(ErrorKind::Connect, e))?;
+    let Some(&second) = second else {
+        return attempt(first, context.deadline);
+    };
+    match attempt(first, context.deadline - remaining / 2) {
+        Ok(result) => Ok(result),
+        Err(first_error) => {
+            context
+                .remaining()
+                .map_err(|e| io_error(ErrorKind::Connect, e))?;
+            tracing::debug!(kind=?first_error.kind, "Trying alternate HTTPS address");
+            attempt(second, context.deadline)
         }
     }
 }
@@ -365,40 +426,47 @@ fn https(
     context: &Context<'_>,
     config: Arc<rustls::ClientConfig>,
 ) -> Result<Observation, Failure> {
-    let started = Instant::now();
     let request =
         wire::https_request(domain).map_err(|e| error(ErrorKind::Http, format!("{e:?}")))?;
+    let name = rustls::pki_types::ServerName::try_from(domain.to_owned())
+        .map_err(|e| error(ErrorKind::Tls, e))?;
+    let started = Instant::now();
     let addresses = if let Some(address) = address {
         vec![SocketAddr::new(address, port)]
     } else {
         resolve(domain, port, context)?
     };
-    let mut last = error(ErrorKind::Connect, "no usable address");
-    let mut stream = None;
-    for address in addresses {
-        match tcp(address, network, context) {
-            Ok(connected) => {
-                stream = Some(connected);
-                break;
+    let dns_ms = started.elapsed().as_millis() as u64;
+    let (connection, stream, tcp_ms, tls_duration_ms) =
+        try_addresses(&addresses, context, |address, deadline| {
+            let attempt = Context {
+                deadline,
+                cancellation: context.cancellation,
+            };
+            let connect = Instant::now();
+            let stream = tcp(address, network, &attempt)?;
+            let tcp_ms = connect.elapsed().as_millis() as u64;
+            let mut stream = DeadlineTcp {
+                stream,
+                context: &attempt,
+            };
+            let mut connection = rustls::ClientConnection::new(config.clone(), name.clone())
+                .map_err(|e| error(ErrorKind::Tls, e))?;
+            let handshake = Instant::now();
+            while connection.is_handshaking() {
+                connection
+                    .complete_io(&mut stream)
+                    .map_err(|e| io_error(ErrorKind::Tls, e))?;
             }
-            Err(e) => last = e,
-        }
-    }
-    let stream = DeadlineTcp {
-        stream: stream.ok_or(last)?,
-        context,
-    };
-    let name = rustls::pki_types::ServerName::try_from(domain.to_owned())
-        .map_err(|e| error(ErrorKind::Tls, e))?;
-    let connection =
-        rustls::ClientConnection::new(config, name).map_err(|e| error(ErrorKind::Tls, e))?;
-    let mut tls = rustls::StreamOwned::new(connection, stream);
-    while tls.conn.is_handshaking() {
-        tls.conn
-            .complete_io(&mut tls.sock)
-            .map_err(|e| io_error(ErrorKind::Tls, e))?;
-    }
-    let tls_duration_ms = started.elapsed().as_millis() as u64;
+            Ok((
+                connection,
+                stream.stream,
+                tcp_ms,
+                handshake.elapsed().as_millis() as u64,
+            ))
+        })?;
+    // Once authenticated, send the GET only once using the rest of the probe budget.
+    let mut tls = rustls::StreamOwned::new(connection, DeadlineTcp { stream, context });
     let certificate = tls
         .conn
         .peer_certificates()
@@ -418,6 +486,7 @@ fn https(
     tls.write_all(&request)
         .map_err(|e| io_error(ErrorKind::Http, e))?;
     tls.flush().map_err(|e| io_error(ErrorKind::Http, e))?;
+    let response_start = Instant::now();
     let mut bytes = vec![0; 65536];
     let mut count = 0;
     let mut eof = false;
@@ -428,6 +497,15 @@ fn https(
         if n == 0 {
             eof = true;
             break;
+        }
+        if count == 0 {
+            tracing::debug!(
+                dns_ms,
+                tcp_ms,
+                tls_duration_ms,
+                first_byte_ms = response_start.elapsed().as_millis() as u64,
+                "HTTPS probe timing"
+            );
         }
         count += n;
     }
@@ -619,6 +697,66 @@ mod tests {
             ErrorKind::Timeout
         );
         assert!(started.elapsed() < Duration::from_secs(1));
+    }
+
+    #[test]
+    fn lookup_limit() {
+        static ACTIVE: AtomicUsize = AtomicUsize::new(0);
+        let mut permits: Vec<_> = (0..MAX_LOOKUPS)
+            .map(|_| LookupPermit::acquire(&ACTIVE).unwrap())
+            .collect();
+        assert!(LookupPermit::acquire(&ACTIVE).is_err());
+        permits.pop();
+        assert!(LookupPermit::acquire(&ACTIVE).is_ok());
+        drop(permits);
+        assert_eq!(ACTIVE.load(Ordering::Relaxed), 0);
+    }
+
+    #[test]
+    fn https_fallback() {
+        let flag = Cancellation::default();
+        let ctx = context(&flag);
+        let addresses =
+            ["[::1]:443", "[::1]:443", "[::2]:443", "127.0.0.1:443"].map(|s| s.parse().unwrap());
+        let mut calls = 0;
+        let selected = try_addresses(&addresses, &ctx, |addr, deadline| {
+            calls += 1;
+            if calls == 1 {
+                assert_eq!(addr, addresses[0]);
+                assert!(deadline < ctx.deadline);
+                Err(error(ErrorKind::Tls, "handshake failed"))
+            } else {
+                assert_eq!(deadline, ctx.deadline);
+                Ok(addr)
+            }
+        })
+        .unwrap();
+        assert_eq!(calls, 2);
+        assert_eq!(selected, addresses[3]);
+        let mut count = 0;
+        let result: Result<(), _> = try_addresses(&addresses, &ctx, |_, _| {
+            count += 1;
+            flag.cancel();
+            Err(error(ErrorKind::Connect, "cancelled"))
+        });
+        assert_eq!(result.unwrap_err().kind, ErrorKind::Unavailable);
+        assert_eq!(count, 1);
+    }
+
+    #[test]
+    fn https_pinned() {
+        let flag = Cancellation::default();
+        let ctx = context(&flag);
+        let addr = "127.0.0.1:443".parse().unwrap();
+        let mut calls = 0;
+        try_addresses(&[addr, addr], &ctx, |ip, deadline| {
+            calls += 1;
+            assert_eq!(ip, addr);
+            assert_eq!(deadline, ctx.deadline);
+            Ok(())
+        })
+        .unwrap();
+        assert_eq!(calls, 1);
     }
 
     #[test]

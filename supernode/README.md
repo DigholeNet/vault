@@ -202,6 +202,11 @@ timestamps, handshake validation and the associated replay cache.
 
 ## Network configuration
 
+Before changing host settings, the server checks each configured address family
+for a routed exit. Link-local routes alone do not qualify. A LAN route
+is sufficient, so passing this check does not guarantee Internet access.
+Each family uses its own exit interfaces.
+
 The server configures [host forwarding](#automatic-host-forwarding) and installs
 the following rules for each configured address family:
 
@@ -216,8 +221,9 @@ The default FORWARD policy can be DROP. The scoped allow rules cover the
 traffic forwarded by this Supernode.
 Exits are taken from usable routes exposed by Linux for the configured address
 families, including default, connected and static routes over physical or virtual
-interfaces. Loopback, the server's TUN, rejected routes and IPv6 local/multicast
-routes are excluded. LAN-only deployments do not require a default route.
+interfaces. The server excludes loopback, its own TUN, rejected routes,
+link-local and multicast destinations, and IPv6 local routes.
+LAN-only deployments do not require a default route.
 Routes must be present when the server starts; restart after changing exit
 interfaces. A missing egress interface or a failed firewall command aborts startup.
 Partial startup failures and normal shutdown remove only rules added by this

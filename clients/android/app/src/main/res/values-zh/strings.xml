@@ -164,4 +164,6 @@
     <string name="status_disconnecting_detail">正在关闭安全隧道</string>
     <string name="status_cancel_connection">取消连接</string>
     <string name="status_using_profile">使用配置：%1$s</string>
+    <string name="password_unencrypted">密码未加密保存</string>
+    <string name="password_fallback_info">Android 密钥库暂不可用。Vault 已将密码以明文保存在应用私有存储中。再次打开此配置时，Vault 会重试加密。</string>
 </resources>

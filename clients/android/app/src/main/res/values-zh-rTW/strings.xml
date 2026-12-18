@@ -164,4 +164,6 @@
     <string name="status_disconnecting_detail">正在關閉安全通道</string>
     <string name="status_cancel_connection">取消連線</string>
     <string name="status_using_profile">使用設定：%1$s</string>
+    <string name="password_unencrypted">密碼未加密儲存</string>
+    <string name="password_fallback_info">Android 金鑰庫暫時無法使用。Vault 已將密碼以明文儲存在應用程式的私人儲存空間中。再次開啟此設定時，Vault 會重試加密。</string>
 </resources>

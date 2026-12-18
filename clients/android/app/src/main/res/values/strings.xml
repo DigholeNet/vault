@@ -165,4 +165,6 @@
     <string name="status_disconnecting_detail">Closing the secure tunnel</string>
     <string name="status_cancel_connection">Cancel connection</string>
     <string name="status_using_profile">Using profile: %1$s</string>
+    <string name="password_unencrypted">Password saved without encryption</string>
+    <string name="password_fallback_info">Android Keystore was unavailable. Vault saved this password as plain text in private app storage. Open the profile again to retry encryption.</string>
 </resources>

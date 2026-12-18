@@ -38,7 +38,8 @@ internal object ConfigKeys {
 
 data class VaultProfiles(
     val profiles: List<VaultConfig> = emptyList(),
-    val selectedProfileName: String? = null
+    val selectedProfileName: String? = null,
+    val plaintextProfiles: Set<String> = emptySet()
 ) {
     val selected: VaultConfig? get() = profiles.firstOrNull { it.name == selectedProfileName }
 }
@@ -111,7 +112,10 @@ internal class VaultConfigStore(
 
     private fun readProfiles(prefs: Preferences) = VaultProfiles(
         prefs[ConfigKeys.PROFILE_NAMES].orEmpty().sortedBy(String::lowercase).map { readProfile(prefs, it) },
-        selectedName(prefs)
+        selectedName(prefs),
+        prefs[ConfigKeys.PROFILE_NAMES].orEmpty().filterTo(mutableSetOf()) { name ->
+            prefs[booleanPreferencesKey(key(name, "password_fallback"))] == true
+        }
     )
 
     suspend fun recordHostLatency(name: String, host: String, port: Int, milliseconds: Long) {

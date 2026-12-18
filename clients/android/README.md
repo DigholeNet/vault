@@ -85,6 +85,9 @@ rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-and
 # Build debug APK
 ./gradlew :app:assembleDebug
 
+# Build a debug APK for an arm64 device only
+./gradlew :app:assembleDebug -PvaultDebugAbi=arm64-v8a
+
 # Build release APK (needs signing keys — see docs/releasing.md)
 ./gradlew :app:assembleRelease
 
@@ -148,7 +151,8 @@ for the next connection while disconnected. Old single-profile settings and
 credentials are not migrated.
 
 Credentials use Android Keystore encryption, with an app-private plaintext
-fallback if encryption fails.
+fallback if encryption fails. A dialog warns after a save that leaves credentials
+in plaintext. Affected profiles also show a warning until encryption succeeds.
 
 ## Usage and deployment
 

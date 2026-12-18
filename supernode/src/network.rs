@@ -148,10 +148,32 @@ impl Rule {
     }
 }
 
+#[derive(Debug, Default, PartialEq)]
+pub struct Exits {
+    v4: Vec<String>,
+    v6: Vec<String>,
+}
+
+impl Exits {
+    fn validate(&self, ipv4: bool, ipv6: bool) -> anyhow::Result<()> {
+        anyhow::ensure!(ipv4 || ipv6, "no VPN address family configured");
+        for (family, enabled, interfaces) in [("IPv4", ipv4, &self.v4), ("IPv6", ipv6, &self.v6)] {
+            if enabled {
+                anyhow::ensure!(
+                    !interfaces.is_empty(),
+                    "no routed {family} egress interface found (check the routing table)"
+                );
+                tracing::info!(family, ?interfaces, "Routed VPN exits");
+            }
+        }
+        Ok(())
+    }
+}
+
 /// Read the usable routes exported by Linux. No physical-device
 /// heuristic: a virtual interface can be the host's real uplink.
 #[cfg(target_os = "linux")]
-pub fn route_interfaces(tun: &str, ipv4: bool, ipv6: bool) -> anyhow::Result<Vec<String>> {
+pub fn route_interfaces(tun: &str, ipv4: bool, ipv6: bool) -> anyhow::Result<Exits> {
     let v4 = if ipv4 {
         std::fs::read_to_string("/proc/net/route").context("read IPv4 routes")?
     } else {
@@ -166,9 +188,9 @@ pub fn route_interfaces(tun: &str, ipv4: bool, ipv6: bool) -> anyhow::Result<Vec
 }
 
 #[cfg(any(target_os = "linux", test))]
-fn parse_routes(ipv4: &str, ipv6: &str, tun: &str) -> Vec<String> {
-    let mut exits = Vec::new();
-    let mut add = |name: &str| {
+fn parse_routes(ipv4: &str, ipv6: &str, tun: &str) -> Exits {
+    let mut result = Exits::default();
+    let add = |exits: &mut Vec<String>, name: &str| {
         if name != tun && name != "lo" && !exits.iter().any(|exit| exit == name) {
             exits.push(name.to_owned());
         }
@@ -178,21 +200,30 @@ fn parse_routes(ipv4: &str, ipv6: &str, tun: &str) -> Vec<String> {
         if fields.len() >= 8
             && u32::from_str_radix(fields[3], 16)
                 .is_ok_and(|flags| flags & 1 != 0 && flags & 0x200 == 0)
+            // /proc/net/route prints the network bytes as a native-endian integer.
+            && u32::from_str_radix(fields[1], 16).is_ok_and(|bits| {
+                let destination = std::net::Ipv4Addr::from(bits.to_ne_bytes());
+                !destination.is_link_local() && !destination.is_multicast()
+            })
         {
-            add(fields[0]);
+            add(&mut result.v4, fields[0]);
         }
     }
     for line in ipv6.lines() {
         let fields: Vec<_> = line.split_whitespace().collect();
         if fields.len() == 10
-            && !fields[0].starts_with("ff")
+            && fields[0].len() == 32
+            && u128::from_str_radix(fields[0], 16).is_ok_and(|bits| {
+                let destination = std::net::Ipv6Addr::from(bits);
+                !destination.is_multicast() && !destination.is_unicast_link_local()
+            })
             && u32::from_str_radix(fields[8], 16)
                 .is_ok_and(|flags| flags & 1 != 0 && flags & (0x200 | 0x80000000) == 0)
         {
-            add(fields[9]);
+            add(&mut result.v6, fields[9]);
         }
     }
-    exits
+    result
 }
 
 /// All command and sysctl effects are injectable for failure/rollback tests.
@@ -223,12 +254,10 @@ impl<B: Backend> NetworkSetup<B> {
         tun: &str,
         ipv4: Option<&str>,
         ipv6: Option<&str>,
-        exits: &[String],
+        exits: &Exits,
     ) -> anyhow::Result<()> {
-        anyhow::ensure!(
-            !exits.is_empty(),
-            "no routed egress interface found for the configured address families (check the routing table)"
-        );
+        // Validate both families before any shared host settings change.
+        exits.validate(ipv4.is_some(), ipv6.is_some())?;
         // Forwarding is shared host state. Enable it without registering it
         // for rollback: other services may depend on it after we exit.
         for (cidr, key) in [
@@ -239,7 +268,7 @@ impl<B: Backend> NetworkSetup<B> {
                 if key == "net.ipv6.conf.all.forwarding" {
                     // Preserve RA reception before switching to router mode.
                     // An administrator's explicit accept_ra=0 stays disabled.
-                    for exit in exits {
+                    for exit in &exits.v6 {
                         let ra = format!("net/ipv6/conf/{exit}/accept_ra");
                         if self.backend.read_sysctl(&ra)? == "1" {
                             self.backend.write_sysctl(&ra, "2")?;
@@ -273,7 +302,10 @@ impl<B: Backend> NetworkSetup<B> {
         if ipv6.is_some() {
             self.set_sysctl(&format!("net/ipv6/conf/{tun}/accept_redirects"), "0")?;
         }
-        for (program, cidr) in [("iptables", ipv4), ("ip6tables", ipv6)] {
+        for (program, cidr, exits) in [
+            ("iptables", ipv4, &exits.v4),
+            ("ip6tables", ipv6, &exits.v6),
+        ] {
             if let Some(cidr) = cidr {
                 for rule in tunnel_rules(program, tun, cidr, exits) {
                     if !self.backend.has_rule(&rule)? {
@@ -725,11 +757,72 @@ lan0 000010AC 0101A8C0 0003 0 0 0 0000FFFF";
              {zero} 00 {zero} 00 {zero} ffffffff 0 0 00000201 reject6\n\
              {zero} 00 {zero} 00 {zero} 00 0 0 00000001 lo"
         );
-        assert_eq!(
-            parse_routes(v4, &v6, "vpn0"),
-            ["eth0", "br0", "bond0.100", "lan0", "veth0", "lan6"]
+        let exits = parse_routes(v4, &v6, "vpn0");
+        assert_eq!(exits.v4, ["eth0", "br0", "bond0.100", "lan0"]);
+        assert_eq!(exits.v6, ["eth0", "veth0", "lan6"]);
+        assert_eq!(parse_routes("garbage", "garbage", "vpn0"), Exits::default());
+        let link =
+            format!("fe800000000000000000000000000000 40 {zero} 00 {zero} 64 0 0 00000001 eth0");
+        assert!(parse_routes("", &link, "vpn0").v6.is_empty());
+        assert!(
+            parse_routes("", &link.replace("fe80", "febf"), "vpn0")
+                .v6
+                .is_empty()
         );
-        assert!(parse_routes("garbage", "garbage", "vpn0").is_empty());
+    }
+
+    #[test]
+    fn local_routes() {
+        for (addr, prefix) in [([169, 254, 0, 0], 16u32), ([224, 0, 0, 0], 4)] {
+            let dest = u32::from_ne_bytes(addr);
+            let mask = u32::from_ne_bytes((u32::MAX << (32 - prefix)).to_be_bytes());
+            let route = format!("wan0 {dest:08X} 00000000 0001 0 0 0 {mask:08X}");
+            assert!(parse_routes(&route, "", "vpn0").v4.is_empty());
+        }
+    }
+
+    fn shared(name: &str) -> Exits {
+        Exits {
+            v4: vec![name.into()],
+            v6: vec![name.into()],
+        }
+    }
+
+    #[test]
+    fn missing_exit() {
+        for (family, v4, v6) in [
+            ("IPv4", vec![], vec!["wan6".into()]),
+            ("IPv6", vec!["wan4".into()], vec![]),
+        ] {
+            let fake = fixture();
+            let mut setup = NetworkSetup::new(fake.clone());
+            let error = setup
+                .configure("vpn", Some(V4), Some(V6), &Exits { v4, v6 })
+                .unwrap_err();
+            assert!(error.to_string().contains(family));
+            assert_eq!(fake.0.borrow().calls, 0);
+        }
+    }
+
+    #[test]
+    fn split_exits() {
+        let fake = fixture();
+        fake.0
+            .borrow_mut()
+            .sysctls
+            .insert("net.ipv6.conf.all.forwarding".into(), "0".into());
+        let mut setup = NetworkSetup::new(fake.clone());
+        let exits = Exits {
+            v4: vec!["wan4".into()],
+            v6: vec!["wan6".into()],
+        };
+        setup.configure("vpn", Some(V4), Some(V6), &exits).unwrap();
+        let state = fake.0.borrow();
+        assert!(state.reads.iter().any(|key| key.contains("wan6/accept_ra")));
+        assert!(!state.reads.iter().any(|key| key.contains("wan4/accept_ra")));
+        let mut expected = tunnel_rules("iptables", "vpn", V4, &exits.v4);
+        expected.extend(tunnel_rules("ip6tables", "vpn", V6, &exits.v6));
+        assert_eq!(state.rules, expected);
     }
 
     #[test]
@@ -749,7 +842,7 @@ lan0 000010AC 0101A8C0 0003 0 0 0 0000FFFF";
                 active.insert("net/ipv4/conf/vpn/send_redirects".into(), "0".into());
                 let mut setup = NetworkSetup::new(fake.clone());
                 setup
-                    .configure("vpn", Some(V4), None, &["eth0".into()])
+                    .configure("vpn", Some(V4), None, &shared("eth0"))
                     .unwrap();
                 assert_eq!(fake.0.borrow().sysctls, active);
                 drop(setup);
@@ -785,7 +878,7 @@ lan0 000010AC 0101A8C0 0003 0 0 0 0000FFFF";
             let mut setup = NetworkSetup::new(fake.clone());
             assert_eq!(
                 setup
-                    .configure("vpn", Some(V4), None, &["eth0".into()])
+                    .configure("vpn", Some(V4), None, &shared("eth0"))
                     .is_err(),
                 fail
             );
@@ -803,8 +896,8 @@ lan0 000010AC 0101A8C0 0003 0 0 0 0000FFFF";
 
     #[test]
     fn rollback() {
-        let exits = vec!["eth0".into()];
-        let existing = tunnel_rules("iptables", "vpn", V4, &exits)[0].clone();
+        let exits = shared("eth0");
+        let existing = tunnel_rules("iptables", "vpn", V4, &exits.v4)[0].clone();
         let probe = fixture();
         probe.0.borrow_mut().rules.push(existing.clone());
         let mut setup = NetworkSetup::new(probe.clone());
@@ -878,7 +971,7 @@ lan0 000010AC 0101A8C0 0003 0 0 0 0000FFFF";
             }
             let mut setup = NetworkSetup::new(fake.clone());
             setup
-                .configure("vpn", ipv4, Some(V6), &["eth0".into()])
+                .configure("vpn", ipv4, Some(V6), &shared("eth0"))
                 .unwrap();
             drop(setup);
             let state = fake.0.borrow();
@@ -920,7 +1013,7 @@ lan0 000010AC 0101A8C0 0003 0 0 0 0000FFFF";
             let mut setup = NetworkSetup::new(fake.clone());
             assert!(
                 setup
-                    .configure("vpn", Some(V4), None, &["eth0".into()])
+                    .configure("vpn", Some(V4), None, &shared("eth0"))
                     .is_err()
             );
             drop(setup);
@@ -944,7 +1037,7 @@ lan0 000010AC 0101A8C0 0003 0 0 0 0000FFFF";
                 expected.insert(global_key.into(), "0".into());
                 let mut setup = NetworkSetup::new(fake.clone());
                 setup
-                    .configure("vpn", Some(V4), None, &["eth0".into()])
+                    .configure("vpn", Some(V4), None, &shared("eth0"))
                     .unwrap();
                 // Both switches must be off for the kernel to suppress redirects.
                 for key in [global_key, tun_key] {
@@ -980,7 +1073,7 @@ lan0 000010AC 0101A8C0 0003 0 0 0 0000FFFF";
         let mut setup = NetworkSetup::new(fake.clone());
         assert!(
             setup
-                .configure("vpn", Some(V4), None, &["eth0".into()])
+                .configure("vpn", Some(V4), None, &shared("eth0"))
                 .is_err()
         );
         drop(setup);
@@ -1019,7 +1112,7 @@ lan0 000010AC 0101A8C0 0003 0 0 0 0000FFFF";
         ] {
             ip(args);
         }
-        let mut detected = route_interfaces("vpn0", true, false).unwrap();
+        let mut detected = route_interfaces("vpn0", true, false).unwrap().v4;
         detected.sort();
         assert_eq!(detected, ["exit0", "lan0"]);
         let mut backend = SystemBackend;
@@ -1047,7 +1140,7 @@ lan0 000010AC 0101A8C0 0003 0 0 0 0000FFFF";
             {
                 let mut setup = NetworkSetup::new(SystemBackend);
                 setup
-                    .configure("vpn0", Some(V4), None, &["exit0".into()])
+                    .configure("vpn0", Some(V4), None, &shared("exit0"))
                     .unwrap();
                 assert_eq!(backend.read_sysctl("net.ipv4.ip_forward").unwrap(), "1");
                 // Enabling forwarding must not leave either redirect switch on.
@@ -1111,7 +1204,8 @@ lan0 000010AC 0101A8C0 0003 0 0 0 0000FFFF";
             .map(|k| backend.read_sysctl(k).unwrap())
             .collect();
         let exits = route_interfaces("vpn0", true, true).unwrap();
-        assert!(exits.contains(&"lan0".to_owned()));
+        assert!(exits.v4.contains(&"lan0".to_owned()));
+        assert!(exits.v6.contains(&"lan0".to_owned()));
         {
             let mut setup = NetworkSetup::new(SystemBackend);
             setup.configure("vpn0", Some(V4), Some(V6), &exits).unwrap();
@@ -1122,7 +1216,16 @@ lan0 000010AC 0101A8C0 0003 0 0 0 0000FFFF";
                 assert_eq!(backend.read_sysctl(key).unwrap(), "0", "{key}");
             }
             for (program, cidr) in [("iptables", V4), ("ip6tables", V6)] {
-                for rule in tunnel_rules(program, "vpn0", cidr, &exits) {
+                for rule in tunnel_rules(
+                    program,
+                    "vpn0",
+                    cidr,
+                    if program == "iptables" {
+                        &exits.v4
+                    } else {
+                        &exits.v6
+                    },
+                ) {
                     assert!(backend.has_rule(&rule).unwrap());
                 }
             }
@@ -1145,14 +1248,23 @@ lan0 000010AC 0101A8C0 0003 0 0 0 0000FFFF";
             "0"
         );
         for (program, cidr) in [("iptables", V4), ("ip6tables", V6)] {
-            for rule in tunnel_rules(program, "vpn0", cidr, &exits) {
+            for rule in tunnel_rules(
+                program,
+                "vpn0",
+                cidr,
+                if program == "iptables" {
+                    &exits.v4
+                } else {
+                    &exits.v6
+                },
+            ) {
                 assert!(!backend.has_rule(&rule).unwrap());
             }
         }
         // The LAN remains discoverable without a default route; its rules
         // were already installed and rolled back in the dual-stack case.
         ip("route del default dev exit0");
-        assert_eq!(route_interfaces("vpn0", true, false).unwrap(), ["lan0"]);
+        assert_eq!(route_interfaces("vpn0", true, false).unwrap().v4, ["lan0"]);
     }
 
     #[test]
@@ -1160,7 +1272,7 @@ lan0 000010AC 0101A8C0 0003 0 0 0 0000FFFF";
         let fake = fixture();
         let mut host_after = fake.0.borrow().sysctls.clone();
         host_after.insert("net.ipv4.conf.all.send_redirects".into(), "0".into());
-        let exits = vec!["eth0".into()];
+        let exits = shared("eth0");
         let mut a = NetworkSetup::new(fake.clone());
         a.configure("vpn.1", Some("10.1.0.0/24"), Some("fd01::/96"), &exits)
             .unwrap();
@@ -1169,7 +1281,7 @@ lan0 000010AC 0101A8C0 0003 0 0 0 0000FFFF";
             .unwrap();
         drop(a);
         for (program, cidr) in [("iptables", "10.2.0.0/24"), ("ip6tables", "fd02::/96")] {
-            for rule in tunnel_rules(program, "vpn.2", cidr, &exits) {
+            for rule in tunnel_rules(program, "vpn.2", cidr, &exits.v4) {
                 assert!(fake.0.borrow().rules.contains(&rule));
             }
         }

@@ -25,6 +25,11 @@
                 <TextView android:id="@+id/profileServer" android:layout_width="match_parent"
                     android:layout_height="wrap_content" android:layout_marginTop="4dp" android:includeFontPadding="false"
                     android:fontFamily="monospace" android:textAppearance="@style/TextAppearance.Vault.Supporting"/>
+                <TextView android:id="@+id/passwordWarning" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="4dp"
+                    android:text="@string/password_unencrypted" android:visibility="gone"
+                    android:textAppearance="@style/TextAppearance.Vault.Supporting"
+                    android:textColor="@color/vault_diagnostic_warning"/>
             </LinearLayout>
         </LinearLayout>
         <LinearLayout android:id="@+id/profileSelectedGroup" android:layout_width="wrap_content"

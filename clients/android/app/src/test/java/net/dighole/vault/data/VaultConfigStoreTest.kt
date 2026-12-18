@@ -289,11 +289,13 @@ class VaultConfigStoreTest {
             f.badCipher = "cipher:${second.password}"
             f.failEncrypt = true
             f.store.write(first)
-            f.store.read()
+            assertEquals(setOf(first.name), f.store.read().plaintextProfiles)
             assertEquals(first.password, f.disk.data.first()[plaintext])
 
             f.failEncrypt = false
-            assertEquals(listOf(first.name, second.name), f.store.read().profiles.map { it.name })
+            val recovered = f.store.read()
+            assertTrue(recovered.plaintextProfiles.isEmpty())
+            assertEquals(listOf(first.name, second.name), recovered.profiles.map { it.name })
             val prefs = f.disk.data.first()
             assertEquals("cipher:${first.password}", prefs[encrypted])
             assertNull(prefs[plaintext])

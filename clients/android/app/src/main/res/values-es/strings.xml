@@ -164,4 +164,6 @@
     <string name="status_disconnecting_detail">Cerrando el túnel seguro</string>
     <string name="status_cancel_connection">Cancelar conexión</string>
     <string name="status_using_profile">Perfil en uso: %1$s</string>
+    <string name="password_unencrypted">Contraseña guardada sin cifrar</string>
+    <string name="password_fallback_info">Android Keystore no estaba disponible. Vault guardó la contraseña en texto sin cifrar en el almacenamiento privado de la aplicación. Vuelve a abrir el perfil para reintentar el cifrado.</string>
 </resources>

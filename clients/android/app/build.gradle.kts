@@ -8,6 +8,8 @@ plugins {
 
 @Suppress("UNCHECKED_CAST")
 val androidTargets = rootProject.extra["androidTargets"] as Map<String, String>
+@Suppress("UNCHECKED_CAST")
+val debugAbis = rootProject.extra["debugAbis"] as Set<String>
 
 val licenseAssets = tasks.register<Sync>("copyLicenseNotices") {
     from(rootProject.file("../..")) { include("LICENSE", "NOTICE") }
@@ -38,10 +40,6 @@ android {
         applicationId = "net.dighole.vault"
         minSdk = libs.versions.min.sdk.get().toInt()
         targetSdk = libs.versions.target.sdk.get().toInt()
-        ndk {
-            // Match vaultcore's Rust targets; omit auxiliary libraries for unsupported ABIs.
-            abiFilters += androidTargets.keys
-        }
         versionCode = providers.gradleProperty("versionCode").map(String::toInt).orElse(1).get()
         versionName = providers.gradleProperty("versionName").orElse("0.1.1").get()
         buildConfigField("String", "GIT_BUILD_ID", "\"$gitBuildId\"")
@@ -100,6 +98,7 @@ android {
 
     buildTypes {
         release {
+            ndk.abiFilters += androidTargets.keys
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
@@ -109,6 +108,7 @@ android {
             signingConfig = signingConfigs.getByName("release")
         }
         debug {
+            ndk.abiFilters += debugAbis
             isDebuggable = true
             applicationIdSuffix = ".debug"
         }
@@ -125,7 +125,10 @@ android {
 
     testOptions.unitTests.all {
         // Validation and defaults use the same host bridge built for UniFFI generation.
-        it.systemProperty("jna.library.path", rootProject.file("../bridge/target/debug").absolutePath)
+        val hostDir = rootProject.file("../bridge/target/debug")
+        it.dependsOn(":vaultcore:cargoBuildHost")
+        it.inputs.file(hostDir.resolve(System.mapLibraryName("vault_bridge")))
+        it.systemProperty("jna.library.path", hostDir.absolutePath)
     }
 
     compileOptions {

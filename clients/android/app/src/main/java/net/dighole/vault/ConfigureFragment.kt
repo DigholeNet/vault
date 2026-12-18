@@ -146,6 +146,8 @@ class ConfigureFragment : Fragment() {
                     }
                 }
             }
+            row.findViewById<TextView>(R.id.passwordWarning).visibility =
+                if (profile.name in profiles.plaintextProfiles) View.VISIBLE else View.GONE
             val selected = profile.name == profiles.selectedProfileName
             row.findViewById<View>(R.id.profileSelectedGroup).visibility = if (selected) View.VISIBLE else View.GONE
             (row as com.google.android.material.card.MaterialCardView).strokeColor =
@@ -323,6 +325,13 @@ class ConfigureFragment : Fragment() {
                 originalName = config.name
                 profiles = requireContext().readVaultProfiles()
                 setEditing(false)
+                if (config.name in profiles.plaintextProfiles) {
+                    com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+                        .setTitle(R.string.password_unencrypted)
+                        .setMessage(R.string.password_fallback_info)
+                        .setPositiveButton(android.R.string.ok, null)
+                        .show()
+                }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: IllegalArgumentException) {

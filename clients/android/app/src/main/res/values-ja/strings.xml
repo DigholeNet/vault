@@ -164,4 +164,6 @@
     <string name="status_disconnecting_detail">安全なトンネルを閉じています</string>
     <string name="status_cancel_connection">接続をキャンセル</string>
     <string name="status_using_profile">使用中のプロファイル：%1$s</string>
+    <string name="password_unencrypted">パスワードが暗号化されていません</string>
+    <string name="password_fallback_info">Android キーストアを利用できなかったため、パスワードをアプリ専用領域に平文で保存しました。プロファイルを開き直すと暗号化を再試行します。</string>
 </resources>
