@@ -21,6 +21,21 @@
   try { language = localStorage.getItem('vault-language') || (navigator.language.startsWith('zh') ? 'zh' : 'en'); } catch {}
   if (!['zh', 'en'].includes(language)) language = 'zh';
   let selectedLinuxArch = 'amd64';
+  const preview = document.querySelector('.preview-dialog');
+  document.querySelectorAll('.client-shot-surface').forEach(link => {
+    link.addEventListener('click', event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !preview.showModal) return;
+      event.preventDefault();
+      const card = link.closest('figure');
+      const caption = ['figcaption span', 'strong'].map(tag => card.querySelector(tag).textContent).join(' · ');
+      preview.querySelector('strong').textContent = caption;
+      preview.querySelector('img').src = link.href;
+      preview.showModal();
+    });
+  });
+  preview.addEventListener('click', event => {
+    if (event.target === preview) preview.close();
+  });
   const linuxDialog = document.getElementById('linux-download-dialog');
   const linuxDialogTitle = document.getElementById('linux-dialog-title');
   const linuxDialogClose = document.getElementById('linux-dialog-close');

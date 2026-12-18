@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - 'website/**'
+      - 'docs/ui/mobile/*.svg'
+      - 'docs/ui/macOS/*.svg'
       - '.github/workflows/pages.yml'
       - 'scripts/update-site-release.py'
       - 'scripts/test-site-release.py'
@@ -44,6 +46,10 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.13'
+      - name: Sync interface previews
+        run: |
+          cp docs/ui/mobile/status-connected.svg docs/ui/mobile/diagnostics.svg website/assets/mobile/
+          cp docs/ui/macOS/menu-connected.svg website/assets/macOS/
       - name: Check release-link selection
         run: python -B scripts/test-site-release.py
       - name: Install QR generator
