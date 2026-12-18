@@ -14,11 +14,10 @@ internal class ProfileSwitchGate<T> {
         return true
     }
 
-    fun complete(): T? {
+    fun complete(success: Boolean): T? {
         val request = pending
-        pending = null
-        closing = false
-        return request
+        cancel()
+        return if (success) request else null
     }
 
     fun cancel() {

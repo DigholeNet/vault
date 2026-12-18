@@ -26,6 +26,7 @@
     <string name="status_permission_required">VPN の許可が必要です</string>
     <string name="status_authorize">VPN を許可</string>
     <string name="status_permission_detail">接続にはシステムの許可が必要です。</string>
+    <string name="error_disconnect">前の VPN 接続を終了できませんでした。もう一度お試しください。</string>
     <string name="error_connection_timeout">サーバーに接続できません。</string>
 
     <!-- Navigation -->

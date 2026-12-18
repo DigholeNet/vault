@@ -23,8 +23,9 @@ locally to compare screens.
 
 ## Quick start
 
-Download available packages from [GitHub Releases](https://github.com/DigholeNet/vault/releases).
-See the [release notes](CHANGELOG.md) for changes still in development.
+These instructions cover Vault 0.1.1 and protocol v2. Download available
+packages from [GitHub Releases](https://github.com/DigholeNet/vault/releases)
+or [build from source](#for-developers--build-from-source).
 
 | Platform | Distribution | Setup |
 |---|---|---|
@@ -33,11 +34,9 @@ See the [release notes](CHANGELOG.md) for changes still in development.
 | macOS 15.5+ | Universal ZIP for Apple Silicon and Intel | [Apple guide](clients/apple/README.md) |
 | Linux amd64 / arm64 | DEB, RPM or static musl tar.gz | [Edge client](clients/linux/README.md) · [Supernode server](supernode/README.md) |
 
-> **Upgrading from 0.1.0 to 0.1.1?** Back up your settings before opening the
-> new client. Android clears legacy settings when it first reads or saves profiles.
-> Protocol v2 requires upgrading the server and all clients together. Recreate
-> profiles, including named profiles in the Linux Edge configuration.
-> See the [upgrade notes](CHANGELOG.md#breaking-changes-when-upgrading-from-010).
+> **Before upgrading**, back up your settings and read the [upgrade notes](CHANGELOG.md).
+> Upgrade Supernode and all clients together. Android clears legacy settings
+> the first time it reads or saves profiles.
 
 1. **Choose a server.** Get the host, UDP port and password from a trusted operator,
    or [deploy Supernode on Linux](supernode/README.md#usage-and-deployment).
@@ -85,6 +84,8 @@ each device, including after disconnects. [Diagnostic results](docs/diagnostics-
 alone cannot establish full traffic coverage.
 
 Direct peer traffic bypasses Supernode forwarding rules and monitoring.
+On fallback, Vault may resend up to six seconds of recent direct traffic
+through Supernode. The operator can see these copies at the VPN layer.
 Review [peer routing](clients/linux/README.md#peer-to-peer-traffic),
 [security](SECURITY.md) and [privacy](PRIVACY.md).
 

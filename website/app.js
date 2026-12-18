@@ -41,11 +41,39 @@
   const linuxDialogClose = document.getElementById('linux-dialog-close');
   function updateLinuxDialog() {
     const archLabel = selectedLinuxArch[0].toUpperCase() + selectedLinuxArch.slice(1);
-    linuxDialogTitle.textContent = `${archLabel} releases`;
+    linuxDialogTitle.textContent = `Edge · ${archLabel}`;
     linuxDialogClose.setAttribute('aria-label', language === 'zh' ? '关闭下载窗口' : 'Close download dialog');
     linuxDialog.querySelectorAll('[data-linux-component]').forEach(link => {
       const format = link.dataset.linuxFormat === 'deb' ? '' : `${link.dataset.linuxFormat}-`;
       link.dataset.releaseAsset = `${link.dataset.linuxComponent}-${format}${selectedLinuxArch}`;
+    });
+  }
+  function renderLinuxPackages(release) {
+    const arches = ['amd64', 'arm64'];
+    const formats = [['', 'DEB'], ['rpm-', 'RPM'], ['binary-', 'TAR.GZ']];
+    document.querySelectorAll('[data-linux-fallback]').forEach(fallback => {
+      const component = fallback.dataset.linuxFallback;
+      const actions = fallback.parentElement;
+      const available = (arch, prefix) => release.assets[component + '-' + prefix + arch];
+      const hasArch = arch => formats.some(([prefix]) => available(arch, prefix));
+      const labels = formats.filter(([prefix]) => arches.some(arch => available(arch, prefix)));
+      const badge = actions.closest('article').querySelector('.download-format');
+      badge.textContent = labels.map(([, label]) => label).join(' / ');
+      badge.hidden = labels.length === 0;
+      fallback.hidden = labels.length > 0;
+      fallback.href = release.url;
+      actions.querySelectorAll('[data-linux-arch]').forEach(button => {
+        const arch = button.dataset.linuxArch;
+        button.hidden = !hasArch(arch);
+        button.querySelector('span').textContent = (language === 'zh' ? '下载 ' : 'Download ') + arch;
+      });
+      const divider = actions.querySelector('.package-supernode-divider');
+      if (divider) divider.hidden = !arches.every(hasArch);
+    });
+    document.querySelectorAll('[data-package-guide]').forEach(guide => {
+      const ref = release.version ? encodeURIComponent(release.version) : 'main';
+      guide.href = `https://github.com/DigholeNet/vault/blob/${ref}/${guide.dataset.packageGuide}/README.md#configuration`;
+      guide.textContent = (release.version ? release.version + ' · ' : '') + guide.dataset[language];
     });
   }
   function renderRelease() {
@@ -64,20 +92,17 @@
       const key = link.dataset.releaseAsset;
       const asset = release.assets[key];
       link.href = asset || release.url;
+      if (key.startsWith('edge-') || key.startsWith('supernode-')) {
+        link.hidden = !asset;
+        if (!asset) return;
+      }
       const label = link.querySelector('.download-label');
       if (label) {
         const fallback = language === 'zh' ? '查看发布页' : 'View releases';
         label.textContent = asset ? (formatLabels[link.dataset.linuxFormat] || labels[key] || fallback) : fallback;
       }
     });
-    document.querySelectorAll('[data-linux-arch]').forEach(archButton => {
-      const arch = archButton.dataset.linuxArch;
-      const hasAssets = release.assets[`edge-${arch}`] || release.assets[`edge-rpm-${arch}`] || release.assets[`edge-binary-${arch}`];
-      const archLabel = arch[0].toUpperCase() + arch.slice(1);
-      archButton.querySelector('span').textContent = hasAssets
-        ? `Download ${archLabel}`
-        : `${archLabel} releases`;
-    });
+    renderLinuxPackages(release);
     document.getElementById('release-notes').href = release.url;
     if (release.version) {
       document.getElementById('release-status').textContent = release.version + ' · ' + release.published;

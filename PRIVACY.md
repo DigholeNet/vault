@@ -1,6 +1,6 @@
 # Privacy Policy
 
-**Last Updated:** November 25, 2026
+**Last Updated:** December 19, 2026
 
 ## Introduction
 
@@ -81,6 +81,12 @@ For P2P discovery, it shares peer IDs, assigned VPN addresses, public keys and
 observed UDP endpoints with eligible peers on the same server. It can also share
 an eligible LAN endpoint or an advertised gateway-mapped port. The peers can
 observe those addresses when probing or exchanging direct traffic.
+
+If a direct path fails, the sender may relay copies of packets sent directly
+within the previous six seconds, followed by packets waiting for delivery.
+The Supernode can inspect and log these copies like other relayed traffic,
+even if the destination already received the original packets. Application
+encryption such as HTTPS still protects the encrypted content.
 
 The provided Supernode does not log packet bodies, browsing URLs or DNS query
 contents. Its runtime logs

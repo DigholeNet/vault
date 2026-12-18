@@ -10,9 +10,29 @@ fn fallback_replay() {
     let mut buffers = PathBuffers::default();
     buffers.record_direct(ip, vec![1], now);
     buffers.suspend(ip, vec![2], now).unwrap();
-    buffers.fallback(ip);
+    buffers.fallback(ip, now);
     assert_eq!(buffers.pop_relay().unwrap().data, [1]);
     assert_eq!(buffers.pop_relay().unwrap().data, [2]);
+    assert!(buffers.pop_relay().is_none());
+    assert_eq!((buffers.bytes, buffers.packets), (0, 0));
+}
+
+#[test]
+fn fallback_before_prune_respects_replay_deadline() {
+    let start = Instant::now();
+    let tick = Duration::from_millis(1);
+    let ip = "10.0.0.3".parse().unwrap();
+    let mut buffers = PathBuffers::default();
+    buffers.record_direct(ip, vec![1; 3], start);
+    buffers.record_direct(ip, vec![2; 4], start + tick);
+    buffers.record_direct(ip, vec![3; 5], start + tick * 2);
+    buffers.suspend(ip, vec![4; 6], start + tick * 3).unwrap();
+
+    buffers.fallback(ip, start + RECENT_DIRECT + tick);
+    assert!(buffers.peers.is_empty());
+    assert_eq!((buffers.bytes, buffers.packets), (11, 2));
+    assert_eq!(buffers.pop_relay().unwrap().data, [3; 5]);
+    assert_eq!(buffers.pop_relay().unwrap().data, [4; 6]);
     assert!(buffers.pop_relay().is_none());
     assert_eq!((buffers.bytes, buffers.packets), (0, 0));
 }
@@ -79,7 +99,7 @@ fn recent_eviction() {
     }
     buffers.record_direct(ip, test_ip_packet(3, 99), now + Duration::from_secs(1));
     assert_eq!(buffers.packets, PEER_BUFFER_PACKETS);
-    buffers.fallback(ip);
+    buffers.fallback(ip, now + Duration::from_secs(1));
     let packets: Vec<_> = std::iter::from_fn(|| buffers.pop_relay()).collect();
     assert_eq!(packets.first().unwrap().data, test_ip_packet(3, 1));
     assert_eq!(packets.last().unwrap().data, test_ip_packet(3, 99));
@@ -116,7 +136,7 @@ fn discard_owner() {
     let ip = "10.0.0.3".parse().unwrap();
     let mut buffers = PathBuffers::default();
     buffers.record_direct(ip, test_ip_packet(3, 1), now);
-    buffers.fallback(ip);
+    buffers.fallback(ip, now);
     buffers.record_direct(ip, test_ip_packet(3, 2), now);
     buffers.suspend(ip, test_ip_packet(3, 3), now).unwrap();
     buffers.discard(ip);

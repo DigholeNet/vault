@@ -14,9 +14,9 @@ class ProfileSwitchGateTest {
         assertTrue(gate.begin("second"))
         assertFalse(gate.begin("third"))
         assertTrue(gate.closing)
-        assertEquals("third", gate.complete())
+        assertEquals("third", gate.complete(success = true))
         assertFalse(gate.closing)
-        assertNull(gate.complete())
+        assertNull(gate.complete(success = true))
     }
 
     @Test
@@ -25,7 +25,7 @@ class ProfileSwitchGateTest {
         assertTrue(gate.begin("second"))
         assertFalse(gate.begin(null))
         assertTrue(gate.closing)
-        assertNull(gate.complete())
+        assertNull(gate.complete(success = true))
         assertFalse(gate.closing)
     }
 
@@ -34,7 +34,19 @@ class ProfileSwitchGateTest {
         val gate = ProfileSwitchGate<String>()
         assertTrue(gate.begin(null))
         assertFalse(gate.begin("next"))
-        assertEquals("next", gate.complete())
+        assertEquals("next", gate.complete(success = true))
+    }
+
+    @Test
+    fun failedCloseDropsLatestSwitch() {
+        val gate = ProfileSwitchGate<String>()
+        gate.begin("second")
+        gate.begin("third")
+        assertNull(gate.complete(success = false))
+        assertFalse(gate.closing)
+        assertNull(gate.complete(success = true))
+        assertTrue(gate.begin("retry"))
+        assertEquals("retry", gate.complete(success = true))
     }
 
     @Test
@@ -43,7 +55,7 @@ class ProfileSwitchGateTest {
         gate.begin("second")
         gate.cancel()
         assertFalse(gate.closing)
-        assertNull(gate.complete())
+        assertNull(gate.complete(success = true))
         assertTrue(gate.begin("third"))
     }
 }

@@ -150,14 +150,18 @@ class VaultVpnService : VpnService() {
     private fun requestClose(next: Intent?) {
         (application as VaultApplication).requestedProfileName = next?.getStringExtra(EXTRA_PROFILE_NAME)
         if (!switchGate.begin(next?.let { Intent(it) })) return
-        performCleanup {
+        performCleanup { success ->
             // Revocation or destruction may have cancelled this close.
             if (!switchGate.closing) return@performCleanup
-            val pending = switchGate.complete()
+            val pending = switchGate.complete(success)
             if (pending != null) {
                 handleConnect(pending)
             } else {
-                emitVpnEvent(VpnStatusEvent.Disconnected)
+                (application as VaultApplication).requestedProfileName = null
+                emitVpnEvent(
+                    if (success) VpnStatusEvent.Disconnected
+                    else VpnStatusEvent.Error(null, R.string.error_disconnect)
+                )
                 stopAfterCleanup()
             }
         }
@@ -230,11 +234,12 @@ class VaultVpnService : VpnService() {
             // Blocking Rust shutdown runs here on the IO dispatcher, not the
             // main thread. Closing before creating the new Edge below also
             // keeps the old UDP socket from racing the new one.
-            previousEdge?.let { oldEdge ->
-                try {
-                    oldEdge.close()
-                } catch (_: Exception) {
+            if (previousEdge != null && !closeEdge(previousEdge)) {
+                sessionGate.update(sessionToken) {
+                    emitVpnEvent(VpnStatusEvent.Error(null, R.string.error_disconnect))
+                    stopSelf()
                 }
+                return@launch
             }
             try {
                 val config = try {
@@ -470,7 +475,21 @@ class VaultVpnService : VpnService() {
         }
     }
 
-    private fun performCleanup(onClosed: (() -> Unit)? = null) = sessionGate.stop {
+    private fun closeEdge(target: Edge): Boolean = try {
+        target.close()
+        true
+    } catch (error: VpnException) {
+        Log.e(TAG, "VPN shutdown failed", error)
+        false
+    } catch (error: InternalException) {
+        Log.e(TAG, "Native session cleanup failed", error)
+        false
+    } catch (error: IllegalStateException) {
+        Log.e(TAG, "Invalid VPN session state during cleanup", error)
+        false
+    }
+
+    private fun performCleanup(onClosed: ((Boolean) -> Unit)? = null) = sessionGate.stop {
         trace("CLEANUP_BEGIN")
         val app = application as VaultApplication
         val preserveError = app.currentVpnStatus is VpnStatusEvent.Error
@@ -504,11 +523,8 @@ class VaultVpnService : VpnService() {
         edge = null
         if (edgeToClose != null) {
             thread(name = "edge-close") {
-                try {
-                    edgeToClose.close()
-                } catch (_: Exception) {
-                }
-                if (onClosed != null) mainExecutor.execute(onClosed)
+                val success = closeEdge(edgeToClose)
+                if (onClosed != null) mainExecutor.execute { onClosed(success) }
             }
         }
 
@@ -525,7 +541,7 @@ class VaultVpnService : VpnService() {
         } else if (!preserveError && app.currentVpnStatus != VpnStatusEvent.Disconnected) {
             emitVpnEvent(VpnStatusEvent.Disconnected)
         }
-        if (edgeToClose == null && onClosed != null) mainExecutor.execute(onClosed)
+        if (edgeToClose == null && onClosed != null) mainExecutor.execute { onClosed(true) }
     }
 
     private fun registerNetworkCallback() {

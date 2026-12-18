@@ -31,11 +31,14 @@ These values describe implementation behavior, not measured performance:
 |---|---|
 | Encrypted packet framing | 25 bytes: 1 type byte + 8 counter bytes + 16 AEAD tag bytes |
 | Outer network overhead | UDP adds 8 bytes; IP adds at least 20 bytes for IPv4 or 40 for IPv6 |
+| Android initial connection | 12 seconds to establish the first connection before the service stops the attempt |
+| Core handshake timeout | 5 seconds per handshake attempt |
 | Heartbeat interval | 10 seconds |
 | Supernode inactivity timeout | 30 seconds without authenticated Supernode data or a pong |
 | Active direct path | Probe every 2 seconds while sending traffic; the first miss suspends new direct sends, and 3 misses trigger relay replay |
 | Automatic retry delay | Exponential backoff from 1 to 60 seconds |
 
+The Android initial deadline is separate from recovery after a connection loss.
 The 60-second value limits the retry delay, not total reconnection time. DNS,
 handshake attempts, network availability and platform lifecycle also affect
 recovery. OS network-change notifications can interrupt the retry delay.

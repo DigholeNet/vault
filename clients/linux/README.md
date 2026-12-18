@@ -62,6 +62,10 @@ The binary will be at `target/release/edge`.
 
 ## Configuration
 
+Edge 0.1.1 requires a protocol v2 Supernode. Keep `iface`, `storage` and
+`default_profile` at the top level. Put the host, port, password and DNS
+lists in each named profile. See the [upgrade notes](../../CHANGELOG.md).
+
 Create a configuration file at `/etc/vault/edge.toml`:
 
 ```toml

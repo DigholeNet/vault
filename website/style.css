@@ -524,3 +524,8 @@ footer p,footer>div{font-size:13px}
   .shared-engine .engine-modules>div{padding-inline:8px}
   .shared-engine .engine-modules small{overflow-wrap:anywhere}
 }
+
+.downloads-section [hidden]{display:none!important}
+.downloads-section [data-linux-fallback]{grid-column:1/-1}
+.package-guide{margin-top:14px;align-self:flex-start}
+.linux-dialog-links{grid-template-columns:repeat(auto-fit,minmax(min(128px,100%),1fr))}

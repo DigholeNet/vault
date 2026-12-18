@@ -144,9 +144,18 @@ impl PathBuffers {
         peer.pending.push_front(packet);
     }
 
-    fn fallback(&mut self, ip: IpAddr) {
+    fn fallback(&mut self, ip: IpAddr, now: Instant) {
         if let Some(peer) = self.peers.remove(&ip) {
-            self.relay.extend(peer.recent);
+            // Fallback can run before the periodic prune. Only replay fresh
+            // direct packets. Pending packets have never been sent.
+            for packet in peer.recent {
+                if now.saturating_duration_since(packet.at) < RECENT_DIRECT {
+                    self.relay.push_back(packet);
+                } else {
+                    self.bytes -= packet.data.len();
+                    self.packets -= 1;
+                }
+            }
             self.relay.extend(peer.pending);
         }
     }
@@ -220,7 +229,7 @@ fn apply_fallbacks(discovery: &SharedDiscovery, buffers: &mut PathBuffers) -> bo
     let changed = !fallbacks.is_empty();
     for event in fallbacks {
         match event {
-            Fallback::Replay(ip) => buffers.fallback(ip),
+            Fallback::Replay(ip) => buffers.fallback(ip, Instant::now()),
             Fallback::Discard(ip) => buffers.discard(ip),
         }
     }

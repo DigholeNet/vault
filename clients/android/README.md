@@ -177,7 +177,11 @@ Supernode can relay traffic again after setup succeeds.
 The UI stays in the reconnecting state until a fresh handshake configures the
 tunnel and TUN I/O is ready. Traffic counters are preserved. User disconnect,
 VPN permission revocation, and service destruction still cancel recovery and
-close the session. Initial connection failures retain their existing behavior.
+close the session. The first connection has a separate 12-second deadline.
+If the tunnel is still unavailable, the app stops that attempt and offers a
+manual retry. The heartbeat timeout and recovery backoff apply to an
+established session. If closing a session fails during a disconnect or
+profile switch, the app reports an error and drops the queued switch.
 
 ## Troubleshooting
 

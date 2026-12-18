@@ -146,7 +146,11 @@ known limitations of the current protocol:
    VPN addresses and public key, so a malicious Supernode could substitute a
    key and impersonate a peer. Direct traffic bypasses the Supernode's Linux
    forwarding rules, rate limits and relay audit. Those controls apply only
-   to traffic the Supernode handles.
+   to traffic the Supernode handles. On fallback, a sender can retransmit
+   recent direct packets through the relay. The Supernode can decrypt the VPN
+   layer of those copies, even if the peer already received the originals.
+   Use application encryption for data that must stay private from the operator.
+   See [peer discovery](docs/protocol.md#peer-discovery).
 
 ## Security Best Practices for Users
 

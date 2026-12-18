@@ -232,7 +232,7 @@ function render(){
   }
   const folder=mac?'macOS/':page==='mobile'?'mobile/':''
   const title=mac?'macOS':page==='mobile'?'Mobile · Android and iOS':'Design board'
-  main.innerHTML='<div class="row"><h1>'+title+'</h1>'+(mac?'<div class="controls"><button aria-pressed="'+(page==='macos')+'" data-view="macos">Default size</button><button aria-pressed="'+(page==='minimum')+'" data-view="minimum">Minimum size</button></div>':'')+'</div><p>Select a preview to zoom in.</p>'
+  main.innerHTML='<div class="row"><h1>'+title+'</h1>'+(mac?'<div class="controls"><button aria-pressed="'+(page==='macos')+'" data-view="macos">Default size</button><button aria-pressed="'+(page==='minimum')+'" data-view="minimum">Minimum size</button></div>':'')+'</div><p>Select a preview to zoom in. Versions, build numbers, IP addresses, traffic and diagnostic results are examples.</p>'
   main.querySelectorAll('button').forEach(b=>b.onclick=()=>location.hash=b.dataset.view)
   const jump=document.createElement('div')
   jump.className='jump'

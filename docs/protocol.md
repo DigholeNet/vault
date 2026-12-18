@@ -141,7 +141,9 @@ Receivers use the same 1472-byte UDP payload ceiling for peer probes and
 direct data, independent of their own TUN MTU. The first unanswered probe
 suspends new direct sends and buffers them while later probes continue. After
 three unanswered probes, the edge resumes relaying and replays up to six
-seconds of recent direct packets followed by the waiting queue. Buffers are
+seconds of recent direct packets followed by the waiting queue. The sender
+excludes direct packets aged six seconds or more when moving them to the
+relay queue. The Supernode can decrypt the VPN layer of these copies. Buffers are
 bounded and waiting packets expire to relay after eight seconds. Replayed
 packets can therefore arrive more than once. When a VPN address changes to a
 different owner, buffered packets for the previous owner are discarded instead
