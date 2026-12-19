@@ -24,7 +24,7 @@ Cargo builds use the workspace lockfile, including Apple binding generation.
 |---|---|
 | All | Rust 1.99.1 |
 | Linux | cargo-deb 3.8.0, cargo-generate-rpm 0.21.1, cargo-zigbuild 0.23.4, Zig 0.17.0 |
-| Android | Temurin 25.0.2+10 for Gradle, NDK 30.0.16248370, cargo-ndk 4.1.2 |
+| Android | Temurin 25.0.2+10.0.LTS for Gradle, NDK 30.0.16248370, cargo-ndk 4.1.2 |
 | Apple | macOS 26 runner, Xcode 26.5 build 17F42 |
 
 Update the workflow and this table together. Validate changes with a manual
