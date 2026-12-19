@@ -9,7 +9,7 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:paddingHorizontal="@dimen/vault_page_inset"
-        android:paddingBottom="20dp">
+        android:paddingBottom="@dimen/vault_page_inset">
         <LinearLayout
             android:id="@+id/statusHeader"
             android:layout_width="match_parent"
@@ -22,7 +22,8 @@
                 android:layout_weight="1"
                 android:orientation="vertical">
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="@string/app_name" android:textAppearance="@style/TextAppearance.Vault.PageTitle"/>
+                    android:text="@string/app_name" android:textSize="@dimen/vault_status_page_title"
+                    android:textAppearance="@style/TextAppearance.Vault.PageTitle"/>
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
                     android:layout_marginTop="6dp" android:text="@string/status_page_subtitle"
                     android:textAppearance="@style/TextAppearance.Vault.Supporting"/>
@@ -55,8 +56,8 @@
         <LinearLayout
             android:id="@+id/btnProfile"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:minHeight="54dp"
-            android:layout_marginTop="20dp"
+            android:layout_height="wrap_content" android:minHeight="@dimen/vault_status_profile_min_height"
+            android:layout_marginTop="@dimen/vault_page_inset"
             android:background="@drawable/vault_bg_profile"
             android:clickable="true"
             android:focusable="true"
@@ -105,13 +106,13 @@
             android:id="@+id/statusHero"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:minHeight="224dp"
-            android:layout_marginTop="16dp"
+            android:minHeight="@dimen/vault_connection_card_min_height"
+            android:layout_marginTop="@dimen/vault_status_card_spacing"
             android:background="@drawable/vault_bg_hero_neutral"
             android:gravity="center_horizontal"
             android:orientation="vertical"
             android:paddingHorizontal="@dimen/vault_page_inset"
-            android:paddingVertical="20dp">
+            android:paddingVertical="@dimen/vault_page_inset">
             <TextView
                 android:id="@+id/tvStatus"
                 android:layout_width="wrap_content"
@@ -121,7 +122,7 @@
                 android:minHeight="24dp"
                 android:gravity="center"
                 android:includeFontPadding="false"
-                android:textSize="20sp"
+                android:textSize="@dimen/vault_connection_title"
                 android:textStyle="bold"/>
             <LinearLayout
                 android:id="@+id/btnToggleVpn"
@@ -129,7 +130,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
                 android:minWidth="160dp"
-                android:minHeight="122dp"
+                android:minHeight="@dimen/vault_connection_action_min_height"
                 android:paddingVertical="6dp"
                 android:paddingHorizontal="8dp"
                 android:gravity="center"
@@ -177,7 +178,7 @@
                     android:importantForAccessibility="no"
                     android:text="@string/status_connect"
                     android:textColor="@color/vault_blue"
-                    android:textSize="14sp"
+                    android:textSize="@dimen/vault_connection_action_text"
                     android:textStyle="bold"/>
             </LinearLayout>
             <TextView
@@ -190,7 +191,7 @@
                 android:gravity="center"
                 android:letterSpacing="0.08"
                 android:textColor="@color/vault_hero_text"
-                android:textSize="24sp"
+                android:textSize="@dimen/vault_connection_duration"
                 android:visibility="gone"/>
             <TextView
                 android:id="@+id/tvStatusDetail"
@@ -207,11 +208,12 @@
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/readyCard"
             style="@style/Widget.Vault.InfoCallout"
+            app:cardCornerRadius="@dimen/vault_status_card_radius"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp">
+            android:layout_marginTop="@dimen/vault_status_card_spacing">
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:gravity="top" android:orientation="horizontal" android:padding="18dp">
+                android:gravity="top" android:orientation="horizontal" android:padding="@dimen/vault_status_card_horizontal_padding">
                 <ImageView android:layout_width="30dp" android:layout_height="30dp"
                     android:importantForAccessibility="no" android:padding="5dp"
                     android:src="@drawable/ic_info" app:tint="@color/vault_text_secondary"/>
@@ -230,12 +232,14 @@
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/networkCard"
             style="@style/Widget.Vault.Card"
+            app:cardCornerRadius="@dimen/vault_status_card_radius"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="@dimen/vault_status_card_spacing"
             android:visibility="gone">
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:orientation="vertical" android:paddingHorizontal="18dp" android:paddingVertical="14dp">
+                android:orientation="vertical" android:paddingHorizontal="@dimen/vault_status_card_horizontal_padding"
+                android:paddingVertical="@dimen/vault_status_card_vertical_padding">
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
                     android:text="@string/network_details" android:textAppearance="@style/TextAppearance.Vault.CardTitle"/>
                 <LinearLayout
@@ -304,12 +308,14 @@
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/connectionInfo"
             style="@style/Widget.Vault.Card"
+            app:cardCornerRadius="@dimen/vault_status_card_radius"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="@dimen/vault_status_card_spacing"
             android:visibility="gone">
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:orientation="vertical" android:paddingHorizontal="18dp" android:paddingVertical="14dp">
+                android:orientation="vertical" android:paddingHorizontal="@dimen/vault_status_card_horizontal_padding"
+                android:paddingVertical="@dimen/vault_status_card_vertical_padding">
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
                     android:text="@string/live_traffic" android:textAppearance="@style/TextAppearance.Vault.CardTitle"/>
                 <LinearLayout android:id="@+id/trafficColumns" android:layout_width="match_parent"
