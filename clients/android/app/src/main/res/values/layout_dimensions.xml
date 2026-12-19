@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="vault_page_inset">16dp</dimen>
+    <dimen name="vault_status_page_title">24sp</dimen>
+    <dimen name="vault_status_card_spacing">12dp</dimen>
+    <dimen name="vault_status_card_radius">18dp</dimen>
+    <dimen name="vault_status_card_horizontal_padding">14dp</dimen>
+    <dimen name="vault_status_card_vertical_padding">12dp</dimen>
+    <dimen name="vault_status_profile_min_height">50dp</dimen>
+    <dimen name="vault_connection_card_radius">20dp</dimen>
+    <dimen name="vault_connection_card_min_height">200dp</dimen>
+    <dimen name="vault_connection_title">18sp</dimen>
+    <dimen name="vault_connection_diameter">64dp</dimen>
+    <dimen name="vault_connection_icon_padding">16dp</dimen>
+    <dimen name="vault_connection_progress_size">42dp</dimen>
+    <dimen name="vault_connection_action_min_height">110dp</dimen>
+    <dimen name="vault_connection_action_text">13sp</dimen>
+    <dimen name="vault_connection_duration">22sp</dimen>
+</resources>

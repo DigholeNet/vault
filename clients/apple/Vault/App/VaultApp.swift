@@ -110,6 +110,9 @@ struct VaultApp: App {
     #if os(macOS)
     @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
     #endif
+    #if os(iOS)
+    @Environment(\.scenePhase) private var scenePhase
+    #endif
     let appData = AppData()
     let config = VaultConfig()
     let vpnManager: VpnManager
@@ -146,7 +149,7 @@ struct VaultApp: App {
             MacosMenuView(vpnManager: vpnManager)
                 .environmentObject(appData).environmentObject(config).environmentObject(LanguageManager.shared)
         } label: {
-            MacosMenuLabel(appData: appData).environmentObject(LanguageManager.shared)
+            MacosMenuLabel(appData: appData, config: config).environmentObject(LanguageManager.shared)
         }
         .menuBarExtraStyle(.window)
         .commands {
@@ -157,6 +160,10 @@ struct VaultApp: App {
         WindowGroup {
             IosMainView(vpnManager: vpnManager).environmentObject(appData)
                 .environmentObject(config).environmentObject(LanguageManager.shared)
+                .onAppear { config.importHostLatency() }
+                .onChange(of: scenePhase) { _, phase in
+                    if phase == .active { config.importHostLatency() }
+                }
         }
         #endif
     }

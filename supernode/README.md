@@ -1,12 +1,12 @@
 # Vault Supernode
 
-The server of the [Vault VPN](../README.md) system — a Linux-only VPN server
-written in Rust. It sits at the center of the star topology: edge clients
-connect to it over encrypted UDP tunnels, and it assigns virtual IPs and
-relays traffic between them. It reuses `vault-core`'s epoll, TUN, peer
-management and protocol implementation, and adds the address pool (CIDR
-allocation with leases and recycling), NAT/forwarding setup, and the relay
-loop.
+[Network troubleshooting](../docs/troubleshooting.md)
+
+The Linux server of [Vault VPN](../README.md) authenticates edge clients over
+encrypted UDP, assigns VPN addresses, introduces eligible peers and relays
+traffic. Peer traffic starts on relay and can switch to direct encrypted UDP
+after client-side path verification. The Supernode carries internet traffic
+and provides relay when a direct path is unavailable.
 
 System requirements:
 
@@ -28,6 +28,7 @@ supernode/
 │   ├── error.rs            # Error types
 │   ├── supernode.rs        # Main SuperNode logic and event loop
 │   ├── handshake.rs        # Pending handshake tracking and replay protection
+│   ├── p2p.rs              # Peer directory, pair leases and introductions
 │   ├── limiter.rs          # INIT rate limiting and source-IP banning
 │   ├── mock_time.rs        # Test time source
 │   └── ip/
@@ -91,9 +92,9 @@ ipv4 = "192.168.10.0/24"
 
 ### Configuration Options
 
-- `password`: shared secret that edge clients must provide — use a strong,
+- `password`: non-empty shared secret required by all clients. Use a strong,
   unique password (SPAKE2 security depends on its entropy)
-- `port`: UDP port for edge client connections
+- `port`: UDP port for edge client connections (1–65535)
 - `iface`: name of the TUN device to create
 - `ipv4`: optional IPv4 pool in CIDR notation (network address, not interface IP); the
   server takes the first pool address for its own TUN device
@@ -111,6 +112,19 @@ ipv6 = "fd00::/96"
 
 The server needs working IPv6 egress for clients to reach IPv6 internet targets.
 
+### Peer discovery and protocol upgrades
+
+The Supernode introduces confirmed v2 clients that offer a valid peer key.
+LAN candidates are exchanged automatically when both clients report distinct
+RFC 1918 addresses and the server observes the same IPv4 address for both.
+Remove any `[[p2p_pairs]]` blocks from earlier test configurations before
+starting this version. Upgrade or roll back the Supernode and all clients in
+the same maintenance window, including relay-only clients.
+
+Direct traffic bypasses the Supernode's Linux `FORWARD` rules and is outside
+its relay traffic counters. See the
+[protocol](../docs/protocol.md#peer-discovery) and [security model](../SECURITY.md).
+
 ## Usage and deployment
 
 Release archives named `supernode-v<version>-<arch>.tar.gz` contain only the
@@ -120,9 +134,9 @@ corresponding packages for your distribution), extract the matching archive,
 and create `/etc/vault/supernode.toml` as described above. For example on amd64:
 
 ```bash
-tar -xzf supernode-v0.1.1-amd64.tar.gz
-./supernode-v0.1.1-amd64/supernode --help
-sudo ./supernode-v0.1.1-amd64/supernode --config /etc/vault/supernode.toml
+tar -xzf supernode-v0.2.0-amd64.tar.gz
+./supernode-v0.2.0-amd64/supernode --help
+sudo ./supernode-v0.2.0-amd64/supernode --config /etc/vault/supernode.toml
 ```
 
 Command line usage:
@@ -161,9 +175,9 @@ disables it. The account is not deleted on package removal.
 
 ```bash
 # Install a package from scripts/package-linux.sh (choose amd64 or arm64)
-sudo apt install ./dist/supernode_0.1.1-1_amd64.deb
+sudo apt install ./dist/supernode-v0.2.0-amd64.deb
 # Or, on Fedora and other DNF-based distributions:
-sudo dnf install ./dist/supernode-v0.1.1-amd64.rpm
+sudo dnf install ./dist/supernode-v0.2.0-amd64.rpm
 
 # Create the configuration on a fresh installation. Set a strong password
 # and review the address pools before starting the service.
@@ -181,7 +195,19 @@ File locations (Debian and RPM):
 - systemd units: `/lib/systemd/system/` (Debian) or `/usr/lib/systemd/system/` (RPM)
 - Manpage: `/usr/share/man/man1/supernode.1.gz`
 
+## Timekeeping
+
+Maintenance scheduling, pending handshakes, peer inactivity, in-memory leases
+and rate limits use monotonic time. The event loop checks shutdown independently
+of the maintenance timer. Keep the system clock synchronized for protocol
+timestamps, handshake validation and the associated replay cache.
+
 ## Network configuration
+
+Before changing host settings, the server checks each configured address family
+for a routed exit. Link-local routes alone do not qualify. A LAN route
+is sufficient, so passing this check does not guarantee Internet access.
+Each family uses its own exit interfaces.
 
 The server configures [host forwarding](#automatic-host-forwarding) and installs
 the following rules for each configured address family:
@@ -193,11 +219,13 @@ the following rules for each configured address family:
   source/destination addresses
 
 Rules are appended, so earlier administrator DROP rules still take precedence.
-The default FORWARD policy can be DROP; the scoped allow rules cover VPN traffic.
+The default FORWARD policy can be DROP. The scoped allow rules cover the
+traffic forwarded by this Supernode.
 Exits are taken from usable routes exposed by Linux for the configured address
 families, including default, connected and static routes over physical or virtual
-interfaces. Loopback, the server's TUN, rejected routes and IPv6 local/multicast
-routes are excluded. LAN-only deployments do not require a default route.
+interfaces. The server excludes loopback, its own TUN, rejected routes,
+link-local and multicast destinations, and IPv6 local routes.
+LAN-only deployments do not require a default route.
 Routes must be present when the server starts; restart after changing exit
 interfaces. A missing egress interface or a failed firewall command aborts startup.
 Partial startup failures and normal shutdown remove only rules added by this

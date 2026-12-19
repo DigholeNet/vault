@@ -20,8 +20,8 @@ Before creating a bug report, please:
 
 1. Check if the issue already exists in
    the [issue tracker](https://github.com/DigholeNet/vault/issues)
-2. Try the current `main` development snapshot to see if the bug is already fixed;
-   there is no formal release yet
+2. Check whether the issue still occurs in the latest release. If possible,
+   also check the current `main` development snapshot
 3. Collect relevant information: platform, OS version, vault version
 
 When reporting bugs, include:
@@ -89,6 +89,9 @@ client integration suite. Use the workspace command above before opening a PR.
 
 The protocol core, server, Linux client, and mobile bridge are all Rust:
 
+- Use `name.rs` for a single-file module. When adding child modules, move
+  the parent to `name/mod.rs`. If only `mod.rs` remains, flatten it back
+  to `name.rs`. Keep Cargo entry points such as `src/lib.rs` and `src/main.rs`.
 - Run `cargo fmt` before committing
 - Keep `cargo clippy` clean; fix or explicitly allow new lints
 - Use `anyhow` for error handling
@@ -103,10 +106,15 @@ Client apps follow the conventions of their platform:
 
 ## Testing
 
-- Rust unit tests live next to the code (`#[cfg(test)]` modules); integration tests are in
-  `core/tests/` and run against a mock server
-- There is no formal release yet. The current development wire version is `1`;
-  supernodes reject other versions. Preserve compatibility within a wire version.
+- Keep small unit tests beside their code. For larger suites in `vault-core`,
+  place files under `core/tests/unit/` and load them from the owning module
+  with `#[cfg(test)]` and `#[path]`. Examples include `unit/discovery.rs` and
+  `unit/client/mod.rs`. This preserves access to private state.
+- Reserve top-level `tests/*.rs` for integration tests. The
+  `core/tests/client.rs` target uses the mock server
+  and requires the `vault-core/test` feature.
+- Check `vault_core::PROTOCOL_VERSION` for the current wire version.
+  Supernodes reject other versions. Preserve compatibility within a wire version.
   Breaking framing, authentication or message-semantics changes must increment
   `PROTOCOL_VERSION`, update the protocol documentation, and require a coordinated
   client/server upgrade. See [protocol compatibility](docs/protocol.md#protocol-compatibility).
@@ -116,7 +124,8 @@ Client apps follow the conventions of their platform:
 
 The `fuzz/` crate (cargo-fuzz, excluded from the main workspace) fuzzes the
 network-facing parsers: handshake decoding, AEAD decrypt of arbitrary ciphertext,
-and TUN frame parsing. It requires nightly Rust and cargo-fuzz:
+and TUN frame parsing. It requires nightly Rust and cargo-fuzz.
+Run `fuzz_tun_parse` on Linux, where the TUN device module is available.
 
 ```bash
 cargo install cargo-fuzz

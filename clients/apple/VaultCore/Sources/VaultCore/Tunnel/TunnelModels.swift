@@ -13,6 +13,7 @@ public struct TunnelLaunchConfiguration {
 
     public enum InvalidField: Error { case host, port, password, peerID, dnsIpv4, dnsIpv6, probeDomains }
 
+    public let profileName: String
     public let host: String
     public let port: UInt16
     public let password: String
@@ -41,6 +42,7 @@ public struct TunnelLaunchConfiguration {
         } catch let error as SettingsError {
             throw Self.invalidField(error)
         }
+        profileName = values["profileName"] as? String ?? ""
         host = validated.host
         port = validated.port
         self.password = validated.password
@@ -55,7 +57,7 @@ public struct TunnelLaunchConfiguration {
 
     public var providerConfiguration: [String: Any] {
         var values: [String: Any] = [
-            "host": host, "port": port, "password": password, "id": peerID,
+            "profileName": profileName, "host": host, "port": port, "password": password, "id": peerID,
             "dnsIpv4": dnsIpv4.joined(separator: ","), "dnsIpv6": dnsIpv6.joined(separator: ","),
             "probeDomains": probeDomains.joined(separator: ","), "mtu": String(mtuCap)
         ]
@@ -95,23 +97,29 @@ public struct TunnelConfiguration: Equatable, Sendable {
     public let prefix: Int32
     public let mtu: Int
     public let dns: [String]
+    public let serverCandidates: [String]
 
-    public init(ipv4: String, mask: String, ipv6: String, prefix: Int32, mtu: Int, dns: [String] = []) {
+    public init(
+        ipv4: String, mask: String, ipv6: String, prefix: Int32,
+        mtu: Int, dns: [String] = [], serverCandidates: [String] = []
+    ) {
         self.ipv4 = ipv4
         self.mask = mask
         self.ipv6 = ipv6
         self.prefix = prefix
         self.mtu = mtu
         self.dns = dns
+        self.serverCandidates = serverCandidates
     }
 
-    public init(assignment: TunnelAssignment, mtu: Int, dns: [String]) {
+    public init(assignment: TunnelAssignment, mtu: Int, dns: [String], serverCandidates: [String] = []) {
         ipv4 = assignment.ipv4?.address ?? ""
         mask = assignment.ipv4?.netmask ?? ""
         ipv6 = assignment.ipv6?.address ?? ""
         prefix = Int32(assignment.ipv6?.prefixLen ?? 0)
         self.mtu = mtu
         self.dns = dns
+        self.serverCandidates = serverCandidates
     }
 
     public var addresses: String { ipv6.isEmpty ? ipv4 : "\(ipv4)/\(ipv6)" }
@@ -119,7 +127,7 @@ public struct TunnelConfiguration: Equatable, Sendable {
     /// Addresses, routes and DNS that must be applied for tunnel readiness.
     public func hasSameNetwork(as other: TunnelConfiguration) -> Bool {
         ipv4 == other.ipv4 && mask == other.mask && ipv6 == other.ipv6
-            && prefix == other.prefix && dns == other.dns
+            && prefix == other.prefix && dns == other.dns && serverCandidates == other.serverCandidates
     }
 }
 

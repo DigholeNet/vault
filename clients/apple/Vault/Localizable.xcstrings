@@ -1,6 +1,58 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Hide password" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "隐藏密码" } } } },
+    "Show password" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "显示密码" } } } },
+    "Start an encrypted tunnel" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "建立加密隧道" } } } },
+    "Restoring the secure tunnel" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "正在恢复安全隧道" } } } },
+    "Appearance" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "外观" } } } },
+    "Startup" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "启动" } } } },
+    "%@ passed" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "%@ 通过" } } } },
+    "Direct checks and runtime logs are available" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "应用直连检查与运行日志始终可用" } } } },
+    "Connect to run the full tunnel checks." : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "连接后可检查完整隧道。" } } } },
+    "Start Direct Checks" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "开始直连检查" } } } },
+    "%lld checks · %@ s" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "%lld 项检查 · 耗时 %@ 秒" } } } },
+    "%lld/%lld checks passed · %lld failed" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "%lld/%lld 项通过 · %lld 项失败" } } } },
+    "Expanded" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已展开" } } } },
+    "Collapsed" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已折叠" } } } },
+    "TLS handshake" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "TLS 握手" } } } },
+    "Private networking, made simple." : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "私密网络，简单连接。" } } } },
+    "Choose the server for your next connection." : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "选择下次连接使用的服务器。" } } } },
+    "Diagnose connections and troubleshoot network issues." : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "诊断连接并排查网络问题。" } } } },
+    "Ready to connect" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "准备连接" } } } },
+    "Review the server configuration, then tap the power button. Network details and live traffic appear after connecting." : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "确认服务器配置后，点击连接按钮。连接后可查看网络详情与实时流量。" } } } },
+    "Network details" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "网络详情" } } } },
+    "Live traffic" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "实时流量" } } } },
+    "Tap to connect" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "点击连接" } } } },
+    "Using profile: %@" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "使用配置：%@" } } } },
+    "No configuration" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "无配置" } } } },
+    "No server configuration has been added." : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "尚未添加服务器配置" } } } },
+    "Please wait…" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "请稍候…" } } } },
+    "Establishing a secure tunnel" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "正在建立安全隧道" } } } },
+    "Closing the secure tunnel" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "正在关闭安全隧道" } } } },
+    "Disconnecting" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "正在断开" } } } },
+    "Connecting…" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "连接中" } } } },
+    "VPN connected" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已连接" } } } },
+    "Running" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "运行中" } } } },
+    "Tap to retry" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "点击重试" } } } },
+    "Tap to disconnect" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "点击断开" } } } },
+    "Switch Profile" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "切换配置" } } } },
+    "Preferences" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "偏好设置" } } } },
+    "Save changes before connecting" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "连接前保存更改" } } } },
+    "Server, DNS and MTU changes apply the next time you connect." : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "服务器、DNS 和 MTU 修改后，将在下次建立连接时生效。" } } } },
+    "Profile Details" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "配置详情" } } } },
+    "Basic information" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "基本信息" } } } },
+    "Advanced settings" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "高级设置" } } } },
+    "Test targets" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "测试目标" } } } },
+    "Select log text to copy details for troubleshooting." : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "日志用于连接排查，可选择文本后复制。" } } } },
+    "Copied to clipboard." : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已复制到剪贴板。" } } } },
+    "Clear runtime logs?" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "清空运行日志？" } } } },
+    "This clears all runtime logs." : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "此操作会清空所有运行日志。" } } } },
+    "Save changes before connecting." : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "连接前保存更改。" } } } },
+    "Test VPN DNS, TCP and HTTPS, plus application access." : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "检查 VPN DNS、TCP、HTTPS 以及应用访问。" } } } },
+    "Version %@ · BUILD %@" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "版本 %@ · BUILD %@" } } } },
+    "In use" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "使用中" } } } },
+    "Selected" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已选中" } } } },
     "IPv4 DNS" : {
       "localizations": {
         "zh-Hans": {
@@ -47,16 +99,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "请输入最多 4 个 IPv6 DNS 地址，以逗号分隔。"
-          }
-        }
-      }
-    },
-    "Version %@ (%@)" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "版本 %@ (%@)"
           }
         }
       }
@@ -311,16 +353,6 @@
         }
       }
     },
-    "Network changed. Reconnecting…" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "网络已变化，正在重试…"
-          }
-        }
-      }
-    },
     "Disconnect" : {
       "localizations" : {
         "zh-Hans" : {
@@ -361,6 +393,8 @@
         }
       }
     },
+    "Disconnect failed" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "断开失败" } } } },
+    "Retry Disconnect" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "重试断开" } } } },
     "Unable to disconnect. Please try again." : {
       "localizations" : {
         "zh-Hans" : {
@@ -371,6 +405,10 @@
         }
       }
     },
+    "Authorize VPN" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "重新授权" } } } },
+    "VPN permission required" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "需要 VPN 权限" } } } },
+    "System permission is required to connect." : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "需要系统授权才能连接。" } } } },
+    "Could not reach the server." : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "无法连接服务器。" } } } },
     "Unable to connect. Check your network and server configuration." : {
       "localizations" : {
         "zh-Hans" : {
@@ -501,62 +539,12 @@
         }
       }
     },
-    "Leave empty for automatic MTU. Valid range: 1280–1427." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "留空则自动设置 MTU，有效范围为 1280–1427。"
-          }
-        }
-      }
-    },
     "Client Identifier" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "客户端标识"
-          }
-        }
-      }
-    },
-    "Identifies this client. Usually no changes are needed." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "用于标识此客户端，通常无需修改。"
-          }
-        }
-      }
-    },
-    "Restore Defaults" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "恢复默认"
-          }
-        }
-      }
-    },
-    "Restore advanced defaults?" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "恢复高级设置的默认值？"
-          }
-        }
-      }
-    },
-    "Defaults restored. Save to apply." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "已恢复默认值，保存后生效。"
           }
         }
       }
@@ -721,6 +709,9 @@
         }
       }
     },
+    "Cancel checks" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "取消检查" } } } },
+    "Checks cancelled" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "检查已取消" } } } },
+    "Completed results are still available." : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已完成的结果仍可查看。" } } } },
     "Cancelling…" : {
       "localizations" : {
         "zh-Hans" : {
@@ -771,12 +762,12 @@
         }
       }
     },
-    "Connect the VPN before running diagnostics. Logs are available while disconnected." : {
+    "Run application access checks without connecting. Tunnel checks are available after connecting. Logs remain available." : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "请先连接 VPN 再运行诊断；未连接时仍可查看日志。"
+            "value" : "未连接时可检查应用直连网络；连接后可检查完整隧道。运行日志始终可用。"
           }
         }
       }
@@ -1251,16 +1242,6 @@
         }
       }
     },
-    "IP Address or domain" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "IP 地址或域名"
-          }
-        }
-      }
-    },
     "Language" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1361,6 +1342,116 @@
         }
       }
     },
+    "Add Profile" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "新增配置" } }
+      }
+    },
+    "Add a profile to configure a Supernode." : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "请新增配置以设置 Supernode。" } }
+      }
+    },
+    "A profile with this name already exists." : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已存在同名配置。" } }
+      }
+    },
+    "Configuration could not be loaded. Please try again." : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "无法读取配置，请重试。" } }
+      }
+    },
+    "Delete" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "删除" } }
+      }
+    },
+    "Delete Profile" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "删除配置" } }
+      }
+    },
+    "Discard" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "放弃修改" } }
+      }
+    },
+    "Discard unsaved changes?" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "放弃未保存的修改？" } }
+      }
+    },
+    "Saved." : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已保存。" } }
+      }
+    },
+    "Save the connection settings first." : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "请先保存连接设置。" } }
+      }
+    },
+    "Used for connection" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "连接时使用" } }
+      }
+    },
+    "Use" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "使用" } }
+      }
+    },
+    "Delete this profile?" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "删除此配置？" } }
+      }
+    },
+    "Disconnect before renaming or deleting the running profile." : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "请先断开连接，再重命名或删除正在使用的配置。" } }
+      }
+    },
+    "Disconnect and Connect" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "断开并连接" } }
+      }
+    },
+    "Edit" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "编辑" } }
+      }
+    },
+    "Enter a profile name." : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "请输入配置名称。" } }
+      }
+    },
+    "Profile" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "配置" } }
+      }
+    },
+    "Profile Name" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "配置名称" } }
+      }
+    },
+    "Profiles" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "配置" } }
+      }
+    },
+    "Switch Profile?" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "切换配置？" } }
+      }
+    },
+    "The current tunnel will disconnect before connecting to" : {
+      "localizations" : {
+        "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "当前隧道将断开，然后连接到" } }
+      }
+    },
     "Server Not Configured" : {
       "localizations" : {
         "zh-Hans" : {
@@ -1421,16 +1512,6 @@
         }
       }
     },
-    "Domains to probe" : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "待探测的域名"
-          }
-        }
-      }
-    },
     "Diagnostic probe domains, separated by commas. Leave empty to use defaults." : {
       "localizations" : {
         "zh-Hans" : {
@@ -1447,16 +1528,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "运行诊断"
-          }
-        }
-      }
-    },
-    "Running Diagnostics..." : {
-      "localizations" : {
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正在诊断…"
           }
         }
       }

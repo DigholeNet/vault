@@ -1,10 +1,27 @@
 # Performance
 
-There is no reproducible throughput, latency, CPU or battery benchmark suite
-published yet. Historical development notes lacked the exact source revision,
-tool versions, commands, sampling method and raw results; their numerical
-estimates are omitted until those conditions can be recorded and reproduced.
-No throughput, connection-time or battery-life guarantee is made.
+## Packet round trip
+
+Run from the repository root on an idle machine with the same compiler and
+power settings for each revision.
+
+```bash
+git rev-parse HEAD
+rustc -Vv
+cargo bench --locked -p vault-core --bench packet > packet.csv
+```
+
+The [benchmark](../core/benches/packet.rs) reuses one buffer and measures
+payload copy, framing, authenticated encryption, decryption and replay checks.
+It exercises all three algorithms at 64, 512 and 1400 bytes. Each case discards
+one warm-up batch and reports the median nanoseconds per packet across nine
+batches of 20,000 packets. Lower is faster. Key setup, network I/O and OS tunnel
+processing are outside the timed loop.
+
+Linux CI records the revision, compiler, CPU model and CSV in the workflow
+summary. Compare matching CPU models and repeat locally before attributing
+a difference to a code change. Shared runners have variable load, so timing
+does not gate merges. Use the deployment checks below for end-to-end behavior.
 
 ## Protocol costs and timers
 
@@ -14,13 +31,32 @@ These values describe implementation behavior, not measured performance:
 |---|---|
 | Encrypted packet framing | 25 bytes: 1 type byte + 8 counter bytes + 16 AEAD tag bytes |
 | Outer network overhead | UDP adds 8 bytes; IP adds at least 20 bytes for IPv4 or 40 for IPv6 |
+| Android initial setup | 12 seconds for the first TUN configuration |
+| iOS and macOS app | 15 seconds from the app’s connection request to the connected state |
+| iOS and macOS tunnel provider | 12 seconds for initial setup, including server lookup, handshake and network settings |
+| iOS and macOS network settings | 8 seconds per request to apply or clear tunnel settings, including during recovery |
+| Core handshake | 5 seconds to wait for a response after sending a handshake request |
+| Core platform setup | 10 seconds to wait for the platform to acknowledge a requested tunnel configuration |
 | Heartbeat interval | 10 seconds |
-| Downstream inactivity timeout | 30 seconds without an authenticated data packet or pong |
+| Supernode inactivity timeout | 30 seconds without authenticated Supernode data or a pong |
+| Active direct path | Probe every 2 seconds while sending traffic; the first miss suspends new direct sends, and 3 misses trigger relay replay |
 | Automatic retry delay | Exponential backoff from 1 to 60 seconds |
+
+The core timers can run within the platform startup deadlines. Their durations
+do not add up to a total connection timeout. A reconnect that reuses unchanged
+settings can skip platform setup. Android cancels its initial deadline once
+the first TUN configuration completes.
+
+During recovery on iOS and macOS, the core allows 5 seconds for the platform
+to resolve the server and prepare routes. Within that window, the resolver
+waits up to 3 seconds for route preparation. If the wait expires, the core
+can retry while the OS finishes the previous settings request. Each OS
+request has its own 8-second deadline. Settings changes run one at a time.
 
 The 60-second value limits the retry delay, not total reconnection time. DNS,
 handshake attempts, network availability and platform lifecycle also affect
 recovery. OS network-change notifications can interrupt the retry delay.
+Direct peer traffic does not refresh Supernode liveness.
 
 ## Measuring an actual deployment
 
@@ -143,8 +179,12 @@ Linux metrics use the `metrics` target; normal and warning records go only to
 | I/O `socket_rx_drops_delta`, `socket_rx_queue_bytes`, `socket_tx_queue_bytes` | This UDP socket's Linux drop-counter delta and sampled queue memory; unavailable/reset samples are `None`, not zero |
 | I/O `handler_*_ms`, `maintenance_*_ms` | Handling/maintenance wall time, including sampling/reporting but excluding poll waits; not process CPU time |
 
-Peer records cover all traffic for one client; I/O records cover the entire
-server. UDP send success means kernel acceptance, not client delivery. Kernel
+Peer records cover traffic handled by the Supernode for one client. Direct
+peer payloads bypass these counters. I/O records cover the entire server.
+Linux Edge logs cumulative `direct_up_bytes`, `direct_down_bytes`,
+`relay_up_bytes` and `relay_down_bytes` in `VPN path traffic totals`.
+Compare these with the server's relay counters during a peer transfer.
+UDP send success means kernel acceptance, not client delivery. Kernel
 drops are sampled at the reporting cadence, and queue sizes are not peaks.
 Maintenance is counted when it finishes; a cycle that emits a report is included
 in the next window.

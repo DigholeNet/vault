@@ -36,6 +36,8 @@ else
     sudo unshare --net -- env VAULT_NETWORK_TEST_NAMESPACE=1 "$test_binary" \
         --exact routes::tests::netns_routes --ignored --nocapture
     sudo unshare --net -- env VAULT_NETWORK_TEST_NAMESPACE=1 "$test_binary" \
+        --exact peer_routes::tests::netns_recover --ignored --nocapture
+    sudo unshare --net -- env VAULT_NETWORK_TEST_NAMESPACE=1 "$test_binary" \
         --exact runner::tests::rpf_policy --ignored --nocapture
     sudo unshare --net -- env VAULT_EDGE_LOCK_TEST_NAMESPACE=1 "$test_binary" \
         --exact runner::tests::netns_lock --ignored --nocapture

@@ -4,50 +4,109 @@ import VaultCore
 import XCTest
 #if os(macOS)
 import SystemExtensions
+import SwiftUI
 #endif
 @testable import Vault
 
 final class VaultTests: XCTestCase {
-    func makeConfig(password initialPassword: String = "") throws -> (config: VaultConfig, defaults: UserDefaults) {
+    func makeConfig() throws -> (config: VaultConfig, defaults: UserDefaults) {
         let suite = "VaultTests.\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         addTeardownBlock { defaults.removePersistentDomain(forName: suite) }
-        var password = initialPassword
-        let passwords = PasswordPersistence(
-            read: { password }, write: { password = $0 },
-            readLegacy: { defaults.string(forKey: "password") },
-            clearLegacy: { defaults.removeObject(forKey: "password") }
-        )
-        return (VaultConfig(defaults: defaults, passwords: passwords), defaults)
+        var passwords: [String: String] = [:]
+        let config = VaultConfig(defaults: defaults, passwordStore: { name in
+            PasswordPersistence(
+                read: { passwords[name] ?? "" },
+                write: { passwords[name] = $0 },
+                readLegacy: { nil },
+                clearLegacy: {}
+            )
+        })
+        return (config, defaults)
     }
 
-    func testConfigUsesIsolatedStorage() throws {
+    @discardableResult
+    func saveTestProfile(
+        _ config: VaultConfig,
+        name: String = "Test",
+        host: String = "test.invalid",
+        password: String = "test-password"
+    ) -> Bool {
+        var draft = ConnectionDraft()
+        draft.name = name
+        draft.host = host
+        draft.password = password
+        return config.saveProfile(draft) == nil
+    }
+
+    func testIsolatedStorage() throws {
         let (config, defaults) = try makeConfig()
         XCTAssertFalse(config.id.isEmpty)
         XCTAssertEqual(defaults.string(forKey: "id"), config.id)
-        XCTAssertTrue(config.saveConnection(host: "test.invalid", port: 9527, password: "test-password"))
-        XCTAssertEqual(defaults.string(forKey: "host"), "test.invalid")
+        XCTAssertTrue(saveTestProfile(config))
+        XCTAssertEqual(config.host, "test.invalid")
         XCTAssertEqual(config.password, "test-password")
+        XCTAssertNil(defaults.object(forKey: "host"))
+        XCTAssertNotNil(defaults.data(forKey: "connectionProfiles.v1"))
         config.retryPasswordStorage()
         XCTAssertNil(config.passwordStorageError)
     }
 
-    func testStatusKeys() {
-        XCTAssertEqual(VpnStatusUtil.titleKey(for: .disconnected), "Disconnected")
-        XCTAssertEqual(VpnStatusUtil.titleKey(for: .connecting), "Connecting")
-        XCTAssertEqual(VpnStatusUtil.titleKey(for: .connected), "Connected")
-        XCTAssertEqual(VpnStatusUtil.titleKey(for: .disconnecting), "Disconnecting…")
+    func testStatusTitles() {
+        XCTAssertEqual(VaultConnectionPhase.disconnected.statusTitle(hasProfiles: true), "Disconnected")
+        XCTAssertEqual(VaultConnectionPhase.disconnected.statusTitle(hasProfiles: false), "No configuration")
+        XCTAssertEqual(VaultConnectionPhase.connecting.statusTitle(hasProfiles: true), "Connecting…")
+        XCTAssertEqual(VaultConnectionPhase.connected.statusTitle(hasProfiles: true), "VPN connected")
+        XCTAssertEqual(VaultConnectionPhase.disconnecting.statusTitle(hasProfiles: true), "Disconnecting…")
+    }
+
+    func testConnectionActionLabels() {
+        XCTAssertEqual(VaultConnectionPhase.disconnected.actionTitle(noProfile: true), "Add Profile")
+        let actions: [(VaultConnectionPhase, String)] = [
+            (.disconnected, "Connect"), (.connecting, "Cancel Connection"),
+            (.connected, "Disconnect"), (.reconnecting, "Disconnect"),
+            (.disconnecting, "Please wait…"), (.failed, "Retry"),
+            (.disconnectFailed, "Retry Disconnect"), (.permissionRequired, "Authorize VPN")
+        ]
+        for (phase, action) in actions {
+            XCTAssertEqual(phase.actionTitle(noProfile: false), action)
+        }
     }
 
     func testConnectionToggle() {
         let data = AppData()
-        for (status, enabled) in [(VpnStatus.disconnected, false), (.connecting, true), (.connected, true), (.disconnecting, false)] {
+        for (status, enabled) in [(VpnStatus.disconnected, true), (.connecting, true), (.connected, true), (.disconnecting, false)] {
             data.vpnStatus = status
-            XCTAssertEqual(data.vpnOn, enabled)
+            XCTAssertEqual(data.canToggleConnection, enabled)
         }
+        data.reportDisconnectFailure()
+        XCTAssertTrue(data.canToggleConnection)
     }
 
     #if os(macOS)
+    @MainActor
+    func testMenuPopoverFitsAcrossConnectionPhases() throws {
+        let (config, _) = try makeConfig()
+        XCTAssertTrue(saveTestProfile(config, name: "Work network"))
+        let data = AppData()
+        let manager = VpnManager(config: config, appData: data)
+        for status in [VpnStatus.disconnected, .connecting, .connected, .disconnecting] {
+            data.vpnStatus = status
+            data.connectedSince = status == .connected ? Date() : nil
+            let menu = MacosMenuView(vpnManager: manager)
+                .environmentObject(config)
+                .environmentObject(data)
+                .environmentObject(LanguageManager.shared)
+            let host = NSHostingView(rootView: menu)
+            let size = host.fittingSize
+            XCTAssertEqual(size.width, 340, accuracy: 1)
+            XCTAssertGreaterThan(size.height, 250)
+            if status == .connected {
+                XCTAssertGreaterThan(size.height, 400)
+            }
+        }
+    }
+
     func testConnectionAction() {
         XCTAssertEqual(ConnectionAction(status: .disconnected, configured: false), .configure)
         XCTAssertEqual(ConnectionAction(status: .disconnected, configured: true), .connect)
@@ -69,7 +128,12 @@ final class VaultTests: XCTestCase {
         data.vpnStatus = .connected
         XCTAssertEqual(data.connectionActionTitle, "Disconnect")
         data.vpnStatus = .disconnecting
-        XCTAssertEqual(data.connectionActionTitle, "Disconnect")
+        XCTAssertFalse(data.canToggleConnection)
+        data.reportDisconnectFailure()
+        XCTAssertEqual(data.connectionActionTitle, "Retry Disconnect")
+        data.vpnStatus = .disconnected
+        XCTAssertEqual(data.connectionActionTitle, "Retry Disconnect")
+        data.vpnStatus = .disconnecting
         data.connectionError = nil
         XCTAssertEqual(data.connectionActionTitle, "Disconnecting…")
     }

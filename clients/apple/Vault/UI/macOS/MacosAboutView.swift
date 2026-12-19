@@ -3,16 +3,13 @@ import SwiftUI
 
 struct MacosAboutView: View {
     var body: some View {
-        VStack(spacing: 0) {
-            MacosAppIcon(size: 80)
-                .accessibilityHidden(true)
-                .padding(.bottom, 16)
+        VStack(spacing: 16) {
+            MacosAppIcon(size: 88).accessibilityHidden(true)
             AboutContent()
         }
-        .multilineTextAlignment(.center)
-        .padding(32)
-        .frame(width: 420, height: 440)
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal, 20)
+        .padding(.vertical, 36)
     }
 }
-
 #endif

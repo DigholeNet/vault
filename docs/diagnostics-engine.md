@@ -13,10 +13,10 @@ Both cancel on session/network changes. No platform implements a second plan,
 protocol, retry loop or verdict calculation.
 
 Apple's Rust adapter is in
-[`RustDiagnostics.swift`](../clients/apple/VaultCore/Sources/VaultCore/RustDiagnostics.swift);
-the app drives runs in [`DiagnosticsViewModel.swift`](../clients/apple/Vault/DiagnosticsViewModel.swift)
+[`RustDiagnostics.swift`](../clients/apple/VaultCore/Sources/VaultCore/Diagnostics/RustDiagnostics.swift);
+the app drives runs in [`DiagnosticsViewModel.swift`](../clients/apple/Vault/Diagnostics/DiagnosticsViewModel.swift)
 and forwards provider operations through
-[`VpnManager+Diagnostics.swift`](../clients/apple/Vault/VpnManager+Diagnostics.swift)
+[`VpnManager+Diagnostics.swift`](../clients/apple/Vault/Connection/VpnManager+Diagnostics.swift)
 and [`ProviderDiagnostics.swift`](../clients/apple/TunnelProvider/ProviderDiagnostics.swift).
 Android's adapter is in
 [`DiagnosticsViewModel.kt`](../clients/android/app/src/main/java/net/dighole/vault/DiagnosticsViewModel.kt);
@@ -95,6 +95,7 @@ fallback to an unbound socket.
 ## Workflow and Apple baseline
 
 - Route assessment, then IPv4 DNS → TCP → HTTPS sweeps across all domains.
+- With no assigned tunnel addresses, route assessment and tunnel stages are skipped. Application HTTPS and informational Ping run over default routing, allowing disconnected diagnostics without fabricating tunnel results.
 - IPv6 AAAA → TCP → HTTPS sweeps. IPv4 has a 25s window; IPv6 retains the
   remainder of a separate 50s tunnel deadline. Per-probe limits are DNS 3s,
   TCP 4s and HTTPS 6s, capped by the remaining phase window.
@@ -106,22 +107,30 @@ fallback to an unbound socket.
   IPv6 targets, the corresponding transport checks remain incomplete.
 - Optional gateway ICMP: two samples each at 64, min(1200, MTU), and MTU bytes;
   skip larger sizes if both baseline requests fail. Tunnel budget is 60s.
-- Application HTTPS gets its own 16s window. Application Ping samples IPv4
+- Application HTTPS gets its own 16s window. If TCP or TLS fails, it can try
+  one more system address, preferring the other IP family. The first attempt
+  gets half the remaining probe time when a second address exists. The client
+  sends the HTTP request only once. Each process permits four concurrent system
+  lookups. A timed-out lookup holds its slot until the resolver returns.
+- Application Ping samples IPv4
   `1.1.1.1` and IPv6 `2606:4700:4700::1111` twice each at 64 bytes, with 2s probe
   limits and a 24s combined application window.
 
 HTTPS is HTTP/1.1 GET `/`, with a bounded Range request and 64KiB response
 sample. Use the original domain for SNI and hostname verification even for
 fixed-IP connections. Use the shared Rust trust anchors. Rust reads and validates the raw response, rejecting truncated EOF bodies.
+TLS duration measures the successful handshake alone. Debug logs also record
+DNS, TCP and first-byte timings for the successful request.
 Only the validated status, byte count, TLS duration and leaf certificate SHA256
 fingerprint cross FFI/IPC; raw response bodies stay in Rust. HTTP 200–599 responses
 demonstrate connectivity; redirects and HTTP error statuses are observations,
 not TLS/network failures. Disable HTTP/2 negotiation for this raw HTTP/1.1 probe.
 
 The Rust transport validates DNS transactions/questions, CNAMEs and compressed
-names, and rejects truncated UDP responses. Only `diagnostic_dns_query` is
-exported separately for settings-domain validation; response parsing stays in
-Rust. Platform UI code supplies live metadata and handles, while OS socket
+names, and rejects truncated UDP responses. Android and Apple validate
+probe domain settings with `is_valid_domain_list` without sending DNS requests.
+The separate `diagnostic_dns_query` export builds DNS query bytes. Rust parses
+the responses. Platform UI code supplies live metadata and handles, while OS socket
 binding is implemented in the Rust bridge.
 
 ## Result interpretation
@@ -132,17 +141,18 @@ Unassigned-family checks are omitted from the check list and domain verdicts.
 Snapshots include `planned_checks` for UI rows and progress; this includes the
 applicable tunnel checks, application HTTPS and two informational Ping checks.
 All required checks must complete successfully, and route assessment must be
-available without mismatches, for the run to pass. Missing required work is incomplete;
+available without mismatches, for a connected run to pass. Missing required work is incomplete;
 explicit failures remain visible in checks and probes even when the overall
 state is incomplete. Route mismatch is a failure; missing live metadata is
 incomplete. A default route for an unassigned family (IPv4 or IPv6) is a possible
-bypass, never inferred from cached addresses. No live tunnel address in either
-family makes the route assessment incomplete. Informational application Ping
-may still probe both families and does not change the required-check verdict.
+bypass, never inferred from cached addresses. With no live tunnel address in either
+family, route assessment is skipped and application HTTPS is the only required check.
+Informational application Ping may still probe both families and does not change the required-check verdict.
 
-DNS/TCP/HTTPS success counts domains, not candidate attempts. Failed candidates
-remain in details and timing samples but do not fail a domain if a retry
-succeeds. Durations average all attempts, including failed ones. Ping averages
+DNS/TCP/HTTPS success counts domains. Failed tunnel candidates remain in
+details and timing samples. A successful retry passes the domain. Application
+HTTPS reports one sample per domain, including time spent on a failed first
+address. TLS duration covers only the successful handshake. Ping averages
 reply RTT only; missing replies are informational and never alter the required
 connectivity verdict. All states are typed; localization belongs in the UI.
 

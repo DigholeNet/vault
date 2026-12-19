@@ -1,11 +1,11 @@
 import Combine
 import NetworkExtension
+@testable import Vault
 import VaultCore
 import XCTest
 #if os(macOS)
 import SystemExtensions
 #endif
-@testable import Vault
 
 #if os(macOS)
 extension VaultTests {
@@ -13,7 +13,7 @@ extension VaultTests {
     func makeController() throws -> DelayedLoadVpnManager {
         let storage = try makeConfig()
         let config = storage.config
-        XCTAssertTrue(config.saveConnection(host: "test.invalid", port: 9527, password: "test-password"))
+        XCTAssertTrue(saveTestProfile(config))
         let data = AppData()
         let controller = DelayedLoadVpnManager(config: config, appData: data)
         addTeardownBlock { await MainActor.run { controller.stopStatsMonitoring() } }
@@ -44,29 +44,39 @@ extension VaultTests {
 
     @MainActor
     func testInvalidConnect() async throws {
-        for (host, password) in [("", ""), ("test.invalid", ""), ("", "test-password")] {
-            let config = try makeConfig(password: password).config
-            config.host = host
-            let data = AppData()
-            let controller = DelayedLoadVpnManager(config: config, appData: data)
-            defer { controller.stopStatsMonitoring() }
-            var startupFinished = false
-            controller.startObservingStatus { startupFinished = true }
-            let startupReply = try XCTUnwrap(controller.loaded)
-            controller.connect()
-            XCTAssertTrue(data.showConfigureGuide)
-            XCTAssertEqual(data.vpnStatus, .disconnected)
-            let profile = TestTunnelManager()
-            startupReply(profile, nil)
-            await drainMainQueue()
-            XCTAssertTrue(controller.activeVPN === profile)
-            XCTAssertEqual(data.vpnStatus, .connected)
-            XCTAssertTrue(startupFinished)
-            // The retained observer must continue following the real session.
-            profile.testConnection.testStatus = .disconnected
-            NotificationCenter.default.post(name: .NEVPNStatusDidChange, object: profile.testConnection)
-            XCTAssertEqual(data.vpnStatus, .disconnected)
-        }
+        let config = try makeConfig().config
+        let data = AppData()
+        let controller = DelayedLoadVpnManager(config: config, appData: data)
+        defer { controller.stopStatsMonitoring() }
+        controller.connect()
+        XCTAssertTrue(data.showConfigureGuide)
+        XCTAssertEqual(data.vpnStatus, .disconnected)
+        XCTAssertTrue(controller.activationRequests.isEmpty)
+    }
+
+    @MainActor
+    func testConnectingProfileIsActiveBeforePreparationFinishes() async throws {
+        let controller = try makeController()
+        controller.connect()
+        XCTAssertEqual(controller.appData.requestedProfileName, "Test")
+        XCTAssertEqual(controller.activeProfileName, "Test")
+        XCTAssertTrue(controller.isProfileActive("Test"))
+        try await activate(controller)
+        XCTAssertTrue(controller.isProfileActive("Test"))
+        controller.prepared?(nil, true)
+        await drainMainQueue()
+        XCTAssertNil(controller.appData.requestedProfileName)
+        XCTAssertFalse(controller.isProfileActive("Test"))
+    }
+
+    @MainActor
+    func testSwitchCancel() async throws {
+        let controller = try makeController()
+        controller.appData.switchingProfileName = "Work"
+        XCTAssertTrue(controller.isProfileActive("Work"))
+        controller.disconnect()
+        XCTAssertNil(controller.appData.switchingProfileName)
+        XCTAssertFalse(controller.isProfileActive("Work"))
     }
 
     @MainActor
@@ -185,6 +195,64 @@ extension VaultTests {
         XCTAssertEqual(controller.vpnStatus, .connected)
         XCTAssertEqual(profile.testConnection.startCalls, 0)
         XCTAssertTrue(controller.activeVPN === profile)
+    }
+
+    @MainActor
+    func testInitialConnectionTimeout() async throws {
+        let controller = try makeController()
+        controller.connectionStartTimeout = 0.05
+        controller.connect()
+        try await activate(controller)
+        let profile = TestTunnelManager()
+        profile.testConnection.testStatus = .disconnected
+        controller.onStartupProbe = { controller.startupProbe?(true) }
+        let stopped = expectation(description: "initial connection timed out and stopped")
+        profile.testConnection.onStop = { stopped.fulfill() }
+        controller.prepared?(profile, true)
+        await fulfillment(of: [stopped], timeout: 2)
+        profile.testConnection.testStatus = .disconnected
+        controller.updateVPNStatus(profile)
+        await drainMainQueue()
+        XCTAssertEqual(controller.vpnStatus, .disconnected)
+        XCTAssertNotNil(controller.appData.connectionError)
+    }
+
+    @MainActor
+    func testEarlyFailure() async throws {
+        let controller = try makeController()
+        controller.connect()
+        try await activate(controller)
+        let profile = TestTunnelManager()
+        profile.testConnection.testStatus = .disconnected
+        controller.prepared?(profile, true)
+        await drainMainQueue()
+        XCTAssertEqual(controller.vpnStatus, .connecting)
+        XCTAssertEqual(profile.testConnection.startCalls, 1)
+
+        profile.testConnection.testStatus = .connecting
+        controller.updateVPNStatus(profile)
+        profile.testConnection.testStatus = .disconnected
+        controller.updateVPNStatus(profile)
+        controller.updateVPNStatus(profile)
+
+        XCTAssertEqual(controller.vpnStatus, .disconnected)
+        XCTAssertEqual(controller.appData.connectionError, "Could not reach the server.")
+    }
+
+    @MainActor
+    func testVPNPermission() async throws {
+        let controller = try makeController()
+        controller.connect()
+        try await activate(controller)
+        controller.preparationError = NEVPNError(.configurationReadWriteFailed)
+        controller.prepared?(nil, false)
+
+        XCTAssertEqual(controller.vpnStatus, .disconnected)
+        XCTAssertTrue(controller.appData.needsVPNPermission)
+        XCTAssertEqual(controller.appData.connectionActionTitle, "Authorize VPN")
+
+        controller.connect()
+        XCTAssertFalse(controller.appData.needsVPNPermission)
     }
 
     @MainActor
@@ -563,6 +631,5 @@ extension VaultTests {
         XCTAssertEqual(data.vpnStatus, .disconnected)
         XCTAssertFalse(startupFinished)
     }
-
 }
 #endif

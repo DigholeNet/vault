@@ -30,6 +30,10 @@ extension VaultTests {
         XCTAssertNotNil(data.connectionError)
         XCTAssertTrue(profile.isOnDemandEnabled)
         XCTAssertEqual(profile.testConnection.stopCalls, 0)
+        controller.updateVPNStatus(profile)
+        XCTAssertEqual(data.connectionPhase, .disconnectFailed)
+        XCTAssertEqual(data.tunnelPhase, .connected)
+        XCTAssertTrue(data.canToggleConnection)
 
         let stopped = expectation(description: "retry stopped tunnel")
         let completed = expectation(description: "retry completed")
@@ -44,6 +48,68 @@ extension VaultTests {
         controller.updateVPNStatus(profile)
         await fulfillment(of: [completed], timeout: 2)
         XCTAssertEqual(data.vpnStatus, .disconnected)
+        XCTAssertNil(data.connectionError)
+    }
+
+    @MainActor
+    func testRetryDisconnectAfterTunnelWentDown() async throws {
+        let data = AppData()
+        let config = try makeConfig().config
+        XCTAssertTrue(saveTestProfile(config, name: "Work"))
+        let controller = VpnManager(config: config, appData: data)
+        let profile = TestTunnelManager()
+        profile.testConnection.testStatus = .disconnected
+        profile.isOnDemandEnabled = true
+        controller.activeVPN = profile
+        profile.onSave = { $0?(NEVPNError(.configurationReadWriteFailed)) }
+        let failed = expectation(description: "cleanup failed")
+        controller.disconnect { success in
+            XCTAssertFalse(success)
+            failed.fulfill()
+        }
+        await fulfillment(of: [failed], timeout: 2)
+        XCTAssertEqual(data.tunnelPhase, .disconnected)
+        XCTAssertEqual(data.connectionPhase, .disconnectFailed)
+        let retried = expectation(description: "retried preferences cleanup")
+        let observation = data.$vpnStatus.dropFirst().filter { $0 == .disconnected }.sink { _ in retried.fulfill() }
+        defer { observation.cancel() }
+        profile.onSave = { $0?(nil) }
+        controller.toggleConnection { XCTFail("Unexpected configuration action") }
+        await fulfillment(of: [retried], timeout: 2)
+        XCTAssertFalse(profile.isOnDemandEnabled)
+        XCTAssertEqual(profile.testConnection.startCalls, 0)
+        XCTAssertEqual(profile.testConnection.stopCalls, 0)
+        XCTAssertEqual(data.connectionPhase, .disconnected)
+        XCTAssertNil(data.connectionError)
+    }
+
+    @MainActor
+    func testRetryAfterStopTimeout() async throws {
+        let data = AppData()
+        let controller = VpnManager(config: try makeConfig().config, appData: data)
+        let profile = TestTunnelManager()
+        controller.activeVPN = profile
+        controller.tunnelStopTimeout = 0
+        let failed = expectation(description: "stop timed out")
+        controller.disconnect { success in
+            XCTAssertFalse(success)
+            failed.fulfill()
+        }
+        await fulfillment(of: [failed], timeout: 2)
+        XCTAssertEqual(data.tunnelPhase, .disconnecting)
+        XCTAssertEqual(data.connectionPhase, .disconnectFailed)
+        XCTAssertTrue(data.canToggleConnection)
+        controller.tunnelStopTimeout = 5
+        let stopped = expectation(description: "retry reached stop")
+        profile.testConnection.onStop = { stopped.fulfill() }
+        controller.toggleConnection { XCTFail("Unexpected configuration action") }
+        XCTAssertFalse(data.canToggleConnection)
+        await fulfillment(of: [stopped], timeout: 2)
+        profile.testConnection.testStatus = .disconnected
+        controller.updateVPNStatus(profile)
+        XCTAssertEqual(profile.testConnection.stopCalls, 2)
+        XCTAssertEqual(profile.testConnection.startCalls, 0)
+        XCTAssertEqual(data.connectionPhase, .disconnected)
         XCTAssertNil(data.connectionError)
     }
 

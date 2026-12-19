@@ -3,8 +3,13 @@ import Foundation
 import VaultCore
 
 class AppData: ObservableObject {
-    var canToggleConnection: Bool { vpnStatus != .disconnecting || connectionError != nil }
-    var vpnOn: Bool { vpnStatus == .connected || vpnStatus == .connecting }
+    static let vpnPermissionError = "System permission is required to connect."
+
+    var needsVPNPermission: Bool {
+        vpnStatus == .disconnected && connectionError == Self.vpnPermissionError
+    }
+
+    var canToggleConnection: Bool { vpnStatus != .disconnecting || disconnectFailed }
     @Published var vpnStatus: VpnStatus = VpnStatus.disconnected
     /// Set when the user tries to connect without server configuration;
     /// the UI should guide them to the configure page.
@@ -12,13 +17,39 @@ class AppData: ObservableObject {
 
     @Published var assignedIp = ""
     @Published var publicIp = ""
+    @Published var runningProfileName: String?
+    @Published var requestedProfileName: String?
+    @Published var switchingProfileName: String?
     @Published var connectedSince: Date?
 
-    @Published var connectionError: String?
+    private enum Failure {
+        case connection(String)
+        case disconnect
+    }
 
-    #if os(macOS)
+    @Published private var failure: Failure?
+
+    var connectionError: String? {
+        get {
+            switch failure {
+            case .connection(let message): message
+            case .disconnect: "Unable to disconnect. Please try again."
+            case nil: nil
+            }
+        }
+        set { failure = newValue.map(Failure.connection) }
+    }
+
+    var disconnectFailed: Bool {
+        if case .disconnect = failure { return true }
+        return false
+    }
+
+    func reportDisconnectFailure() {
+        failure = .disconnect
+    }
+
     @Published var isRecovering = false
-    #endif
 
     // Packet statistics (total)
     @Published var packetsSent: UInt64 = 0
@@ -46,6 +77,7 @@ class AppData: ObservableObject {
     func resetStats() {
         assignedIp = ""
         publicIp = ""
+        runningProfileName = nil
         providerSession = nil
         statsBase = (0, 0, 0, 0)
         previousStats = .zero
@@ -59,10 +91,18 @@ class AppData: ObservableObject {
         bytesReceivedPerSecond = 0
     }
 
+    private func applyProfileStatus(_ status: ProviderStatus) {
+        guard let profileName = status.profileName else { return }
+        runningProfileName = profileName
+        if requestedProfileName == profileName { requestedProfileName = nil }
+        if switchingProfileName == profileName { switchingProfileName = nil }
+    }
+
     func applyStatus(_ status: ProviderStatus) {
         if assignedIp != status.ip { assignedIp = status.ip }
         let publicIp = status.publicIp ?? ""
         if self.publicIp != publicIp { self.publicIp = publicIp }
+        applyProfileStatus(status)
         let stats = status.stats
         let restarted = providerSession != nil && status.session != nil && providerSession != status.session
         providerSession = status.session

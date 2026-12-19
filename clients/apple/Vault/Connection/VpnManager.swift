@@ -22,13 +22,16 @@ class VpnManager {
     var activeVPN: NETunnelProviderManager?
     private var observers: [NSObjectProtocol]
     private var observationGeneration: UInt64 = 0
-    private var connectionFailurePending = false
+    private var pendingConnectionFailure: String?
+    private var savingOnDemandAfterConnect = false
     private var connectionRequestedAt: TimeInterval?
     private var tunnelStartIssuedAt: TimeInterval?
     var logState = VpnLogState()
     var terminationInProgress = false
     var logPreferences = UserDefaults.standard
     private var stopCompletions: [(Bool) -> Void] = []
+    var connectionStartTimeout: TimeInterval = 15
+    private var connectionStartTimeoutWorkItem: DispatchWorkItem?
     var tunnelStopTimeout: TimeInterval = 15
     private var tunnelStopTimeoutWorkItem: DispatchWorkItem?
     #if os(macOS)
@@ -80,7 +83,22 @@ class VpnManager {
             }
             self.sendProviderCommand(request, timeout: timeout, completion: completion)
         },
-        apply: { [weak self] status in self?.appData.applyStatus(status) },
+        apply: { [weak self] status in
+            guard let self else { return }
+            self.appData.applyStatus(status)
+            #if os(iOS)
+            if let id = status.hostLatencyID, id != self.config.lastImportedHostLatency {
+                self.config.importHostLatency()
+            }
+            #else
+            if let milliseconds = status.networkRttMs, let name = status.profileName,
+               let tunnel = self.activeVPN?.protocolConfiguration as? NETunnelProviderProtocol,
+               let values = tunnel.providerConfiguration,
+               let host = values["host"] as? String, let port = values["port"] as? NSNumber {
+                self.config.recordHostLatency(milliseconds, for: name, host: host, port: port.intValue)
+            }
+            #endif
+        },
         reset: { [weak self] in self?.appData.resetStats() }
     )
     /// Lifecycle owns the phase; AppData is its published UI projection.
@@ -161,7 +179,7 @@ class VpnManager {
         // On-demand can connect and disconnect while preferences are saving.
         // Preparation owns the operation until its callback reads the current
         // session status; intermediate notifications must not complete it.
-        if connectInFlight { return }
+        if connectInFlight || savingOnDemandAfterConnect { return }
         var stopResult: Bool?
         if connectionLifecycle.isStopping {
             let down = manager.connection.status == .disconnected || manager.connection.status == .invalid
@@ -174,15 +192,34 @@ class VpnManager {
         }
         let oldStatus = appData.vpnStatus
         let status = presentationStatus(for: manager.connection.status)
-        let unexpectedDisconnect = connectionLifecycle.observe(status, updateIntent: stopResult == nil)
+        let awaitingFirstConnection = connectionStartTimeoutWorkItem != nil
+        if status == .connected { cancelConnectionStartTimeout() }
+        // Repeated OS notifications must not erase a failed stop or restore connect intent.
+        let unexpectedDisconnect = connectionLifecycle.observe(
+            status, updateIntent: stopResult == nil && !appData.disconnectFailed
+        )
+        #if os(iOS)
+        if awaitingFirstConnection && unexpectedDisconnect {
+            stopFailedInitialConnection("Could not reach the server.")
+            return
+        }
+        #endif
         publishStatus(recovering: manager.connection.status == .reasserting)
 
         updateSessionDetails(manager, previousStatus: oldStatus)
 
         if self.vpnStatus == .connected {
-            self.appData.connectionError = nil
+            if !appData.disconnectFailed { appData.connectionError = nil }
+            #if os(iOS)
+            if awaitingFirstConnection, let provider = manager as? NETunnelProviderManager {
+                enableOnDemandAfterConnect(provider)
+            }
+            #endif
         } else if self.vpnStatus == .disconnected && unexpectedDisconnect {
-            self.appData.connectionError = "Connection ended unexpectedly. Check your network and server configuration."
+            cancelConnectionStartTimeout()
+            self.appData.connectionError = awaitingFirstConnection
+                ? "Could not reach the server."
+                : "Connection ended unexpectedly. Check your network and server configuration."
         }
         if let stopResult { finishDisconnect(succeeded: stopResult) }
     }
@@ -204,9 +241,7 @@ class VpnManager {
             diagnosticState.cancellation?.cancel()
             appData.vpnStatus = vpnStatus
         }
-        #if os(macOS)
-        appData.isRecovering = recovering
-        #endif
+        if appData.isRecovering != recovering { appData.isRecovering = recovering }
     }
 
     private func updateSessionDetails(_ manager: NEVPNManager, previousStatus oldStatus: VpnStatus) {
@@ -233,6 +268,9 @@ class VpnManager {
                 self.startStatsMonitoring()
             } else if self.vpnStatus == .disconnected {
                 self.stopStatsMonitoring()
+                #if os(iOS)
+                config.importHostLatency()
+                #endif
             }
         }
 
@@ -285,74 +323,40 @@ class VpnManager {
                 self.activeVPN = manager
                 self.observeVPNStatus(for: manager)
                 self.updateVPNStatus(manager)
+                if self.config.profiles.isEmpty && manager.connection.status != .disconnected {
+                    self.disconnect()
+                }
             }
             completion?()
         }
     }
 
-    private func createProviderManager() -> NETunnelProviderManager {
-        let manager = NETunnelProviderManager()
-        let configuration = NETunnelProviderProtocol()
-        configuration.serverAddress = config.host
-        #if os(macOS)
-        // On macOS the tunnel provider is a system extension with its own
-        // bundle ID; without this the system looks for an embedded appex.
-        configuration.providerBundleIdentifier = SystemExtensionManager.extensionBundleIdentifier
-        #endif
-        manager.protocolConfiguration = configuration
-        manager.localizedDescription = "Vault"
-        return manager
-    }
-
-    private func makeLaunchConfiguration() -> TunnelLaunchConfiguration? {
-        // Defensive clamp: a port persisted before range validation
-        // existed must not trap UInt16(Int). Repair the stored value too.
-        let port = min(max(config.port, 1), 65535)
-        if port != config.port {
-            Logger.network.errorAndFile(
-                "Persisted port \(config.port) out of range, clamping to \(port)"
-            )
-            config.port = port
-        }
-        do {
-            return try TunnelLaunchConfiguration(
-                draft: config.connectionDraft,
-                id: config.id,
-                clearLogsToken: logPreferences.string(forKey: "clearLogsToken")
-            )
-        } catch {
-            Logger.network.errorAndFile("Invalid tunnel launch configuration: \(error)")
-            return nil
-        }
-    }
-
-    private func configureProviderManager(
-        _ manager: NETunnelProviderManager, launch: TunnelLaunchConfiguration
-    ) -> Bool {
-        guard let configuration = manager.protocolConfiguration as? NETunnelProviderProtocol else {
-            Logger.network.errorAndFile("Invalid protocol configuration type")
-            return false
-        }
-        #if os(macOS)
-        // Configs created by older app-extension builds lack this and
-        // keep launching the stale embedded appex.
-        configuration.providerBundleIdentifier = SystemExtensionManager.extensionBundleIdentifier
-        #endif
-        configuration.serverAddress = config.host
-        configuration.providerConfiguration = launch.providerConfiguration
-        manager.protocolConfiguration = configuration
-        manager.isEnabled = true
-        // Keep the tunnel up across suspends, network switches and
-        // extension crashes: without an on-demand rule the system never
-        // restarts a tunnel that died on its own.
-        manager.onDemandRules = [NEOnDemandRuleConnect()]
+    #if os(iOS)
+    private func enableOnDemandAfterConnect(_ manager: NETunnelProviderManager) {
+        guard !manager.isOnDemandEnabled else { return }
+        savingOnDemandAfterConnect = true
         manager.isOnDemandEnabled = true
-        return true
+        manager.saveToPreferences { error in
+            DispatchQueue.main.async {
+                self.savingOnDemandAfterConnect = false
+                if let error {
+                    manager.isOnDemandEnabled = false
+                    Logger.network.errorAndFile("Failed to enable on-demand after connection: \(error)")
+                }
+                if self.connectionLifecycle.isStopping {
+                    self.advanceConnection()
+                } else {
+                    self.updateVPNStatus(manager)
+                }
+            }
+        }
     }
+    #endif
 
     /// Completes on main after the profile save and reload settle.
     func loadAndCreateProviderManager(
-        _ complete: @escaping (NETunnelProviderManager?, _ loaded: Bool) -> Void
+        launch: TunnelLaunchConfiguration,
+        _ complete: @escaping (NETunnelProviderManager?, _ loaded: Bool, Error?) -> Void
     ) {
         removeVpnStatusObservers()
         let operation = connectionLifecycle.generation
@@ -366,7 +370,7 @@ class VpnManager {
                     Logger.network.errorAndFile(
                         "loadAllFromPreferences failed: \(error?.localizedDescription ?? "unknown")"
                     )
-                    complete(nil, false)
+                    complete(nil, false, nil)
                     return
                 }
                 // Diagnostic: duplicate saved configurations can make the
@@ -374,15 +378,15 @@ class VpnManager {
                 Logger.network.noticeAndFile(
                     "Loaded \(managers.count) VPN configuration(s): \(managers.compactMap { $0.localizedDescription })"
                 )
-                let manager = self.preferredManager(from: managers) ?? self.createProviderManager()
-                guard let launch = self.makeLaunchConfiguration(),
-                      self.configureProviderManager(manager, launch: launch) else {
-                    complete(nil, false)
+                let manager = self.preferredManager(from: managers)
+                    ?? self.createProviderManager(host: launch.host)
+                guard self.configureProviderManager(manager, launch: launch) else {
+                    complete(nil, false, nil)
                     return
                 }
 
                 let saveStarted = ProcessInfo.processInfo.systemUptime
-                Logger.network.noticeAndFile("[operation:\(operation)] Saving VPN configuration onDemand=true")
+                Logger.network.noticeAndFile("[operation:\(operation)] Saving VPN configuration onDemand=\(manager.isOnDemandEnabled)")
                 manager.saveToPreferences { error in
                     DispatchQueue.main.async {
                         self.logStage("VPN configuration save completed", operation: operation, since: saveStarted, error: error)
@@ -393,7 +397,7 @@ class VpnManager {
                             } else {
                                 Logger.network.errorAndFile("Failed to save VPN configuration: \(error)")
                             }
-                            complete(nil, false)
+                            complete(nil, false, error)
                             return
                         }
                         let reloadStarted = ProcessInfo.processInfo.systemUptime
@@ -407,7 +411,7 @@ class VpnManager {
                                     error: error
                                 )
                                 // The saved on-demand profile still needs cleanup if reload failed.
-                                complete(manager, error == nil)
+                                complete(manager, error == nil, error)
                             }
                         }
                     }
@@ -419,29 +423,55 @@ class VpnManager {
 
 extension VpnManager {
     func connect() {
+        connect(profileName: nil)
+    }
+
+    private func makeLaunchConfiguration(for profile: VaultProfile) -> TunnelLaunchConfiguration? {
+        let draft = config.draft(for: profile.name)
+        if let error = draft.validationError() {
+            appData.switchingProfileName = nil
+            appData.connectionError = error
+            return nil
+        }
+        do {
+            return try TunnelLaunchConfiguration(
+                draft: draft,
+                id: config.id,
+                probeDomains: config.probeDomains,
+                clearLogsToken: logPreferences.string(forKey: "clearLogsToken")
+            )
+        } catch {
+            Logger.network.errorAndFile("Invalid tunnel launch configuration: \(error)")
+            appData.switchingProfileName = nil
+            appData.connectionError = "Unable to connect. Check your network and server configuration."
+            return nil
+        }
+    }
+
+    func connect(profileName requestedName: String?) {
         if !Thread.isMainThread {
-            DispatchQueue.main.async { self.connect() }
+            DispatchQueue.main.async { self.connect(profileName: requestedName) }
             return
         }
         guard vpnStatus == .disconnected || connectionLifecycle.isStopping else { return }
-        guard !config.host.isEmpty, !config.password.isEmpty else {
+        guard let name = requestedName ?? config.selectedProfileName,
+              let profile = config.profile(named: name) else {
+            appData.switchingProfileName = nil
             appData.showConfigureGuide = true
             return
         }
-        if let error = config.connectionDraft.validationError() {
-            appData.connectionError = error
-            return
-        }
-        config.host = config.host.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let launch = makeLaunchConfiguration(for: profile) else { return }
         guard let token = connectionLifecycle.beginConnect() else {
             Logger.network.noticeAndFile("Ignoring connect while a connection operation is still active")
             return
         }
+        appData.requestedProfileName = profile.name
         appData.connectionError = nil
+        armConnectionStartTimeout(token)
         publishStatus()
         connectionRequestedAt = ProcessInfo.processInfo.systemUptime
         tunnelStartIssuedAt = nil
-        Logger.network.noticeAndFile("[operation:\(token)] Connection requested")
+        Logger.network.noticeAndFile("[operation:\(token)] Connection requested profile=\(profile.name)")
         #if os(macOS)
         let activationStarted = ProcessInfo.processInfo.systemUptime
         Logger.network.noticeAndFile("[operation:\(token)] Activating system extension")
@@ -466,17 +496,17 @@ extension VpnManager {
                     Logger.network.errorAndFile("System extension activation failed: \(error.localizedDescription)")
                     self.failConnect(token)
                 case .success:
-                    self.prepareConnection(token)
+                    self.prepareConnection(token, launch: launch)
                 }
             }
         }
         #else
-        prepareConnection(token)
+        prepareConnection(token, launch: launch)
         #endif
     }
 
-    private func prepareConnection(_ token: UInt64) {
-        loadAndCreateProviderManager { manager, loaded in
+    private func prepareConnection(_ token: UInt64, launch: TunnelLaunchConfiguration) {
+        loadAndCreateProviderManager(launch: launch) { manager, loaded, error in
             let permitted = self.connectionLifecycle.canStart(token)
             self.connectionLifecycle.finishPreparation(token)
             guard permitted else {
@@ -484,19 +514,20 @@ extension VpnManager {
                 self.advanceConnection()
                 return
             }
-            guard let manager else { self.failConnect(token)
+            guard let manager else {
+                let denied = (error as? NEVPNError)?.code == .configurationReadWriteFailed
+                self.failConnect(token, message: denied ? AppData.vpnPermissionError : nil)
                 return
             }
             self.activeVPN = manager
             if !loaded {
-                self.connectionFailurePending = true
-                self.disconnect()
+                self.stopFailedInitialConnection()
                 return
             }
             self.observeVPNStatus(for: manager)
             guard self.connectionLifecycle.markStarted(token) else { return }
             do {
-                // Saving an on-demand profile may already have started it.
+                // The system may already be starting a previously enabled profile.
                 if manager.connection.status == .disconnected || manager.connection.status == .invalid {
                     let issued = ProcessInfo.processInfo.systemUptime
                     self.tunnelStartIssuedAt = issued
@@ -510,9 +541,46 @@ extension VpnManager {
                 }
             } catch {
                 Logger.network.errorAndFile("startVPNTunnel failed: \(error.localizedDescription)")
-                self.connectionFailurePending = true
-                self.disconnect()
+                self.stopFailedInitialConnection()
             }
+        }
+    }
+
+    var activeProfileName: String? {
+        if let running = appData.runningProfileName { return running }
+        if let requested = appData.requestedProfileName { return requested }
+        let protocolConfiguration = activeVPN?.protocolConfiguration as? NETunnelProviderProtocol
+        return protocolConfiguration?.providerConfiguration?["profileName"] as? String
+    }
+
+    func isProfileActive(_ name: String) -> Bool {
+        name == appData.switchingProfileName || (vpnStatus != .disconnected && activeProfileName == name)
+    }
+
+    func requestProfileSelection(_ name: String) {
+        guard config.profile(named: name) != nil, name != activeProfileName || vpnStatus == .disconnected else { return }
+        guard vpnStatus != .disconnected else {
+            config.selectProfile(name)
+            return
+        }
+        #if os(iOS)
+        // While stopping, replace the queued destination without starting another teardown.
+        if connectionLifecycle.isStopping && appData.switchingProfileName != nil {
+            appData.switchingProfileName = name
+            return
+        }
+        #else
+        guard appData.switchingProfileName == nil else { return }
+        #endif
+        appData.switchingProfileName = name
+        disconnect { [weak self] succeeded in
+            guard let self else { return }
+            guard succeeded, let name = self.appData.switchingProfileName else {
+                self.appData.switchingProfileName = nil
+                return
+            }
+            self.config.selectProfile(name)
+            self.connect(profileName: name)
         }
     }
 
@@ -520,8 +588,13 @@ extension VpnManager {
         if !Thread.isMainThread { DispatchQueue.main.async { self.disconnect(completion: completion) }
             return
         }
+        if completion == nil && appData.switchingProfileName != nil {
+            appData.switchingProfileName = nil
+            stopCompletions.removeAll()
+        }
         if let completion { stopCompletions.append(completion) }
         guard let token = connectionLifecycle.beginDisconnect() else { return }
+        cancelConnectionStartTimeout()
         appData.connectionError = nil
         #if os(macOS)
         // Release only the activation waiter; a profile save must still finish.
@@ -536,17 +609,41 @@ extension VpnManager {
         advanceConnection()
     }
 
-    private func failConnect(_ token: UInt64) {
+    private func armConnectionStartTimeout(_ token: UInt64) {
+        cancelConnectionStartTimeout()
+        let timeout = DispatchWorkItem { [weak self] in
+            guard let self, self.connectionLifecycle.generation == token, self.connectionStartTimeoutWorkItem != nil else { return }
+            Logger.network.errorAndFile("[operation:\(token)] Initial connection timed out")
+            self.stopFailedInitialConnection()
+        }
+        connectionStartTimeoutWorkItem = timeout
+        DispatchQueue.main.asyncAfter(deadline: .now() + connectionStartTimeout, execute: timeout)
+    }
+
+    private func cancelConnectionStartTimeout() {
+        connectionStartTimeoutWorkItem?.cancel()
+        connectionStartTimeoutWorkItem = nil
+    }
+
+    private func failConnect(_ token: UInt64, message: String? = nil) {
         guard connectionLifecycle.failConnect(token) else { return }
+        cancelConnectionStartTimeout()
         connectionRequestedAt = nil
         tunnelStartIssuedAt = nil
         publishIdle()
-        appData.connectionError = "Unable to connect. Check your network and server configuration."
+        appData.switchingProfileName = nil
+        appData.connectionError = message ?? "Unable to connect. Check your network and server configuration."
+    }
+
+    private func stopFailedInitialConnection(_ message: String = "Unable to connect. Check your network and server configuration.") {
+        pendingConnectionFailure = message
+        disconnect()
     }
 
     private func publishIdle() {
         publishStatus()
         appData.connectedSince = nil
+        appData.requestedProfileName = nil
         stopStatsMonitoring()
         activeVPN = nil
     }
@@ -562,12 +659,13 @@ extension VpnManager {
     private func finishDisconnect(succeeded: Bool) {
         tunnelStopTimeoutWorkItem?.cancel()
         tunnelStopTimeoutWorkItem = nil
-        if connectionFailurePending {
-            connectionFailurePending = false
-            appData.connectionError = "Unable to connect. Check your network and server configuration."
+        if let pendingConnectionFailure {
+            self.pendingConnectionFailure = nil
+            if vpnStatus == .disconnected { appData.requestedProfileName = nil }
+            appData.connectionError = pendingConnectionFailure
         }
         if !succeeded {
-            appData.connectionError = "Unable to disconnect. Please try again."
+            appData.reportDisconnectFailure()
         }
         let completions = stopCompletions
         stopCompletions.removeAll()
@@ -583,7 +681,7 @@ extension VpnManager {
 
     /// The only handoff between preparation, teardown and a queued reconnect.
     private func advanceConnection() {
-        guard !connectionLifecycle.isPreparing else { return }
+        guard !connectionLifecycle.isPreparing, !savingOnDemandAfterConnect else { return }
         if connectionLifecycle.isStopping {
             performStop(connectionLifecycle.generation, manager: activeVPN)
         } else if connectionLifecycle.wantsConnection, vpnStatus == .disconnected {
@@ -691,16 +789,3 @@ extension VpnManager {
         DispatchQueue.main.asyncAfter(deadline: .now() + tunnelStopTimeout, execute: timeout)
     }
 }
-
-#if os(macOS)
-extension VpnManager {
-    /// Menu and popover share the connection decision; each owns its navigation.
-    func toggleConnection(showConfiguration: () -> Void) {
-        switch ConnectionAction(status: vpnStatus, configured: !config.host.isEmpty && !config.password.isEmpty) {
-        case .disconnect: disconnect()
-        case .configure: showConfiguration()
-        case .connect: connect()
-        }
-    }
-}
-#endif

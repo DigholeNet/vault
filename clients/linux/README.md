@@ -1,5 +1,7 @@
 # Vault Edge - Linux VPN Client
 
+[Network troubleshooting](../../docs/troubleshooting.md)
+
 The Linux client of the [Vault VPN](../../README.md) system.
 Built on the platform-independent client session provided by
 [`vault-core`](../../core) — the same session
@@ -27,6 +29,8 @@ clients/linux/
 │   ├── edge.rs                 # Client session and TUN adapter
 │   ├── config.rs               # TOML configuration
 │   ├── dns.rs                  # resolved/NetworkManager DNS setup and cleanup
+│   ├── refresh.rs              # Disconnected server DNS refresh
+│   ├── peer_routes.rs          # Physical routing for marked peer sockets
 │   ├── routes.rs               # Route ownership and rollback
 │   ├── interface.rs            # Physical-interface discovery
 │   └── storage.rs              # Persistent device ID
@@ -58,29 +62,42 @@ The binary will be at `target/release/edge`.
 
 ## Configuration
 
+Edge 0.2.0 requires a protocol v2 Supernode. Keep `iface`, `storage` and
+`default_profile` at the top level. Put the host, port, password and DNS
+lists in each named profile. See the [upgrade notes](../../CHANGELOG.md).
+
 Create a configuration file at `/etc/vault/edge.toml`:
 
 ```toml
+iface="vpn0"
+storage="/var/lib/vault/storage.dat"
+default_profile="main"
+
+[profiles.main]
 password="your_password"
 port=9527
-iface="vpn0"
 host="your_server_ip"
 dns_ipv4=["1.1.1.1", "8.8.8.8"]
 dns_ipv6=["2001:4860:4860::8888", "2001:4860:4860::8844"]
-storage="/var/lib/vault/storage.dat"
 ```
 
 ### Configuration Options
 
-- `password`: Server password for authentication
-- `port`: Server port
+- `default_profile`: Profile used by systemd and by standalone runs without `--profile`;
+  required when more than one profile exists unless the command-line option is used.
 - `iface`: Unused TUN interface name (e.g., "vpn0"); Edge creates it.
-- `host`: VPN server IP address or hostname
-- `dns_ipv4`: IPv4 DNS server list; omitted or empty uses `1.1.1.1,8.8.8.8`
-- `dns_ipv6`: IPv6 DNS server list; omitted or empty uses Google IPv6 DNS
-  `2001:4860:4860::8888,2001:4860:4860::8844`
-- `storage`: Path to storage file for device ID
+- `storage`: Path to storage file for the installation-wide device ID.
+- `profiles.<name>.password`: Non-empty server password for authentication.
+- `profiles.<name>.port`: Server UDP port (1–65535).
+- `profiles.<name>.host`: Required VPN server IP address or hostname.
+- `profiles.<name>.dns_ipv4`: IPv4 DNS server list; omitted or empty uses `1.1.1.1,8.8.8.8`.
+- `profiles.<name>.dns_ipv6`: IPv6 DNS server list; omitted or empty uses Google IPv6 DNS
+  `2001:4860:4860::8888,2001:4860:4860::8844`.
 
+The packaged systemd service uses `default_profile`. To run the example
+profile manually with the service stopped, use
+`sudo edge --config /etc/vault/edge.toml --profile main`.
+The old flat single-profile format must be rewritten with named profile sections.
 Only one Edge instance can run per network namespace. See [edge(1)](edge.adoc)
 for route recovery and legacy route cleanup.
 
@@ -115,6 +132,50 @@ including when the resolver file is already bind-mounted. On replacement, Edge
 exits and systemd restarts it with a fresh writable mount.
 Edge never changes NetworkManager's physical-interface connection settings.
 
+### Server reachability and recovery
+
+Edge selects a physical path for each server IP. It respects a kernel-selected
+policy table or existing host route. In the main table, it prefers the longest
+matching prefix and then the lowest metric, excluding its own pins and tunnel.
+A directly connected server can work without a default gateway. If candidates
+of the same family require different paths or use externally managed host routes,
+Edge keeps that family on relay so a shared peer socket mark cannot redirect it.
+
+At startup, Edge must resolve the server hostname before it can begin recovery.
+If the initial lookup fails, Edge exits. The packaged systemd service retries
+after five seconds. For a manual launch, restore DNS and run Edge again.
+
+After a successful initial lookup and about ten seconds offline, Edge retries resolution
+in the background, normally at 30-second intervals. A physical path change can
+trigger an earlier retry. IP literals skip this step. If system lookup fails,
+Edge may query A and AAAA records for the configured multi-label server name
+through a physical interface using non-loopback host DNS servers. This does
+not remove the tunnel defaults or change DNS for other applications. Failed
+or unroutable answers leave the previous candidates available for retries.
+New routes are applied before the session resumes.
+
+An unexpected TUN reader exit fails the process after cleanup. The packaged
+systemd unit restarts Edge on failure. Standalone deployments should supervise
+the process if they require automatic restart.
+
+### Peer-to-peer traffic
+
+Eligible peers on the same v2 Supernode begin on relay and switch to direct
+encrypted UDP after verifying the path. Edge reuses its Supernode socket and
+marks it for a separate physical routing table. If direct routing or probing
+fails, peer traffic uses the Supernode. Internet traffic also uses the Supernode.
+
+IPv4 direct routing requires an effective physical-interface `rp_filter` of
+`0` or `2`. Linux uses the larger of `conf/all/rp_filter` and the interface
+value. Edge uses relay when the effective value is `1` or cannot be read, and
+leaves the physical-interface setting to the administrator. IPv6 direct routing
+uses its own physical route and probes.
+
+Edge discovers public and eligible LAN candidates automatically. Direct and
+relayed paths both require protocol v2 on the client and server. Remove
+`peer_discovery` or `peer_lan` entries from configurations made for earlier
+test builds.
+
 ## Usage and deployment
 
 ### Run directly (requires root)
@@ -125,11 +186,11 @@ accounts or service units. Install the runtime commands listed above, then
 extract the matching archive (amd64 shown here):
 
 ```bash
-tar -xzf edge-v0.1.1-amd64.tar.gz
-./edge-v0.1.1-amd64/edge --help
+tar -xzf edge-v0.2.0-amd64.tar.gz
+./edge-v0.2.0-amd64/edge --help
 sudo install -d -m 700 /etc/vault
 # Create /etc/vault/edge.toml as described above, then:
-sudo ./edge-v0.1.1-amd64/edge --config /etc/vault/edge.toml
+sudo ./edge-v0.2.0-amd64/edge --config /etc/vault/edge.toml
 ```
 
 For a source build, use `./target/release/edge` instead.
@@ -145,10 +206,10 @@ arm64 where appropriate):
 
 ```bash
 # Debian/Ubuntu
-sudo apt install ./dist/edge_0.1.1-1_amd64.deb
+sudo apt install ./dist/edge-v0.2.0-amd64.deb
 
 # Fedora and other DNF-based distributions
-sudo dnf install ./dist/edge-v0.1.1-amd64.rpm
+sudo dnf install ./dist/edge-v0.2.0-amd64.rpm
 ```
 
 The Debian and RPM packages create a shared `vault` system user/group and start

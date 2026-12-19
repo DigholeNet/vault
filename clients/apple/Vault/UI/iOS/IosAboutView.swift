@@ -4,7 +4,6 @@ import SwiftUI
 struct IosAboutView: View {
     @EnvironmentObject var languageManager: LanguageManager
 
-    /// Read the icon files emitted from the existing AppIcon asset catalog.
     private var appIcon: UIImage? {
         let icons = Bundle.main.infoDictionary?["CFBundleIcons"] as? [String: Any]
         let primary = icons?["CFBundlePrimaryIcon"] as? [String: Any]
@@ -13,26 +12,25 @@ struct IosAboutView: View {
     }
 
     var body: some View {
-        GeometryReader { geometry in
-            ScrollView {
-                VStack(spacing: 0) {
-                    if let icon = appIcon {
-                        Image(uiImage: icon)
-                            .resizable().scaledToFit().frame(width: 80, height: 80)
-                            .clipShape(RoundedRectangle(cornerRadius: 18))
-                            .accessibilityHidden(true)
-                            .padding(.bottom, 16)
-                    }
-                    AboutContent()
+        ScrollView {
+            VStack(spacing: 0) {
+                VaultPageHeader(title: languageManager.tr("About"), subtitle: "")
+
+                if let icon = appIcon {
+                    Image(uiImage: icon)
+                        .resizable().scaledToFit().frame(width: 72, height: 72)
+                        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                        .accessibilityHidden(true)
+                        .padding(.top, 44)
+                        .padding(.bottom, 14)
                 }
-                .multilineTextAlignment(.center)
-                .padding(32)
-                .frame(maxWidth: .infinity)
-                .frame(minHeight: geometry.size.height)
+                AboutContent()
             }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 20)
         }
-        .navigationTitle(languageManager.tr("About"))
-        .navigationBarTitleDisplayMode(.inline)
+        .vaultScreenBackground()
+        .navigationBarHidden(true)
     }
 }
 #endif

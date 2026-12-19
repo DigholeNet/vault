@@ -10,18 +10,22 @@ struct LogTextView: UIViewRepresentable {
         let view = UITextView()
         view.isEditable = false
         view.isSelectable = true
-        let font = UIFont.preferredFont(forTextStyle: .footnote)
+        let font = UIFont.preferredFont(forTextStyle: .caption1)
         let descriptor = font.fontDescriptor.withDesign(.monospaced) ?? font.fontDescriptor
         view.font = UIFont(descriptor: descriptor, size: 0)
         view.adjustsFontForContentSizeCategory = true
-        view.backgroundColor = .secondarySystemGroupedBackground
-        view.textContainerInset = UIEdgeInsets(top: 12, left: 10, bottom: 12, right: 10)
+        view.backgroundColor = UIColor(VaultTheme.surface)
+        view.textColor = UIColor(VaultTheme.textSecondary)
+        view.textContainerInset = UIEdgeInsets(top: 0, left: 12, bottom: 0, right: 12)
         return view
     }
 
     func updateUIView(_ view: UITextView, context: Context) {
         guard view.text != text else { return }
         let selection = view.selectedRange
+        let offset = view.contentOffset
+        let bottom = view.contentSize.height + view.adjustedContentInset.bottom - view.bounds.height
+        let followsTail = view.text.isEmpty || (selection.length == 0 && offset.y >= bottom - 1)
         view.text = text
         let location = min(selection.location, text.utf16.count)
         view.selectedRange = NSRange(location: location, length: min(selection.length, text.utf16.count - location))
@@ -29,7 +33,13 @@ struct LogTextView: UIViewRepresentable {
         DispatchQueue.main.async { [weak view] in
             guard let view, view.text == text else { return }
             view.layoutIfNeeded()
-            view.scrollRangeToVisible(NSRange(location: text.utf16.count, length: 0))
+            if followsTail {
+                view.scrollRangeToVisible(NSRange(location: text.utf16.count, length: 0))
+            } else {
+                let top = -view.adjustedContentInset.top
+                let bottom = view.contentSize.height + view.adjustedContentInset.bottom - view.bounds.height
+                view.setContentOffset(CGPoint(x: offset.x, y: min(offset.y, max(top, bottom))), animated: false)
+            }
         }
     }
 }

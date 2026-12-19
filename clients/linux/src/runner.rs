@@ -15,16 +15,17 @@ use anyhow::Context;
 use dashmap::DashMap;
 use tracing::{error, info, warn};
 use vault_core::{
-    SysSignal, app_main,
+    SysSignal, app_main_with_profiles,
     device::{self, Ipv4, Ipv6, TunTapDevice},
     logger::rolling::{LoggerGuard, cli_log_levels, init_logger},
     util,
 };
 
-use crate::config::EdgeConfig;
+use crate::config::SelectedEdgeConfig;
 use crate::dns::{DnsGuard, ResolverFile, ResolverViewChanged};
 use crate::edge::Edge;
-use crate::interface::{self, FamilyExits};
+use crate::interface::{self, PhysicalExits};
+use crate::peer_routes::PeerRouting;
 use crate::routes::{RouteGuard, RouteState};
 
 /// Hold from before the first network mutation until all route/DNS cleanup ends.
@@ -54,21 +55,27 @@ impl NetworkLock {
 }
 
 pub fn run() -> anyhow::Result<()> {
-    app_main::<EdgeConfig, _, _>("edge", logger_init, |signal, config| {
-        // Log errors explicitly: in daemon mode stderr is /dev/null, so an
-        // error returned from here would otherwise be lost.
-        if let Err(e) = run_inner(signal, config) {
-            error!("edge exited with error: {:#}", e);
-            return Err(e);
-        }
-        Ok(())
-    })
+    app_main_with_profiles(
+        "edge",
+        logger_init,
+        |signal, config: SelectedEdgeConfig| {
+            // Log errors explicitly: in daemon mode stderr is /dev/null, so an
+            // error returned from here would otherwise be lost.
+            if let Err(e) = run_inner(signal, config) {
+                error!("edge exited with error: {:#}", e);
+                return Err(e);
+            }
+            Ok(())
+        },
+        SelectedEdgeConfig::select,
+    )
 }
 
-fn run_inner(signal: Arc<SysSignal>, config: EdgeConfig) -> anyhow::Result<()> {
+fn run_inner(signal: Arc<SysSignal>, config: SelectedEdgeConfig) -> anyhow::Result<()> {
     // Keep the netns lease until DNS/routes/TUN have all been cleaned up.
     // Unlike the control-file lock, this also covers private /run mounts.
     let _network_lock = NetworkLock::acquire()?;
+    crate::peer_routes::recover();
     let resolver = ResolverFile::system(config.get_storage())?;
     resolver.check_view()?;
     resolver
@@ -82,13 +89,14 @@ fn run_inner(signal: Arc<SysSignal>, config: EdgeConfig) -> anyhow::Result<()> {
     let tun = device.get_ifname().to_string();
     let mut dns = DnsGuard::setup_for_interface(resolver, &tun);
     let server_addr = format!("{}:{}", config.get_host(), config.get_port());
+    info!(profile = config.get_profile(), "Selected Edge profile");
     info!("Resolving server address: {}", server_addr);
-    let hosts =
-        vault_core::client::resolve_server_candidates(config.get_host(), config.get_port())?;
-    // Probe each address family's physical exit independently: IPv4 and
-    // IPv6 default routes may live on different interfaces with different
-    // gateways. A family without a default route contributes no exit; its
-    // candidates simply lose the core's handshake race.
+    let mut hosts =
+        vault_core::client::resolve_server_candidates(config.get_host(), config.get_port())
+            .inspect_err(|error| {
+                warn!(host = config.get_host(), latency = "- ms", %error, "Server host latency");
+            })?;
+    let mut refresh = crate::refresh::Refresh::new();
     let mut physical_exits = probe_exits(&hosts, &tun)?;
     let routes = RouteGuard::new(&tun, hosts.iter().map(|addr| addr.ip()).collect());
     let route_state = routes.shared();
@@ -96,19 +104,43 @@ fn run_inner(signal: Arc<SysSignal>, config: EdgeConfig) -> anyhow::Result<()> {
     // every physical exit change.
     set_server_routes(&physical_exits, &mut route_state.lock().unwrap())?;
 
+    let peer_routes = PeerRouting::new();
+    peer_routes.set_mtu(device.mtu().unwrap_or(0));
+    peer_routes.update(Some(&physical_exits), &physical_exits.reachable(&hosts));
     let (assignments, requests) = mpsc::channel();
-    let mut edge = Edge::new(&config, device.clone(), &hosts, assignments)?;
+    let mut edge = Edge::new(
+        &config,
+        device.clone(),
+        &physical_exits.reachable(&hosts),
+        assignments,
+        peer_routes.socket_setup(),
+    )?;
+    let host = config.get_host().to_owned();
+    let candidates = physical_exits.reachable(&hosts);
+    let latency_probe = std::thread::Builder::new()
+        .name("vault-host-latency".into())
+        .spawn(
+            move || match vault_core::diagnostics::transport::host_latency_ms(&candidates) {
+                Some(ms) => info!(host, latency = %format_args!("{ms} ms"), "Server host latency"),
+                None => warn!(host, latency = "- ms", "Server host latency"),
+            },
+        )
+        .inspect_err(|error| {
+            warn!(host = config.get_host(), latency = "- ms", %error, "Server host latency");
+        });
 
     // Wait for the quit signal; log traffic stats periodically. The
     // session reconnects itself with exponential backoff on failures.
     let mut last_stats = Instant::now();
     let mut last_network_check = Instant::now();
+    let mut suspend_offset = suspended_time();
     let mut network_available = true;
     let mut last_route_error = None;
     let mut last_handshake_generation = 0;
     let mut configured = false;
     let result = (|| -> anyhow::Result<()> {
         while !signal.is_exited() {
+            edge.check_reader()?;
             match requests.recv_timeout(Duration::from_millis(500)) {
                 Ok((assignment, setup)) if setup.is_pending() => {
                     let ipv4 = assignment.ipv4.map(|address| Ipv4 {
@@ -163,6 +195,7 @@ fn run_inner(signal: Arc<SysSignal>, config: EdgeConfig) -> anyhow::Result<()> {
                 Ok(_) | Err(mpsc::RecvTimeoutError::Timeout) => {}
                 Err(error) => return Err(error).context("receive VPN assignment"),
             }
+            peer_routes.set_mtu(device.mtu().unwrap_or(0));
             let connection = edge.connection_status();
             if connection.connected && connection.generation != last_handshake_generation {
                 if connection.public_ip.is_empty() {
@@ -177,12 +210,46 @@ fn run_inner(signal: Arc<SysSignal>, config: EdgeConfig) -> anyhow::Result<()> {
             }
             // Reuse the runner instead of adding a netlink thread/dependency.
             // A two-second snapshot naturally coalesces network event bursts.
-            if last_network_check.elapsed() >= Duration::from_secs(2) {
+            let offset = suspended_time();
+            let resumed = offset.zip(suspend_offset).is_some_and(|(now, previous)| {
+                now.saturating_sub(previous) >= Duration::from_millis(100)
+            });
+            suspend_offset = offset;
+            if resumed {
+                edge.pause_transport()?;
+            }
+            if resumed || last_network_check.elapsed() >= Duration::from_secs(2) {
                 last_network_check = Instant::now();
                 dns.check_view()?;
-                match probe_exits(&hosts, &tun) {
+                let refreshed = refresh.poll(
+                    config.get_host(),
+                    config.get_port(),
+                    &tun,
+                    &dns,
+                    connection.connected,
+                );
+                let probing_existing = refreshed.is_none();
+                let proposed = refreshed.as_deref().unwrap_or(&hosts);
+                let probe = probe_exits(proposed, &tun);
+                // An unusable DNS answer must not strand an otherwise viable transport.
+                let probe = if refreshed.is_some() && probe.is_err() {
+                    probe_exits(&hosts, &tun)
+                } else {
+                    if let Some(new) = refreshed {
+                        hosts = new;
+                    }
+                    probe
+                };
+                match probe {
                     Ok(current) => {
-                        if !network_available || physical_exits != current {
+                        if resumed || !network_available || physical_exits != current {
+                            if network_available && !resumed {
+                                edge.pause_transport()?;
+                            }
+                            if resumed || network_available && probing_existing {
+                                refresh.invalidate();
+                            }
+                            peer_routes.update(Some(&current), &current.reachable(&hosts));
                             let result =
                                 set_server_routes(&current, &mut route_state.lock().unwrap());
                             match result {
@@ -194,9 +261,10 @@ fn run_inner(signal: Arc<SysSignal>, config: EdgeConfig) -> anyhow::Result<()> {
                                     physical_exits = current;
                                     network_available = true;
                                     last_route_error = None;
-                                    edge.reconnect()?;
+                                    edge.resume_transport(physical_exits.reachable(&hosts))?;
                                 }
                                 Err(e) => {
+                                    peer_routes.update(None, &hosts);
                                     // A conflict may first appear after an offline
                                     // period. Report it even when availability was
                                     // already false, without repeating every poll.
@@ -211,7 +279,12 @@ fn run_inner(signal: Arc<SysSignal>, config: EdgeConfig) -> anyhow::Result<()> {
                         }
                     }
                     Err(e) => {
-                        if network_available {
+                        if network_available || resumed {
+                            if !resumed {
+                                edge.pause_transport()?;
+                            }
+                            peer_routes.update(None, &hosts);
+                            refresh.invalidate();
                             info!("Waiting for physical network: {e:#}");
                         }
                         network_available = false;
@@ -239,6 +312,14 @@ fn run_inner(signal: Arc<SysSignal>, config: EdgeConfig) -> anyhow::Result<()> {
                     s.packets_sent,
                     s.packets_received
                 );
+                info!(
+                    direct_up_bytes = s.direct_bytes_sent,
+                    direct_down_bytes = s.direct_bytes_received,
+                    relay_up_bytes = (s.bytes_sent as u64).saturating_sub(s.direct_bytes_sent),
+                    relay_down_bytes =
+                        (s.bytes_received as u64).saturating_sub(s.direct_bytes_received),
+                    "VPN path traffic totals"
+                );
                 last_stats = Instant::now();
             }
         }
@@ -246,10 +327,35 @@ fn run_inner(signal: Arc<SysSignal>, config: EdgeConfig) -> anyhow::Result<()> {
     })();
 
     edge.shutdown();
+    if let Ok(probe) = latency_probe {
+        let _ = probe.join();
+    }
     let dns_result = dns.restore();
     drop(edge);
+    drop(peer_routes);
     let route_result = routes.restore();
     result.and(dns_result).and(route_result)
+}
+
+/// CLOCK_BOOTTIME includes suspension and CLOCK_MONOTONIC excludes it.
+/// Their difference detects resume even when the physical route is unchanged.
+fn suspended_time() -> Option<Duration> {
+    let read = |clock| {
+        let mut value = libc::timespec {
+            tv_sec: 0,
+            tv_nsec: 0,
+        };
+        // SAFETY: value points to writable storage for one timespec.
+        if unsafe { libc::clock_gettime(clock, &mut value) } != 0 {
+            return None;
+        }
+        Some(Duration::new(
+            value.tv_sec.try_into().ok()?,
+            value.tv_nsec.try_into().ok()?,
+        ))
+    };
+    let monotonic = read(libc::CLOCK_MONOTONIC)?;
+    Some(read(libc::CLOCK_BOOTTIME)?.saturating_sub(monotonic))
 }
 
 fn required_command(program: &str, args: &[&str]) -> anyhow::Result<()> {
@@ -257,51 +363,37 @@ fn required_command(program: &str, args: &[&str]) -> anyhow::Result<()> {
     Ok(())
 }
 
-/// Probe the physical default route once per address family present in
-/// `hosts`; the server IP itself is only used to pick the family. A
-/// family without a usable route contributes no exit — its candidates
-/// simply lose the core's handshake race. Only when no family at all
-/// resolves is the network considered down.
-fn probe_exits(hosts: &[SocketAddr], tun: &str) -> anyhow::Result<FamilyExits> {
-    let mut exits = FamilyExits::default();
+fn probe_exits(hosts: &[SocketAddr], tun: &str) -> anyhow::Result<PhysicalExits> {
+    let mut exits = PhysicalExits::default();
     let mut errors = Vec::new();
     for server in hosts {
-        let slot = if server.is_ipv6() {
-            &mut exits.v6
-        } else {
-            &mut exits.v4
-        };
-        if slot.is_some() {
-            continue;
-        }
-        match interface::get_default_physical_interface(server.ip(), tun) {
-            Ok(found) => *slot = Some(found),
+        match interface::physical_interface(server.ip(), tun) {
+            Ok(path) => {
+                exits.0.insert(server.ip(), path);
+            }
             Err(e) => errors.push(format!("{e:#}")),
         }
     }
     anyhow::ensure!(
-        exits.v4.is_some() || exits.v6.is_some(),
-        "no physical default route: {}",
+        !exits.0.is_empty(),
+        "no physical route: {}",
         errors.join("; ")
     );
     Ok(exits)
 }
 
-fn set_server_routes(exits: &FamilyExits, routes: &mut RouteState) -> anyhow::Result<()> {
-    routes.set_hosts(
+fn set_server_routes(exits: &PhysicalExits, routes: &mut RouteState) -> anyhow::Result<()> {
+    routes.update_hosts(exits.0.keys().copied().collect(), |server| {
         exits
-            .v4
-            .as_ref()
-            .map(|i| (i.name(), i.gateway_ipv4().map(IpAddr::V4))),
-        exits
-            .v6
-            .as_ref()
-            .map(|i| (i.name(), i.gateway_ipv6().map(IpAddr::V6))),
-    )
+            .0
+            .get(&server)
+            .filter(|iface| !iface.external)
+            .map(|iface| (iface.name(), iface.gateway))
+    })
 }
 
 fn on_ip_assigned(
-    exits: &FamilyExits,
+    exits: &PhysicalExits,
     device: &TunTapDevice,
     ipv4: Option<&Ipv4>,
     ipv6: Option<&Ipv6>,
@@ -516,7 +608,7 @@ mod tests {
                 assert_eq!(rpf(device.get_ifname()).trim(), "1");
                 let routes = RouteGuard::new(device.get_ifname(), vec![]);
                 on_ip_assigned(
-                    &FamilyExits::default(),
+                    &PhysicalExits::default(),
                     &device,
                     v4.then_some(&ipv4),
                     (!v4).then_some(&ipv6),

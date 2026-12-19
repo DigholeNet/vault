@@ -2,23 +2,35 @@
 
 ## Release version and builds
 
-The next stable release target is `0.1.1`, with tag `v0.1.1`. Complete the
+The release version is `0.2.0`, with tag `v0.2.0`. Complete the
 validation and publication steps below before announcing it.
 
 The root `Cargo.toml` is the version source for Rust and packaged artifacts.
 Android packaging and release CI inject `versionName`/`versionCode`; direct
-Gradle builds default to `0.1.1` / `1` unless those properties are supplied.
-Direct Xcode builds default to `MARKETING_VERSION=0.1.1` (the app version) and
+Gradle builds default to `0.2.0` / `1` unless those properties are supplied.
+Direct Xcode builds default to `MARKETING_VERSION=0.2.0` (the app version) and
 `CURRENT_PROJECT_VERSION=1` (the build number), unless overridden. Apple
 packaging replaces the app version with the Cargo version and derives the build
 number from the Git commit count, appending a timestamp for tracked local
 changes. Direct app builds are therefore not substitutes for the versioned
 packaging entry points.
 
-`rust-toolchain.toml` selects rolling `stable`, with Rust 1.98 as the declared
-minimum. Cargo.lock fixes Rust dependency resolution, not the compiler or all
-external tools. Record compiler, SDK, NDK, Xcode and packaging-tool versions
-when diagnosing or reproducing a build.
+The [release workflow](../.github/workflows/release.yml) sets
+`RUSTUP_TOOLCHAIN` for packaging jobs. Use that exact version for local
+reproduction. Development and compatibility checks still follow stable Rust.
+Cargo builds use the workspace lockfile, including Apple binding generation.
+
+| Packaging job | Pinned tools |
+|---|---|
+| All | Rust 1.99.1 |
+| Linux | cargo-deb 3.8.0, cargo-generate-rpm 0.21.1, cargo-zigbuild 0.23.4, Zig 0.17.0 |
+| Android | Temurin 25.0.2+10 for Gradle, NDK 30.0.16248370, cargo-ndk 4.1.2 |
+| Apple | macOS 26 runner, Xcode 26.5 build 17F42 |
+
+Update the workflow and this table together. Validate changes with a manual
+artifact build before tagging. Runner images, package-manager dependencies
+such as protoc and signing timestamps can still vary. Record their versions
+when comparing builds.
 
 Linux packaging regenerates manpages explicitly before `cargo deb` or
 `cargo generate-rpm`; it does not rely on Cargo build-script side effects or
@@ -29,9 +41,9 @@ cached generated files. For direct package builds, first run
 
 Local `scripts/package-linux.sh` cross-builds amd64 and arm64 musl binaries
 with Zig and produces Debian packages, RPM packages and minimal binary tar.gz
-archives. Use `--binaries-only` to skip both system package formats. RPMs in
-`dist/` use public names such as `edge-v0.1.1-amd64.rpm`; their filenames use
-amd64/arm64, while their internal RPM architectures are x86_64/aarch64. Each
+archives. Use `--binaries-only` to skip both system package formats. Linux artifacts in
+`dist/` use `<package>-v<version>-<arch>` with amd64/arm64 in the filename.
+RPM packages use x86_64/aarch64 in their package metadata. Each binary
 archive contains only the executable, LICENSE and NOTICE under a versioned
 top-level directory; it does not include configuration, service units or
 install scripts. Static linking removes libc dependencies, but runtime commands
@@ -59,6 +71,19 @@ architecture. Release CI writes packages into runner temporary directories
 outside the Cargo cache and uploads only each matrix component's packages.
 Cached packages from previous builds are not collected as release artifacts.
 
+## Protocol v2 rollout
+
+Upgrade the Supernode and every client in the same maintenance window.
+Protocol v1 and v2 cannot establish a session with one another, including
+relay-only clients. Roll back both sides together if needed. Remove
+`[[p2p_pairs]]` from earlier Supernode test configurations and remove
+`peer_discovery` and `peer_lan` from earlier Linux Edge test configurations
+before startup.
+
+Validate Supernode relay, encrypted direct peer traffic, and fallback to
+relay on the release build. To test relay-only operation, use a path where
+peer UDP is blocked and the Supernode remains reachable.
+
 ## Android version-code policy
 
 Local packaging and release CI share the encoder in `scripts/package-android.sh`.
@@ -71,8 +96,8 @@ For Android-only packaging, supported versions are `major.minor.patch`, optional
 The code is `(major*10000 + minor*100 + patch)*2000 + rank`, where alpha uses
 `N`, beta `500+N`, rc `1000+N`, and a final release `1999`. Thus alpha, beta,
 rc and final versions sort in order, including consecutive prereleases; the
-maximum code is 1,999,999,999. `0.1.1` encodes to `203999`, above the previous
-development code `100`. Direct Gradle builds still default to code `1` and are
+maximum code is 1,999,999,999. `0.2.0` encodes to `401999`, above the `0.1.0`
+release code `201999`. Direct Gradle builds still default to code `1` and are
 not versioned release artifacts.
 
 Android release APKs strip native debug information and retain support for
@@ -88,9 +113,10 @@ they are not passed into Apple's marketing-version field.
 
 ## Release process
 
-1. Merge all release fixes and the `0.1.1` changelog, README and release-document
-   updates into `main`. Keep `Cargo.toml` at `0.1.1`; adjust the changelog date
-   if publication moves to another day. Start from a clean checkout:
+1. Merge all release fixes and the `0.2.0` changelog, README and release-document
+   updates into `main`. Verify that `Cargo.toml` specifies `0.2.0` and that
+   [CHANGELOG.md](../CHANGELOG.md) lists the release date and links to the
+   comparison with `v0.2.0`. Start from a clean checkout:
 
    ```bash
    git switch main
@@ -106,21 +132,21 @@ they are not passed into Apple's marketing-version field.
 3. From the same validated `main` commit, create and push the version tag:
 
    ```bash
-   git tag -a v0.1.1 -m "Release v0.1.1"
-   git push origin v0.1.1
+   git tag -a v0.2.0 -m "Release v0.2.0"
+   git push origin v0.2.0
    ```
 
    The tag-triggered Release reruns all platform checks before packaging;
    failed checks block publication. If the commit changes, validate it again.
 4. After Release succeeds, verify its fourteen public assets:
-   `vault-android-v0.1.1.apk`, `Vault-macOS-v0.1.1.zip`, and both `amd64` and
-   `arm64` packages named `edge-v0.1.1-<arch>.deb`,
-   `edge-v0.1.1-<arch>.rpm`, `edge-v0.1.1-<arch>.tar.gz`,
-   `supernode-v0.1.1-<arch>.deb`, `supernode-v0.1.1-<arch>.rpm` and
-   `supernode-v0.1.1-<arch>.tar.gz`. The Ad Hoc iOS IPA is built for validation
+   `vault-android-v0.2.0.apk`, `Vault-macOS-v0.2.0.zip`, and both `amd64` and
+   `arm64` packages named `edge-v0.2.0-<arch>.deb`,
+   `edge-v0.2.0-<arch>.rpm`, `edge-v0.2.0-<arch>.tar.gz`,
+   `supernode-v0.2.0-<arch>.deb`, `supernode-v0.2.0-<arch>.rpm` and
+   `supernode-v0.2.0-<arch>.tar.gz`. The Ad Hoc iOS IPA is built for validation
    but is never uploaded as an artifact or Release asset.
 5. Wait for **GitHub Pages** to deploy from `main`. Check the
-   [website](https://digholenet.github.io/vault/) shows `v0.1.1` and its publication
+   [website](https://digholenet.github.io/vault/) shows `v0.2.0` and its publication
    date, all fourteen download links resolve, and the Android QR opens the same
    APK as the Android button. Announce the release after these checks pass.
 

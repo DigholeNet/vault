@@ -19,6 +19,8 @@ permissions:
 
 env:
   ANDROID_USE_ANDROIDX: true
+  RUSTUP_TOOLCHAIN: '1.99.1'
+  VAULT_NDK: '30.0.16248370'
 
 jobs:
   version-gate:
@@ -74,14 +76,15 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - uses: dtolnay/rust-toolchain@stable
+      - name: Install release Rust toolchain
+        run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
 
       - name: Install Linux packaging tools
         run: |
           sudo apt-get update
           sudo apt-get install -y protobuf-compiler asciidoctor rpm
-          cargo install cargo-deb --locked
-          cargo install cargo-generate-rpm --locked
+          cargo install cargo-deb --version =3.8.0 --locked
+          cargo install cargo-generate-rpm --version =0.21.1 --locked
 
       - name: Cache cargo registry and target dir
         uses: actions/cache@v5
@@ -89,7 +92,7 @@ jobs:
           path: |
             ~/.cargo/registry
             target
-          key: ${{ runner.os }}-cargo-release-${{ matrix.arch }}-${{ hashFiles('Cargo.lock') }}
+          key: ${{ runner.os }}-cargo-release-${{ matrix.arch }}-${{ hashFiles('Cargo.lock', '.github/workflows/release.yml') }}
           restore-keys: ${{ runner.os }}-cargo-release-${{ matrix.arch }}-
 
       - name: Build and validate deb and rpm packages
@@ -158,9 +161,8 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: ${{ matrix.target }}
+      - name: Install release Rust toolchain
+        run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --target ${{ matrix.target }}
 
       - name: Set up Zig
         uses: mlugg/setup-zig@v2
@@ -171,7 +173,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y protobuf-compiler
-          cargo install cargo-zigbuild --locked
+          cargo install cargo-zigbuild --version =0.23.4 --locked
 
       - name: Cache cargo registry and target dir
         uses: actions/cache@v5
@@ -179,7 +181,7 @@ jobs:
           path: |
             ~/.cargo/registry
             target
-          key: ${{ runner.os }}-cargo-binary-release-${{ matrix.arch }}-${{ hashFiles('Cargo.lock') }}
+          key: ${{ runner.os }}-cargo-binary-release-${{ matrix.arch }}-${{ hashFiles('Cargo.lock', '.github/workflows/release.yml') }}
           restore-keys: ${{ runner.os }}-cargo-binary-release-${{ matrix.arch }}-
 
       - name: Build and validate static binary archive
@@ -221,10 +223,8 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Set up Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: aarch64-linux-android, armv7-linux-androideabi, x86_64-linux-android
+      - name: Install release Rust toolchain
+        run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --target aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android
 
       - name: Cache cargo registry and target dir
         uses: actions/cache@v5
@@ -232,16 +232,11 @@ jobs:
           path: |
             ~/.cargo/registry
             clients/bridge/target
-          key: ${{ runner.os }}-cargo-android-${{ hashFiles('Cargo.lock') }}
+          key: ${{ runner.os }}-cargo-android-${{ hashFiles('Cargo.lock', '.github/workflows/release.yml') }}
           restore-keys: ${{ runner.os }}-cargo-android-
 
-      - name: Install cargo-binstall
-        uses: cargo-bins/cargo-binstall@3be4ad2b146f3302f92e5956c54fedbb6ae8cccc # v1.25.3
-
       - name: Install cargo-ndk
-        run: cargo binstall -y cargo-ndk
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: cargo install cargo-ndk --version =4.1.2 --locked
 
       - name: Install protoc (needed by vault-core's prost build script)
         run: sudo apt-get update && sudo apt-get install -y protobuf-compiler
@@ -249,8 +244,13 @@ jobs:
       - name: Set up JDK 25
         uses: actions/setup-java@v5
         with:
-          java-version: '25'
+          java-version: '25.0.2+10'
           distribution: 'temurin'
+
+      - name: Select release NDK
+        run: |
+          sdkmanager "ndk;$VAULT_NDK"
+          echo "ANDROID_NDK_HOME=$ANDROID_SDK_ROOT/ndk/$VAULT_NDK" >> "$GITHUB_ENV"
 
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
@@ -278,15 +278,15 @@ jobs:
           path: clients/android/app/build/outputs/apk/release/*.apk
 
       - name: Remove decoded keystore
-        # The signing config decodes the base64 keystore into the build
-        # directory; it must not linger on the runner disk, even when a step
-        # above failed.
+        # Fallback if Gradle was interrupted before build completion.
         if: always()
-        run: rm -f app/build/signing/vault-release.keystore
+        run: rm -f app/build/signing/vault-release-*.keystore
 
   apple-packages:
     needs: [version-gate, rust-checks, android-checks, apple-checks]
-    runs-on: macos-latest
+    runs-on: macos-26
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.5.app/Contents/Developer
     steps:
       # Full history: scripts/package-apple.sh derives the build number from
       # the git commit count. Full history avoids reusing the shallow-clone
@@ -296,9 +296,8 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: aarch64-apple-ios, aarch64-apple-ios-sim, x86_64-apple-ios, aarch64-apple-darwin, x86_64-apple-darwin
+      - name: Install release Rust toolchain
+        run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --target aarch64-apple-ios,aarch64-apple-ios-sim,x86_64-apple-ios,aarch64-apple-darwin,x86_64-apple-darwin
 
       - name: Cache cargo registry and target dir
         uses: actions/cache@v5
@@ -306,11 +305,14 @@ jobs:
           path: |
             ~/.cargo/registry
             clients/bridge/target
-          key: ${{ runner.os }}-cargo-apple-${{ hashFiles('Cargo.lock') }}
+          key: ${{ runner.os }}-cargo-apple-${{ hashFiles('Cargo.lock', '.github/workflows/release.yml') }}
           restore-keys: ${{ runner.os }}-cargo-apple-
 
       - name: Install protoc (needed by vault-core's prost build script)
         run: brew install protobuf
+
+      - name: Verify release Xcode
+        run: xcodebuild -version | grep -Fx 'Build version 17F42'
 
       - name: Verify signing secrets
         # Fail fast with a readable message instead of a cryptic codesign
@@ -562,7 +564,7 @@ jobs:
       - name: Create GitHub Release
         # Releases need a tag; manual (workflow_dispatch) runs only produce
         # artifacts for verification.
-        if: startsWith(github.ref, 'refs/tags/')
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v3
         with:
           name: Vault ${{ needs.version-gate.outputs.version }}

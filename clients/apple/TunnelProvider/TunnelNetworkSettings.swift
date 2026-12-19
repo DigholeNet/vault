@@ -6,8 +6,11 @@ import VaultCore
 
 enum TunnelConstants {
     static let mtuUpperBound = TunnelLaunchConfiguration.mtuUpperBound
-    /// Platform startup deadline; transport attempts and backoff remain in Rust.
-    static let startTimeout: TimeInterval = 30
+    /// Time allowed for the first tunnel, including DNS, handshake and settings.
+    static let initialConnectionTimeout: TimeInterval = 12
+    /// Bound each settings apply or withdrawal, including during recovery.
+    /// Keep this below the core’s 10-second platform setup timeout.
+    static let networkSettingsTimeout: TimeInterval = 8
 }
 
 enum TunnelNetworkSettings {

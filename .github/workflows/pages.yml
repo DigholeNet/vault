@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - 'website/**'
+      - 'docs/ui/mobile/*.svg'
+      - 'docs/ui/macOS/*.svg'
       - '.github/workflows/pages.yml'
       - 'scripts/update-site-release.py'
       - 'scripts/test-site-release.py'
@@ -28,7 +30,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  build:
     # Release only publishes on tag pushes. Ignore failed runs and manual
     # artifact-only builds; read fresh release data instead of run artifacts.
     if: >-
@@ -37,9 +39,6 @@ jobs:
            github.event.workflow_run.event == 'push' &&
            github.event.workflow_run.head_repository.full_name == github.repository) }}
     runs-on: ubuntu-26.04
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -47,6 +46,10 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.13'
+      - name: Sync interface previews
+        run: |
+          cp docs/ui/mobile/status-connected.svg docs/ui/mobile/diagnostics.svg website/assets/mobile/
+          cp docs/ui/macOS/menu-connected.svg website/assets/macOS/
       - name: Check release-link selection
         run: python -B scripts/test-site-release.py
       - name: Install QR generator
@@ -58,7 +61,16 @@ jobs:
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
+          name: github-pages
           path: website
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-26.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4

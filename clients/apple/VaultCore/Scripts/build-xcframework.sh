@@ -80,12 +80,12 @@ fi
 cd "$RUST_DIR"
 
 echo "==> Building host library for UniFFI bindgen"
-"$CARGO" build
+"$CARGO" build --locked
 
 echo "==> Generating Swift bindings"
 BINDINGS_DIR="$BUILD_DIR/bindings"
 rm -rf "$BINDINGS_DIR"
-"$CARGO" run --features bindgen --bin uniffi-bindgen -- \
+"$CARGO" run --locked --features bindgen --bin uniffi-bindgen -- \
     generate \
     --library target/debug/libvault_bridge.dylib \
     --language swift \
@@ -95,7 +95,7 @@ cp "$BINDINGS_DIR/vault_bridge.swift" "$GEN_DIR/vault_bridge.swift"
 
 echo "==> Building static libraries (${ALL_TARGETS[*]})"
 for t in "${ALL_TARGETS[@]}"; do
-    "$CARGO" build --release --target "$t"
+    "$CARGO" build --locked --release --target "$t"
 done
 
 echo "==> Creating universal libraries (lipo)"

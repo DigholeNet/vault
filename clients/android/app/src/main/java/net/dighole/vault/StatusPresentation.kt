@@ -27,14 +27,29 @@ internal class ConnectionClock {
     @Synchronized fun disconnected() { startedAt = null }
 }
 
+internal enum class VpnAction { ACKNOWLEDGE, DISCONNECT, ADD_PROFILE, CONNECT, NONE }
+
 /** Shared by event delivery and restoring a screen from the cached VPN status. */
 internal data class VpnUiState(
     val isConnected: Boolean = false,
     val isConnecting: Boolean = false,
+    val isDisconnecting: Boolean = false,
+    val disconnectFailed: Boolean = false,
     val ipv4: String = "",
     val ipv6: String = "",
     val publicIp: String = ""
 ) {
+    fun toggleAction(status: VpnStatusEvent?, hasProfiles: Boolean?, permissionRequired: Boolean): VpnAction = when {
+        disconnectFailed -> VpnAction.ACKNOWLEDGE
+        isDisconnecting || status == VpnStatusEvent.DisconnectFailed -> VpnAction.NONE
+        isConnected || isConnecting -> VpnAction.DISCONNECT
+        hasProfiles == false && !permissionRequired && status !is VpnStatusEvent.Error -> VpnAction.ADD_PROFILE
+        else -> VpnAction.CONNECT
+    }
+
+    fun showDisconnecting(status: VpnStatusEvent?, feedbackActive: Boolean): Boolean =
+        isDisconnecting || (feedbackActive && status == VpnStatusEvent.Disconnected)
+
     fun applying(event: VpnStatusEvent): VpnUiState = when (event) {
         is VpnStatusEvent.Connecting -> VpnUiState(isConnecting = true)
         is VpnStatusEvent.Connected -> VpnUiState(
@@ -44,7 +59,9 @@ internal data class VpnUiState(
             publicIp = event.publicIp
         )
         // A reconnecting service remains available to disconnect, and keeps its assigned addresses.
-        is VpnStatusEvent.Reconnecting -> copy(isConnected = true, isConnecting = true)
+        is VpnStatusEvent.Reconnecting -> copy(isConnected = true, isConnecting = true, isDisconnecting = false, disconnectFailed = false)
+        VpnStatusEvent.DisconnectFailed -> VpnUiState(disconnectFailed = true)
+        is VpnStatusEvent.Disconnecting -> VpnUiState(isDisconnecting = true)
         is VpnStatusEvent.Disconnected, is VpnStatusEvent.Error -> VpnUiState()
         is VpnStatusEvent.TrafficStats -> this
     }

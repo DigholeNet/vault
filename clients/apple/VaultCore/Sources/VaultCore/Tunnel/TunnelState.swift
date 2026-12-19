@@ -54,7 +54,7 @@ public struct TunnelSettingsState {
         let current = pending ?? applying?.configuration ?? applied
         return enqueue(TunnelConfiguration(
             ipv4: current.ipv4, mask: current.mask, ipv6: current.ipv6,
-            prefix: current.prefix, mtu: mtu, dns: current.dns
+            prefix: current.prefix, mtu: mtu, dns: current.dns, serverCandidates: current.serverCandidates
         ))
     }
 
@@ -85,6 +85,37 @@ public struct TunnelSettingsState {
         pending = nil
         applied = nil
         generation = 0
+    }
+}
+
+/// The resolver and the provider race to finish a single route preparation.
+public final class RoutePreparationRequest<Path: Sendable>: @unchecked Sendable {
+    public let path: Path
+    public let addresses: [String]
+    private let semaphore = DispatchSemaphore(value: 0)
+    private let lock = NSLock()
+    private var result: Bool?
+
+    public init(path: Path, addresses: [String]) {
+        self.path = path
+        self.addresses = addresses
+    }
+
+    public var isPending: Bool { lock.withLock { result == nil } }
+
+    public func finish(_ succeeded: Bool) {
+        lock.withLock {
+            guard result == nil else { return }
+            result = succeeded
+            semaphore.signal()
+        }
+    }
+
+    public func wait() -> Bool {
+        if semaphore.wait(timeout: .now() + 3) == .timedOut {
+            finish(false)
+        }
+        return lock.withLock { result == true }
     }
 }
 
@@ -142,9 +173,11 @@ extension PacketStats {
             self.stats = stats
         }
 
-        public func status(ip: String, publicIp: String? = nil) -> ProviderStatus? {
+        public func status(ip: String, publicIp: String? = nil, profileName: String? = nil) -> ProviderStatus? {
             guard let id else { return nil }
-            return ProviderStatus(ip: ip, stats: stats, session: id, publicIp: publicIp)
+            return ProviderStatus(
+                ip: ip, stats: stats, session: id, publicIp: publicIp, profileName: profileName
+            )
         }
     }
 }

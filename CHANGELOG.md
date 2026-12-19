@@ -3,18 +3,25 @@
 Notable changes to Vault are recorded here using the
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) structure.
 
-## [0.1.1] - Unreleased
+## [0.2.0] - 2026-12-19
+
+### Breaking changes when upgrading from 0.1.0
+
+- **Before upgrading**, securely record each client's server address, port, password, DNS and MTU settings. Back up the Linux Edge TOML file. Android clears legacy settings the first time the new app reads or saves profiles.
+- **Upgrade Supernode and all clients in the same maintenance window.** Protocol v2 is incompatible with v1. Mixed versions cannot connect. If you roll back, restore both sides to 0.1.0 and restore the old settings.
+- **Re-create client profiles** after upgrading. Settings are not migrated automatically. On Linux, rewrite flat Edge TOML files using named `[profiles.<name>]` sections.
 
 ### Added
 
-- Minimal statically linked musl binary archives for Linux edge and supernode on amd64 and arm64
-- RPM packages for Linux edge and supernode on amd64 and arm64, built with cargo-generate-rpm
-- Automatic Linux DNS through NetworkManager-managed resolv.conf, with current-state regeneration on network changes and exit
-- Server-observed client public/egress IP in compatible handshake responses, with status display on Android, iOS and macOS and handshake-success logging on Linux
+- Encrypted P2P connections on Linux, Android, iOS and macOS with automatic peer discovery and Supernode relay fallback.
+- Static Linux binaries and RPM packages for Edge and Supernode on amd64 and arm64.
+- Automatic Linux VPN DNS on systems where NetworkManager manages `resolv.conf`.
+- Server-observed public IP in the Android, iOS and macOS status screens and in Linux connection logs.
+- Multiple named Supernode profiles on Linux, Android, iOS and macOS, with serialized profile switching and per-profile credential storage.
 
 ### Fixed
 
-- Repeated ICMP Redirect messages during IPv4 client-to-client relay
+- Prevented repeated ICMP Redirect messages during IPv4 client-to-client relay.
 
 ## [0.1.0] - 2026-11-10
 
@@ -51,5 +58,5 @@ Initial public release.
 - Website version, download links and Android QR code synchronized with stable releases
 - Contributor, security, privacy, protocol, diagnostics and release documentation
 
-[0.1.1]: https://github.com/DigholeNet/vault/compare/v0.1.0...HEAD
+[0.2.0]: https://github.com/DigholeNet/vault/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/DigholeNet/vault/releases/tag/v0.1.0

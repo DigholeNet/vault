@@ -2,21 +2,50 @@
 <resources>
     <!-- App -->
     <string name="app_name">Vault</string>
+    <string name="status_page_subtitle">私密網路，簡單連線。</string>
+    <string name="configure_page_subtitle">選擇下次連線使用的伺服器。</string>
+    <string name="diagnostics_page_subtitle">診斷連線並排查網路問題。</string>
+    <string name="ready_to_connect">準備連線</string>
+    <string name="ready_to_connect_detail">確認伺服器設定後，點擊連線按鈕。連線後可查看網路詳情與即時流量。</string>
+    <string name="network_details">網路詳情</string>
+    <string name="live_traffic">即時流量</string>
+    <string name="preferences">偏好設定</string>
+    <string name="save_before_connecting_title">連線前儲存更改</string>
+    <string name="save_before_connecting_detail">伺服器、DNS 和 MTU 修改後，將在下次建立連線時生效。</string>
+    <string name="basic_information">基本資訊</string>
+    <string name="server_section">伺服器</string>
+    <string name="advanced_settings">進階設定</string>
+    <string name="test_targets">測試目標</string>
+    <string name="log_selection_hint">日誌用於連線排查，可選取文字後複製。</string>
+    <string name="switch_profile_short">切換配置</string>
+    <string name="profile_details">配置詳情</string>
+    <string name="version_about_format">版本 %1$s · BUILD %2$s</string>
+    <string name="profile_active">使用中</string>
+    <string name="status_failed">連線失敗</string>
+    <string name="retry">重試</string>
+    <string name="status_permission_required">需要 VPN 權限</string>
+    <string name="status_authorize">重新授權</string>
+    <string name="status_permission_detail">需要系統授權才能連線。</string>
+    <string name="status_disconnect_failed">中斷連線失敗</string>
+    <string name="error_disconnect">上一個 VPN 連線未正常關閉，未啟動新連線。</string>
+    <string name="error_connection_timeout">無法連線至伺服器。</string>
 
     <!-- Navigation -->
     <string name="nav_status">狀態</string>
+    <string name="nav_status_compact">狀態</string>
     <string name="nav_configure">設定</string>
+    <string name="nav_configure_compact">設定</string>
+    <string name="nav_diagnostics_compact">診斷</string>
     <string name="nav_about">關於</string>
 
     <!-- Status Fragment -->
     <string name="status_off">未連線</string>
     <string name="status_on">已連線</string>
+    <string name="status_running">運行中</string>
     <string name="status_connecting">連線中…</string>
-    <string name="status_tap_to_connect">點擊連線</string>
-    <string name="status_tap_to_disconnect">點擊斷線</string>
+    <string name="status_connect">連線</string>
+    <string name="status_disconnect">中斷連線</string>
     <string name="status_configure_first">請先設定伺服器</string>
-    <string name="status_error_prefix">錯誤：%1$s</string>
-    <string name="toggle_vpn_description">切換 VPN</string>
 
     <!-- Configure Fragment -->
     <string name="cancel_description">取消</string>
@@ -24,14 +53,12 @@
     <string name="server_host">伺服器位址</string>
     <string name="port">連接埠</string>
     <string name="password">密碼</string>
-    <string name="dns_ipv4_servers">IPv4 DNS（逗號分隔）</string>
-    <string name="dns_ipv6_servers">IPv6 DNS（逗號分隔）</string>
+    <string name="dns_ipv4_servers">IPv4 DNS</string>
+    <string name="dns_ipv6_servers">IPv6 DNS</string>
     <string name="error_port_invalid">連接埠號無效</string>
     <string name="error_password_required">密碼不能為空</string>
 
     <!-- About Fragment -->
-    <string name="app_icon_description">應用程式圖示</string>
-    <string name="version_format">版本 %1$s (%2$s)</string>
     <string name="version_unknown">版本未知</string>
     <string name="website">https://github.com/DigholeNet/vault</string>
     <string name="about_description">一款用於跨區域連線的安全 VPN 用戶端。</string>
@@ -53,8 +80,7 @@
     <string name="device_id">裝置 ID</string>
     <string name="mtu">MTU</string>
     <string name="mtu_help">1280–1427，留空表示自動。</string>
-    <string name="dns_ipv4_help">留空使用 1.1.1.1,8.8.8.8。通道分配 IPv4 時生效。</string>
-    <string name="dns_ipv6_help">留空使用 Google DNS：2001:4860:4860::8888,2001:4860:4860::8844。通道分配 IPv6 時生效。</string>
+    <string name="dns_defaults_help">留空使用預設值，僅套用通道已分配的位址族。</string>
     <string name="probe_domains">探測網域</string>
     <string name="probe_help">網域以逗號分隔，留空使用預設值。</string>
     <string name="error_host_invalid">請輸入伺服器 IP 或網域，不要包含 URL 協定。</string>
@@ -62,7 +88,6 @@
     <string name="error_dns_ipv4">請輸入最多 4 個 IPv4 DNS 位址，以逗號分隔。</string>
     <string name="error_dns_ipv6">請輸入最多 4 個 IPv6 DNS 位址，以逗號分隔。</string>
     <string name="error_probe">請輸入最多 32 個有效網域，以逗號分隔，不含 URL。</string>
-    <string name="config_saved_next">已儲存，變更將於下次連線時生效。</string>
     <string name="save_hint">連線前請儲存變更。</string>
     <string name="config_load_failed">無法讀取設定，請重新開啟此頁重試。</string>
     <string name="config_save_failed">無法儲存設定，請重試。</string>
@@ -71,8 +96,11 @@
     <string name="run_checks">開始</string>
     <string name="run_again">重新檢測</string>
     <string name="checking">正在檢查連線…</string>
+    <string name="cancel_checks">取消檢查</string>
+    <string name="checks_cancelling">正在取消…</string>
+    <string name="checks_cancelled">檢查已取消</string>
+    <string name="checks_cancelled_detail">已完成的結果仍可查看。</string>
     <string name="checks_intro">檢查 VPN DNS、TCP、HTTPS 以及應用程式存取。</string>
-    <string name="checks_disconnected">請先連線 VPN 再執行診斷，未連線時仍可查看記錄。</string>
     <string name="checks_passed">連線檢查通過</string>
     <string name="checks_failed">發現連線問題</string>
     <string name="checks_incomplete">診斷未完成，部分檢查未能完成。</string>
@@ -83,6 +111,8 @@
     <string name="not_measured">尚未檢測</string>
     <string name="copy">複製</string>
     <string name="clear">清除</string>
+    <string name="clear_runtime_logs_title">清除執行記錄？</string>
+    <string name="clear_runtime_logs_message">此操作會清除所有執行記錄。</string>
     <string name="no_logs">暫無記錄。</string>
     <string name="logs_failed">無法讀取或清除記錄，請重試。</string>
     <string name="elapsed">耗時：%1$d ms</string>
@@ -97,4 +127,43 @@
 <string name="check_ping">Ping · IPv4</string>
 <string name="check_ping6">Ping · IPv6</string>
 <string name="ping_note">Ping 僅供參考。ICMP 可能被過濾，無回應不代表 VPN 故障。平均 RTT 僅計算成功回覆。</string>
+    <string name="profile_name">設定名稱</string>
+    <string name="add_profile">新增設定</string>
+    <string name="delete_profile">刪除配置</string>
+    <string name="select_profile">選擇設定</string>
+    <string name="use_profile">使用</string>
+    <string name="used_for_connection">用於連線</string>
+    <string name="switch_profile">切換設定</string>
+    <string name="switch_profile_confirmation">目前隧道將中斷，然後連線到 %1$s。</string>
+    <string name="disconnect_and_connect">中斷並連線</string>
+    <string name="delete_profile_confirmation">刪除設定 %1$s？</string>
+    <string name="error_profile_name_required">設定名稱不能為空</string>
+    <string name="add_profile_empty">新增設定以配置 Supernode。</string>
+    <string name="back_description">返回</string>
+    <string name="error_profile_in_use">請先中斷連線，再重新命名或刪除正在使用的設定。</string>
+    <string name="probe_saved">探測網域已儲存。</string>
+    <string name="diagnostic_offline_title">應用程式直連檢查與執行記錄一律可用</string>
+    <string name="diagnostic_offline_detail">連線後可檢查完整隧道。</string>
+    <string name="diagnostic_start_direct">開始直連檢查</string>
+    <string name="diagnostic_summary_success">%1$d 項檢查 · 耗時 %2$.1f 秒</string>
+    <string name="diagnostic_summary_partial">%1$d/%2$d 項通過 · %3$d 項失敗</string>
+    <string name="diagnostic_row_passed">通過</string>
+    <string name="diagnostic_row_failed">失敗</string>
+    <string name="diagnostic_expanded">已展開</string>
+    <string name="diagnostic_collapsed">已收合</string>
+    <string name="diagnostic_tls_handshake">TLS 交握</string>
+    <string name="diagnostic_logs_copied">已複製到剪貼簿。</string>
+    <string name="diagnostic_logs_loading">正在讀取記錄…</string>
+    <string name="diagnostic_logs_clearing">清除中…</string>
+    <string name="status_no_profile">無配置</string>
+    <string name="status_no_profile_detail">尚未新增伺服器配置</string>
+    <string name="status_wait">請稍候…</string>
+    <string name="status_reconnecting_detail">正在恢復安全通道</string>
+    <string name="status_connecting_detail">正在建立安全通道</string>
+    <string name="status_disconnecting">斷線中</string>
+    <string name="status_disconnecting_detail">正在關閉安全通道</string>
+    <string name="status_cancel_connection">取消連線</string>
+    <string name="status_using_profile">使用設定：%1$s</string>
+    <string name="password_unencrypted">密碼未加密儲存</string>
+    <string name="password_fallback_info">Android 金鑰庫暫時無法使用。Vault 已將密碼以明文儲存在應用程式的私人儲存空間中。再次開啟此設定時，Vault 會重試加密。</string>
 </resources>

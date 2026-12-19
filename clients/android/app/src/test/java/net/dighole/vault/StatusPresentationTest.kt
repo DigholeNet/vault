@@ -33,6 +33,74 @@ class StatusPresentationTest {
 
     private val connected = VpnStatusEvent.Connected("192.0.2.1", "2001:db8::1", "198.51.100.20")
 
+    @Test fun disconnectFeedbackOnlyExtendsSuccessfulCloses() {
+        val closing = VpnUiState().applying(connected).applying(VpnStatusEvent.Disconnecting)
+        assertTrue(closing.showDisconnecting(VpnStatusEvent.Disconnecting, false))
+        val stopped = closing.applying(VpnStatusEvent.Disconnected)
+        assertTrue(stopped.showDisconnecting(VpnStatusEvent.Disconnected, true))
+        assertFalse(stopped.showDisconnecting(VpnStatusEvent.Disconnected, false))
+        assertFalse(stopped.showDisconnecting(VpnStatusEvent.Error("failed"), true))
+        assertFalse(stopped.showDisconnecting(VpnStatusEvent.Connecting, true))
+    }
+
+    @Test fun disconnectFailureRequiresAcknowledgment() {
+        val failed = VpnUiState().applying(connected)
+            .applying(VpnStatusEvent.Disconnecting)
+            .applying(VpnStatusEvent.DisconnectFailed)
+        assertTrue(failed.disconnectFailed)
+        assertFalse(failed.isConnected)
+        assertFalse(failed.isConnecting)
+        assertFalse(failed.isDisconnecting)
+        assertEquals(failed, VpnUiState().applying(VpnStatusEvent.DisconnectFailed))
+        assertEquals(VpnUiState(), failed.applying(VpnStatusEvent.Disconnected))
+        assertFalse(failed.applying(VpnStatusEvent.Error("connection")).disconnectFailed)
+    }
+
+    @Test fun connectRequiresSecondTapAfterAcknowledgment() {
+        val failure = VpnStatusEvent.DisconnectFailed
+        val state = VpnUiState().applying(failure)
+        assertEquals(VpnAction.ACKNOWLEDGE, state.toggleAction(failure, true, false))
+        val events = mutableListOf<VpnStatusEvent>()
+        failure.acknowledgeDisconnectFailure { events.add(it) }
+        assertEquals(listOf(VpnStatusEvent.Disconnected), events)
+        val idle = state.applying(events.single())
+        assertEquals(VpnAction.CONNECT, idle.toggleAction(events.single(), true, false))
+        assertEquals(VpnAction.ADD_PROFILE, idle.toggleAction(events.single(), false, false))
+    }
+
+    @Test fun recreatedScreenRestoresFailureUntilAcknowledged() {
+        val cached = VpnStatusEvent.DisconnectFailed
+        assertEquals(VpnAction.NONE, VpnUiState().toggleAction(cached, true, false))
+        for (profiles in listOf(null, false, true)) {
+            val screen = VpnUiState().applying(cached)
+            assertFalse(screen.showDisconnecting(cached, feedbackActive = true))
+            assertEquals(VpnAction.ACKNOWLEDGE, screen.toggleAction(cached, profiles, false))
+        }
+        val restored = VpnUiState().applying(VpnStatusEvent.Disconnected)
+        assertFalse(restored.disconnectFailed)
+    }
+
+    @Test fun staleAcknowledgmentPreservesNewerSessionOrError() {
+        val oldScreen = VpnUiState().applying(VpnStatusEvent.DisconnectFailed)
+        for (latest in listOf(connected, VpnStatusEvent.Connecting, VpnStatusEvent.Error("new"), VpnStatusEvent.Disconnected)) {
+            assertEquals(VpnAction.ACKNOWLEDGE, oldScreen.toggleAction(latest, true, false))
+            latest.acknowledgeDisconnectFailure { error("Unexpected state change to $it") }
+        }
+    }
+
+    @Test fun acknowledgmentDoesNotReplayQueuedProfile() {
+        val gate = ProfileSwitchGate<String>()
+        assertTrue(gate.begin("Work"))
+        assertFalse(gate.begin("Home"))
+        assertNull(gate.complete(success = false))
+        VpnStatusEvent.DisconnectFailed.acknowledgeDisconnectFailure {
+            assertEquals(VpnStatusEvent.Disconnected, it)
+        }
+        assertTrue(gate.begin(null))
+        assertNull(gate.complete(success = true))
+        assertFalse(gate.closing)
+    }
+
     @Test fun connecting() {
         val live = VpnUiState().applying(connected).applying(VpnStatusEvent.Connecting)
         assertEquals(VpnUiState().applying(VpnStatusEvent.Connecting), live)

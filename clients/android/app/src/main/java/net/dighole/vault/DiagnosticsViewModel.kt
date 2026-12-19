@@ -19,8 +19,11 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import net.dighole.vault.data.parseConfigList
+import net.dighole.vault.data.readProbeDomains
 import net.dighole.vaultcore.uniffi.DiagnosticConfig
 import net.dighole.vaultcore.uniffi.DiagnosticEngine
 import net.dighole.vaultcore.uniffi.DiagnosticScope
@@ -31,12 +34,16 @@ import java.net.InetAddress
 
 internal data class DiagnosticsState(
     val running: Boolean = false,
+    val cancellationRequested: Boolean = false,
     val startedAt: Long = 0,
     val elapsedMs: Long = 0,
     val header: Int = R.string.checks_intro,
     val snapshot: DiagnosticSnapshot? = null,
     val error: String? = null
-)
+) {
+    val cancelling: Boolean get() = running && cancellationRequested
+    val cancelled: Boolean get() = !running && cancellationRequested
+}
 
 /** Android supplies live VPN metadata and its Network handle; Rust runs every probe. */
 internal class DiagnosticsViewModel : ViewModel() {
@@ -47,6 +54,13 @@ internal class DiagnosticsViewModel : ViewModel() {
     private val lifetime = Any()
     private var engine: DiagnosticEngine? = null
     private var transport: DiagnosticTransport? = null
+
+    fun requestCancellation() {
+        val state = mutableState.value
+        if (!state.running || state.cancellationRequested) return
+        mutableState.update { it.copy(cancellationRequested = true) }
+        cancel()
+    }
 
     fun cancel() {
         synchronized(lifetime) {
@@ -60,7 +74,7 @@ internal class DiagnosticsViewModel : ViewModel() {
 
     @Suppress("TooGenericExceptionCaught") // Keep platform/FFI failures out of the UI event loop.
     fun run(context: Context) {
-        if (job?.isActive == true) return
+        if (mutableState.value.running) return
         val app = context.applicationContext as VaultApplication
         mutableState.value = DiagnosticsState(running = true, startedAt = SystemClock.elapsedRealtime(), header = R.string.checking)
         job = scope.launch(start = CoroutineStart.LAZY) {
@@ -69,88 +83,109 @@ internal class DiagnosticsViewModel : ViewModel() {
             var monitor: Job? = null
             try {
                 val generation = app.vpnGeneration
-                val connected = app.currentVpnStatus as? VpnStatusEvent.Connected ?: error("VPN disconnected")
-                val network = vpnNetwork(manager, connected) ?: error("Live VPN network unavailable")
-                val properties = manager.getLinkProperties(network) ?: error("VPN properties unavailable")
-                callback = watchNetwork(manager, network, properties)
+                val connected = app.currentVpnStatus as? VpnStatusEvent.Connected
                 monitor = launch {
                     app.vpnStatusEvents.collect { event ->
                         if (event !is VpnStatusEvent.TrafficStats && app.vpnGeneration != generation) this@DiagnosticsViewModel.cancel()
                     }
                 }
-                runEngine(app, generation, network, properties, connected)
+                if (connected == null) {
+                    runEngine(app, generation, DiagnosticConfig(
+                        sessionId = generation.toULong(), domains = parseConfigList(app.readProbeDomains()),
+                        dnsServers = emptyList(), tunnelIpv4 = null, tunnelIpv4Prefix = null,
+                        tunnelIpv6 = null, tunnelMtu = 1427.toUShort()
+                    ), null)
+                } else {
+                    val network = vpnNetwork(manager, connected) ?: error("Live VPN network unavailable")
+                    val properties = manager.getLinkProperties(network) ?: error("VPN properties unavailable")
+                    callback = watchNetwork(manager, network, properties)
+                    runEngine(app, generation, tunnelConfig(app, generation, properties, connected), network)
+                }
             } catch (cancelled: CancellationException) {
-                mutableState.value = mutableState.value.copy(header = R.string.checks_incomplete)
+                mutableState.update { it.copy(header = R.string.checks_incomplete) }
                 throw cancelled
             } catch (error: Exception) {
-                mutableState.value = mutableState.value.copy(header = R.string.checks_incomplete, error = error.message)
+                mutableState.update { it.copy(header = R.string.checks_incomplete, error = error.message) }
             } finally {
                 monitor?.cancel()
                 callback?.let { manager.unregisterNetworkCallback(it) }
-                mutableState.value = mutableState.value.let {
-                    it.copy(running = false, elapsedMs = it.snapshot?.durationMs?.toLong()
-                        ?: (SystemClock.elapsedRealtime() - it.startedAt))
+                mutableState.update {
+                    it.copy(
+                        running = false,
+                        header = if (it.cancellationRequested) R.string.checks_cancelled else it.header,
+                        elapsedMs = it.snapshot?.durationMs?.toLong() ?: (SystemClock.elapsedRealtime() - it.startedAt),
+                        error = if (it.cancellationRequested) null else it.error
+                    )
                 }
             }
         }
         job?.start()
     }
 
-    private suspend fun runEngine(app: VaultApplication, generation: Long, network: Network,
-        properties: LinkProperties, connected: VpnStatusEvent.Connected) =
-        withContext(Dispatchers.IO) {
-            val assigned = assignedAddresses(connected)
-            val live = properties.linkAddresses.filter { it.address in assigned }
-            check(live.map { it.address }.toSet() == assigned.toSet()) { "Live tunnel addresses unavailable" }
-            val ipv4 = live.firstOrNull { it.address is java.net.Inet4Address }
-            val ipv6 = live.firstOrNull { it.address is java.net.Inet6Address }
-            val core = DiagnosticEngine(DiagnosticConfig(
-                sessionId = generation.toULong(), domains = app.diagnosticDomains,
-                dnsServers = properties.dnsServers.mapNotNull { it.hostAddress },
-                tunnelIpv4 = ipv4?.address?.hostAddress, tunnelIpv4Prefix = ipv4?.prefixLength?.toUByte(),
-                tunnelIpv6 = ipv6?.address?.hostAddress, tunnelMtu = properties.mtu.toUShort()
-            ))
-            synchronized(lifetime) { engine = core }
-            try {
-                while (true) {
+    private suspend fun tunnelConfig(
+        app: VaultApplication, generation: Long, properties: LinkProperties, connected: VpnStatusEvent.Connected
+    ): DiagnosticConfig {
+        val assigned = assignedAddresses(connected)
+        val live = properties.linkAddresses.filter { it.address in assigned }
+        check(live.map { it.address }.toSet() == assigned.toSet()) { "Live tunnel addresses unavailable" }
+        val ipv4 = live.firstOrNull { it.address is java.net.Inet4Address }
+        val ipv6 = live.firstOrNull { it.address is java.net.Inet6Address }
+        return DiagnosticConfig(
+            sessionId = generation.toULong(), domains = parseConfigList(app.readProbeDomains()),
+            dnsServers = properties.dnsServers.mapNotNull { it.hostAddress },
+            tunnelIpv4 = ipv4?.address?.hostAddress, tunnelIpv4Prefix = ipv4?.prefixLength?.toUByte(),
+            tunnelIpv6 = ipv6?.address?.hostAddress, tunnelMtu = properties.mtu.toUShort()
+        )
+    }
+
+    private suspend fun runEngine(
+        app: VaultApplication, generation: Long, config: DiagnosticConfig, network: Network?
+    ) = withContext(Dispatchers.IO) {
+        val core = DiagnosticEngine(config)
+        synchronized(lifetime) { engine = core }
+        try {
+            while (true) {
+                ensureActive()
+                check(app.vpnGeneration == generation) { "VPN session changed" }
+                val request = core.nextRequest() ?: break
+                val progress = core.snapshot()
+                mutableState.update { if (it.cancelling) it else it.copy(snapshot = progress) }
+                val now = core.elapsedMs()
+                if (request.deadlineMs <= now) continue
+                val io = if (request.scope == DiagnosticScope.TUNNEL) {
+                    DiagnosticTransport.forNetwork(checkNotNull(network).networkHandle.toULong())
+                } else DiagnosticTransport(null)
+                synchronized(lifetime) { transport = io }
+                try {
+                    ensureActive()
+                    val response = io.execute(request.operation, request.domain, request.deadlineMs - now)
                     ensureActive()
                     check(app.vpnGeneration == generation) { "VPN session changed" }
-                    val request = core.nextRequest() ?: break
-                    mutableState.value = mutableState.value.copy(snapshot = core.snapshot())
-                    val now = core.elapsedMs()
-                    if (request.deadlineMs <= now) continue
-                    val io = if (request.scope == DiagnosticScope.TUNNEL) {
-                        DiagnosticTransport.forNetwork(network.networkHandle.toULong())
-                    } else DiagnosticTransport(null)
-                    synchronized(lifetime) { transport = io }
-                    try {
-                        ensureActive()
-                        val response = io.execute(request.operation, request.domain, request.deadlineMs - now)
-                        ensureActive()
-                        check(app.vpnGeneration == generation) { "VPN session changed" }
-                        core.complete(request.id, response)
-                        core.snapshot().probes.lastOrNull()?.let {
-                            VaultFileLogger.event("Diagnostics", "[probe] ${it.request.stage} ${it.request.domain}: ${it.detail}")
-                        }
-                    } finally {
-                        synchronized(lifetime) { transport = null; io.close() }
+                    core.complete(request.id, response)
+                    core.snapshot().probes.lastOrNull()?.let {
+                        VaultFileLogger.event("Diagnostics", "[probe] ${it.request.stage} ${it.request.domain}: ${it.detail}")
                     }
-                }
-                val result = core.snapshot()
-                mutableState.value = mutableState.value.copy(snapshot = result, header = when (result.state) {
-                    DiagnosticState.PASSED -> R.string.checks_passed
-                    DiagnosticState.FAILED -> R.string.checks_failed
-                    DiagnosticState.INCOMPLETE -> R.string.checks_incomplete
-                })
-            } finally {
-                synchronized(lifetime) {
-                    core.cancel()
-                    mutableState.value = mutableState.value.copy(snapshot = core.snapshot())
-                    engine = null
-                    core.close()
+                } finally {
+                    synchronized(lifetime) { transport = null; io.close() }
                 }
             }
+            val result = core.snapshot()
+            val header = when (result.state) {
+                DiagnosticState.PASSED -> R.string.checks_passed
+                DiagnosticState.FAILED -> R.string.checks_failed
+                DiagnosticState.INCOMPLETE -> R.string.checks_incomplete
+            }
+            mutableState.update { it.copy(snapshot = result, header = header) }
+        } finally {
+            synchronized(lifetime) {
+                core.cancel()
+                val finalSnapshot = core.snapshot()
+                mutableState.update { it.copy(snapshot = finalSnapshot) }
+                engine = null
+                core.close()
+            }
         }
+    }
 
     private fun watchNetwork(manager: ConnectivityManager, network: Network, initial: LinkProperties): ConnectivityManager.NetworkCallback {
         val callback = object : ConnectivityManager.NetworkCallback() {

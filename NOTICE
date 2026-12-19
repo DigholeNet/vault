@@ -99,9 +99,34 @@ License terms: [MIT].
 anyhow 1.0.104; camino 1.2.6; cargo-platform 0.3.3; cargo_metadata 0.23.1; fastrand 2.5.0;
   itoa 1.0.18; lazy_static 1.5.1; linux-raw-sys 0.12.1; once_cell 1.21.4; pin-project-lite
   0.2.17; rustix 1.1.6; semver 1.0.28; serde 1.0.229; serde_core 1.0.229; serde_json
-  1.0.154; thiserror 1.0.69; thiserror 2.0.21; zmij 1.0.23
+  1.0.154; thiserror 2.0.21; zmij 1.0.23
 
 License terms: [MIT].
+
+------------------------------------------------------------------------
+aws-lc-rs 1.19.0; aws-lc-sys 0.47.0 (AWS Libcrypto)
+
+Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+
+License terms: [Apache-2.0] or [ISC] for AWS-LC contributions and [ISC]
+for the ring-derived Rust bindings. AWS-LC includes the following code:
+
+- BoringSSL: Copyright (c) 2014-2024 Google Inc.; Brian Smith (2016),
+  Robert Nagy (2022), and Arm Ltd (2020) [ISC]. Copyright (c) 2025-2026
+  Google Inc. [Apache-2.0].
+- OpenSSL: Copyright (c) 1998-2011 The OpenSSL Project. All rights reserved.
+  Copyright (c) 1995-1998 Eric Young (eay@cryptsoft.com). All rights reserved.
+  Includes contributions from Sun Microsystems, Inc. (2002), Nokia (2005),
+  and Intel Corporation (2012-2021) [Apache-2.0].
+- mlkem-native and mldsa-native: Copyright (c) their respective project
+  authors [Apache-2.0], [ISC], or [MIT].
+- Fiat Cryptography: Copyright (c) 2015-2020 the fiat-crypto authors [MIT].
+- s2n-bignum: Copyright Amazon.com, Inc. or its affiliates. All Rights
+  Reserved. [Apache-2.0] or [ISC]. Includes code from mlkem-native under
+  [Apache-2.0], [ISC], or [MIT].
+- Jitter Entropy RNG: Copyright (C) 2017 - 2025, Stephan Mueller
+  <smueller@chronox.de> [BSD-3-Clause].
+- Keccak and AES reference implementations: public domain (CC0).
 
 ------------------------------------------------------------------------
 bitflags 2.13.2; log 0.4.35; regex-automata 0.4.18; regex-syntax 0.8.11
@@ -387,7 +412,7 @@ is licensed under:
 at your option.
 
 ------------------------------------------------------------------------
-lock_api 0.4.14; parking_lot 0.12.5; parking_lot_core 0.9.12; thread_local 1.1.10
+lock_api 0.4.14; parking_lot_core 0.9.12; thread_local 1.1.10
 
 Copyright (c) 2016 The Rust Project Developers
 
@@ -451,8 +476,8 @@ Copyright (c) 2021 Jacob Pratt
 License terms: [MIT].
 
 ------------------------------------------------------------------------
-pnet 0.35.0; pnet_base 0.35.0; pnet_datalink 0.35.0; pnet_macros_support 0.35.0;
-  pnet_packet 0.35.0; pnet_sys 0.35.0; pnet_transport 0.35.0
+pnet_base 0.35.0; pnet_datalink 0.35.0; pnet_macros_support 0.35.0;
+  pnet_packet 0.35.0; pnet_sys 0.35.0
 
 Copyright (c) 2014-2016 Robert Clipsham
 
@@ -625,7 +650,7 @@ is licensed under:
 at your option.
 
 ------------------------------------------------------------------------
-rustls 0.23.46
+rustls 0.23.48
 
 Copyright (c) 2016 Joseph Birr-Pixton <jpixton@gmail.com>
 
@@ -1639,6 +1664,36 @@ SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
 WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION
 OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN
 CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+========================================================================
+[BSD-3-Clause]
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions
+are met:
+
+1. Redistributions of source code must retain the above copyright
+   notice, this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright
+   notice, this list of conditions and the following disclaimer in the
+   documentation and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its
+   contributors may be used to endorse or promote products derived
+   from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ========================================================================
 [LLVM-exception]

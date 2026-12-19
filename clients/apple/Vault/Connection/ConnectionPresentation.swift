@@ -2,22 +2,6 @@
 import Foundation
 import VaultCore
 
-enum VpnStatusUtil {
-    static func titleKey(for status: VpnStatus) -> String {
-        switch status {
-        case .disconnected: return "Disconnected"
-        case .connecting: return "Connecting"
-        case .connected: return "Connected"
-        case .disconnecting: return "Disconnecting…"
-        }
-    }
-
-    static func getStatus(_ status: VpnStatus) -> String {
-        LanguageManager.shared.tr(titleKey(for: status))
-    }
-}
-
-#if os(macOS)
 enum ConnectionAction {
     case connect, disconnect, configure
 
@@ -26,13 +10,38 @@ enum ConnectionAction {
     }
 }
 
+extension VpnManager {
+    func toggleConnection(showConfiguration: () -> Void) {
+        guard appData.canToggleConnection else { return }
+        // Even a down tunnel can still need its on-demand preferences cleared.
+        if appData.disconnectFailed {
+            disconnect()
+            return
+        }
+        #if os(macOS)
+        let configured = !config.host.isEmpty && !config.password.isEmpty
+        #else
+        let configured = !config.profiles.isEmpty
+        #endif
+        switch ConnectionAction(status: vpnStatus, configured: configured) {
+        case .disconnect: disconnect()
+        case .configure: showConfiguration()
+        case .connect: connect()
+        }
+    }
+}
+
+#if os(macOS)
 extension AppData {
     var connectionActionTitle: String {
+        if disconnectFailed { return "Retry Disconnect" }
         switch vpnStatus {
         case .connected: return "Disconnect"
         case .connecting: return isRecovering ? "Disconnect" : "Cancel Connection"
-        case .disconnecting: return connectionError == nil ? "Disconnecting…" : "Disconnect"
-        case .disconnected: return connectionError == nil ? "Connect" : "Retry"
+        case .disconnecting: return "Disconnecting…"
+        case .disconnected:
+            if needsVPNPermission { return "Authorize VPN" }
+            return connectionError == nil ? "Connect" : "Retry"
         }
     }
 }

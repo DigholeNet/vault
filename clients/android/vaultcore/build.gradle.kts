@@ -31,6 +31,8 @@ fun resolveNdkPlatform(ndkHome: File, minSdk: Int, triples: Collection<String>):
 
 @Suppress("UNCHECKED_CAST")
 val androidTargets = rootProject.extra["androidTargets"] as Map<String, String>
+@Suppress("UNCHECKED_CAST")
+val debugAbis = rootProject.extra["debugAbis"] as Set<String>
 
 android {
     namespace = "net.dighole.vaultcore"
@@ -38,10 +40,11 @@ android {
 
     defaultConfig {
         minSdk = libs.versions.min.sdk.get().toInt()
+    }
 
-        ndk {
-            abiFilters += androidTargets.keys
-        }
+    buildTypes {
+        getByName("debug") { ndk.abiFilters += debugAbis }
+        getByName("release") { ndk.abiFilters += androidTargets.keys }
     }
 
     compileOptions {
@@ -107,37 +110,42 @@ val pathWithCargo = listOfNotNull(
 ).distinct().joinToString(File.pathSeparator)
 
 // Host cdylib filename is OS-dependent: macOS .dylib, Linux .so, Windows .dll.
-val hostLibName = run {
-    val os = System.getProperty("os.name").lowercase()
-    when {
-        os.contains("mac") -> "libvault_bridge.dylib"
-        os.contains("win") -> "vault_bridge.dll"
-        else -> "libvault_bridge.so"
-    }
-}
+val hostLibName = System.mapLibraryName("vault_bridge")
 
 // The shared UniFFI bridge crate lives at <repo>/clients/bridge; its
 // target dir is pinned next to the crate.
 val rustDir = file("../../bridge")
 
+val rustSources = rootProject.fileTree("../..") {
+    include("Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "core/Cargo.toml", "core/build.rs",
+        "core/src/**", "core/proto/**", "clients/bridge/Cargo.toml", "clients/bridge/src/**",
+        "clients/bridge/build.rs", "clients/bridge/uniffi.toml")
+}
+
 tasks.register<Exec>("cargoBuildHost") {
+    inputs.files(rustSources)
+    inputs.property("cargo", cargoExecutable)
+    outputs.file(rustDir.resolve("target/debug/$hostLibName"))
     group = "rust"
     description = "Builds vault-bridge host library for UniFFI bindgen."
     workingDir = rustDir
     environment("PATH", pathWithCargo)
     environment("CARGO_TARGET_DIR", rustDir.resolve("target").absolutePath)
-    commandLine(cargoExecutable, "build")
+    commandLine(cargoExecutable, "build", "--locked")
 }
 
 tasks.register<Exec>("generateUniFFIBindings") {
     group = "rust"
     description = "Generates Kotlin UniFFI bindings from the Rust library."
     dependsOn("cargoBuildHost")
+    inputs.files(rustSources)
+    inputs.file(rustDir.resolve("target/debug/$hostLibName"))
+    outputs.file("src/main/java/net/dighole/vaultcore/uniffi/vault_bridge.kt")
     workingDir = rustDir
     environment("PATH", pathWithCargo)
     environment("CARGO_TARGET_DIR", rustDir.resolve("target").absolutePath)
     commandLine(
-        cargoExecutable, "run",
+        cargoExecutable, "run", "--locked",
         "--features", "bindgen",
         "--bin", "uniffi-bindgen",
         "--",
@@ -148,27 +156,47 @@ tasks.register<Exec>("generateUniFFIBindings") {
     )
 }
 
-tasks.register<Exec>("cargoNdkBuild") {
-    group = "rust"
-    description = "Builds Rust vault-bridge crate for Android targets using cargo-ndk."
-    workingDir = rustDir
-    // Keep frame pointers so native callstack sampling (Perfetto) can unwind.
-    environment("RUSTFLAGS", "-Cforce-frame-pointers=yes")
-    environment("PATH", pathWithCargo)
-    environment("CARGO_TARGET_DIR", rustDir.resolve("target").absolutePath)
-    doFirst {
-        // Resolve lazily so AGP can provision the fallback NDK if necessary.
-        val ndkHome = androidComponents.sdkComponents.ndkDirectory.get().asFile
-        val minSdk = libs.versions.min.sdk.get().toInt()
-        val nativePlatform = resolveNdkPlatform(ndkHome, minSdk, androidTargets.values)
-        logger.lifecycle("cargo-ndk: NDK ${ndkHome.absolutePath}, native API $nativePlatform (app minSdk $minSdk)")
-        environment("ANDROID_NDK_HOME", ndkHome.absolutePath)
-        commandLine(
-            listOf(cargoExecutable, "ndk", "--platform", nativePlatform.toString()) +
-                androidTargets.keys.flatMap { listOf("-t", it) } +
-                listOf("-o", "../android/vaultcore/src/main/jniLibs", "build", "--release")
-        )
+val nativeTasks = androidTargets.keys.associateWith { abi ->
+    tasks.register<Exec>("cargoNdk" + abi.split('-', '_').joinToString("") { it.replaceFirstChar(Char::uppercaseChar) }) {
+        inputs.files(rustSources)
+        inputs.property("abi", abi)
+        inputs.property("cargo", cargoExecutable)
+        inputs.property("minSdk", libs.versions.min.sdk)
+        inputs.file(androidComponents.sdkComponents.ndkDirectory.map { it.file("source.properties") })
+        outputs.file("src/main/jniLibs/$abi/libvault_bridge.so")
+        group = "rust"
+        description = "Builds Rust vault-bridge crate for $abi using cargo-ndk."
+        workingDir = rustDir
+        // Keep frame pointers so native callstack sampling (Perfetto) can unwind.
+        environment("RUSTFLAGS", "-Cforce-frame-pointers=yes")
+        environment("PATH", pathWithCargo)
+        environment("CARGO_TARGET_DIR", rustDir.resolve("target").absolutePath)
+        doFirst {
+            // Resolve lazily so AGP can provision the fallback NDK if necessary.
+            val ndkHome = androidComponents.sdkComponents.ndkDirectory.get().asFile
+            val minSdk = libs.versions.min.sdk.get().toInt()
+            val nativePlatform = resolveNdkPlatform(ndkHome, minSdk, androidTargets.values)
+            logger.lifecycle("cargo-ndk: NDK ${ndkHome.absolutePath}, native API $nativePlatform (app minSdk $minSdk)")
+            environment("ANDROID_NDK_HOME", ndkHome.absolutePath)
+            commandLine(
+                listOf(cargoExecutable, "ndk", "--platform", nativePlatform.toString()) +
+                    listOf("-t", abi) +
+                    listOf("-o", "../android/vaultcore/src/main/jniLibs", "build", "--release", "--locked")
+            )
+        }
     }
+}
+
+// JVM tests use the host library. Only packaging needs Android shared objects.
+tasks.register("cargoNdkBuild") { dependsOn(nativeTasks.values) }
+tasks.matching { it.name == "mergeDebugJniLibFolders" }.configureEach {
+    dependsOn(debugAbis.map { nativeTasks.getValue(it) })
+    // AGP scans the entire JNI directory before applying ABI filters. In a
+    // mixed build, wait for Release writers without scheduling them for Debug.
+    mustRunAfter(nativeTasks.filterKeys { it !in debugAbis }.values)
+}
+tasks.matching { it.name == "mergeReleaseJniLibFolders" }.configureEach {
+    dependsOn("cargoNdkBuild")
 }
 
 tasks.register("testNdkPlatformSelection") {
@@ -213,5 +241,5 @@ tasks.register("testNdkPlatformSelection") {
 }
 
 tasks.named("preBuild").configure {
-    dependsOn("generateUniFFIBindings", "cargoNdkBuild")
+    dependsOn("generateUniFFIBindings")
 }

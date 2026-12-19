@@ -6,6 +6,13 @@ use std::sync::{Arc, Mutex};
 use std::time::Instant;
 use vault_core::diagnostics as core;
 
+/// Blocking host resolution and ICMP probe. Call from a background thread.
+#[uniffi::export]
+pub fn probe_host_latency_ms(host: String) -> Option<u64> {
+    let addresses = vault_core::client::resolve_server_candidates(host.trim(), 0).ok()?;
+    core::transport::host_latency_ms(&addresses)
+}
+
 macro_rules! shared_enum {
     ($name:ident, $core:ident, $($variant:ident),+ $(,)?) => {
         #[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
@@ -394,7 +401,7 @@ impl DiagnosticEngine {
     }
 }
 
-/// Settings validation uses the same domain rules as the network engine.
+/// Build a DNS query without sending it. Settings use is_valid_domain_list.
 #[uniffi::export]
 pub fn diagnostic_dns_query(
     domain: String,
@@ -451,7 +458,7 @@ impl DiagnosticTransport {
                 {
                     let address = address.parse().map_err(input)?;
                     let index = crate::network::tunnel_interface(address).map_err(input)?;
-                    Box::new(crate::network::InterfaceNetwork(index))
+                    Box::new(crate::network::AppleInterfaceBinding(index))
                 }
                 #[cfg(not(target_vendor = "apple"))]
                 {
@@ -475,7 +482,7 @@ impl DiagnosticTransport {
                 return Err(input("VPN network handle must not be zero"));
             }
             Ok(Arc::new(Self {
-                network: Box::new(crate::network::AndroidNetwork(network_handle)),
+                network: Box::new(crate::network::AndroidNetworkBinding(network_handle)),
                 cancellation: core::transport::Cancellation::default(),
             }))
         }

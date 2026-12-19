@@ -12,7 +12,7 @@ use vault_core::device::{Address, DeviceType, Ipv4, Ipv6, parse};
 use vault_core::metrics::forwarding::{ForwardingMetrics, IoEvent, PeerEvent};
 use vault_core::{
     Algorithm, Buffer, CryptoCore, Handshake, PROTOCOL_VERSION, Peer, PeerId, Peers, Role,
-    SysSignal, Time, TimeSource, WaitImpl, WaitResult, create_ecdh_keypair,
+    SysSignal, SystemTimeSource, Time, TimeSource, WaitImpl, WaitResult, create_ecdh_keypair,
     device::{self, TunTapDevice},
     pake, protocol, select_algorithm, supported_algorithms,
 };
@@ -26,6 +26,7 @@ use crate::limiter::InitLimiter;
 use crate::network::{
     NetworkSetup, SystemBackend, configure_udp_buffers, recv_batch, udp_socket_sample,
 };
+use crate::p2p::Directory;
 
 /// Peers idle longer than this are dropped from the routing tables; the IP
 /// lease (300s) survives so a reconnecting peer reuses its old address.
@@ -62,13 +63,13 @@ pub struct SuperNode<TS: TimeSource> {
     device: Arc<TunTapDevice>,
     ip_manager: IpManager<TS>,
     peers: Peers<TS>,
+    directory: Directory,
     /// Handshakes answered but not yet confirmed by an encrypted client
     /// packet, keyed by source address.
     pending: HashMap<SocketAddr, PendingHandshake>,
     /// Per-source-IP INIT rate limiting and failure-based banning.
     init_limiter: InitLimiter<TS>,
     replay: HandshakeReplay,
-    next_check_time: Time,
     supported_algorithms: Vec<Algorithm>,
     id: PeerId,
     metrics: ForwardingMetrics,
@@ -153,7 +154,7 @@ impl<TS: TimeSource> SuperNode<TS> {
         // Reserve local interface addresses that fall inside the pools so they
         // are never assigned to clients (e.g. when the server's real IPv6
         // overlaps with the TUN subnet).
-        for i in &pnet::datalink::interfaces() {
+        for i in &pnet_datalink::interfaces() {
             if i.is_loopback() {
                 continue;
             }
@@ -229,6 +230,7 @@ impl<TS: TimeSource> SuperNode<TS> {
             .map(|metadata| metadata.ino());
         let metrics = ForwardingMetrics::new(socket_inode.and_then(udp_socket_sample));
 
+        let directory = Directory::new();
         Ok(Self {
             config,
             signal,
@@ -236,11 +238,11 @@ impl<TS: TimeSource> SuperNode<TS> {
             device,
             ip_manager,
             peers: Default::default(),
+            directory,
             pending: HashMap::new(),
             init_limiter: InitLimiter::default(),
             replay: HandshakeReplay::default(),
             _network: network,
-            next_check_time: TS::now(),
             supported_algorithms: supported_algorithms(),
             id: PeerId::default(),
             metrics,
@@ -249,11 +251,18 @@ impl<TS: TimeSource> SuperNode<TS> {
     }
 
     pub fn run(mut self) -> anyhow::Result<()> {
-        let waiter = WaitImpl::new(self.socket.as_raw_fd(), self.device.as_raw_fd(), 1000)
+        let poll_ms = 100;
+        let waiter = WaitImpl::new(self.socket.as_raw_fd(), self.device.as_raw_fd(), poll_ms)
             .map_err(|e| anyhow::anyhow!("Failed to setup poll: {}", e))?;
 
         let mut buffer = Buffer::new(128);
+        let mut next_introduction_check = Instant::now();
+        let mut next_maintenance = Instant::now();
         for evt in waiter {
+            // Shutdown must not wait for maintenance or for wall time to catch up.
+            if self.signal.is_exited() {
+                break;
+            }
             // HOT PATH
             match evt {
                 WaitResult::Error(err) => {
@@ -271,13 +280,11 @@ impl<TS: TimeSource> SuperNode<TS> {
                 }
             }
 
-            if self.next_check_time < TS::now() {
-                if self.signal.is_exited() {
-                    break;
-                }
-                self.next_check_time = TS::now() + 1;
-                let started = Instant::now();
-                self.replay.sweep(TS::now());
+            let started = Instant::now();
+            if started >= next_maintenance {
+                next_maintenance = started + std::time::Duration::from_secs(1);
+                // Replay records share the clock used to validate wire timestamps.
+                self.replay.sweep(SystemTimeSource::now());
                 // Unconfirmed attempts may be cancelled Happy-Eyeballs losers
                 // or lost responses. Reclaim them without banning the NAT IP.
                 expire_pending(
@@ -289,6 +296,7 @@ impl<TS: TimeSource> SuperNode<TS> {
                 self.init_limiter.sweep();
                 // Peer routing entries expire fast; IP leases last 300s.
                 for peer in self.peers.remove_inactive_peers(PEER_IDLE_TIMEOUT_SECS) {
+                    self.directory.remove(*peer.id());
                     self.metrics.remove(peer.id());
                     info!(
                         target: "client",
@@ -309,6 +317,11 @@ impl<TS: TimeSource> SuperNode<TS> {
                 // Include sampling/reporting; if the report reset the window,
                 // this completed maintenance cycle belongs to the next one.
                 self.metrics.maintained(started.elapsed());
+            }
+            let now = Instant::now();
+            if now >= next_introduction_check {
+                next_introduction_check = now + std::time::Duration::from_millis(poll_ms as u64);
+                self.send_introductions(&mut buffer, now);
             }
         }
         self.metrics
@@ -369,8 +382,12 @@ impl<TS: TimeSource> SuperNode<TS> {
                             .as_slice()
                             .try_into()
                             .map_err(|_| anyhow::anyhow!("invalid request public key"))?;
-                        self.replay
-                            .check(r.id, request_key, r.timestamp, TS::now())?;
+                        self.replay.check(
+                            r.id,
+                            request_key,
+                            r.timestamp,
+                            SystemTimeSource::now(),
+                        )?;
                         if self.pending.len() >= MAX_PENDING_HANDSHAKES
                             && !self.pending.contains_key(&addr)
                         {
@@ -396,6 +413,8 @@ impl<TS: TimeSource> SuperNode<TS> {
                                 &pake_key,
                             )?;
 
+                            let registration = self.directory.registration(&r, addr);
+                            let epoch = registration.as_ref().map_or(0, |r| r.epoch);
                             let reservation = self.ip_manager.reserve(&r.id)?;
                             let (ipv4, ipv6) = (reservation.ipv4, reservation.ipv6);
                             let response = protocol::build_handshake_response(
@@ -413,14 +432,12 @@ impl<TS: TimeSource> SuperNode<TS> {
                                     .get_ipv6()
                                     .as_ref()
                                     .map_or(0, |ip| ip.prefix_len() as i32),
-                                if r.request_public_ip {
-                                    addr.ip().to_canonical().to_string()
-                                } else {
-                                    String::new()
-                                },
-                                TS::now(),
+                                addr.ip(),
+                                epoch,
+                                SystemTimeSource::now(),
                                 &r.public_key_data,
                                 &pake_key,
+                                buffer.as_ref(),
                             );
                             let response = match response {
                                 Ok(response) => response,
@@ -437,16 +454,15 @@ impl<TS: TimeSource> SuperNode<TS> {
                                     {
                                         error!("Cancel IP reservation error: {:?}", e);
                                     }
-                                    self.pending.insert(
-                                        addr,
-                                        PendingHandshake::new(
-                                            &r,
-                                            request_key,
-                                            crypto,
-                                            reservation,
-                                            TS::now(),
-                                        ),
+                                    let mut pending = PendingHandshake::new(
+                                        &r,
+                                        request_key,
+                                        crypto,
+                                        reservation,
+                                        TS::now(),
                                     );
+                                    pending.registration = registration;
+                                    self.pending.insert(addr, pending);
                                     info!(
                                         target: "client",
                                         "{},{},{}, Handshake response sent; client not yet authenticated. {:?}/{:?}",
@@ -500,7 +516,13 @@ impl<TS: TimeSource> SuperNode<TS> {
                 if let Some(metrics) = self.metrics.peer(peer.id()) {
                     metrics.heartbeat();
                 }
-                protocol::build_heartbeat_pong(buffer, peer.crypto(), &self.id, TS::now())?;
+                protocol::build_heartbeat_pong(
+                    buffer,
+                    peer.crypto(),
+                    &self.id,
+                    SystemTimeSource::now(),
+                    Some(ping.ts),
+                )?;
                 self.socket.send_to(buffer.as_ref(), addr)?;
                 if let Err(e) = self.ip_manager.update(peer.id()) {
                     error!("Update ip error: {:?}", e)
@@ -585,6 +607,48 @@ impl<TS: TimeSource> SuperNode<TS> {
                     debug!("Peer not found: {}, must be reinitialized.", addr);
                 }
             }
+            protocol::FIND_PEER => {
+                if let Some(peer) = self.peers.find_peer_by_socket(&addr) {
+                    match protocol::parse_find_peer(buffer, peer.crypto())? {
+                        protocol::find_peer_message::Data::Request(request) => {
+                            let response = self.directory.query(
+                                *peer.id(),
+                                request,
+                                |ip| {
+                                    let target = self.peers.find_peer_by_ip(&ip)?;
+                                    let remaining = self
+                                        .ip_manager
+                                        .remaining_lease(peer.id())
+                                        .min(self.ip_manager.remaining_lease(target.id()));
+                                    Some((*target.id(), remaining))
+                                },
+                                Instant::now(),
+                            )?;
+                            if let Some(response) = response {
+                                protocol::build_find_peer(buffer, peer.crypto(), response)?;
+                                peer.send_to(buffer.as_ref())?;
+                            }
+                        }
+                        protocol::find_peer_message::Data::Response(response) => {
+                            self.directory.acknowledge(*peer.id(), response);
+                        }
+                        protocol::find_peer_message::Data::Punch(notice) => {
+                            if let Some((recipient, notice)) =
+                                self.directory.punch(*peer.id(), notice, Instant::now())
+                                && let Some(target) = self.peers.find_peer_by_socket(&recipient)
+                            {
+                                protocol::build_find_peer(buffer, target.crypto(), notice)?;
+                                target.send_to(buffer.as_ref())?;
+                            }
+                        }
+                        protocol::find_peer_message::Data::PunchPeer(_) => {}
+                        protocol::find_peer_message::Data::Mapping(mapping) => {
+                            self.directory
+                                .update_mapping(*peer.id(), mapping, Instant::now());
+                        }
+                    }
+                }
+            }
             protocol::CLOSE => {
                 if let Some(peer) = self.peers.find_peer_by_socket(&addr) {
                     // Only trust CLOSE if it decrypts with the peer's key
@@ -599,6 +663,7 @@ impl<TS: TimeSource> SuperNode<TS> {
                                 client_label(peer.device_name()),
                                 addr
                             );
+                            self.directory.remove(*peer.id());
                             self.metrics.remove(peer.id());
                             self.peers.remove_peer_by_socket(&addr);
                         }
@@ -692,7 +757,11 @@ impl<TS: TimeSource> SuperNode<TS> {
             return None;
         }
         let mut pending = self.pending.remove(addr).expect("presence checked above");
-        if let Err(e) = pending.commit(&mut self.ip_manager, &mut self.replay, TS::now()) {
+        if let Err(e) = pending.commit(
+            &mut self.ip_manager,
+            &mut self.replay,
+            SystemTimeSource::now(),
+        ) {
             warn!("Pending handshake from {} could not commit: {}", addr, e);
             if let Err(e) = self.ip_manager.cancel(pending.reservation) {
                 error!("Cancel IP reservation error: {:?}", e);
@@ -711,8 +780,19 @@ impl<TS: TimeSource> SuperNode<TS> {
         );
         // create_peer also replaces a different device id reusing this endpoint.
         if let Some(previous) = self.peers.find_peer_by_socket(addr) {
+            self.directory.remove(*previous.id());
             self.metrics.remove(previous.id());
         }
+        self.directory.confirm(
+            pending.id,
+            *addr,
+            [
+                pending.reservation.ipv4.map(Into::into),
+                pending.reservation.ipv6.map(Into::into),
+            ],
+            pending.registration,
+            Instant::now(),
+        );
         self.metrics.register(pending.id, *addr);
         self.peers.create_peer(
             pending.id,
@@ -726,6 +806,17 @@ impl<TS: TimeSource> SuperNode<TS> {
             pending.platform,
         );
         self.peers.find_peer_by_socket(addr)
+    }
+
+    fn send_introductions(&mut self, buffer: &mut Buffer, now: Instant) {
+        for (addr, data) in self.directory.due_introductions(now) {
+            if let Some(peer) = self.peers.find_peer_by_socket(&addr)
+                && let Err(error) = protocol::build_find_peer(buffer, peer.crypto(), data)
+                    .and_then(|()| peer.send_to(buffer.as_ref()).map_err(Into::into))
+            {
+                debug!("Could not send P2P introduction to {addr}: {error}");
+            }
+        }
     }
 
     fn handle_device_data(&mut self, buffer: &mut Buffer) {

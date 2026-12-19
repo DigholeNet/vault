@@ -1,5 +1,7 @@
 # Vault for iOS & macOS
 
+[Network troubleshooting](../../docs/troubleshooting.md)
+
 SwiftUI clients using NetworkExtension and the shared [Rust VPN core](../../core/).
 The app requires iOS 18.5+ or macOS 15.5+; the Swift package supports iOS 18+
 and macOS 15+. Build with full Xcode, a Swift 6 toolchain (Swift 5 language mode),
@@ -11,6 +13,18 @@ entitlements. Unsigned simulator builds are for UI development and tests,
 not for establishing an iOS VPN tunnel. See Apple’s
 [Network Extension configuration](https://developer.apple.com/documentation/xcode/configuring-network-extensions/)
 and [supported iOS capabilities](https://developer.apple.com/help/account/reference/supported-capabilities-ios).
+
+## Peer-to-peer traffic
+
+The app requires a protocol v2 Supernode. The packet tunnel provider binds
+the UDP socket to the selected physical interface for both the Supernode
+session and direct peer traffic. Eligible VPN peers use relay until they
+verify an encrypted direct path, and return to relay if the path fails. The
+app can offer LAN candidates on Wi-Fi and Ethernet.
+
+On a network change or reconnect, the provider resolves the configured
+Supernode again and refreshes its route exclusions. A network change or wake
+invalidates old peer paths.
 
 ## Project structure
 
@@ -73,6 +87,7 @@ These checks do not activate a real tunnel; real tunnel tests need signed target
 
 ### Configuration options
 
+- `Profile name`: Unique display name
 - `Device ID`: Peer identifier generated on the device
 - `Host`: Vault server hostname or IP address; required
 - `Port`: Server UDP port; defaults to 9527
@@ -81,8 +96,8 @@ These checks do not activate a real tunnel; real tunnel tests need signed target
 - `IPv4 DNS`: Comma-separated IPv4 resolvers; empty uses `1.1.1.1,8.8.8.8`
 - `IPv6 DNS`: Comma-separated IPv6 resolvers; empty uses
   `2001:4860:4860::8888,2001:4860:4860::8844`
-- `Probe domains`: Comma-separated diagnostic domains; empty uses
-  `www.google.com,github.com,t.co`
+- `Probe domains`: App-wide Diagnostics setting, not a per-profile field;
+  comma-separated domains, empty uses `www.google.com,github.com,t.co`
 - `Language`: App language; defaults to the system language and applies immediately
 - `Launch at login`: macOS only; registers Vault as a login item
 - `Connect when Vault opens`: macOS only; starts the VPN when the app launches
@@ -91,28 +106,28 @@ These checks do not activate a real tunnel; real tunnel tests need signed target
 Each DNS field accepts up to four addresses of its own family; probe domains
 are limited to 32 entries. IPv4-only tunnels apply only IPv4 DNS, IPv6-only
 tunnels apply only IPv6 DNS, and dual-stack tunnels combine both lists.
-Connection, network and advanced changes apply on the next connection;
-language and macOS general settings apply immediately.
+Profile changes apply on the next connection. Probe-domain edits apply to the
+next diagnostics run without reconnecting; language and macOS general settings
+apply immediately.
 
-The App Group/profile keys are `dnsIpv4` and `dnsIpv6`. Old `dns` settings
-are ignored and are not migrated; re-enter custom DNS values and reconnect to
-save the new VPN profile. Diagnostic interface binding accepts either a live
-IPv4 or IPv6 tunnel address, including IPv6-only assignments.
+Profiles are stored in the App Group, with per-profile Keychain passwords. Old
+single-profile settings and credentials are not migrated. Diagnostic interface
+binding accepts either a live IPv4 or IPv6 tunnel address.
 
 ## Usage and deployment
 
-- **iOS:** Status shows the connection button, session clock, assigned IPv4/IPv6
-  addresses, the server-observed public/egress IP when available, and traffic.
-  Configure validates a draft; Save applies connection settings on the next
-  connection. Language changes apply immediately. Diagnostics holds connection
-  checks and logs. About shows the app icon and version.
-- **macOS:** the menu bar shows connection state. The popover has a connection
-  button, session clock, the server-observed public/egress IP when available,
-  traffic, and Diagnostics / Settings / Quit actions. Diagnostics also lists the
-  public IP separately from the tunnel addresses. Settings groups General,
-  Connection, Network and Advanced; connection/network/
-  advanced edits require Save and apply on the next connection. General changes
-  apply immediately. About is at the bottom of the Settings sidebar.
+- On both platforms, the app allows 15 seconds for a connection request.
+  The tunnel provider allows 12 seconds for initial setup, including server
+  lookup, handshake and network settings. Each request to apply or clear
+  network settings has an 8-second timeout, including during recovery.
+  These [timeouts](../../docs/performance.md) overlap.
+- **iOS:** Status and Configure manage profiles and connections. Diagnostics holds
+  probe domains, connection checks and logs.
+- **macOS:** the menu bar popover manages profiles and connections. Settings groups
+  General, Profiles, Status and About; General changes apply immediately.
+- If a disconnect fails, check the status badge for the current tunnel state.
+  Choose **Retry Disconnect** to finish cleanup, including disabling on-demand
+  VPN if needed. Retrying does not connect or resume a cancelled profile switch.
 - Closing a macOS window leaves the VPN running; Quit waits for the VPN profile
   cleanup and tunnel shutdown. If cleanup fails, Vault stays open so you can retry.
   Login-item registration may require approval in System Settings.
@@ -134,7 +149,7 @@ TEAM_ID=ABCDE12345 scripts/package-apple.sh
 
 Outputs go to `dist/`. Packaging takes the marketing version from the root
 Cargo manifest; direct Xcode builds retain the project development default
-`0.1.1` unless `MARKETING_VERSION` is overridden. Signing profiles, notarization and CI setup are documented
+`0.2.0` unless `MARKETING_VERSION` is overridden. Signing profiles, notarization and CI setup are documented
 in [Releasing](../../docs/releasing.md#apple-packaging-and-signing).
 For a fork, change `APP_BUNDLE_ID_PREFIX` and `APP_GROUP_ID` in
 `Config/Shared.xcconfig` to identifiers registered to your team, and supply your
