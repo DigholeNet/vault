@@ -48,6 +48,20 @@
       link.dataset.releaseAsset = `${link.dataset.linuxComponent}-${format}${selectedLinuxArch}`;
     });
   }
+  function renderPackageCard(card, available, arches = []) {
+    card.querySelector('.download-format').hidden = !available;
+    const description = card.querySelector('[data-package]');
+    const copy = description.dataset;
+    if (!available) {
+      description.textContent = copy[language];
+    } else if (arches.length === 1) {
+      description.textContent = language === 'zh'
+        ? `当前仅提供 ${arches[0]} 安装包，请确认设备架构匹配。`
+        : `Only ${arches[0]} packages are available. Check your CPU architecture before downloading.`;
+    } else {
+      description.textContent = language === 'zh' ? copy.availableZh : copy.availableEn;
+    }
+  }
   function renderLinuxPackages(release) {
     const arches = ['amd64', 'arm64'];
     const formats = [['', 'DEB'], ['rpm-', 'RPM'], ['binary-', 'TAR.GZ']];
@@ -57,9 +71,14 @@
       const available = (arch, prefix) => release.assets[component + '-' + prefix + arch];
       const hasArch = arch => formats.some(([prefix]) => available(arch, prefix));
       const labels = formats.filter(([prefix]) => arches.some(arch => available(arch, prefix)));
-      const badge = actions.closest('article').querySelector('.download-format');
+      const card = actions.closest('article');
+      const availableArches = arches.filter(hasArch);
+      const platform = component === 'edge' ? 'edge' : 'Linux server';
+      card.querySelector('.download-requirement').textContent =
+        [platform, availableArches.join(' / ')].filter(Boolean).join(' · ');
+      const badge = card.querySelector('.download-format');
       badge.textContent = labels.map(([, label]) => label).join(' / ');
-      badge.hidden = labels.length === 0;
+      renderPackageCard(card, labels.length > 0, availableArches);
       fallback.hidden = labels.length > 0;
       fallback.href = release.url;
       actions.querySelectorAll('[data-linux-arch]').forEach(button => {
@@ -92,6 +111,9 @@
       const key = link.dataset.releaseAsset;
       const asset = release.assets[key];
       link.href = asset || release.url;
+      if (link.matches('.download-action') && (key === 'android' || key === 'macos')) {
+        renderPackageCard(link.closest('article'), Boolean(asset));
+      }
       if (key.startsWith('edge-') || key.startsWith('supernode-')) {
         link.hidden = !asset;
         if (!asset) return;
@@ -110,6 +132,10 @@
         ? '以下入口来自最新正式 Release。若某个平台没有对应安装包，请查看发布说明或从源码构建。'
         : 'These links come from the latest stable release. If an asset is unavailable for your platform, check release notes or build from source.';
     }
+    const qr = document.querySelector('.android-qr-link');
+    const qrAction = release.assets.android ? labels.android : (language === 'zh' ? '查看 Android 发布页' : 'View Android releases');
+    qr.setAttribute('aria-label', qrAction);
+    qr.querySelector('img').alt = qrAction + (language === 'zh' ? '二维码' : ' QR code');
     document.getElementById('android-qr-caption').textContent = release.assets.android
       ? (language === 'zh' ? '扫码下载同一 APK' : 'Scan to download the same APK')
       : (language === 'zh' ? '扫码查看发布页' : 'Scan to view releases');
@@ -117,6 +143,10 @@
   function render() {
     updateThemeControl();
     document.documentElement.lang = language === 'zh' ? 'zh-CN' : 'en';
+    document.querySelectorAll('[data-label-zh][data-label-en]').forEach(element => {
+      const label = language === 'zh' ? element.dataset.labelZh : element.dataset.labelEn;
+      element.setAttribute(element.matches('img') ? 'alt' : 'aria-label', label);
+    });
     document.querySelectorAll('[data-zh][data-en]').forEach(element => {
       const parts = element.dataset[language].split('<br>');
       element.replaceChildren();

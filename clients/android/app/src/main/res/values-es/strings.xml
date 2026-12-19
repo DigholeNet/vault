@@ -26,7 +26,8 @@
     <string name="status_permission_required">Se requiere permiso de VPN</string>
     <string name="status_authorize">Autorizar VPN</string>
     <string name="status_permission_detail">Se requiere permiso del sistema para conectar.</string>
-    <string name="error_disconnect">No se pudo cerrar la sesión VPN anterior. Vuelve a intentarlo.</string>
+    <string name="status_disconnect_failed">Error al desconectar</string>
+    <string name="error_disconnect">La sesión VPN anterior no se cerró correctamente. No se inició otra conexión.</string>
     <string name="error_connection_timeout">No se pudo conectar con el servidor.</string>
 
     <!-- Navigation -->

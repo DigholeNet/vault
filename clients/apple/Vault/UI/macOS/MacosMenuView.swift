@@ -9,7 +9,7 @@ struct MacosMenuLabel: View {
     @EnvironmentObject var languageManager: LanguageManager
 
     var body: some View {
-        let title = languageManager.tr(appData.macConnectionPhase.statusTitle(hasProfiles: !config.profiles.isEmpty))
+        let title = languageManager.tr(appData.connectionPhase.statusTitle(hasProfiles: !config.profiles.isEmpty))
         Label {
             Text(title)
         } icon: {
@@ -31,20 +31,20 @@ struct MacosMenuView: View {
     private enum Action: CaseIterable { case connection, settings, diagnostics, quit }
     @State private var focusedAction: Action?
 
-    private var phase: VaultConnectionPhase { appData.macConnectionPhase }
+    private var phase: VaultConnectionPhase { appData.connectionPhase }
     private var noProfile: Bool { phase == .disconnected && config.profiles.isEmpty }
     private var statusTitle: String {
-        let key = switch phase {
+        let key = switch appData.tunnelPhase {
         case .connected: "Connected"
         case .connecting: "Connecting"
         case .disconnecting: "Disconnecting"
-        default: phase.statusTitle(hasProfiles: !config.profiles.isEmpty)
+        default: appData.tunnelPhase.statusTitle(hasProfiles: !config.profiles.isEmpty)
         }
         return languageManager.tr(key)
     }
-    private var emphasizesBadge: Bool { phase == .connected || phase == .connecting || phase == .reconnecting }
+    private var emphasizesBadge: Bool { appData.vpnStatus == .connected || appData.vpnStatus == .connecting }
     private var connectionControlEnabled: Bool {
-        phase != .disconnecting && appData.canToggleConnection
+        appData.canToggleConnection
     }
 
     var body: some View {
@@ -59,7 +59,7 @@ struct MacosMenuView: View {
             }
             Divider().overlay(VaultTheme.outline)
 
-            if phase.isBusy {
+            if appData.tunnelPhase.isBusy {
                 if let name = vpnManager.activeProfileName ?? config.selectedProfileName {
                     profileLabel(name, allowsSwitching: false)
                 }
@@ -69,7 +69,7 @@ struct MacosMenuView: View {
 
             connectionHero
 
-            if phase == .connected {
+            if appData.vpnStatus == .connected {
                 sessionAddresses
                 traffic
             }
@@ -177,7 +177,7 @@ struct MacosMenuView: View {
     }
 
     private var displayedProfileName: String? {
-        (phase == .connected ? vpnManager.activeProfileName : nil) ?? config.selectedProfileName
+        (appData.vpnStatus == .connected ? vpnManager.activeProfileName : nil) ?? config.selectedProfileName
     }
 
     private var profileSelector: some View {
@@ -279,7 +279,7 @@ struct MacosMenuView: View {
         case .connected: return ""
         case .disconnecting:
             return languageManager.tr("Closing the secure tunnel")
-        case .failed:
+        case .failed, .disconnectFailed:
             return languageManager.tr(appData.connectionError ?? "Connection failed")
         case .permissionRequired:
             return languageManager.tr(AppData.vpnPermissionError)
@@ -358,15 +358,4 @@ struct MacosMenuView: View {
     }
 }
 
-extension AppData {
-    var macConnectionPhase: VaultConnectionPhase {
-        VaultConnectionPhase(
-            status: vpnStatus,
-            failed: connectionError != nil,
-            permissionRequired: needsVPNPermission,
-            recovering: isRecovering
-        )
-    }
-
-}
 #endif

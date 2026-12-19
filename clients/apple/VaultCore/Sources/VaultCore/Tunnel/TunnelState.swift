@@ -88,6 +88,37 @@ public struct TunnelSettingsState {
     }
 }
 
+/// The resolver and the provider race to finish a single route preparation.
+public final class RoutePreparationRequest<Path: Sendable>: @unchecked Sendable {
+    public let path: Path
+    public let addresses: [String]
+    private let semaphore = DispatchSemaphore(value: 0)
+    private let lock = NSLock()
+    private var result: Bool?
+
+    public init(path: Path, addresses: [String]) {
+        self.path = path
+        self.addresses = addresses
+    }
+
+    public var isPending: Bool { lock.withLock { result == nil } }
+
+    public func finish(_ succeeded: Bool) {
+        lock.withLock {
+            guard result == nil else { return }
+            result = succeeded
+            semaphore.signal()
+        }
+    }
+
+    public func wait() -> Bool {
+        if semaphore.wait(timeout: .now() + 3) == .timedOut {
+            finish(false)
+        }
+        return lock.withLock { result == true }
+    }
+}
+
 // MARK: - Startup completion ownership
 
 /// Owns the completions for one (possibly repeated) tunnel start. Access only on the provider's main queue.

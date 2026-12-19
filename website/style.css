@@ -513,7 +513,7 @@ footer p,footer>div{font-size:13px}
 }
 
 .principles article{display:flex;flex-direction:column;align-items:flex-start}
-.principles article a{margin-top:auto;color:var(--blue);font-size:13px}
+.principles article a{max-width:100%;overflow-wrap:anywhere;margin-top:auto;color:var(--blue);font-size:13px}
 .principles article a:hover{text-decoration:underline}
 @media(max-width:480px){
   .native-lanes{gap:6px}

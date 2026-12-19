@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1584" height="1032" viewBox="0 0 1584 1032" font-family="system-ui, sans-serif" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1584" height="1380" viewBox="0 0 1584 1380" font-family="system-ui, sans-serif" role="img">
   <title>Vault · Connection controls and narrow layouts</title>
-  <rect width="1584" height="1032" fill="#F6F7FB"/>
+  <rect width="1584" height="1380" fill="#F6F7FB"/>
 <defs>
 <symbol id="i-power" viewBox="0 0 24 24">
       <path d="M12 3v9m-5.25-6.25a8.5 8.5 0 1 0 10.5 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
@@ -104,4 +104,33 @@
 <g transform="translate(420 720)"><rect width="360" height="224" rx="24" fill="#18244D"/><use xlink:href="#connected-hero-content" x="180"/><rect x="100" y="48" width="160" height="122" rx="20" fill="none" stroke="#A5B4FC" stroke-width="2" stroke-dasharray="6 4"/></g><text x="420" y="976" font-size="17" font-weight="600" fill="#172033">Touch area</text>
 <g transform="translate(804 720)"><rect width="360" height="224" rx="24" fill="#18244D"/><use xlink:href="#connected-hero-content" x="180"/><rect x="100" y="48" width="160" height="122" rx="20" fill="none" stroke="#A5B4FC" stroke-width="3"/></g><text x="804" y="976" font-size="17" font-weight="600" fill="#172033">Keyboard focus</text>
 <g transform="translate(1188 720)"><rect width="360" height="224" rx="24" fill="#18244D"/><g text-anchor="middle" fill="#F1F5F9"><text x="180" y="40" font-size="28" font-weight="700">Connected</text><circle cx="180" cy="92" r="38"/><use xlink:href="#i-power" x="161" y="73" width="38" height="38" color="#4F46E5"/><text x="180" y="161" font-size="24" font-weight="600">Disconnect</text><text x="180" y="202" font-family="monospace" font-size="32">00:42:18</text></g></g><text x="1188" y="976" font-size="17" font-weight="600" fill="#172033">Large text</text>
+<g transform="translate(36 1060)">
+  <text y="20" font-size="26" font-weight="600" fill="#172033">Android · Disconnect failed</text>
+  <text y="49" font-size="15" fill="#526078">OK clears the warning. Connecting again requires a separate tap.</text>
+  <g transform="translate(0 72)" text-anchor="middle">
+    <rect width="360" height="224" rx="24" fill="#EDF0F5" stroke="#DEE2EC"/>
+    <text x="180" y="38" font-size="21" font-weight="700" fill="#475569">Disconnect failed</text>
+    <circle cx="180" cy="92" r="38" fill="#FFFFFF" stroke="#DEE2EC"/>
+    <g transform="translate(161 73) scale(1.58333)" stroke="#BE123C" fill="none" stroke-linecap="round" stroke-width="1.8">
+      <circle cx="12" cy="12" r="9"/>
+      <path d="M12 7.5v5m0 3.5v.15"/>
+    </g>
+    <text x="180" y="157" font-size="15" font-weight="600" fill="#4F46E5">OK</text>
+    <text x="180" y="181" font-size="12" fill="#526078">The previous VPN session did not close cleanly.
+      <tspan x="180" dy="17">No new connection was started.</tspan>
+    </text>
+  </g>
+</g>
+<g transform="translate(804 1060)">
+  <text y="20" font-size="26" font-weight="600" fill="#172033">iOS · Disconnect failed</text>
+  <text y="49" font-size="15" fill="#526078">Retry Disconnect finishes VPN cleanup without starting another connection.</text>
+  <g transform="translate(0 72)" text-anchor="middle">
+    <rect width="360" height="224" rx="24" fill="#EDF0F5" stroke="#DEE2EC"/>
+    <text x="180" y="38" font-size="21" font-weight="700" fill="#475569">Disconnect failed</text>
+    <circle cx="180" cy="92" r="38" fill="#FFFFFF" stroke="#DEE2EC"/>
+    <use xlink:href="#i-retry" x="161" y="73" width="38" height="38" color="#BE123C"/>
+    <text x="180" y="157" font-size="15" font-weight="600" fill="#4F46E5">Retry Disconnect</text>
+    <text x="180" y="184" font-size="12" fill="#526078">Unable to disconnect. Please try again.</text>
+  </g>
+</g>
 </svg>

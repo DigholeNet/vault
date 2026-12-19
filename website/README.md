@@ -70,13 +70,15 @@ The FAQ uses native HTML `details` elements, works without JavaScript, and is av
 
 Downloads follows Architecture and precedes Get started. Five navigation destinations are tracked by scroll position: Architecture, Downloads, Get started, Developers and FAQ. Mobile navigation uses two rows.
 
+When a package is missing, its card hides the format badge and points to Releases or a source build. A single available Linux architecture is identified explicitly.
+
 - Android: the button and QR resolve to the same APK when a stable release contains one; otherwise both point to the release page, with an explicit fallback label.
 - iOS: source builds only; no public Ad Hoc IPA is linked.
 - macOS: the app ZIP from the latest stable release.
-- Linux Edge and Supernode support DEB, RPM and static musl tar.gz for amd64 and arm64. Edge opens a format picker for the selected architecture. Supernode lists direct downloads. Only available architectures and formats are shown. With no matching packages, each card links once to Releases. Configuration guides follow the release tag or default to main without a release.
+- Linux Edge and Supernode support DEB, RPM and static musl tar.gz for amd64 and arm64. Edge opens a format picker for the selected architecture. Supernode lists direct downloads. Each card shows the available architectures in its subtitle and the available formats in its badge. With no matching packages, each card links once to Releases. Configuration guides follow the release tag or default to main without a release.
 - Get started: prepare a trusted server or self-host, configure a client, then connect and verify. Self-hosting prerequisites and the example configuration are in an optional native HTML disclosure.
 
-`scripts/update-site-release.py` reads GitHub’s latest stable release, matches the actual asset naming in `.github/workflows/release.yml`, writes `website/release-data.js`, and generates `website/assets/android-release-qr.svg`. It requires `qrcode==8.2` (SVG only; no Pillow). No GitHub API or external QR service is called by visitors’ browsers. No release is a supported empty state; API/network errors fail the update rather than silently claiming no release. Android and macOS fall back individually to the release page.
+`scripts/update-site-release.py` reads GitHub’s latest stable release, matches exact package filenames for that tag from `.github/workflows/release.yml`, verifies the release and download URLs, writes `website/release-data.js`, and generates `website/assets/android-release-qr.svg`. It requires `qrcode==8.2` (SVG only; no Pillow). No GitHub API or external QR service is called by visitors’ browsers. No release is a supported empty state; API/network errors fail the update rather than silently claiming no release. Android and macOS fall back individually to the release page.
 
 The Pages workflow refreshes the snapshot on website, preview SVG or script pushes, manual runs, release events, successful tag-push runs of the `Release` workflow, and daily. The `workflow_run` trigger covers automatic releases created with `GITHUB_TOKEN`, whose release events do not trigger another workflow. It accepts only successful `push` runs from this repository and skips failed or manual artifact-only release builds. Deployment checks out `main`, fetches the latest stable release from GitHub, and does not consume artifacts from the triggering run. Daily refresh remains a fallback for later release or asset changes. Regenerate the checked-in snapshot locally when needed:
 
@@ -86,6 +88,6 @@ python3 -m venv /tmp/vault-site-tools
 /tmp/vault-site-tools/bin/python scripts/update-site-release.py
 ```
 
-For a release-driven deployment, the upload uses a freshly generated snapshot; the workflow does not commit generated files back to the repository. If release asset names change, update the script’s patterns at the same time.
+For a release-driven deployment, the upload uses a freshly generated snapshot; the workflow does not commit generated files back to the repository. If release asset names change, update the expected filenames and test fixtures at the same time.
 
 The download layout uses two consistent platform cards per row on desktop and one per row on mobile. Android scanning has its own strip below the cards so the QR does not distort card alignment. Run `python3 -B scripts/test-site-release.py` to validate release/asset selection and error handling without network access or third-party packages.

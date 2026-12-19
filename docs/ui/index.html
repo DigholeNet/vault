@@ -111,6 +111,10 @@ const groups={
         'Disconnecting','Connection failed','VPN permissions'].map((label,i)=>
           [controls,label,[24+(i%4)*384,112+Math.floor(i/4)*248,384,248]])
     ]],
+    ['Disconnect failed',335,[
+      [controls,'Android · OK',[24,1120,384,248]],
+      [controls,'iOS · Retry Disconnect',[792,1120,384,248]]
+    ]],
     ['Layout and accessibility',335,[
       [controls,'Narrow layout',[20,706,352,304]],
       [controls,'Touch area',[408,708,384,292]],
@@ -119,7 +123,7 @@ const groups={
     ]]
   ],
   macos:[
-    ['Menu bar',320,[['menu-disconnected','Disconnected'],['menu-connected','Connected']]],
+    ['Menu bar',320,[['menu-disconnected','Disconnected'],['menu-connected','Connected'],['menu-disconnect-failed','Disconnect failed']]],
     ['Settings',800,[['settings-general','General'],['settings-profiles','Profiles'],['settings-status','Status'],['settings-about','About']]],
     ['Diagnostics and logs',800,[['diagnostics','Connection checks'],['runtime-logs','Runtime logs']]]
   ],

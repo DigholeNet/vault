@@ -8,8 +8,9 @@ enum TunnelConstants {
     static let mtuUpperBound = TunnelLaunchConfiguration.mtuUpperBound
     /// Time allowed for the first tunnel, including DNS, handshake and settings.
     static let initialConnectionTimeout: TimeInterval = 12
-    /// Deadline for individual OS operations, including after startup.
-    static let startTimeout: TimeInterval = 30
+    /// Bound each settings apply or withdrawal, including during recovery.
+    /// Keep this below the core’s 10-second platform setup timeout.
+    static let networkSettingsTimeout: TimeInterval = 8
 }
 
 enum TunnelNetworkSettings {

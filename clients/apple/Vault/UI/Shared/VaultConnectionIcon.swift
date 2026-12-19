@@ -2,7 +2,7 @@ import SwiftUI
 import VaultCore
 
 enum VaultConnectionPhase: Hashable {
-    case disconnected, connecting, connected, disconnecting, reconnecting, failed, permissionRequired
+    case disconnected, connecting, connected, disconnecting, reconnecting, failed, disconnectFailed, permissionRequired
 
     init(status: VpnStatus, failed: Bool, permissionRequired: Bool = false, recovering: Bool = false) {
         switch status {
@@ -27,6 +27,7 @@ enum VaultConnectionPhase: Hashable {
         case .disconnecting: "Disconnecting…"
         case .reconnecting: "Reconnecting"
         case .failed: "Connection failed"
+        case .disconnectFailed: "Disconnect failed"
         case .permissionRequired: "VPN permission required"
         }
     }
@@ -38,6 +39,7 @@ enum VaultConnectionPhase: Hashable {
         case .connected, .reconnecting: "Disconnect"
         case .disconnecting: "Please wait…"
         case .failed: "Retry"
+        case .disconnectFailed: "Retry Disconnect"
         case .permissionRequired: "Authorize VPN"
         }
     }
@@ -46,16 +48,32 @@ enum VaultConnectionPhase: Hashable {
         switch self {
         case .connected, .connecting, .reconnecting, .disconnected: VaultTheme.primary
         case .disconnecting: VaultTheme.textSecondary
-        case .failed: VaultTheme.danger
+        case .failed, .disconnectFailed: VaultTheme.danger
         case .permissionRequired: VaultTheme.connectionPermission
         }
     }
 
     var outline: Color {
         switch self {
-        case .disconnected, .failed, .permissionRequired: VaultTheme.outline
+        case .disconnected, .failed, .disconnectFailed, .permissionRequired: VaultTheme.outline
         default: .clear
         }
+    }
+}
+
+extension AppData {
+    var connectionPhase: VaultConnectionPhase {
+        if disconnectFailed { return .disconnectFailed }
+        return VaultConnectionPhase(
+            status: vpnStatus,
+            failed: connectionError != nil,
+            permissionRequired: needsVPNPermission,
+            recovering: isRecovering
+        )
+    }
+
+    var tunnelPhase: VaultConnectionPhase {
+        disconnectFailed ? VaultConnectionPhase(status: vpnStatus, failed: false, recovering: isRecovering) : connectionPhase
     }
 }
 
@@ -137,7 +155,7 @@ private struct VaultConnectionIcon: View {
     private var symbol: String {
         if showsAddSymbol { return "plus" }
         return switch phase {
-        case .failed: "arrow.clockwise"
+        case .failed, .disconnectFailed: "arrow.clockwise"
         case .permissionRequired: "exclamationmark.shield"
         case .connecting, .disconnecting, .reconnecting: "hourglass"
         case .connected, .disconnected: "power"

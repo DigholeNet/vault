@@ -32,34 +32,33 @@ def release_snapshot(release):
         return result
     tag = release["tag_name"]
     url = release["html_url"]
-    if not url.startswith(f"{BASE}/releases/tag/"):
-        raise ValueError("Unexpected release URL")
+    if not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", tag) or url != f"{BASE}/releases/tag/{tag}":
+        raise ValueError("Unexpected release tag or URL")
     result.update(version=tag, published=release["published_at"][:10], url=url)
-    patterns = {
-        "android": r"vault-android-v.+\.apk",
-        "macos": r"Vault-macOS-v.+\.zip",
-        "edge-amd64": r"edge-v.+-amd64\.deb",
-        "edge-arm64": r"edge-v.+-arm64\.deb",
-        "edge-rpm-amd64": r"edge-v.+-amd64\.rpm",
-        "edge-rpm-arm64": r"edge-v.+-arm64\.rpm",
-        "edge-binary-amd64": r"edge-v.+-amd64\.tar\.gz",
-        "edge-binary-arm64": r"edge-v.+-arm64\.tar\.gz",
-        "supernode-amd64": r"supernode-v.+-amd64\.deb",
-        "supernode-arm64": r"supernode-v.+-arm64\.deb",
-        "supernode-rpm-amd64": r"supernode-v.+-amd64\.rpm",
-        "supernode-rpm-arm64": r"supernode-v.+-arm64\.rpm",
-        "supernode-binary-amd64": r"supernode-v.+-amd64\.tar\.gz",
-        "supernode-binary-arm64": r"supernode-v.+-arm64\.tar\.gz",
+
+    # Use the exact public filenames produced by the Release workflow.
+    expected = {
+        f"vault-android-{tag}.apk": "android",
+        f"Vault-macOS-{tag}.zip": "macos",
     }
+    for package in ("edge", "supernode"):
+        for arch in ("amd64", "arm64"):
+            stem = f"{package}-{tag}-{arch}"
+            expected[f"{stem}.deb"] = f"{package}-{arch}"
+            expected[f"{stem}.rpm"] = f"{package}-rpm-{arch}"
+            expected[f"{stem}.tar.gz"] = f"{package}-binary-{arch}"
+
     for asset in release.get("assets", []):
-        for platform, pattern in patterns.items():
-            if re.fullmatch(pattern, asset["name"]):
-                address = asset["browser_download_url"]
-                if not address.startswith(f"{BASE}/releases/download/"):
-                    raise ValueError("Unexpected asset URL")
-                if platform in result["assets"]:
-                    raise ValueError(f"Ambiguous asset for {platform}")
-                result["assets"][platform] = address
+        name = asset["name"]
+        platform = expected.get(name)
+        if platform is None:
+            continue
+        address = asset["browser_download_url"]
+        if address != f"{BASE}/releases/download/{tag}/{name}":
+            raise ValueError("Unexpected asset URL")
+        if platform in result["assets"]:
+            raise ValueError(f"Ambiguous asset for {platform}")
+        result["assets"][platform] = address
     return result
 
 

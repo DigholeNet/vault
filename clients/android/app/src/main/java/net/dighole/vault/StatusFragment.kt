@@ -24,6 +24,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
+import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -134,12 +135,16 @@ class StatusFragment : Fragment() {
         receivedSpeed = view.findViewById(R.id.tvReceivedSpeed)
 
         btnToggleVpn.setOnClickListener {
-            when {
-                vpnState.isConnected || vpnState.isConnecting -> disconnectVpn()
-                hasProfiles == false && !permissionRequired &&
-                    (requireContext().applicationContext as VaultApplication).currentVpnStatus !is VpnStatusEvent.Error ->
-                    (activity as? MainActivity)?.openNewProfile()
-                else -> connectVpn()
+            val app = requireContext().applicationContext as VaultApplication
+            when (vpnState.toggleAction(app.currentVpnStatus, hasProfiles, permissionRequired)) {
+                VpnAction.ACKNOWLEDGE -> {
+                    disconnectFeedback?.cancel()
+                    app.dismissDisconnectFailure()
+                }
+                VpnAction.DISCONNECT -> disconnectVpn()
+                VpnAction.ADD_PROFILE -> (activity as? MainActivity)?.openNewProfile()
+                VpnAction.CONNECT -> connectVpn()
+                VpnAction.NONE -> Unit
             }
         }
         view.findViewById<View>(R.id.btnProfile).setOnClickListener { showProfileDialog() }
@@ -349,8 +354,10 @@ class StatusFragment : Fragment() {
                 pendingConnectProfileName = name
                 refreshProfiles()
                 if (connect) startVpnService(name)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
             } catch (_: Exception) {
-                app.emitVpnStatusEvent(VpnStatusEvent.Error(getString(R.string.config_save_failed)))
+                Snackbar.make(requireView(), R.string.config_save_failed, Snackbar.LENGTH_LONG).show()
             }
         }
     }
@@ -371,6 +378,11 @@ class StatusFragment : Fragment() {
             vpnState = vpnState.applying(VpnStatusEvent.Connecting)
         } catch (_e: Exception) {
             Log.e("StatusFragment", "Failed to start VPN service", _e)
+            // A rejected switch never reached the service. The current tunnel is still active.
+            if (profileName != null) {
+                Snackbar.make(requireView(), R.string.status_failed, Snackbar.LENGTH_LONG).show()
+                return
+            }
             vpnState = VpnUiState()
             (requireContext().applicationContext as VaultApplication)
                 .emitVpnStatusEvent(VpnStatusEvent.Error(_e.message))
@@ -385,6 +397,7 @@ class StatusFragment : Fragment() {
         Connected(R.string.status_on, R.string.status_disconnect, true),
         Reconnecting(R.string.status_reconnecting, R.string.status_disconnect, true),
         Disconnecting(R.string.status_disconnecting, R.string.status_wait),
+        DisconnectFailed(R.string.status_disconnect_failed, android.R.string.ok),
         Failure(R.string.status_failed, R.string.retry),
         Permission(R.string.status_permission_required, R.string.status_authorize);
 
@@ -392,6 +405,7 @@ class StatusFragment : Fragment() {
     }
 
     private fun cardState(app: VaultApplication): CardState = when {
+        vpnState.disconnectFailed -> CardState.DisconnectFailed
         vpnState.showDisconnecting(app.currentVpnStatus, disconnectFeedback?.isActive == true) -> CardState.Disconnecting
         vpnState.isConnecting && vpnState.isConnected -> CardState.Reconnecting
         vpnState.isConnected -> CardState.Connected
@@ -410,6 +424,7 @@ class StatusFragment : Fragment() {
         CardState.Disconnecting -> getString(R.string.status_disconnecting_detail)
         CardState.Permission -> getString(R.string.status_permission_detail)
         CardState.Connected -> null
+        CardState.DisconnectFailed -> getString(R.string.error_disconnect)
         CardState.Failure -> (app.currentVpnStatus as? VpnStatusEvent.Error)?.let { error ->
             error.messageResId?.let(::getString)
                 ?: error.message?.lineSequence()?.firstOrNull()?.takeIf { it.isNotBlank() }
@@ -451,7 +466,8 @@ class StatusFragment : Fragment() {
             else -> profileName ?: getString(R.string.add_profile)
         }
         tvStatus.setText(state.title)
-        val showsBadge = state != CardState.Failure && state != CardState.Permission
+        val showsBadge = state != CardState.Failure && state != CardState.DisconnectFailed &&
+            state != CardState.Permission
         root.findViewById<View>(R.id.headerStatusBadge).visibility = if (showsBadge) View.VISIBLE else View.GONE
         if (showsBadge) renderStatusBadge(root, state.usesIndigo)
     }
@@ -605,6 +621,7 @@ class StatusFragment : Fragment() {
             state.busy -> R.drawable.ic_status_progress
             state == CardState.Connected -> R.drawable.ic_connected
             state == CardState.NoProfile -> R.drawable.ic_connection_add
+            state == CardState.DisconnectFailed -> R.drawable.ic_disconnect_failed
             state == CardState.Failure -> R.drawable.ic_connection_failed
             state == CardState.Permission -> R.drawable.ic_connection_permission
             else -> R.drawable.ic_disconnected

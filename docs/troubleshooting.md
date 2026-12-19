@@ -8,6 +8,7 @@ Keep existing routes and firewall rules intact while collecting evidence.
 
 | Symptom | Check | Next step |
 |---|---|---|
+| Linux Edge exits during the first DNS lookup | Check the server hostname and physical network DNS. | The packaged service restarts after five seconds. For a manual launch, retry once DNS works. [Background refresh](../clients/linux/README.md#server-reachability-and-recovery) starts only after a successful lookup. |
 | No handshake | Resolve the configured server hostname on the physical network. Check the server UDP listener and port against the profile. | If no traffic reaches the server, check the physical route, UDP firewall and NAT. If the server rejects traffic, check the password and [wire version](protocol.md#protocol-compatibility). |
 | Handshake succeeds, tunnel never becomes ready | Look for platform setup timeout or rejection after the handshake. | Check VPN permission, other active VPNs, assigned address families and OS route installation. On Linux also check TUN availability and DNS backend errors. |
 | Reconnecting after a network change | Wait for the physical link to acquire an address. Compare the server route and the next handshake generation. | A new generation can reuse the same IP. If retries persist, check server DNS on the new network and look for one-way UDP loss. |

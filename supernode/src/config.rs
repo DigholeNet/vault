@@ -1,18 +1,28 @@
 // SPDX-License-Identifier: MIT
-use serde::Deserialize;
+use serde::{Deserialize, Deserializer, de::Error};
+use std::num::NonZeroU16;
 
 use crate::ip::{Ipv4Cidr, Ipv6Cidr, deserialize_ipv4_cidr, deserialize_ipv6_cidr};
 
 #[derive(Deserialize, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct SuperNodeConfig {
+    #[serde(deserialize_with = "deserialize_password")]
     password: String,
     iface: String,
     #[serde(default, deserialize_with = "deserialize_ipv4_cidr")]
     ipv4: Option<Ipv4Cidr>,
     #[serde(default, deserialize_with = "deserialize_ipv6_cidr")]
     ipv6: Option<Ipv6Cidr>,
-    port: u16,
+    port: NonZeroU16,
+}
+
+fn deserialize_password<'de, D: Deserializer<'de>>(deserializer: D) -> Result<String, D::Error> {
+    let password = String::deserialize(deserializer)?;
+    if password.is_empty() {
+        return Err(D::Error::custom("password is required"));
+    }
+    Ok(password)
 }
 
 impl SuperNodeConfig {
@@ -33,13 +43,25 @@ impl SuperNodeConfig {
     }
 
     pub fn get_port(&self) -> u16 {
-        self.port
+        self.port.get()
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn empty_password_and_zero_port_are_rejected() {
+        let valid = r#"
+password = "secret"
+iface = "vpn"
+port = 9527
+ipv4 = "192.168.10.0/24"
+"#;
+        assert!(toml::from_str::<SuperNodeConfig>(&valid.replace("secret", "")).is_err());
+        assert!(toml::from_str::<SuperNodeConfig>(&valid.replace("9527", "0")).is_err());
+    }
 
     #[test]
     fn unknown_pool_field_is_rejected() {

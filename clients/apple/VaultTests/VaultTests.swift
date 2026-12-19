@@ -65,7 +65,8 @@ final class VaultTests: XCTestCase {
         let actions: [(VaultConnectionPhase, String)] = [
             (.disconnected, "Connect"), (.connecting, "Cancel Connection"),
             (.connected, "Disconnect"), (.reconnecting, "Disconnect"),
-            (.disconnecting, "Please wait…"), (.failed, "Retry"), (.permissionRequired, "Authorize VPN")
+            (.disconnecting, "Please wait…"), (.failed, "Retry"),
+            (.disconnectFailed, "Retry Disconnect"), (.permissionRequired, "Authorize VPN")
         ]
         for (phase, action) in actions {
             XCTAssertEqual(phase.actionTitle(noProfile: false), action)
@@ -78,7 +79,7 @@ final class VaultTests: XCTestCase {
             data.vpnStatus = status
             XCTAssertEqual(data.canToggleConnection, enabled)
         }
-        data.connectionError = "Unable to disconnect"
+        data.reportDisconnectFailure()
         XCTAssertTrue(data.canToggleConnection)
     }
 
@@ -127,7 +128,12 @@ final class VaultTests: XCTestCase {
         data.vpnStatus = .connected
         XCTAssertEqual(data.connectionActionTitle, "Disconnect")
         data.vpnStatus = .disconnecting
-        XCTAssertEqual(data.connectionActionTitle, "Disconnect")
+        XCTAssertFalse(data.canToggleConnection)
+        data.reportDisconnectFailure()
+        XCTAssertEqual(data.connectionActionTitle, "Retry Disconnect")
+        data.vpnStatus = .disconnected
+        XCTAssertEqual(data.connectionActionTitle, "Retry Disconnect")
+        data.vpnStatus = .disconnecting
         data.connectionError = nil
         XCTAssertEqual(data.connectionActionTitle, "Disconnecting…")
     }

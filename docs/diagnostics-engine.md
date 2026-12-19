@@ -127,9 +127,10 @@ demonstrate connectivity; redirects and HTTP error statuses are observations,
 not TLS/network failures. Disable HTTP/2 negotiation for this raw HTTP/1.1 probe.
 
 The Rust transport validates DNS transactions/questions, CNAMEs and compressed
-names, and rejects truncated UDP responses. Only `diagnostic_dns_query` is
-exported separately for settings-domain validation; response parsing stays in
-Rust. Platform UI code supplies live metadata and handles, while OS socket
+names, and rejects truncated UDP responses. Android and Apple validate
+probe domain settings with `is_valid_domain_list` without sending DNS requests.
+The separate `diagnostic_dns_query` export builds DNS query bytes. Rust parses
+the responses. Platform UI code supplies live metadata and handles, while OS socket
 binding is implemented in the Rust bridge.
 
 ## Result interpretation

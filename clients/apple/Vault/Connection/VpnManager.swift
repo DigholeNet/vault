@@ -194,7 +194,10 @@ class VpnManager {
         let status = presentationStatus(for: manager.connection.status)
         let awaitingFirstConnection = connectionStartTimeoutWorkItem != nil
         if status == .connected { cancelConnectionStartTimeout() }
-        let unexpectedDisconnect = connectionLifecycle.observe(status, updateIntent: stopResult == nil)
+        // Repeated OS notifications must not erase a failed stop or restore connect intent.
+        let unexpectedDisconnect = connectionLifecycle.observe(
+            status, updateIntent: stopResult == nil && !appData.disconnectFailed
+        )
         #if os(iOS)
         if awaitingFirstConnection && unexpectedDisconnect {
             stopFailedInitialConnection("Could not reach the server.")
@@ -206,7 +209,7 @@ class VpnManager {
         updateSessionDetails(manager, previousStatus: oldStatus)
 
         if self.vpnStatus == .connected {
-            self.appData.connectionError = nil
+            if !appData.disconnectFailed { appData.connectionError = nil }
             #if os(iOS)
             if awaitingFirstConnection, let provider = manager as? NETunnelProviderManager {
                 enableOnDemandAfterConnect(provider)
@@ -662,7 +665,7 @@ extension VpnManager {
             appData.connectionError = pendingConnectionFailure
         }
         if !succeeded {
-            appData.connectionError = "Unable to disconnect. Please try again."
+            appData.reportDisconnectFailure()
         }
         let completions = stopCompletions
         stopCompletions.removeAll()
@@ -786,16 +789,3 @@ extension VpnManager {
         DispatchQueue.main.asyncAfter(deadline: .now() + tunnelStopTimeout, execute: timeout)
     }
 }
-
-#if os(macOS)
-extension VpnManager {
-    /// Menu and popover share the connection decision; each owns its navigation.
-    func toggleConnection(showConfiguration: () -> Void) {
-        switch ConnectionAction(status: vpnStatus, configured: !config.host.isEmpty && !config.password.isEmpty) {
-        case .disconnect: disconnect()
-        case .configure: showConfiguration()
-        case .connect: connect()
-        }
-    }
-}
-#endif

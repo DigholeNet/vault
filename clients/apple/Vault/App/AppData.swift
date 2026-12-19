@@ -9,7 +9,7 @@ class AppData: ObservableObject {
         vpnStatus == .disconnected && connectionError == Self.vpnPermissionError
     }
 
-    var canToggleConnection: Bool { vpnStatus != .disconnecting || connectionError != nil }
+    var canToggleConnection: Bool { vpnStatus != .disconnecting || disconnectFailed }
     @Published var vpnStatus: VpnStatus = VpnStatus.disconnected
     /// Set when the user tries to connect without server configuration;
     /// the UI should guide them to the configure page.
@@ -22,7 +22,32 @@ class AppData: ObservableObject {
     @Published var switchingProfileName: String?
     @Published var connectedSince: Date?
 
-    @Published var connectionError: String?
+    private enum Failure {
+        case connection(String)
+        case disconnect
+    }
+
+    @Published private var failure: Failure?
+
+    var connectionError: String? {
+        get {
+            switch failure {
+            case .connection(let message): message
+            case .disconnect: "Unable to disconnect. Please try again."
+            case nil: nil
+            }
+        }
+        set { failure = newValue.map(Failure.connection) }
+    }
+
+    var disconnectFailed: Bool {
+        if case .disconnect = failure { return true }
+        return false
+    }
+
+    func reportDisconnectFailure() {
+        failure = .disconnect
+    }
 
     @Published var isRecovering = false
 

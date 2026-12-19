@@ -86,6 +86,14 @@ impl SelectedEdgeConfig {
             .get(&name)
             .with_context(|| format!("unknown Edge profile: {name}"))?;
         anyhow::ensure!(
+            !profile.host.trim().is_empty(),
+            "profile {name}: host is required"
+        );
+        anyhow::ensure!(
+            !profile.password.is_empty(),
+            "profile {name}: password is required"
+        );
+        anyhow::ensure!(
             profile.port > 0,
             "profile {name}: port must be greater than zero"
         );
@@ -237,6 +245,14 @@ storage = "storage.dat"
             let invalid = VALID_TOML.replace("port = 9527", &format!("port = 9527\n{key} = false"));
             assert!(select(&invalid, None).is_err());
         }
+    }
+
+    #[test]
+    fn empty_host_or_password_fails() {
+        for host in ["", "   "] {
+            assert!(select(&VALID_TOML.replace("vpn.example.com", host), None).is_err());
+        }
+        assert!(select(&VALID_TOML.replace("work-secret", ""), Some("work")).is_err());
     }
 
     #[test]

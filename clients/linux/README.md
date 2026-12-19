@@ -87,14 +87,16 @@ dns_ipv6=["2001:4860:4860::8888", "2001:4860:4860::8844"]
   required when more than one profile exists unless the command-line option is used.
 - `iface`: Unused TUN interface name (e.g., "vpn0"); Edge creates it.
 - `storage`: Path to storage file for the installation-wide device ID.
-- `profiles.<name>.password`: Server password for authentication.
-- `profiles.<name>.port`: Server port.
-- `profiles.<name>.host`: VPN server IP address or hostname.
+- `profiles.<name>.password`: Non-empty server password for authentication.
+- `profiles.<name>.port`: Server UDP port (1–65535).
+- `profiles.<name>.host`: Required VPN server IP address or hostname.
 - `profiles.<name>.dns_ipv4`: IPv4 DNS server list; omitted or empty uses `1.1.1.1,8.8.8.8`.
 - `profiles.<name>.dns_ipv6`: IPv6 DNS server list; omitted or empty uses Google IPv6 DNS
   `2001:4860:4860::8888,2001:4860:4860::8844`.
 
-Use `edge --profile <name>` to select a profile; systemd uses `default_profile`.
+The packaged systemd service uses `default_profile`. To run the example
+profile manually with the service stopped, use
+`sudo edge --config /etc/vault/edge.toml --profile main`.
 The old flat single-profile format must be rewritten with named profile sections.
 Only one Edge instance can run per network namespace. See [edge(1)](edge.adoc)
 for route recovery and legacy route cleanup.
@@ -139,7 +141,11 @@ A directly connected server can work without a default gateway. If candidates
 of the same family require different paths or use externally managed host routes,
 Edge keeps that family on relay so a shared peer socket mark cannot redirect it.
 
-After about ten seconds disconnected, Edge retries server hostname resolution
+At startup, Edge must resolve the server hostname before it can begin recovery.
+If the initial lookup fails, Edge exits. The packaged systemd service retries
+after five seconds. For a manual launch, restore DNS and run Edge again.
+
+After a successful initial lookup and about ten seconds offline, Edge retries resolution
 in the background, normally at 30-second intervals. A physical path change can
 trigger an earlier retry. IP literals skip this step. If system lookup fails,
 Edge may query A and AAAA records for the configured multi-label server name

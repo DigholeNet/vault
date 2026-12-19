@@ -160,7 +160,7 @@ class VaultVpnService : VpnService() {
                 (application as VaultApplication).requestedProfileName = null
                 emitVpnEvent(
                     if (success) VpnStatusEvent.Disconnected
-                    else VpnStatusEvent.Error(null, R.string.error_disconnect)
+                    else VpnStatusEvent.DisconnectFailed
                 )
                 stopAfterCleanup()
             }
@@ -236,7 +236,7 @@ class VaultVpnService : VpnService() {
             // keeps the old UDP socket from racing the new one.
             if (previousEdge != null && !closeEdge(previousEdge)) {
                 sessionGate.update(sessionToken) {
-                    emitVpnEvent(VpnStatusEvent.Error(null, R.string.error_disconnect))
+                    emitVpnEvent(VpnStatusEvent.DisconnectFailed)
                     stopSelf()
                 }
                 return@launch
@@ -492,7 +492,8 @@ class VaultVpnService : VpnService() {
     private fun performCleanup(onClosed: ((Boolean) -> Unit)? = null) = sessionGate.stop {
         trace("CLEANUP_BEGIN")
         val app = application as VaultApplication
-        val preserveError = app.currentVpnStatus is VpnStatusEvent.Error
+        val preserveError = app.currentVpnStatus is VpnStatusEvent.Error ||
+            app.currentVpnStatus == VpnStatusEvent.DisconnectFailed
         initialConnectionTimeoutJob?.cancel()
         initialConnectionTimeoutJob = null
         serviceRunning.set(false)

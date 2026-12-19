@@ -8,6 +8,17 @@ use tracing::info;
 
 use crate::{SysSignal, logger::rolling::LoggerGuard};
 
+#[cfg(any(target_os = "linux", test))]
+#[derive(Parser, Debug)]
+struct EdgeArgs {
+    #[command(flatten)]
+    common: Args,
+
+    /// Select a named profile from the configuration file.
+    #[arg(long)]
+    profile: Option<String>,
+}
+
 #[derive(Parser, Debug, Default)]
 struct Args {
     /// Read configuration options from the specified file.
@@ -21,10 +32,6 @@ struct Args {
     /// Only print errors and warnings
     #[arg(short, long)]
     quiet: bool,
-
-    /// Select a named profile from the configuration file.
-    #[arg(long)]
-    profile: Option<String>,
 
     /// Print the version and exit
     #[arg(long)]
@@ -127,11 +134,7 @@ where
     F: FnOnce(bool, bool, Option<&String>) -> anyhow::Result<LoggerGuard>,
     F2: FnOnce(Arc<SysSignal>, T) -> anyhow::Result<()>,
 {
-    app_main_inner(name, logger_init, do_run, |value, profile| {
-        anyhow::ensure!(
-            profile.is_none(),
-            "--profile is not supported for this service"
-        );
+    app_main_inner(Args::parse(), name, logger_init, do_run, |value| {
         Ok(value.try_into()?)
     })
 }
@@ -148,10 +151,14 @@ where
     F2: FnOnce(Arc<SysSignal>, T) -> anyhow::Result<()>,
     F3: FnOnce(toml::Value, Option<&str>) -> anyhow::Result<T>,
 {
-    app_main_inner(name, logger_init, do_run, select)
+    let args = EdgeArgs::parse();
+    app_main_inner(args.common, name, logger_init, do_run, |value| {
+        select(value, args.profile.as_deref())
+    })
 }
 
 fn app_main_inner<T, F, F2, F3>(
+    args: Args,
     name: &str,
     logger_init: F,
     do_run: F2,
@@ -160,9 +167,8 @@ fn app_main_inner<T, F, F2, F3>(
 where
     F: FnOnce(bool, bool, Option<&String>) -> anyhow::Result<LoggerGuard>,
     F2: FnOnce(Arc<SysSignal>, T) -> anyhow::Result<()>,
-    F3: FnOnce(toml::Value, Option<&str>) -> anyhow::Result<T>,
+    F3: FnOnce(toml::Value) -> anyhow::Result<T>,
 {
-    let args: Args = Args::parse();
     if args.version {
         println!("Vault v{}", env!("CARGO_PKG_VERSION"));
         return Ok(());
@@ -189,12 +195,7 @@ where
 
     // Validate before daemonizing or touching control paths. Acquire the
     // instance lock before forking so duplicate starts fail in the caller.
-    let (config, signal) = load_selected_and_lock(
-        args.config.as_deref(),
-        sock_path,
-        args.profile.as_deref(),
-        select,
-    )?;
+    let (config, signal) = load_selected_and_lock(args.config.as_deref(), sock_path, select)?;
 
     if args.user.is_some() || args.group.is_some() {
         // Capabilities are per-thread. Establish the final identity before
@@ -245,24 +246,21 @@ fn load_and_lock<T: DeserializeOwned>(
     config_path: Option<&str>,
     sock_path: String,
 ) -> anyhow::Result<(T, Arc<SysSignal>)> {
-    load_selected_and_lock(config_path, sock_path, None, |value, _| {
-        Ok(value.try_into()?)
-    })
+    load_selected_and_lock(config_path, sock_path, |value| Ok(value.try_into()?))
 }
 
 fn load_selected_and_lock<T, F>(
     config_path: Option<&str>,
     sock_path: String,
-    profile: Option<&str>,
     select: F,
 ) -> anyhow::Result<(T, Arc<SysSignal>)>
 where
-    F: FnOnce(toml::Value, Option<&str>) -> anyhow::Result<T>,
+    F: FnOnce(toml::Value) -> anyhow::Result<T>,
 {
     let path = config_path.context("--config must be provided")?;
     let content = fs::read_to_string(path)?;
     let value = toml::from_str(&content)?;
-    let config = select(value, profile)?;
+    let config = select(value)?;
     let signal = Arc::new(SysSignal::bind(sock_path)?);
     Ok((config, signal))
 }
@@ -275,6 +273,28 @@ mod tests {
     #[derive(serde::Deserialize)]
     struct Config {
         _port: u16,
+    }
+
+    #[test]
+    fn only_edge_accepts_profiles() {
+        use clap::CommandFactory;
+        let args = ["vault", "--config", "test.toml", "--profile", "work"];
+        assert!(Args::try_parse_from(args).is_err());
+        assert!(
+            !Args::command()
+                .render_help()
+                .to_string()
+                .contains("--profile")
+        );
+        let edge = EdgeArgs::try_parse_from(args).unwrap();
+        assert_eq!(edge.profile.as_deref(), Some("work"));
+        assert_eq!(edge.common.config.as_deref(), Some("test.toml"));
+        assert!(
+            EdgeArgs::command()
+                .render_help()
+                .to_string()
+                .contains("--profile")
+        );
     }
 
     #[test]

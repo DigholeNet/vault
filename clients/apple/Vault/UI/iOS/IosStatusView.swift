@@ -18,19 +18,11 @@ struct IosStatusView: View {
         appData.assignedIp.parsedIPv4AndIPv6()
     }
 
-    private var phase: VaultConnectionPhase {
-        VaultConnectionPhase(
-            status: appData.vpnStatus,
-            failed: appData.connectionError != nil,
-            permissionRequired: appData.needsVPNPermission,
-            recovering: appData.isRecovering
-        )
-    }
-
+    private var phase: VaultConnectionPhase { appData.connectionPhase }
     private var noProfile: Bool { phase == .disconnected && config.profiles.isEmpty }
     private var showsStatusBadge: Bool { phase != .failed && phase != .permissionRequired }
     private var isConnected: Bool { phase == .connected }
-    private var emphasizesBadge: Bool { isConnected || phase == .connecting || phase == .reconnecting }
+    private var emphasizesBadge: Bool { appData.vpnStatus == .connected || appData.vpnStatus == .connecting }
     private var stacked: Bool { dynamicTypeSize.isAccessibilitySize || availableWidth <= 360 }
     @State private var availableWidth: CGFloat = .infinity
     private var statusTitle: String {
@@ -50,13 +42,14 @@ struct IosStatusView: View {
                     )
                     if showsStatusBadge {
                         VaultStatusBadge(
-                            title: phase == .connected ? languageManager.tr("Running") : statusTitle,
+                            title: appData.vpnStatus == .connected ? languageManager.tr("Running")
+                                : languageManager.tr(appData.tunnelPhase.statusTitle(hasProfiles: !config.profiles.isEmpty)),
                             active: emphasizesBadge
                         )
                     }
                 }
 
-                if phase.isBusy {
+                if appData.tunnelPhase.isBusy {
                     if let name = vpnManager.activeProfileName ?? config.selectedProfileName {
                         profileLabel(name, allowsSwitching: false)
                     }
@@ -73,7 +66,7 @@ struct IosStatusView: View {
                                 "Review the server configuration, then tap the power button. Network details and live traffic appear after connecting."
                             )
                     )
-                } else if phase == .connected {
+                } else if appData.vpnStatus == .connected {
                     networkDetails
                     traffic
                 }
@@ -119,7 +112,7 @@ struct IosStatusView: View {
         case .reconnecting: languageManager.tr("Restoring the secure tunnel")
         case .disconnecting: languageManager.tr("Closing the secure tunnel")
         case .connected: nil
-        case .failed, .permissionRequired:
+        case .failed, .disconnectFailed, .permissionRequired:
             appData.connectionError.map { languageManager.tr($0) }
         }
     }
@@ -134,7 +127,7 @@ struct IosStatusView: View {
                 VaultConnectionActionLabel(phase: phase, noProfile: noProfile)
             }
             .buttonStyle(VaultConnectionPressStyle(showsDisabledAppearance: false))
-            .disabled(phase == .disconnecting || !appData.canToggleConnection)
+            .disabled(!appData.canToggleConnection)
             .accessibilityLabel(languageManager.tr(phase.actionTitle(noProfile: noProfile)))
             .accessibilityIdentifier("vpn.connection")
             .padding(.top, 6)
@@ -172,9 +165,7 @@ struct IosStatusView: View {
     }
 
     private func toggleConnection() {
-        if noProfile { openNewProfile() }
-        else if phase == .disconnected || phase == .failed || phase == .permissionRequired { vpnManager.connect() }
-        else { vpnManager.disconnect() }
+        vpnManager.toggleConnection { openNewProfile() }
     }
 
     @ViewBuilder
@@ -222,7 +213,7 @@ struct IosStatusView: View {
     }
 
     private var displayedProfileName: String? {
-        (phase == .connected ? vpnManager.activeProfileName : nil) ?? config.selectedProfileName
+        (appData.vpnStatus == .connected ? vpnManager.activeProfileName : nil) ?? config.selectedProfileName
     }
 
     @ViewBuilder

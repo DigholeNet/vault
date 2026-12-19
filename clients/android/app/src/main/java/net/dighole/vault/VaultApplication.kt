@@ -89,11 +89,17 @@ class VaultApplication : Application() {
 
     fun ensureConnectionStarted(): Long = connectionClock.connected(android.os.SystemClock.elapsedRealtime())
 
+    @Synchronized
+    fun dismissDisconnectFailure() {
+        currentVpnStatus.acknowledgeDisconnectFailure(::emitVpnStatusEvent)
+    }
+
     /** Cache connection state and traffic separately, then publish the event. */
     @Synchronized
     fun emitVpnStatusEvent(event: VpnStatusEvent) {
         when (event) {
             is VpnStatusEvent.Connected -> ensureConnectionStarted()
+            VpnStatusEvent.DisconnectFailed,
             is VpnStatusEvent.Disconnecting, is VpnStatusEvent.Disconnected, is VpnStatusEvent.Error -> {
                 connectionClock.disconnected()
                 latestTrafficStats = null

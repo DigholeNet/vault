@@ -97,35 +97,7 @@ final class PhysicalPath: @unchecked Sendable {
     }
 }
 
-final class RoutePreparation: @unchecked Sendable {
-    let path: PhysicalPath.Snapshot
-    let addresses: [String]
-    private let semaphore = DispatchSemaphore(value: 0)
-    private let lock = NSLock()
-    private var result: Bool?
-
-    init(path: PhysicalPath.Snapshot, addresses: [String]) {
-        self.path = path
-        self.addresses = addresses
-    }
-
-    var isPending: Bool { lock.withLock { result == nil } }
-
-    func finish(_ succeeded: Bool) {
-        lock.withLock {
-            guard result == nil else { return }
-            result = succeeded
-            semaphore.signal()
-        }
-    }
-
-    func wait() -> Bool {
-        if semaphore.wait(timeout: .now() + 3) == .timedOut {
-            finish(false)
-        }
-        return lock.withLock { result == true }
-    }
-}
+typealias RoutePreparation = RoutePreparationRequest<PhysicalPath.Snapshot>
 
 extension PacketTunnelProvider {
     /// Path events run alongside tunnel configuration on the main queue.
@@ -256,7 +228,7 @@ extension PacketTunnelProvider {
             self.recycleAfterSettingsTimeout()
         }
         settingsTimeoutWorkItem = timeout
-        DispatchQueue.main.asyncAfter(deadline: .now() + TunnelConstants.startTimeout, execute: timeout)
+        DispatchQueue.main.asyncAfter(deadline: .now() + TunnelConstants.networkSettingsTimeout, execute: timeout)
         setTunnelNetworkSettings(nil) { [weak self] error in
             DispatchQueue.main.async {
                 guard let self else { return }

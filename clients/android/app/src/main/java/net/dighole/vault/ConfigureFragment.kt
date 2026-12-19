@@ -208,20 +208,28 @@ class ConfigureFragment : Fragment() {
             if (app.currentVpnStatus.blocksProfileSwitch) return@launch
             try {
                 requireContext().selectVaultProfile(name)
-                profiles = requireContext().readVaultProfiles()
-                renderProfiles()
-                if (connect) {
-                    val intent = Intent(requireContext(), VaultVpnService::class.java).apply {
-                        action = VaultVpnService.ACTION_CONNECT
-                        putExtra(VaultVpnService.EXTRA_ID, requireContext().deviceId().bytes)
-                        putExtra(VaultVpnService.EXTRA_PROFILE_NAME, name)
-                    }
-                    androidx.core.content.ContextCompat.startForegroundService(requireContext(), intent)
-                    (activity as? MainActivity)?.navigateTo(R.id.nav_status)
-                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
             } catch (_: Exception) {
                 showMessage(getString(R.string.config_save_failed))
+                return@launch
             }
+            // observeProfileList refreshes the selection after the save.
+            if (!connect) return@launch
+            try {
+                val intent = Intent(requireContext(), VaultVpnService::class.java).apply {
+                    action = VaultVpnService.ACTION_CONNECT
+                    putExtra(VaultVpnService.EXTRA_ID, requireContext().deviceId().bytes)
+                    putExtra(VaultVpnService.EXTRA_PROFILE_NAME, name)
+                }
+                androidx.core.content.ContextCompat.startForegroundService(requireContext(), intent)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                showMessage(getString(R.string.status_failed))
+                return@launch
+            }
+            (activity as? MainActivity)?.navigateTo(R.id.nav_status)
         }
     }
 

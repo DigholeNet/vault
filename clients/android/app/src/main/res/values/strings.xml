@@ -26,7 +26,8 @@
     <string name="status_permission_required">VPN permission required</string>
     <string name="status_authorize">Authorize VPN</string>
     <string name="status_permission_detail">System permission is required to connect.</string>
-    <string name="error_disconnect">Could not close the previous VPN session. Try again.</string>
+    <string name="status_disconnect_failed">Disconnect failed</string>
+    <string name="error_disconnect">The previous VPN session did not close cleanly. No new connection was started.</string>
     <string name="error_connection_timeout">Could not reach the server.</string>
 
     <!-- Navigation -->

@@ -532,7 +532,7 @@ extension PacketTunnelProvider {
         Logger.network.noticeAndFile("[session:\(sessionID)] Applying tunnel settings revision=\(update.revision)")
         let timeout = settingsTimeout(for: update, token: sessionToken)
         settingsTimeoutWorkItem = timeout
-        DispatchQueue.main.asyncAfter(deadline: .now() + TunnelConstants.startTimeout, execute: timeout)
+        DispatchQueue.main.asyncAfter(deadline: .now() + TunnelConstants.networkSettingsTimeout, execute: timeout)
         setTunnelNetworkSettings(settings) { [weak self] error in
             DispatchQueue.main.async {
                 self?.completeSettingsUpdate(update, error: error)

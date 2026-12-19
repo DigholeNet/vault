@@ -177,11 +177,13 @@ Supernode can relay traffic again after setup succeeds.
 The UI stays in the reconnecting state until a fresh handshake configures the
 tunnel and TUN I/O is ready. Traffic counters are preserved. User disconnect,
 VPN permission revocation, and service destruction still cancel recovery and
-close the session. The first connection has a separate 12-second deadline.
-If the tunnel is still unavailable, the app stops that attempt and offers a
+close the session. The service allows 12 seconds for the first TUN configuration.
+If that deadline expires, the app stops that attempt and offers a
 manual retry. The heartbeat timeout and recovery backoff apply to an
 established session. If closing a session fails during a disconnect or
 profile switch, the app reports an error and drops the queued switch.
+Tapping OK dismisses the warning. Starting another connection requires a
+separate tap on Connect.
 
 ## Troubleshooting
 
@@ -189,9 +191,11 @@ Connection issues:
 
 | Symptom | Possible cause | Solution |
 |---|---|---|
-| "Handshake failed" | Wrong password or protocol mismatch | Verify the password and use a v2 Supernode |
-| "Cannot resolve host" | DNS issue | Try IP address instead of hostname |
-| "Apply IP failed" | Server unreachable | Check network and firewall |
+| “Could not reach the server.” | Initial tunnel setup exceeded 12 seconds | Check the server address, UDP port, password and protocol version. Check logs for DNS or VPN setup failures. |
+| “Supernode resolution failed on physical network” in Logcat | The current network could not resolve the server hostname | Check DNS on that network or test with the server IP. |
+| “Failed to configure VPN interface” in Logcat | Android could not apply tunnel settings | Check VPN permission, other VPNs and assigned addresses. The core retries while the session is active. |
+| “TUN interface unavailable” | The tunnel interface stopped working | Check VPN permission and other VPNs before reconnecting. |
+| “Could not save configuration. Please retry.” during profile selection | The selected profile could not be saved | Check that the profile still exists and retry. The current tunnel stays active. |
 
 Latency and repeated reconnection should be investigated with Diagnostics and
 Runtime Logs. The app does not expose a cipher-selection setting.

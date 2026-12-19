@@ -116,10 +116,18 @@ binding accepts either a live IPv4 or IPv6 tunnel address.
 
 ## Usage and deployment
 
+- On both platforms, the app allows 15 seconds for a connection request.
+  The tunnel provider allows 12 seconds for initial setup, including server
+  lookup, handshake and network settings. Each request to apply or clear
+  network settings has an 8-second timeout, including during recovery.
+  These [timeouts](../../docs/performance.md) overlap.
 - **iOS:** Status and Configure manage profiles and connections. Diagnostics holds
   probe domains, connection checks and logs.
 - **macOS:** the menu bar popover manages profiles and connections. Settings groups
   General, Profiles, Status and About; General changes apply immediately.
+- If a disconnect fails, check the status badge for the current tunnel state.
+  Choose **Retry Disconnect** to finish cleanup, including disabling on-demand
+  VPN if needed. Retrying does not connect or resume a cancelled profile switch.
 - Closing a macOS window leaves the VPN running; Quit waits for the VPN profile
   cleanup and tunnel shutdown. If cleanup fails, Vault stays open so you can retry.
   Login-item registration may require approval in System Settings.

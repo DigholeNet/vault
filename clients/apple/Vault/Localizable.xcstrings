@@ -393,6 +393,8 @@
         }
       }
     },
+    "Disconnect failed" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "断开失败" } } } },
+    "Retry Disconnect" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "重试断开" } } } },
     "Unable to disconnect. Please try again." : {
       "localizations" : {
         "zh-Hans" : {

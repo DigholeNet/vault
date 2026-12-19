@@ -248,3 +248,31 @@ private func configuration(_ ip: String, mtu: Int = 1427, dns: [String] = []) ->
     let mtu = try #require(mtuChange)
     #expect(mtu.configuration.serverCandidates == replacement.serverCandidates)
 }
+
+@Test func routeRetryAfterResolverTimeout() throws {
+    var state = TunnelSettingsState()
+    let oldRoute = configuration("10.0.0.2")
+    let newRoute = TunnelConfiguration(
+        ipv4: oldRoute.ipv4, mask: oldRoute.mask, ipv6: oldRoute.ipv6, prefix: oldRoute.prefix,
+        mtu: oldRoute.mtu, serverCandidates: ["192.0.2.5"]
+    )
+    let request = state.enqueue(oldRoute)
+    let applying = try #require(request)
+    // Let the real resolver deadline expire before the OS callback arrives.
+    let first = RoutePreparationRequest(path: 1, addresses: oldRoute.serverCandidates)
+    #expect(!first.wait())
+    first.finish(true)
+    #expect(!first.isPending)
+    #expect(!first.wait())
+    let second = RoutePreparationRequest(path: 2, addresses: newRoute.serverCandidates)
+    #expect(state.enqueue(newRoute) == nil)
+    #expect(state.next() == nil)
+    #expect(state.complete(applying, succeeded: true) == true)
+    let retry = state.next()
+    let latest = try #require(retry)
+    #expect(state.readyNetwork == nil)
+    #expect(state.complete(latest, succeeded: true) == true)
+    second.finish(true)
+    #expect(second.wait())
+    #expect(state.readyNetwork == newRoute)
+}

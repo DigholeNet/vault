@@ -92,9 +92,9 @@ ipv4 = "192.168.10.0/24"
 
 ### Configuration Options
 
-- `password`: shared secret that edge clients must provide — use a strong,
+- `password`: non-empty shared secret required by all clients. Use a strong,
   unique password (SPAKE2 security depends on its entropy)
-- `port`: UDP port for edge client connections
+- `port`: UDP port for edge client connections (1–65535)
 - `iface`: name of the TUN device to create
 - `ipv4`: optional IPv4 pool in CIDR notation (network address, not interface IP); the
   server takes the first pool address for its own TUN device

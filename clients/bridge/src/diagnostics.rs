@@ -401,7 +401,7 @@ impl DiagnosticEngine {
     }
 }
 
-/// Settings validation uses the same domain rules as the network engine.
+/// Build a DNS query without sending it. Settings use is_valid_domain_list.
 #[uniffi::export]
 pub fn diagnostic_dns_query(
     domain: String,

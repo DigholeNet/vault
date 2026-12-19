@@ -69,7 +69,37 @@ class ReleaseSnapshotTests(unittest.TestCase):
 
     def test_duplicate_platform_assets_are_not_silently_selected(self):
         with self.assertRaises(ValueError):
-            site_release.release_snapshot(release(["vault-android-v0.1.1.apk", "vault-android-v0.1.2.apk"]))
+            site_release.release_snapshot(release(["vault-android-v0.1.1.apk"] * 2))
+
+    def test_unrelated_builds_are_ignored(self):
+        names = [
+            "edge-v0.1.0-amd64.deb",
+            "supernode-v0.1.1-debug-arm64.rpm",
+            "edge-v0.1.1-amd64-symbols.tar.gz",
+            "vault-android-v0.1.1-debug.apk",
+            "Vault-macOS-v0.1.1-symbols.zip",
+        ]
+        self.assertEqual(site_release.release_snapshot(release(names))["assets"], {})
+        names.append("vault-android-v0.1.1.apk")
+        self.assertEqual(set(site_release.release_snapshot(release(names))["assets"]), {"android"})
+
+    def test_tag_controls_exact_asset_names(self):
+        data = release(["edge-v2.10.3-arm64.deb"])
+        data["tag_name"] = "v2.10.3"
+        data["html_url"] = f"{BASE}/releases/tag/v2.10.3"
+        asset = data["assets"][0]
+        asset["browser_download_url"] = f"{BASE}/releases/download/v2.10.3/{asset['name']}"
+        state = site_release.release_snapshot(data)
+        self.assertEqual(state["assets"], {"edge-arm64": asset["browser_download_url"]})
+
+    def test_mismatched_release_or_download_url_is_rejected(self):
+        for field in ("html_url", "browser_download_url"):
+            with self.subTest(field=field):
+                data = release(["vault-android-v0.1.1.apk"])
+                item = data if field == "html_url" else data["assets"][0]
+                item[field] = item[field].replace("/v0.1.1", "/v0.1.2")
+                with self.assertRaises(ValueError):
+                    site_release.release_snapshot(data)
 
     def test_missing_latest_verifies_repository_access_before_empty_state(self):
         missing = HTTPError("https://api.github.com", 404, "not found", {}, None)
