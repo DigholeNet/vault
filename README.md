@@ -23,7 +23,7 @@ locally to compare screens.
 
 ## Quick start
 
-These instructions cover Vault 0.1.1 and protocol v2. Download available
+These instructions cover Vault 0.2.0 and protocol v2. Download available
 packages from [GitHub Releases](https://github.com/DigholeNet/vault/releases)
 or [build from source](#for-developers--build-from-source).
 

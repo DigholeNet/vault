@@ -134,9 +134,9 @@ corresponding packages for your distribution), extract the matching archive,
 and create `/etc/vault/supernode.toml` as described above. For example on amd64:
 
 ```bash
-tar -xzf supernode-v0.1.1-amd64.tar.gz
-./supernode-v0.1.1-amd64/supernode --help
-sudo ./supernode-v0.1.1-amd64/supernode --config /etc/vault/supernode.toml
+tar -xzf supernode-v0.2.0-amd64.tar.gz
+./supernode-v0.2.0-amd64/supernode --help
+sudo ./supernode-v0.2.0-amd64/supernode --config /etc/vault/supernode.toml
 ```
 
 Command line usage:
@@ -175,9 +175,9 @@ disables it. The account is not deleted on package removal.
 
 ```bash
 # Install a package from scripts/package-linux.sh (choose amd64 or arm64)
-sudo apt install ./dist/supernode-v0.1.1-amd64.deb
+sudo apt install ./dist/supernode-v0.2.0-amd64.deb
 # Or, on Fedora and other DNF-based distributions:
-sudo dnf install ./dist/supernode-v0.1.1-amd64.rpm
+sudo dnf install ./dist/supernode-v0.2.0-amd64.rpm
 
 # Create the configuration on a fresh installation. Set a strong password
 # and review the address pools before starting the service.

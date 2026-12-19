@@ -2,13 +2,13 @@
 
 ## Release version and builds
 
-The next stable release target is `0.1.1`, with tag `v0.1.1`. Complete the
+The release version is `0.2.0`, with tag `v0.2.0`. Complete the
 validation and publication steps below before announcing it.
 
 The root `Cargo.toml` is the version source for Rust and packaged artifacts.
 Android packaging and release CI inject `versionName`/`versionCode`; direct
-Gradle builds default to `0.1.1` / `1` unless those properties are supplied.
-Direct Xcode builds default to `MARKETING_VERSION=0.1.1` (the app version) and
+Gradle builds default to `0.2.0` / `1` unless those properties are supplied.
+Direct Xcode builds default to `MARKETING_VERSION=0.2.0` (the app version) and
 `CURRENT_PROJECT_VERSION=1` (the build number), unless overridden. Apple
 packaging replaces the app version with the Cargo version and derives the build
 number from the Git commit count, appending a timestamp for tracked local
@@ -96,8 +96,8 @@ For Android-only packaging, supported versions are `major.minor.patch`, optional
 The code is `(major*10000 + minor*100 + patch)*2000 + rank`, where alpha uses
 `N`, beta `500+N`, rc `1000+N`, and a final release `1999`. Thus alpha, beta,
 rc and final versions sort in order, including consecutive prereleases; the
-maximum code is 1,999,999,999. `0.1.1` encodes to `203999`, above the previous
-development code `100`. Direct Gradle builds still default to code `1` and are
+maximum code is 1,999,999,999. `0.2.0` encodes to `401999`, above the `0.1.0`
+release code `201999`. Direct Gradle builds still default to code `1` and are
 not versioned release artifacts.
 
 Android release APKs strip native debug information and retain support for
@@ -113,9 +113,10 @@ they are not passed into Apple's marketing-version field.
 
 ## Release process
 
-1. Merge all release fixes and the `0.1.1` changelog, README and release-document
-   updates into `main`. Keep `Cargo.toml` at `0.1.1`; adjust the changelog date
-   if publication moves to another day. Start from a clean checkout:
+1. Merge all release fixes and the `0.2.0` changelog, README and release-document
+   updates into `main`. Verify that `Cargo.toml` specifies `0.2.0` and that
+   [CHANGELOG.md](../CHANGELOG.md) lists the release date and links to the
+   comparison with `v0.2.0`. Start from a clean checkout:
 
    ```bash
    git switch main
@@ -131,21 +132,21 @@ they are not passed into Apple's marketing-version field.
 3. From the same validated `main` commit, create and push the version tag:
 
    ```bash
-   git tag -a v0.1.1 -m "Release v0.1.1"
-   git push origin v0.1.1
+   git tag -a v0.2.0 -m "Release v0.2.0"
+   git push origin v0.2.0
    ```
 
    The tag-triggered Release reruns all platform checks before packaging;
    failed checks block publication. If the commit changes, validate it again.
 4. After Release succeeds, verify its fourteen public assets:
-   `vault-android-v0.1.1.apk`, `Vault-macOS-v0.1.1.zip`, and both `amd64` and
-   `arm64` packages named `edge-v0.1.1-<arch>.deb`,
-   `edge-v0.1.1-<arch>.rpm`, `edge-v0.1.1-<arch>.tar.gz`,
-   `supernode-v0.1.1-<arch>.deb`, `supernode-v0.1.1-<arch>.rpm` and
-   `supernode-v0.1.1-<arch>.tar.gz`. The Ad Hoc iOS IPA is built for validation
+   `vault-android-v0.2.0.apk`, `Vault-macOS-v0.2.0.zip`, and both `amd64` and
+   `arm64` packages named `edge-v0.2.0-<arch>.deb`,
+   `edge-v0.2.0-<arch>.rpm`, `edge-v0.2.0-<arch>.tar.gz`,
+   `supernode-v0.2.0-<arch>.deb`, `supernode-v0.2.0-<arch>.rpm` and
+   `supernode-v0.2.0-<arch>.tar.gz`. The Ad Hoc iOS IPA is built for validation
    but is never uploaded as an artifact or Release asset.
 5. Wait for **GitHub Pages** to deploy from `main`. Check the
-   [website](https://digholenet.github.io/vault/) shows `v0.1.1` and its publication
+   [website](https://digholenet.github.io/vault/) shows `v0.2.0` and its publication
    date, all fourteen download links resolve, and the Android QR opens the same
    APK as the Android button. Announce the release after these checks pass.
 

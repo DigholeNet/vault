@@ -47,7 +47,7 @@
 
       <use xlink:href="#repoAppIcon" x="151" y="136" width="72" height="72"/>
       <text x="187" y="249" text-anchor="middle" font-size="30" font-weight="700" fill="#172033">Vault</text>
-      <text x="187" y="276" text-anchor="middle" font-size="13" fill="#526078">Version 0.1.1 · Build 128</text>
+      <text x="187" y="276" text-anchor="middle" font-size="13" fill="#526078">Version 0.2.0 · Build 128</text>
 
       <text x="187" y="324" text-anchor="middle" font-size="14" fill="#334155">Open-source VPN for private networks.</text>
       <a xlink:href="https://github.com/DigholeNet/vault" aria-label="Open https://github.com/DigholeNet/vault">

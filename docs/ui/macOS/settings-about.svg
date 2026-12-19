@@ -55,7 +55,7 @@
       <text x="57" y="217" font-size="15" fill="#4F46E5" font-weight="600">About</text>
 <use xlink:href="#repoAppIcon" x="431" y="197" width="88" height="88" color="#526078"/>
 <text x="475" y="324" font-size="30" font-weight="700" text-anchor="middle" fill="#172033">Vault</text>
-<text x="475" y="351" font-size="13" font-weight="400" text-anchor="middle" fill="#526078">Version 0.1.1 · Build 128</text>
+<text x="475" y="351" font-size="13" font-weight="400" text-anchor="middle" fill="#526078">Version 0.2.0 · Build 128</text>
 <text x="475" y="391" font-size="13" font-weight="400" text-anchor="middle" fill="#172033">A secure VPN client for cross-regional connectivity.</text>
 <a xlink:href="https://github.com/DigholeNet/vault"><use xlink:href="#i-globe" x="353" y="408" width="16" height="16" color="#526078"/>
 <text x="378" y="421" font-size="13" font-weight="600" text-anchor="start" fill="#4F46E5">https://github.com/DigholeNet/vault</text>

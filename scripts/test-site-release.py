@@ -14,10 +14,10 @@ BASE = site_release.BASE
 
 def release(names=()):
     return {
-        "tag_name": "v0.1.1",
-        "html_url": f"{BASE}/releases/tag/v0.1.1",
+        "tag_name": "v0.2.0",
+        "html_url": f"{BASE}/releases/tag/v0.2.0",
         "published_at": "2026-11-01T00:00:00Z",
-        "assets": [{"name": name, "browser_download_url": f"{BASE}/releases/download/v0.1.1/{name}"} for name in names],
+        "assets": [{"name": name, "browser_download_url": f"{BASE}/releases/download/v0.2.0/{name}"} for name in names],
     }
 
 
@@ -31,14 +31,14 @@ class ReleaseSnapshotTests(unittest.TestCase):
 
     def test_actual_release_asset_names_match_publishing_workflow(self):
         names = [
-            "vault-android-v0.1.1.apk",
-            "Vault-macOS-v0.1.1.zip",
+            "vault-android-v0.2.0.apk",
+            "Vault-macOS-v0.2.0.zip",
             "Vault-iOS.ipa",
         ]
         for package in ["edge", "supernode"]:
             for arch in ["amd64", "arm64"]:
                 names.extend(
-                    f"{package}-v0.1.1-{arch}.{extension}"
+                    f"{package}-v0.2.0-{arch}.{extension}"
                     for extension in ["deb", "rpm", "tar.gz"]
                 )
         state = site_release.release_snapshot(release(names))
@@ -54,33 +54,33 @@ class ReleaseSnapshotTests(unittest.TestCase):
                 )
         self.assertEqual(set(state["assets"]), expected)
         self.assertEqual(len(state["assets"]), 14)
-        self.assertEqual(state["version"], "v0.1.1")
+        self.assertEqual(state["version"], "v0.2.0")
         self.assertEqual(state["published"], "2026-11-01")
 
     def test_missing_platform_is_not_given_an_invented_url(self):
-        state = site_release.release_snapshot(release(["vault-android-v0.1.1.apk"]))
+        state = site_release.release_snapshot(release(["vault-android-v0.2.0.apk"]))
         self.assertEqual(set(state["assets"]), {"android"})
 
     def test_unexpected_download_host_is_rejected(self):
-        data = release(["vault-android-v0.1.1.apk"])
+        data = release(["vault-android-v0.2.0.apk"])
         data["assets"][0]["browser_download_url"] = "https://example.invalid/package.apk"
         with self.assertRaises(ValueError):
             site_release.release_snapshot(data)
 
     def test_duplicate_platform_assets_are_not_silently_selected(self):
         with self.assertRaises(ValueError):
-            site_release.release_snapshot(release(["vault-android-v0.1.1.apk"] * 2))
+            site_release.release_snapshot(release(["vault-android-v0.2.0.apk"] * 2))
 
     def test_unrelated_builds_are_ignored(self):
         names = [
             "edge-v0.1.0-amd64.deb",
-            "supernode-v0.1.1-debug-arm64.rpm",
-            "edge-v0.1.1-amd64-symbols.tar.gz",
-            "vault-android-v0.1.1-debug.apk",
-            "Vault-macOS-v0.1.1-symbols.zip",
+            "supernode-v0.2.0-debug-arm64.rpm",
+            "edge-v0.2.0-amd64-symbols.tar.gz",
+            "vault-android-v0.2.0-debug.apk",
+            "Vault-macOS-v0.2.0-symbols.zip",
         ]
         self.assertEqual(site_release.release_snapshot(release(names))["assets"], {})
-        names.append("vault-android-v0.1.1.apk")
+        names.append("vault-android-v0.2.0.apk")
         self.assertEqual(set(site_release.release_snapshot(release(names))["assets"]), {"android"})
 
     def test_tag_controls_exact_asset_names(self):
@@ -95,9 +95,9 @@ class ReleaseSnapshotTests(unittest.TestCase):
     def test_mismatched_release_or_download_url_is_rejected(self):
         for field in ("html_url", "browser_download_url"):
             with self.subTest(field=field):
-                data = release(["vault-android-v0.1.1.apk"])
+                data = release(["vault-android-v0.2.0.apk"])
                 item = data if field == "html_url" else data["assets"][0]
-                item[field] = item[field].replace("/v0.1.1", "/v0.1.2")
+                item[field] = item[field].replace("/v0.2.0", "/v0.2.1")
                 with self.assertRaises(ValueError):
                     site_release.release_snapshot(data)
 

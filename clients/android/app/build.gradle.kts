@@ -61,7 +61,7 @@ android {
         minSdk = libs.versions.min.sdk.get().toInt()
         targetSdk = libs.versions.target.sdk.get().toInt()
         versionCode = providers.gradleProperty("versionCode").map(String::toInt).orElse(1).get()
-        versionName = providers.gradleProperty("versionName").orElse("0.1.1").get()
+        versionName = providers.gradleProperty("versionName").orElse("0.2.0").get()
         buildConfigField("String", "GIT_BUILD_ID", "\"$gitBuildId\"")
     }
 
