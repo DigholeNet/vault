@@ -88,6 +88,8 @@ python3 -m venv /tmp/vault-site-tools
 /tmp/vault-site-tools/bin/python scripts/update-site-release.py
 ```
 
+Keep asset URLs in the source HTML unversioned. After generating the release snapshot and QR code, Pages runs `python scripts/version_site_assets.py` to append `?v=` and the first 12 hexadecimal digits of each file’s SHA-256 digest to the script, stylesheet and Android QR URLs in the deployed HTML. Only changed files receive new URLs.
+
 For a release-driven deployment, the upload uses a freshly generated snapshot; the workflow does not commit generated files back to the repository. If release asset names change, update the expected filenames and test fixtures at the same time.
 
 The download layout uses two consistent platform cards per row on desktop and one per row on mobile. Android scanning has its own strip below the cards so the QR does not distort card alignment. Run `python3 -B scripts/test-site-release.py` to validate release/asset selection and error handling without network access or third-party packages.

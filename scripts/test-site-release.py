@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
-"""Release-link selection tests; no network or QR dependencies required."""
+"""Website build tests; no network or QR dependencies required."""
+import hashlib
 import importlib.util
+import tempfile
 import unittest
 from pathlib import Path
 from urllib.error import HTTPError
 from unittest.mock import patch
+
+from version_site_assets import ASSETS, version_assets
 
 spec = importlib.util.spec_from_file_location("site_release", Path(__file__).with_name("update-site-release.py"))
 site_release = importlib.util.module_from_spec(spec)
@@ -19,6 +23,45 @@ def release(names=()):
         "published_at": "2026-11-01T00:00:00Z",
         "assets": [{"name": name, "browser_download_url": f"{BASE}/releases/download/v0.2.0/{name}"} for name in names],
     }
+
+
+class AssetVersionTests(unittest.TestCase):
+    def test_only_changed_assets_get_new_urls(self):
+        with tempfile.TemporaryDirectory() as directory:
+            site = Path(directory)
+            index = site / "index.html"
+            source = (site_release.SITE / "index.html").read_text()
+            index.write_text(source)
+            urls = {}
+            expected = source
+            for path in ASSETS:
+                asset = site / path
+                asset.parent.mkdir(exist_ok=True)
+                data = (site_release.SITE / path).read_bytes()
+                asset.write_bytes(data)
+                digest = hashlib.sha256(data).hexdigest()[:12]
+                self.assertIn(f'"{path}"', source)
+                urls[path] = f"{path}?v={digest}"
+                expected = expected.replace(f'"{path}"', f'"{urls[path]}"')
+
+            version_assets(site)
+            self.assertEqual(index.read_text(), expected)
+            version_assets(site)
+            self.assertEqual(index.read_text(), expected)
+            (site / "theme.js").write_bytes(b"abc")
+            version_assets(site)
+            updated = expected.replace(urls["theme.js"], "theme.js?v=ba7816bf8f01")
+            self.assertEqual(index.read_text(), updated)
+
+    def test_missing_reference_leaves_html_untouched(self):
+        with tempfile.TemporaryDirectory() as directory:
+            site = Path(directory)
+            (site / "theme.js").write_bytes(b"")
+            index = site / "index.html"
+            index.write_text("<head></head>")
+            with self.assertRaisesRegex(ValueError, "theme.js"):
+                version_assets(site)
+            self.assertEqual(index.read_text(), "<head></head>")
 
 
 class ReleaseSnapshotTests(unittest.TestCase):
