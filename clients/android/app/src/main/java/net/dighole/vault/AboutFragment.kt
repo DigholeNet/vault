@@ -43,17 +43,21 @@ class AboutFragment : Fragment() {
             tvVersion.text = getString(R.string.version_unknown)
         }
 
-        tvWebsite.setOnClickListener {
-            try {
-                val intent = Intent(
-                    Intent.ACTION_VIEW,
-                    "https://github.com/DigholeNet/vault".toUri()
-                )
-                startActivity(intent)
-            } catch (_e: Exception) {
-                Log.e("AboutFragment", "Failed to open browser", _e)
-                Toast.makeText(requireContext(), R.string.no_browser, Toast.LENGTH_SHORT).show()
-            }
+        tvWebsite.setOnClickListener { openPage("") }
+        view.findViewById<View>(R.id.licenseLink).setOnClickListener { openPage("/blob/main/LICENSE") }
+        view.findViewById<View>(R.id.privacyLink).setOnClickListener { openPage("/blob/main/PRIVACY.md") }
+    }
+
+    private fun openPage(path: String) {
+        try {
+            val intent = Intent(
+                Intent.ACTION_VIEW,
+                "https://github.com/DigholeNet/vault$path".toUri()
+            )
+            startActivity(intent)
+        } catch (_e: Exception) {
+            Log.e("AboutFragment", "Failed to open browser", _e)
+            Toast.makeText(requireContext(), R.string.no_browser, Toast.LENGTH_SHORT).show()
         }
 
     }

@@ -161,6 +161,20 @@ final class DiagnosticsPresentationTests: XCTestCase {
         XCTAssertNil(row.durationMs)
     }
 
+    func testRequiredChecksExcludeInformationalPingAndRespectPlanOrder() {
+        var native = snapshot()
+        native.plannedChecks = [.dns, .https, .application, .ping, .ping6]
+        native.checks[0].state = .failed
+        native.probes[0].succeeded = false
+        native.probes[0].errorKind = .timeout
+        let result = DiagnosticsResult(snapshot: native)
+        XCTAssertEqual(DiagnosticsPresentation.requiredChecks(result), ["dns", "https", "application"])
+        XCTAssertEqual(DiagnosticsPresentation.firstFailure(result), "https")
+        XCTAssertEqual(DiagnosticsPresentation.failureReason(result, stage: "https"), "Timed out")
+        native.checks[0].stage = .ping
+        XCTAssertNil(DiagnosticsPresentation.firstFailure(DiagnosticsResult(snapshot: native)))
+    }
+
     func testResultTitles() {
         var result = DiagnosticsResult(snapshot: snapshot())
         XCTAssertEqual(DiagnosticsPresentation.resultTitle(result, running: false), "Connectivity checks passed")

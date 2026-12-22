@@ -53,15 +53,14 @@ struct MacosConfigureView: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 4) {
                 ForEach(Page.allCases) { item in
                     Button { page = item } label: {
                         Label(languageManager.tr(item.rawValue), systemImage: item.symbol)
-                            .font(.system(size: 15, weight: page == item ? .semibold : .regular))
+                            .font(.body.weight(page == item ? .semibold : .regular))
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.horizontal, 16)
-                            .frame(minHeight: 36)
-                            .padding(.vertical, 2)
+                            .padding(.horizontal, 10)
+                            .frame(minHeight: 32)
                             .background(
                                 page == item ? VaultTheme.indigoSoft : .clear,
                                 in: RoundedRectangle(cornerRadius: 14, style: .continuous)
@@ -74,7 +73,8 @@ struct MacosConfigureView: View {
                 }
                 Spacer()
             }
-            .padding(16)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 12)
             .frame(width: 150)
             .frame(maxHeight: .infinity)
             .background(VaultTheme.surfaceMuted)
@@ -89,10 +89,10 @@ struct MacosConfigureView: View {
                         }
                     } else {
                         Text(languageManager.tr(page.rawValue))
-                            .font(.system(size: 22, weight: .bold))
+                            .font(.title2.weight(.semibold))
                             .foregroundStyle(VaultTheme.textPrimary)
                             .padding(.horizontal, 20)
-                            .padding(.top, 18)
+                            .padding(.top, 14)
                             .accessibilityAddTraits(.isHeader)
                         Form {
                             switch page {
@@ -108,7 +108,7 @@ struct MacosConfigureView: View {
                 }
                 if page == .profiles, let message = (dirty || originalName != nil ? validationError : nil) ?? feedback {
                     Text(languageManager.tr(message))
-                        .font(.system(size: 12))
+                        .font(.callout)
                         .foregroundStyle(isError || validationError != nil ? VaultTheme.danger : VaultTheme.textSecondary)
                         .textSelection(.enabled)
                         .padding(.horizontal, 20)
@@ -124,7 +124,7 @@ struct MacosConfigureView: View {
                             .disabled(validationError != nil)
                     }
                     .padding(.horizontal, 20)
-                    .padding(.bottom, 20)
+                    .padding(.bottom, 14)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -185,13 +185,11 @@ struct MacosConfigureView: View {
                     Button { requestEdit(.new) } label: {
                         Image(systemName: "plus")
                     }
-                    .controlSize(.large)
                     .help(languageManager.tr("Add Profile"))
                     .accessibilityLabel(languageManager.tr("Add Profile"))
                     Button(role: .destructive) { confirmDelete = true } label: {
                         Image(systemName: "trash")
                     }
-                    .controlSize(.large)
                     .help(languageManager.tr("Delete Profile"))
                     .accessibilityLabel(languageManager.tr("Delete Profile"))
                     .disabled(originalName == nil || isActiveProfile)
@@ -206,7 +204,7 @@ struct MacosConfigureView: View {
                             HStack(spacing: 4) {
                                 VaultStatusIcon(kind: .passed, size: 20)
                                 Text(languageManager.tr("In use"))
-                                    .font(.system(size: 12, weight: .semibold))
+                                    .font(.callout.weight(.semibold))
                             }
                             .foregroundStyle(VaultTheme.primary)
                             .accessibilityElement(children: .combine)
@@ -264,7 +262,7 @@ struct MacosConfigureView: View {
                         .autocorrectionDisabled()
                 }
                 Text(languageManager.tr("Leave empty for defaults. Only assigned tunnel families are used."))
-                    .font(.system(size: 12)).foregroundStyle(VaultTheme.textSecondary)
+                    .font(.callout).foregroundStyle(VaultTheme.textSecondary)
             }
             if config.canRetryPassword(for: originalName) {
                 let error = config.passwordStorageError
@@ -305,7 +303,7 @@ struct MacosConfigureView: View {
             }
             Section(languageManager.tr("Client Identifier")) {
                 HStack {
-                    Text(config.id).font(.system(.body, design: .monospaced))
+                    Text(config.id).font(.system(.callout, design: .monospaced))
                         .textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
                     Spacer()
                     copyButton(config.id)
@@ -333,7 +331,7 @@ struct MacosConfigureView: View {
                 Text(languageManager.tr("Appearance"))
             } footer: {
                 Text(languageManager.tr("Closing a window keeps the VPN running. Quit ends the connection."))
-                    .font(.system(size: 12))
+                    .font(.callout)
                     .foregroundStyle(VaultTheme.textSecondary)
             }
         }
@@ -349,7 +347,7 @@ struct MacosConfigureView: View {
     private func addressRow(_ family: String, _ value: String) -> some View {
         HStack {
             Text(family).foregroundStyle(.secondary).frame(width: 45, alignment: .leading)
-            Text(value).font(.system(.body, design: .monospaced)).textSelection(.enabled)
+            Text(value).font(.system(.callout, design: .monospaced)).textSelection(.enabled)
             Spacer()
             copyButton(value)
         }
@@ -427,7 +425,7 @@ private extension MacosConfigureView {
                 .labelsHidden()
                 .textFieldStyle(.plain)
                 .padding(.horizontal, 10)
-                .frame(maxWidth: .infinity, minHeight: 30)
+                .frame(maxWidth: .infinity, minHeight: VaultTheme.controlHeight)
                 .background(readOnly ? VaultTheme.surfaceMuted : VaultTheme.fieldSurface,
                             in: RoundedRectangle(cornerRadius: 7))
                 .overlay {
@@ -436,6 +434,7 @@ private extension MacosConfigureView {
                         .allowsHitTesting(false)
                 }
         }
+        .listRowInsets(EdgeInsets(top: 5, leading: 10, bottom: 5, trailing: 10))
     }
 }
 
@@ -445,9 +444,9 @@ struct MacosWelcomeView: View {
         VStack(alignment: .leading, spacing: 22) {
             HStack(spacing: 12) {
                 MacosAppIcon(size: 40)
-                Text("Vault").font(.system(size: 20, weight: .semibold))
+                Text("Vault").font(.title2.weight(.semibold))
             }
-            Text(languageManager.tr("Get started with Vault")).font(.system(size: 15, weight: .semibold))
+            Text(languageManager.tr("Get started with Vault")).font(.headline)
             VStack(alignment: .leading, spacing: 14) {
                 step("1", "Configure your server", "Enter the server address, port, and password.")
                 step("2", "Approve the VPN", "macOS will ask permission to add a VPN configuration.")

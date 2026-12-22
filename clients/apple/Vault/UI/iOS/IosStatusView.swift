@@ -20,7 +20,7 @@ struct IosStatusView: View {
 
     private var phase: VaultConnectionPhase { appData.connectionPhase }
     private var noProfile: Bool { phase == .disconnected && config.profiles.isEmpty }
-    private var showsStatusBadge: Bool { phase != .failed && phase != .permissionRequired }
+    private var showsStatusBadge: Bool { isConnected || phase == .disconnectFailed }
     private var isConnected: Bool { phase == .connected }
     private var emphasizesBadge: Bool { appData.vpnStatus == .connected || appData.vpnStatus == .connecting }
     private var stacked: Bool { dynamicTypeSize.isAccessibilitySize || availableWidth <= 360 }
@@ -38,7 +38,7 @@ struct IosStatusView: View {
                 headerLayout {
                     VaultPageHeader(
                         title: "Vault",
-                        subtitle: languageManager.tr("Private networking, made simple.")
+                        subtitle: ""
                     )
                     if showsStatusBadge {
                         VaultStatusBadge(

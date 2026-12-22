@@ -13,6 +13,7 @@ struct IosConfigureView: View {
     @ScaledMetric(relativeTo: .caption) private var fieldLabelSize = 12.0
     @ScaledMetric(relativeTo: .body) private var fieldTextSize = 16.0
     @State private var pageWidth: CGFloat = .infinity
+    @State private var advanced = false
     @State private var isSecured = true
     @FocusState private var passwordFocused: Bool
     @State private var draft = ConnectionDraft()
@@ -244,7 +245,7 @@ struct IosConfigureView: View {
                 .fixedSize(horizontal: true, vertical: false)
             }
         }
-        .vaultCard(padding: 16)
+        .vaultCard(padding: 16, fill: selected ? VaultTheme.indigoSoft : VaultTheme.surface)
         .overlay {
             RoundedRectangle(cornerRadius: 20, style: .continuous)
                 .strokeBorder(selected ? VaultTheme.primary.opacity(0.45) : Color.clear, lineWidth: 1)
@@ -319,12 +320,22 @@ struct IosConfigureView: View {
                             .font(.system(size: 12)).foregroundStyle(VaultTheme.textSecondary)
                     }
 
-                    VaultSection(languageManager.tr("Advanced settings")) {
+                    DisclosureGroup(isExpanded: $advanced) {
                         field(languageManager.tr("MTU")) {
                             TextField(languageManager.tr("MTU"), text: $draft.mtu)
                                 .keyboardType(.numberPad).autocorrectionDisabled()
                         }
+                    } label: {
+                        HStack {
+                            Text(languageManager.tr("Advanced settings")).font(.subheadline.bold())
+                            Spacer()
+                            if !draft.mtu.isEmpty { Text("MTU " + draft.mtu).font(.caption) }
+                        }
+                        .foregroundStyle(VaultTheme.textPrimary)
+                        .frame(minHeight: 44)
                     }
+                    .vaultCard()
+                    .onAppear { advanced = !SettingsValidation.isValidMTU(draft.mtu) }
 
                     if let feedback {
                         message(languageManager.tr(feedback), error: true)
@@ -354,7 +365,7 @@ struct IosConfigureView: View {
                         .font(.subheadline.weight(.semibold))
                         .frame(maxWidth: .infinity, minHeight: 48)
                         .foregroundStyle(VaultTheme.danger)
-                        .background(VaultTheme.failureSurface, in: RoundedRectangle(cornerRadius: 14))
+                        .background(VaultTheme.surfaceMuted, in: RoundedRectangle(cornerRadius: 14))
                         .buttonStyle(.plain)
                         .disabled(isActiveProfile)
                     }

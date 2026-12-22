@@ -37,6 +37,10 @@ internal data class DiagnosticsState(
     val cancellationRequested: Boolean = false,
     val startedAt: Long = 0,
     val elapsedMs: Long = 0,
+    val generation: Long = 0,
+    val tunnel: Boolean = false,
+    val profileName: String? = null,
+    val completedAt: Long? = null,
     val header: Int = R.string.checks_intro,
     val snapshot: DiagnosticSnapshot? = null,
     val error: String? = null
@@ -76,7 +80,11 @@ internal class DiagnosticsViewModel : ViewModel() {
     fun run(context: Context) {
         if (mutableState.value.running) return
         val app = context.applicationContext as VaultApplication
-        mutableState.value = DiagnosticsState(running = true, startedAt = SystemClock.elapsedRealtime(), header = R.string.checking)
+        mutableState.value = DiagnosticsState(
+            running = true, startedAt = SystemClock.elapsedRealtime(), header = R.string.checking,
+            profileName = app.activeProfileName,
+            generation = app.vpnGeneration, tunnel = app.currentVpnStatus is VpnStatusEvent.Connected
+        )
         job = scope.launch(start = CoroutineStart.LAZY) {
             val manager = app.getSystemService(ConnectivityManager::class.java)
             var callback: ConnectivityManager.NetworkCallback? = null
@@ -111,7 +119,7 @@ internal class DiagnosticsViewModel : ViewModel() {
                 callback?.let { manager.unregisterNetworkCallback(it) }
                 mutableState.update {
                     it.copy(
-                        running = false,
+                        running = false, completedAt = System.currentTimeMillis(),
                         header = if (it.cancellationRequested) R.string.checks_cancelled else it.header,
                         elapsedMs = it.snapshot?.durationMs?.toLong() ?: (SystemClock.elapsedRealtime() - it.startedAt),
                         error = if (it.cancellationRequested) null else it.error

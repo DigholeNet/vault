@@ -19,7 +19,7 @@
     <string name="log_selection_hint">Select log text to copy details for troubleshooting.</string>
     <string name="switch_profile_short">Switch profile</string>
     <string name="profile_details">Profile Details</string>
-    <string name="version_about_format">Version %1$s · BUILD %2$s</string>
+    <string name="version_about_format">Version %1$s · Build %2$s</string>
     <string name="profile_active">In use</string>
     <string name="status_failed">Connection failed</string>
     <string name="retry">Retry</string>
@@ -51,7 +51,7 @@
     <!-- Configure Fragment -->
     <string name="cancel_description">Cancel</string>
     <string name="save_description">Save</string>
-    <string name="server_host">Server Host</string>
+    <string name="server_host">Host</string>
     <string name="port">Port</string>
     <string name="password">Password</string>
     <string name="dns_ipv4_servers">IPv4 DNS</string>
@@ -62,7 +62,7 @@
     <!-- About Fragment -->
     <string name="version_unknown">Version unknown</string>
     <string name="website">https://github.com/DigholeNet/vault</string>
-    <string name="about_description">A secure VPN client for cross-regional connectivity.</string>
+    <string name="about_description">An open-source, self-hosted VPN for all your devices</string>
     <string name="copyright">© 2026 Dighole Team</string>
     <string name="no_browser">No browser app found</string>
 
@@ -79,6 +79,7 @@
     <string name="status_reconnecting">Reconnecting…</string>
     <string name="nav_diagnostics">Diagnostics</string>
     <string name="device_id">Device ID</string>
+    <string name="mtu_summary" translatable="false">MTU %1$s</string>
     <string name="mtu">MTU</string>
     <string name="mtu_help">1280–1427. Leave empty for automatic.</string>
     <string name="dns_defaults_help">Leave empty for defaults. Only assigned tunnel families are used.</string>
@@ -104,7 +105,7 @@
     <string name="checks_intro">Test VPN DNS, TCP and HTTPS, plus application access.</string>
     <string name="checks_passed">Connectivity checks passed</string>
     <string name="checks_failed">Connectivity issues found</string>
-    <string name="checks_incomplete">Diagnostics incomplete. Some checks were not completed.</string>
+    <string name="checks_incomplete">Diagnostics incomplete</string>
     <string name="check_dns">Tunnel DNS · IPv4</string>
     <string name="check_tcp">Tunnel TCP · IPv4</string>
     <string name="check_https">Tunnel HTTPS · IPv4</string>
@@ -128,7 +129,7 @@
 <string name="check_ping">Ping · IPv4</string>
 <string name="check_ping6">Ping · IPv6</string>
 <string name="ping_note">Ping is informational. ICMP may be filtered; no reply alone does not mean the VPN is broken. Average RTT includes replies only.</string>
-    <string name="profile_name">Profile name</string>
+    <string name="profile_name">Profile Name</string>
     <string name="add_profile">Add profile</string>
     <string name="delete_profile">Delete Profile</string>
     <string name="select_profile">Select profile</string>
@@ -146,7 +147,10 @@
     <string name="diagnostic_offline_title">Direct checks and runtime logs are available</string>
     <string name="diagnostic_offline_detail">Connect to run the full tunnel checks.</string>
     <string name="diagnostic_start_direct">Start direct checks</string>
-    <string name="diagnostic_summary_success">%1$d checks · %2$.1f s</string>
+    <plurals name="diagnostic_summary_success">
+        <item quantity="one">%1$d check · %2$.1f s</item>
+        <item quantity="other">%1$d checks · %2$.1f s</item>
+    </plurals>
     <string name="diagnostic_summary_partial">%1$d/%2$d checks passed · %3$d failed</string>
     <string name="diagnostic_row_passed">Passed</string>
     <string name="diagnostic_row_failed">Failed</string>
@@ -167,4 +171,32 @@
     <string name="status_using_profile">Using profile: %1$s</string>
     <string name="password_unencrypted">Password saved without encryption</string>
     <string name="password_fallback_info">Android Keystore was unavailable. Vault saved this password as plain text in private app storage. Open the profile again to retry encryption.</string>
+    <string name="this_run">This run</string>
+    <string name="next_run">Next run</string>
+    <string name="restore_defaults">Restore defaults</string>
+    <string name="checking_stage">Checking</string>
+    <string name="check_details">Check details</string>
+    <string name="additional_checks">Additional checks</string>
+    <string name="copy_all_logs">Copy all</string>
+    <string name="copy_results">Copy results</string>
+    <string name="license_link">License</string>
+    <string name="privacy_link">Privacy policy</string>
+    <string name="log_source_all">All</string>
+    <string name="log_source_app">App</string>
+    <string name="log_source_tunnel">Tunnel</string>
+    <string name="clear_log_search">Clear search</string>
+    <string name="search_logs">Search logs</string>
+    <string name="no_matching_logs">No matching logs.</string>
+    <string name="connection_check_title">Check your connection</string>
+    <string name="direct_scope">Direct checks</string>
+    <string name="vpn_scope">VPN tunnel</string>
+    <string name="route_mismatch">Route mismatch</string>
+    <string name="route_missing">Route data unavailable</string>
+    <string name="target_details">Target Details</string>
+    <string name="connection_changed">Connection changed. Run again for current results.</string>
+    <string name="compare_target">Retry or compare with another target.</string>
+    <string name="check_timeout">Timed out</string>
+    <string name="dismiss_draft">Discard unsaved changes?</string>
+    <string name="discard_edit">Discard</string>
+    <string name="about_link_separator" translatable="false">·</string>
 </resources>

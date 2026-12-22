@@ -1,103 +1,95 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="390" height="844" viewBox="1950 230 390 844" xml:lang="en" role="img" aria-labelledby="board-title board-description">
-  <title id="board-title">Vault Connection checks for Android and iOS</title>
-  <desc id="board-description">Android and iOS mockup showing connection checks.</desc>
-  <defs>
-    <clipPath id="phoneOutline">
-      <rect x="1950" y="230" width="390" height="844" rx="46"/>
-    </clipPath>
-    <symbol id="statusBar" viewBox="0 0 374 42">
-      <text x="24" y="29" font-size="12" font-weight="600" fill="#172033">9:41</text>
-      <circle cx="187" cy="19" r="4" fill="#172033"/>
-      <path d="M310 23l4-4 4 4M322 23l4-7 4 7" fill="none" stroke="#172033" stroke-width="1.5" stroke-linecap="round"/>
-      <rect x="337" y="14" width="19" height="10" rx="3" fill="none" stroke="#172033" stroke-width="1.3"/>
-      <rect x="340" y="17" width="12" height="4" rx="1" fill="#172033"/>
-      <path d="M357 18v3" stroke="#172033" stroke-width="1.5" stroke-linecap="round"/>
-    </symbol>
-    <symbol id="i-status" viewBox="0 0 24 24">
-      <path d="M4 17V11M10 17V7M16 17v-4M22 17V3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-    </symbol>
-    <symbol id="i-settings" viewBox="0 0 24 24">
-      <path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M6 14v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-    </symbol>
-    <symbol id="i-diagnostics" viewBox="0 0 24 24">
-      <path d="M3 12h4l2.2-6 4.2 12 2.2-6H21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-    </symbol>
-    <symbol id="i-info" viewBox="0 0 24 24">
-      <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/>
-      <path d="M12 11v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-      <circle cx="12" cy="7.5" r="1.2" fill="currentColor"/>
-    </symbol>
-    <symbol id="i-check" viewBox="0 0 24 24">
-      <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/>
-      <path d="M7.5 12l3 3 6-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-    </symbol>
-    <symbol id="i-chevron" viewBox="0 0 24 24">
-      <path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-    </symbol>
-  </defs>
-
-  <g clip-path="url(#phoneOutline)" font-family="system-ui, -apple-system, BlinkMacSystemFont, sans-serif">
-    <rect x="1950" y="230" width="390" height="844" rx="46" fill="#151A2D"/>
-
-    <!-- DIAGNOSTICS -->
-    <g transform="translate(1958 238)">
-      <rect width="374" height="828" rx="38" fill="#F6F7FB"/>
-      <use xlink:href="#statusBar" width="374" height="42"/>
-      <text x="20" y="76" font-size="26" font-weight="700" fill="#172033">Diagnostics</text>
-      <text x="20" y="101" font-size="13" fill="#526078">Check connections and troubleshoot issues.</text>
-
-      <rect x="20" y="124" width="334" height="48" rx="16" fill="#EDF0F5"/>
-      <rect x="24" y="128" width="163" height="40" rx="12" fill="#FFFFFF"/>
-      <text x="105" y="153" text-anchor="middle" font-size="12" font-weight="700" fill="#4F46E5">Connection Checks</text>
-      <text x="271" y="153" text-anchor="middle" font-size="12" fill="#526078">Runtime Logs</text>
-      <text x="20" y="198" font-size="12" fill="#526078">Test VPN DNS, TCP, HTTPS, and app access.</text>
-
-      <rect x="20" y="206" width="334" height="170" rx="20" fill="#FFFFFF" stroke="#DEE2EC"/>
-      <text x="38" y="231" font-size="13" font-weight="700" fill="#172033">Test targets</text>
-      <rect x="38" y="242" width="298" height="52" rx="13" fill="#FAFAFD" stroke="#748199"/>
-      <text x="52" y="261" font-size="12" fill="#526078">Probe domains</text>
-      <text x="52" y="282" font-size="14" fill="#172033">google.com, github.com</text>
-      <text x="38" y="310" font-size="12" fill="#526078">Use commas. Blank uses defaults.</text>
-      <rect x="258" y="316" width="78" height="48" rx="11" fill="#EEF0FF"/>
-      <text x="297" y="345" text-anchor="middle" font-size="12" font-weight="600" fill="#4F46E5">Save</text>
-
-      <rect x="20" y="388" width="334" height="56" rx="16" fill="#FFFFFF" stroke="#DEE2EC"/>
-      <use xlink:href="#i-check" x="38" y="403" width="24" height="24" color="#4F46E5"/>
-      <text x="76" y="412" font-size="13" font-weight="700" fill="#172033">Connectivity checks passed</text>
-      <text x="76" y="432" font-size="12" fill="#526078">9 checks · 1.8 s</text>
-
-      <rect x="20" y="462" width="334" height="48" rx="14" fill="#4F46E5"/>
-      <use xlink:href="#i-diagnostics" x="128" y="476" width="20" height="20" color="#FFFFFF"/>
-      <text x="195" y="491" text-anchor="middle" font-size="14" font-weight="600" fill="#FFFFFF">Run again</text>
-
-      <rect x="20" y="518" width="334" height="56" rx="16" fill="#FFFFFF" stroke="#DEE2EC"/>
-      <use xlink:href="#i-check" x="36" y="535" width="22" height="22" color="#4F46E5"/>
-      <text x="70" y="541" font-size="13" font-weight="600" fill="#172033">Tunnel DNS · IPv4</text>
-      <text x="70" y="559" font-size="12" fill="#4F46E5">4/4 passed · 24 ms</text>
-      <use xlink:href="#i-chevron" x="320" y="538" width="16" height="16" color="#526078"/>
-
-      <rect x="20" y="586" width="334" height="100" rx="16" fill="#FFFFFF" stroke="#C7D2FE"/>
-      <use xlink:href="#i-check" x="36" y="603" width="22" height="22" color="#4F46E5"/>
-      <text x="70" y="609" font-size="13" font-weight="600" fill="#172033">Tunnel HTTPS · IPv4</text>
-      <text x="70" y="627" font-size="12" fill="#4F46E5">4/4 passed · 86 ms</text>
-      <use xlink:href="#i-chevron" x="320" y="606" width="16" height="16" color="#526078" transform="rotate(90 328 614)"/>
-      <path d="M38 640h298" stroke="#DEE2EC"/>
-      <text x="38" y="656" font-size="12" font-family="monospace" fill="#526078">www.google.com:443 · HTTP 200</text>
-      <text x="336" y="656" text-anchor="end" font-size="12" font-family="monospace" fill="#172033">82 ms</text>
-      <text x="38" y="672" font-size="12" fill="#526078">TLS handshake · Valid certificate</text>
-      <text x="336" y="672" text-anchor="end" font-size="12" font-family="monospace" fill="#172033">41 ms</text>
-
-      <!-- Bottom navigation: diagnostics active -->
-      <rect x="16" y="752" width="342" height="58" rx="25" fill="#FFFFFF" stroke="#DEE2EC"/>
-      <rect x="202" y="759" width="56" height="28" rx="14" fill="#EEF0FF"/>
-      <use xlink:href="#i-status" x="47" y="761" width="24" height="24" color="#526078"/>
-      <use xlink:href="#i-settings" x="132" y="761" width="24" height="24" color="#526078"/>
-      <use xlink:href="#i-diagnostics" x="218" y="761" width="24" height="24" color="#4F46E5"/>
-      <use xlink:href="#i-info" x="303" y="761" width="24" height="24" color="#526078"/>
-      <text x="59" y="798" text-anchor="middle" font-size="12" fill="#526078">Status</text>
-      <text x="144" y="798" text-anchor="middle" font-size="12" fill="#526078">Configure</text>
-      <text x="230" y="798" text-anchor="middle" font-size="12" font-weight="600" fill="#4F46E5">Diagnostics</text>
-      <text x="315" y="798" text-anchor="middle" font-size="12" fill="#526078">About</text>
-    </g>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="390" height="844" viewBox="0 0 390 844" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, sans-serif" role="img">
+  <title>Vault · mobile/diagnostics · 0.2.1</title>
+  <clipPath id="clip4">
+  <rect x="0" y="0" width="390" height="844" rx="32"/>
+  </clipPath>
+  <g clip-path="url(#clip4)">
+  <rect x="0" y="0" width="390" height="844" rx="32" fill="#F4F6FA"/>
+  <rect x="139" y="834" width="112" height="4" rx="2" fill="#151F37"/>
+  <text x="24" y="25.7" font-size="12" font-weight="650" fill="#151F37">9:41</text>
+  <path transform="translate(327 14.2) scale(0.66667)" d="M4 18v-6m5 6V6m5 12v-8m5 8V3" fill="none" stroke="#151F37" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+  <path transform="translate(350 14.2) scale(0.66667)" d="M2 7h18v10H2zM22 11v2M5 10h12v4H5z" fill="none" stroke="#151F37" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+  <clipPath id="clip3">
+  <rect x="0" y="39.4" width="390" height="717.7" rx="0"/>
+  </clipPath>
+  <g clip-path="url(#clip3)">
+  <text x="20" y="72.5" font-size="26" font-weight="700" fill="#151F37">Diagnostics</text>
+  <rect x="20" y="98.1" width="350" height="52" rx="16" fill="#E8EDF5"/>
+  <rect x="24" y="102.1" width="170" height="44" rx="12" fill="#FFFFFF"/>
+  <text x="43.4" y="128.5" font-size="14" font-weight="600" fill="#4842BF">Connection checks</text>
+  <text x="238.1" y="128.5" font-size="14" font-weight="400" fill="#53627A">Runtime logs</text>
+  <clipPath id="clip1">
+  <rect x="20" y="166.1" width="350" height="223.2" rx="19"/>
+  </clipPath>
+  <g clip-path="url(#clip1)">
+  <rect x="20" y="166.1" width="350" height="223.2" rx="19" fill="#FFFFFF"/>
+  <rect x="20" y="166.1" width="350" height="223.2" rx="19" fill="none" stroke="#DFE5EF"/>
+  <rect x="37" y="183.6" width="38" height="38" rx="13" fill="#FCF2F5"/>
+  <path transform="translate(44 190.6) scale(1.0)" d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M9 9l6 6m0-6-6 6" fill="none" stroke="#A73551" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="85" y="197.5" font-size="14" font-weight="600" fill="#151F37">Work</text>
+  <text x="85" y="216.9" font-size="13" font-weight="400" fill="#53627A">VPN tunnel · IPv4</text>
+  <text x="273.7" y="206.8" font-size="13" font-weight="400" fill="#53627A">14:32 · 3.6 s</text>
+  <text x="37" y="257.6" font-size="21" font-weight="650" fill="#151F37">HTTPS timed out for 1 target</text>
+  <text x="37" y="284.1" font-size="13" font-weight="400" fill="#53627A">DNS and TCP passed. Retry or try a different</text>
+  <text x="37" y="303" font-size="13" font-weight="400" fill="#53627A">target.</text>
+  <rect x="37" y="324.3" width="316" height="48" rx="14" fill="#514BC8"/>
+  <path transform="translate(144.1 338.3) scale(0.83333)" d="M20 10a8 8 0 1 0-1 7M20 4v6h-6" fill="none" stroke="#FFFFFF" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="174.1" y="352.6" font-size="15" font-weight="600" fill="#FFFFFF">Run again</text>
+  </g>
+  <text x="24" y="420.4" font-size="13" font-weight="400" fill="#53627A">This run · 2 domains</text>
+  <text x="309.3" y="420.5" font-size="14" font-weight="400" fill="#4842BF">View</text>
+  <path transform="translate(351 409.9) scale(0.625)" d="M9 5l7 7-7 7" fill="none" stroke="#53627A" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="23" y="461.7" font-size="14" font-weight="600" fill="#151F37">Check details</text>
+  <clipPath id="clip2">
+  <rect x="20" y="476.5" width="350" height="279" rx="19"/>
+  </clipPath>
+  <g clip-path="url(#clip2)">
+  <rect x="20" y="476.5" width="350" height="279" rx="19" fill="#FFFFFF"/>
+  <rect x="20" y="476.5" width="350" height="279" rx="19" fill="none" stroke="#DFE5EF"/>
+  <rect x="20" y="476.5" width="350" height="54" rx="0" fill="#FFFFFF"/>
+  <path transform="translate(35 495.7) scale(0.75)" d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M8 12l3 3 5-6" fill="none" stroke="#4842BF" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="63" y="507.8" font-size="14" font-weight="600" fill="#151F37">DNS · IPv4</text>
+  <text x="238.7" y="507.7" font-size="13" font-weight="400" fill="#53627A">Passed · 24 ms</text>
+  <path transform="translate(340 497.2) scale(0.625)" d="M9 5l7 7-7 7" fill="none" stroke="#53627A" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="20" y="530.5" width="350" height="54" rx="0" fill="#FFFFFF"/>
+  <path d="M20 530.5h350" stroke="#DFE5EF"/>
+  <path transform="translate(35 550.2) scale(0.75)" d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M8 12l3 3 5-6" fill="none" stroke="#4842BF" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="63" y="562.3" font-size="14" font-weight="600" fill="#151F37">TCP · IPv4</text>
+  <text x="238.7" y="562.2" font-size="13" font-weight="400" fill="#53627A">Passed · 56 ms</text>
+  <path transform="translate(340 551.7) scale(0.625)" d="M9 5l7 7-7 7" fill="none" stroke="#53627A" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="20" y="584.5" width="350" height="54" rx="0" fill="#FCF2F5"/>
+  <path d="M20 584.5h350" stroke="#DFE5EF"/>
+  <path transform="translate(35 604.2) scale(0.75)" d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M9 9l6 6m0-6-6 6" fill="none" stroke="#A73551" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="63" y="616.3" font-size="14" font-weight="600" fill="#151F37">HTTPS · IPv4</text>
+  <text x="257.7" y="616.3" font-size="14" font-weight="600" fill="#151F37">1 / 2 failed</text>
+  <path transform="translate(337 603) scale(0.75)" d="M5 9l7 7 7-7" fill="none" stroke="#A73551" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="20" y="638.5" width="350" height="63" rx="0" fill="#FCF2F5"/>
+  <text x="63" y="655.9" font-size="14" font-weight="400" fill="#151F37">example.org</text>
+  <text x="287.6" y="655.9" font-size="14" font-weight="400" fill="#A73551">Timed out</text>
+  <text x="63" y="680.1" font-size="13" font-weight="400" fill="#53627A">example.com</text>
+  <text x="290.9" y="680.1" font-size="13" font-weight="400" fill="#53627A">HTTP 200</text>
+  <rect x="20" y="701.5" width="350" height="54" rx="0" fill="#FFFFFF"/>
+  <path transform="translate(35 720.7) scale(0.75)" d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M8 12l3 3 5-6" fill="none" stroke="#4842BF" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="63" y="732.8" font-size="14" font-weight="600" fill="#151F37">App access</text>
+  <text x="230.5" y="732.7" font-size="13" font-weight="400" fill="#53627A">Passed · 138 ms</text>
+  <path transform="translate(340 722.2) scale(0.625)" d="M9 5l7 7-7 7" fill="none" stroke="#53627A" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="24" y="786.8" font-size="14" font-weight="400" fill="#4842BF">Results by domain</text>
+  <path transform="translate(351 776.2) scale(0.625)" d="M9 5l7 7-7 7" fill="none" stroke="#53627A" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M20 809.5h350" stroke="#DFE5EF"/>
+  <text x="24" y="841.3" font-size="14" font-weight="600" fill="#151F37">Additional checks</text>
+  <text x="252.6" y="841.2" font-size="13" font-weight="400" fill="#53627A">Ping · optional</text>
+  <path transform="translate(351 830.7) scale(0.625)" d="M9 5l7 7-7 7" fill="none" stroke="#53627A" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <rect x="12" y="762.1" width="366" height="59.9" rx="25" fill="#FFFFFF"/>
+  <path transform="translate(58.3 773.1) scale(0.83333)" d="M4 18v-6m5 6V6m5 12v-8m5 8V3" fill="none" stroke="#53627A" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="51" y="809.4" font-size="11" font-weight="400" fill="#53627A">Status</text>
+  <path transform="translate(142.8 773.1) scale(0.83333)" d="M4 7h16M4 17h16M15 4v6M8 14v6" fill="none" stroke="#53627A" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="126.4" y="809.4" font-size="11" font-weight="400" fill="#53627A">Configure</text>
+  <rect x="213.3" y="770.1" width="48" height="26" rx="20" fill="#EEEFFB"/>
+  <path transform="translate(227.3 773.1) scale(0.83333)" d="M2 12h5l2-7 5 14 2-7h6" fill="none" stroke="#4842BF" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="204.2" y="809.4" font-size="11" font-weight="600" fill="#4842BF">Diagnostics</text>
+  <path transform="translate(311.8 773.1) scale(0.83333)" d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 11v5m0-9v.4" fill="none" stroke="#53627A" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="305.7" y="809.4" font-size="11" font-weight="400" fill="#53627A">About</text>
   </g>
 </svg>

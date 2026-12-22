@@ -1,6 +1,23 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Timed out" : {"localizations": {"zh-Hans": {"stringUnit": {"state": "translated", "value": "连接超时"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "連線逾時"}}, "ja": {"stringUnit": {"state": "translated", "value": "タイムアウト"}}, "es": {"stringUnit": {"state": "translated", "value": "Tiempo agotado"}}}},
+    "Retry or compare with another target." : {"localizations": {"zh-Hans": {"stringUnit": {"state": "translated", "value": "请重试，或更换目标对比。"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "請重試，或更換目標比較。"}}, "ja": {"stringUnit": {"state": "translated", "value": "再試行するか、別の対象と比較してください。"}}, "es": {"stringUnit": {"state": "translated", "value": "Repite la prueba o compara con otro destino."}}}},
+    "Connection changed. Run again for current results." : {"localizations": {"zh-Hans": {"stringUnit": {"state": "translated", "value": "连接已变化，请重新检查。"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "連線已變更，請重新檢查。"}}, "ja": {"stringUnit": {"state": "translated", "value": "接続が変更されました。もう一度確認してください。"}}, "es": {"stringUnit": {"state": "translated", "value": "Cambió la conexión. Repite la prueba."}}}},
+    "Route data unavailable" : {"localizations": {"zh-Hans": {"stringUnit": {"state": "translated", "value": "无法获取实时路由信息"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "無法取得即時路由資訊"}}, "ja": {"stringUnit": {"state": "translated", "value": "経路情報なし"}}, "es": {"stringUnit": {"state": "translated", "value": "Datos de ruta no disponibles"}}}},
+    "Route mismatch" : {"localizations": {"zh-Hans": {"stringUnit": {"state": "translated", "value": "路由不匹配"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "路由不符"}}, "ja": {"stringUnit": {"state": "translated", "value": "経路の不一致"}}, "es": {"stringUnit": {"state": "translated", "value": "Ruta incorrecta"}}}},
+    "VPN tunnel" : {"localizations": {"zh-Hans": {"stringUnit": {"state": "translated", "value": "VPN 隧道"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "VPN 通道"}}, "ja": {"stringUnit": {"state": "translated", "value": "VPN トンネル"}}, "es": {"stringUnit": {"state": "translated", "value": "Túnel VPN"}}}},
+    "Direct checks" : {"localizations": {"zh-Hans": {"stringUnit": {"state": "translated", "value": "直连检查"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "直連檢查"}}, "ja": {"stringUnit": {"state": "translated", "value": "直接接続の確認"}}, "es": {"stringUnit": {"state": "translated", "value": "Conexión directa"}}}},
+    "Failed" : {"localizations": {"zh-Hans": {"stringUnit": {"state": "translated", "value": "失败"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "失敗"}}, "ja": {"stringUnit": {"state": "translated", "value": "失敗"}}, "es": {"stringUnit": {"state": "translated", "value": "Error"}}}},
+    "Privacy policy" : {"localizations": {"zh-Hans": {"stringUnit": {"state": "translated", "value": "隐私政策"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "隱私權政策"}}, "ja": {"stringUnit": {"state": "translated", "value": "プライバシー"}}, "es": {"stringUnit": {"state": "translated", "value": "Privacidad"}}}},
+    "License" : {"localizations": {"zh-Hans": {"stringUnit": {"state": "translated", "value": "开源许可"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "開源授權"}}, "ja": {"stringUnit": {"state": "translated", "value": "ライセンス"}}, "es": {"stringUnit": {"state": "translated", "value": "Licencia"}}}},
+    "Copy report" : {"localizations": {"zh-Hans": {"stringUnit": {"state": "translated", "value": "复制报告"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "複製報告"}}, "ja": {"stringUnit": {"state": "translated", "value": "レポートをコピー"}}, "es": {"stringUnit": {"state": "translated", "value": "Copiar informe"}}}},
+    "Copy results" : {"localizations": {"zh-Hans": {"stringUnit": {"state": "translated", "value": "复制筛选结果"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "複製篩選結果"}}, "ja": {"stringUnit": {"state": "translated", "value": "結果をコピー"}}, "es": {"stringUnit": {"state": "translated", "value": "Copiar resultados"}}}},
+    "Copy all" : {"localizations": {"zh-Hans": {"stringUnit": {"state": "translated", "value": "复制全部"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "複製全部"}}, "ja": {"stringUnit": {"state": "translated", "value": "すべてコピー"}}, "es": {"stringUnit": {"state": "translated", "value": "Copiar todo"}}}},
+    "Additional checks" : {"localizations": {"zh-Hans": {"stringUnit": {"state": "translated", "value": "辅助检查"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "輔助檢查"}}, "ja": {"stringUnit": {"state": "translated", "value": "補助チェック"}}, "es": {"stringUnit": {"state": "translated", "value": "Pruebas adicionales"}}}},
+    "Restore defaults" : {"localizations": {"zh-Hans": {"stringUnit": {"state": "translated", "value": "恢复默认目标"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "還原預設目標"}}, "ja": {"stringUnit": {"state": "translated", "value": "既定値に戻す"}}, "es": {"stringUnit": {"state": "translated", "value": "Restaurar valores"}}}},
+    "Next run" : {"localizations": {"zh-Hans": {"stringUnit": {"state": "translated", "value": "下次检查"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "下次檢查"}}, "ja": {"stringUnit": {"state": "translated", "value": "次回のチェック"}}, "es": {"stringUnit": {"state": "translated", "value": "Próxima prueba"}}}},
+    "This run" : {"localizations": {"zh-Hans": {"stringUnit": {"state": "translated", "value": "本次检查"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "本次檢查"}}, "ja": {"stringUnit": {"state": "translated", "value": "今回のチェック"}}, "es": {"stringUnit": {"state": "translated", "value": "Esta prueba"}}}},
     "Hide password" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "隐藏密码" } } } },
     "Show password" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "显示密码" } } } },
     "Start an encrypted tunnel" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "建立加密隧道" } } } },
@@ -9,10 +26,11 @@
     "Startup" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "启动" } } } },
     "%@ passed" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "%@ 通过" } } } },
     "Direct checks and runtime logs are available" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "应用直连检查与运行日志始终可用" } } } },
-    "Connect to run the full tunnel checks." : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "连接后可检查完整隧道。" } } } },
-    "Start Direct Checks" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "开始直连检查" } } } },
-    "%lld checks · %@ s" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "%lld 项检查 · 耗时 %@ 秒" } } } },
-    "%lld/%lld checks passed · %lld failed" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "%lld/%lld 项通过 · %lld 项失败" } } } },
+    "Connect to run the full tunnel checks." : {"localizations": {"zh-Hans": {"stringUnit": {"state": "translated", "value": "连接后可检查完整隧道。"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "連線後可執行完整通道檢查。"}}, "ja": {"stringUnit": {"state": "translated", "value": "接続するとすべてのトンネルチェックを実行できます。"}}, "es": {"stringUnit": {"state": "translated", "value": "Conéctate para comprobar todo el túnel."}}}},
+    "Start Direct Checks" : {"localizations": {"zh-Hans": {"stringUnit": {"state": "translated", "value": "开始直连检查"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "開始直連檢查"}}, "ja": {"stringUnit": {"state": "translated", "value": "直接チェックを開始"}}, "es": {"stringUnit": {"state": "translated", "value": "Iniciar pruebas directas"}}}},
+    "%lld check · %@ s" : {"localizations": {"zh-Hans": {"stringUnit": {"state": "translated", "value": "%lld 项检查 · 耗时 %@ 秒"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "%lld 項檢查 · 耗時 %@ 秒"}}, "ja": {"stringUnit": {"state": "translated", "value": "%lld 件のチェック · %@ 秒"}}, "es": {"stringUnit": {"state": "translated", "value": "%lld comprobación · %@ s"}}}},
+    "%lld checks · %@ s" : {"localizations": {"zh-Hans": {"stringUnit": {"state": "translated", "value": "%lld 项检查 · 耗时 %@ 秒"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "%lld 項檢查 · 耗時 %@ 秒"}}, "ja": {"stringUnit": {"state": "translated", "value": "%lld 件のチェック · %@ 秒"}}, "es": {"stringUnit": {"state": "translated", "value": "%lld comprobaciones · %@ s"}}}},
+    "%lld/%lld checks passed · %lld failed" : {"localizations": {"zh-Hans": {"stringUnit": {"state": "translated", "value": "%lld/%lld 项通过 · %lld 项失败"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "%lld/%lld 項通過 · %lld 項失敗"}}, "ja": {"stringUnit": {"state": "translated", "value": "%lld/%lld 件成功 · %lld 件失敗"}}, "es": {"stringUnit": {"state": "translated", "value": "%lld/%lld correctas · %lld fallidas"}}}},
     "Expanded" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已展开" } } } },
     "Collapsed" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已折叠" } } } },
     "TLS handshake" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "TLS 握手" } } } },
@@ -41,16 +59,17 @@
     "Save changes before connecting" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "连接前保存更改" } } } },
     "Server, DNS and MTU changes apply the next time you connect." : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "服务器、DNS 和 MTU 修改后，将在下次建立连接时生效。" } } } },
     "Profile Details" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "配置详情" } } } },
+    "Device ID" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "设备 ID" } } } },
     "Basic information" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "基本信息" } } } },
     "Advanced settings" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "高级设置" } } } },
-    "Test targets" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "测试目标" } } } },
+    "Test targets" : {"localizations": {"zh-Hans": {"stringUnit": {"state": "translated", "value": "测试目标"}}, "zh-Hant": {"stringUnit": {"state": "translated", "value": "測試目標"}}, "ja": {"stringUnit": {"state": "translated", "value": "テスト対象"}}, "es": {"stringUnit": {"state": "translated", "value": "Destinos de prueba"}}}},
     "Select log text to copy details for troubleshooting." : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "日志用于连接排查，可选择文本后复制。" } } } },
     "Copied to clipboard." : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已复制到剪贴板。" } } } },
     "Clear runtime logs?" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "清空运行日志？" } } } },
     "This clears all runtime logs." : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "此操作会清空所有运行日志。" } } } },
     "Save changes before connecting." : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "连接前保存更改。" } } } },
     "Test VPN DNS, TCP and HTTPS, plus application access." : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "检查 VPN DNS、TCP、HTTPS 以及应用访问。" } } } },
-    "Version %@ · BUILD %@" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "版本 %@ · BUILD %@" } } } },
+    "Version %@ · Build %@" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "版本 %@ · 构建 %@" } } } },
     "In use" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "使用中" } } } },
     "Selected" : { "localizations" : { "zh-Hans" : { "stringUnit" : { "state" : "translated", "value" : "已选中" } } } },
     "IPv4 DNS" : {
@@ -103,12 +122,12 @@
         }
       }
     },
-    "A secure VPN client for cross-regional connectivity." : {
+    "An open-source, self-hosted VPN for all your devices" : {
       "localizations" : {
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "一款用于跨区域连接的安全 VPN 客户端。"
+            "value" : "适用于所有设备的开源自托管 VPN"
           }
         }
       }
@@ -1168,16 +1187,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ping · IPv6"
-          }
-        }
-      }
-    },
-    "Ping samples" : {
-      "localizations": {
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ping 明细"
           }
         }
       }

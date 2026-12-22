@@ -1,11 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="TextAppearance.Vault.Diagnostics.Title" parent="TextAppearance.Vault.Body" />
-    <style name="TextAppearance.Vault.Diagnostics.Secondary" parent="TextAppearance.Vault.Supporting" />
     <style name="Widget.Vault.Diagnostics.Action" parent="Widget.Vault.Button.Tonal">
         <item name="backgroundTint">@color/vault_indigo_soft</item>
         <item name="android:textColor">@color/vault_diagnostic_action_text</item>
-        <item name="android:textSize">12sp</item>
         <item name="android:minWidth">64dp</item>
         <item name="android:paddingStart">12dp</item>
         <item name="android:paddingEnd">12dp</item>
@@ -19,5 +16,17 @@
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
         <item name="cornerRadius">13dp</item>
+    </style>
+    <style name="Widget.Vault.LogSource" parent="Widget.AppCompat.CompoundButton.RadioButton">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:button">@null</item>
+        <item name="buttonCompat">@null</item>
+        <item name="android:background">@drawable/vault_selector_tab</item>
+        <item name="android:gravity">center</item>
+        <item name="android:padding">4dp</item>
+        <item name="android:textSize">@dimen/vault_body_text</item>
     </style>
 </resources>

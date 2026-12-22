@@ -6,10 +6,7 @@
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="vertical" android:paddingHorizontal="@dimen/vault_page_inset">
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="@string/nav_diagnostics" android:textAppearance="@style/TextAppearance.Vault.PageTitle.Compact"/>
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="6dp" android:text="@string/diagnostics_page_subtitle"
-            android:textAppearance="@style/TextAppearance.Vault.Supporting"/>
+            android:text="@string/nav_diagnostics" android:textAppearance="@style/TextAppearance.Vault.PageTitle"/>
         <LinearLayout android:id="@+id/diagnosticTabs"
             android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="12dp" android:background="@drawable/vault_bg_segmented"
@@ -19,118 +16,123 @@
                 android:background="@drawable/vault_selector_tab" android:clickable="true"
                 android:focusable="true" android:gravity="center" android:includeFontPadding="false"
                 android:minHeight="48dp" android:text="@string/checks"
-                android:textAppearance="@style/TextAppearance.Vault.Supporting" android:padding="4dp" />
+                android:textAppearance="@style/TextAppearance.Vault.Body" android:padding="4dp" />
             <TextView android:id="@+id/tabRuntimeLogs"
                 android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
                 android:background="@drawable/vault_selector_tab" android:clickable="true"
                 android:focusable="true" android:gravity="center" android:includeFontPadding="false"
                 android:minHeight="48dp" android:text="@string/runtime_logs"
-                android:textAppearance="@style/TextAppearance.Vault.Supporting" android:padding="4dp" />
+                android:textAppearance="@style/TextAppearance.Vault.Body" android:padding="4dp" />
         </LinearLayout>
     </LinearLayout>
     <ScrollView android:id="@+id/checksPanel" android:layout_width="match_parent"
         android:layout_height="0dp" android:layout_weight="1" android:fillViewport="true">
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
             android:orientation="vertical" android:paddingHorizontal="@dimen/vault_page_inset"
-            android:paddingTop="12dp" android:paddingBottom="20dp">
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:text="@string/checks_intro" android:textAppearance="@style/TextAppearance.Vault.Supporting"/>
-            <com.google.android.material.card.MaterialCardView style="@style/Widget.Vault.Card"
-                android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp">
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:orientation="vertical" android:padding="16dp">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                        android:text="@string/test_targets" android:textAppearance="@style/TextAppearance.Vault.CardTitle"/>
-                    <LinearLayout android:id="@+id/probeDomainsField" android:layout_width="match_parent"
-                        android:layout_height="wrap_content" android:layout_marginTop="8dp"
-                        android:orientation="vertical" android:gravity="center_vertical" android:minHeight="52dp"
-                        android:paddingHorizontal="12dp" android:paddingVertical="4dp"
-                        android:importantForAccessibility="no"
-                        android:background="@drawable/vault_bg_diagnostic_field">
-                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                            android:labelFor="@+id/edtDiagnosticDomains" android:text="@string/probe_domains"
-                            android:textAppearance="@style/TextAppearance.Vault.Diagnostics.Secondary"/>
-                        <EditText android:id="@id/edtDiagnosticDomains" android:layout_width="match_parent"
-                            android:layout_height="wrap_content" android:inputType="textNoSuggestions"
-                            android:singleLine="true" android:background="@null" android:padding="0dp"
-                            android:textSize="13sp" android:textColor="@color/vault_text"/>
-                    </LinearLayout>
-                    <TextView android:id="@+id/tvProbeHelp" android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp" android:text="@string/probe_help" android:accessibilityLiveRegion="polite"
-                        android:textAppearance="@style/TextAppearance.Vault.Diagnostics.Secondary"/>
-                    <com.google.android.material.button.MaterialButton android:id="@+id/btnSaveProbeDomains"
-                        style="@style/Widget.Vault.Diagnostics.Action" android:layout_width="wrap_content"
-                        android:layout_height="wrap_content" android:layout_marginTop="4dp"
-                        android:layout_gravity="end" android:enabled="false" app:cornerRadius="11dp"
-                        android:text="@string/save_description"/>
-                    <TextView android:id="@+id/tvProbeStatus" android:layout_width="match_parent"
-                        android:layout_height="wrap_content" android:accessibilityLiveRegion="polite"
-                        android:textAppearance="@style/TextAppearance.Vault.Supporting" android:visibility="gone"/>
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
+            android:paddingTop="16dp" android:paddingBottom="20dp">
             <com.google.android.material.card.MaterialCardView android:id="@+id/diagnosticSummaryCard"
                 style="@style/Widget.Vault.Card" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="16dp" app:cardCornerRadius="18dp">
+                app:cardCornerRadius="18dp">
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:orientation="horizontal" android:gravity="center_vertical" android:minHeight="62dp"
-                    android:paddingHorizontal="16dp" android:paddingVertical="10dp">
-                    <FrameLayout android:layout_width="28dp" android:layout_height="28dp">
-                        <ImageView android:id="@+id/diagnosticSummaryIcon"
-                            android:layout_width="match_parent" android:layout_height="match_parent"
-                            android:importantForAccessibility="no" android:padding="2dp" android:src="@drawable/ic_info"/>
-                        <com.google.android.material.progressindicator.CircularProgressIndicator
-                            android:id="@+id/diagnosticSummarySpinner"
-                            android:layout_width="wrap_content" android:layout_height="wrap_content"
-                            android:layout_gravity="center" android:indeterminate="true"
-                            android:importantForAccessibility="no" android:visibility="gone"
-                            app:indicatorColor="@color/vault_blue" app:indicatorSize="22dp"
-                            app:trackThickness="2dp" app:indicatorInset="0dp"/>
-                    </FrameLayout>
-                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
-                        android:layout_weight="1" android:layout_marginStart="12dp" android:orientation="vertical">
-                        <TextView android:id="@+id/tvDiagnosticSummary" android:layout_width="match_parent"
-                            android:layout_height="wrap_content" android:accessibilityLiveRegion="polite"
-                            android:textAppearance="@style/TextAppearance.Vault.Diagnostics.Title" android:textStyle="bold"/>
-                        <TextView android:id="@+id/tvDiagnosticElapsed" android:layout_width="match_parent"
-                            android:layout_height="wrap_content" android:layout_marginTop="4dp"
-                            android:textAppearance="@style/TextAppearance.Vault.Diagnostics.Secondary"
-                            android:fontFeatureSettings="tnum"/>
-                        <com.google.android.material.progressindicator.LinearProgressIndicator
-                            android:id="@+id/diagnosticProgress" android:layout_width="match_parent"
-                            android:layout_height="wrap_content" android:layout_marginTop="6dp" android:visibility="gone"/>
+                    android:orientation="vertical" android:padding="16dp">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:orientation="horizontal" android:gravity="center_vertical" android:baselineAligned="false">
+                        <FrameLayout android:layout_width="36dp" android:layout_height="36dp">
+                            <ImageView android:id="@+id/diagnosticSummaryIcon"
+                                android:layout_width="match_parent" android:layout_height="match_parent"
+                                android:importantForAccessibility="no" android:padding="6dp" android:src="@drawable/ic_info"/>
+                            <com.google.android.material.progressindicator.CircularProgressIndicator
+                                android:id="@+id/diagnosticSummarySpinner"
+                                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                                android:layout_gravity="center" android:indeterminate="true"
+                                android:importantForAccessibility="no" android:visibility="gone"
+                                app:indicatorColor="@color/vault_blue" app:indicatorSize="22dp"
+                                app:trackThickness="2dp" app:indicatorInset="0dp"/>
+                        </FrameLayout>
+                        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                            android:layout_weight="1" android:layout_marginStart="12dp" android:orientation="vertical">
+                            <TextView android:id="@+id/diagnosticProfile" android:layout_width="match_parent"
+                                android:layout_height="wrap_content" android:textAppearance="@style/TextAppearance.Vault.RowTitle"
+                                android:maxLines="2" android:ellipsize="end" android:textColor="@color/vault_text"/>
+                            <TextView android:id="@+id/diagnosticScope" android:layout_width="match_parent"
+                                android:layout_height="wrap_content" android:textAppearance="@style/TextAppearance.Vault.Supporting"/>
+                        </LinearLayout>
+                        <TextView android:id="@+id/diagnosticTime" android:layout_width="wrap_content"
+                            android:layout_height="wrap_content" android:layout_marginStart="8dp"
+                            android:textAppearance="@style/TextAppearance.Vault.Supporting"/>
                     </LinearLayout>
+                    <TextView android:id="@+id/tvDiagnosticSummary" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:layout_marginTop="14dp" android:accessibilityLiveRegion="polite"
+                        android:textAppearance="@style/TextAppearance.Vault.CardTitle"/>
+                    <TextView android:id="@+id/tvDiagnosticElapsed" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:layout_marginTop="5dp"
+                        android:textAppearance="@style/TextAppearance.Vault.Supporting"
+                        android:fontFeatureSettings="tnum"/>
+                    <com.google.android.material.progressindicator.LinearProgressIndicator
+                        android:id="@+id/diagnosticProgress" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:layout_marginTop="6dp" android:visibility="gone"/>
+                    <TextView android:id="@+id/tvDiagnosticDetails" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:layout_marginTop="12dp"
+                        android:textIsSelectable="true" android:visibility="gone"
+                        android:textAppearance="@style/TextAppearance.Vault.Supporting"/>
+                    <com.google.android.material.button.MaterialButton android:id="@+id/btnRunChecks"
+                        style="@style/Widget.Vault.Diagnostics.Primary" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="@string/run_checks"
+                        app:icon="@drawable/ic_diagnostics" app:iconTint="@color/vault_on_primary"
+                        app:iconGravity="textStart" app:iconSize="18dp"/>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
-            <com.google.android.material.button.MaterialButton android:id="@+id/btnRunChecks"
-                style="@style/Widget.Vault.Diagnostics.Primary" android:layout_width="match_parent"
-                android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="@string/run_checks"
-                app:icon="@drawable/ic_diagnostics" app:iconTint="@color/vault_on_primary"
-                app:iconGravity="textStart" app:iconSize="18dp"/>
-            <LinearLayout android:id="@+id/diagnosticRows" android:layout_width="match_parent"
-                android:layout_height="wrap_content" android:layout_marginTop="4dp" android:orientation="vertical"/>
-            <TextView android:id="@+id/tvDiagnosticDetails" android:layout_width="match_parent"
-                android:layout_height="wrap_content" android:layout_marginTop="12dp"
-                android:textIsSelectable="true" android:visibility="gone"
-                android:textAppearance="@style/TextAppearance.Vault.Diagnostics.Secondary"/>
+            <com.google.android.material.button.MaterialButton android:id="@+id/testTargets"
+                style="@style/Widget.Material3.Button.TextButton" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:minHeight="52dp" android:gravity="start|center_vertical"
+                android:text="@string/test_targets" android:textSize="@dimen/vault_supporting_text" android:textColor="@color/vault_text_secondary"
+                app:icon="@drawable/ic_chevron" app:iconGravity="end"/>
+            <TextView android:id="@+id/checkHeading" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginStart="3dp" android:layout_marginBottom="10dp"
+                android:accessibilityHeading="true" android:text="@string/check_details"
+                android:textAppearance="@style/TextAppearance.Vault.SectionTitle"/>
+            <com.google.android.material.card.MaterialCardView android:id="@+id/checkGroup" style="@style/Widget.Vault.Card"
+                android:layout_width="match_parent" android:layout_height="wrap_content">
+                <LinearLayout android:id="@+id/diagnosticRows" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:orientation="vertical"/>
+            </com.google.android.material.card.MaterialCardView>
             <TextView android:id="@+id/tvDiagnosticPingNote" android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:paddingVertical="12dp" android:text="@string/ping_note" android:visibility="gone"
-                android:textAppearance="@style/TextAppearance.Vault.Diagnostics.Secondary"/>
+                android:textAppearance="@style/TextAppearance.Vault.Supporting"/>
         </LinearLayout>
     </ScrollView>
     <LinearLayout android:id="@+id/logsPanel" android:layout_width="match_parent"
         android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical"
-        android:visibility="gone" android:paddingHorizontal="@dimen/vault_page_inset" android:paddingTop="12dp"
+        android:visibility="gone" android:paddingHorizontal="@dimen/vault_page_inset" android:paddingTop="16dp"
         android:paddingBottom="0dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:background="@drawable/vault_bg_log_search" android:orientation="horizontal"
+            android:gravity="center_vertical" android:paddingStart="12dp" android:paddingEnd="0dp">
+            <ImageView android:layout_width="20dp" android:layout_height="20dp"
+                android:importantForAccessibility="no" android:src="@drawable/ic_search"/>
+            <EditText android:id="@+id/logSearch" android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="wrap_content" android:minHeight="48dp" android:background="@null"
+                android:paddingHorizontal="10dp" android:importantForAutofill="no"
+                android:hint="@string/search_logs" android:inputType="textNoSuggestions"
+                android:imeOptions="actionSearch" android:singleLine="true" android:textSize="@dimen/vault_body_text"
+                android:textColor="@color/vault_text" android:textColorHint="@color/vault_text_secondary"/>
+            <ImageButton android:id="@+id/clearLogSearch" android:layout_width="48dp" android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless" android:src="@drawable/ic_clear_search"
+                android:visibility="gone" android:contentDescription="@string/clear_log_search"/>
+        </LinearLayout>
+        <RadioGroup android:id="@+id/logSources" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginVertical="8dp"
+            android:orientation="horizontal" android:paddingHorizontal="4dp" android:baselineAligned="false"
+            android:background="@drawable/vault_bg_segmented">
+            <RadioButton android:id="@+id/logAll" style="@style/Widget.Vault.LogSource" android:text="@string/log_source_all"/>
+            <RadioButton android:id="@+id/logApp" style="@style/Widget.Vault.LogSource" android:text="@string/log_source_app"/>
+            <RadioButton android:id="@+id/logTunnel" style="@style/Widget.Vault.LogSource" android:text="@string/log_source_tunnel"/>
+        </RadioGroup>
         <FrameLayout android:layout_width="match_parent" android:layout_height="0dp"
             android:layout_weight="1" android:background="@drawable/vault_bg_log">
-            <ScrollView android:id="@+id/logScroll" android:layout_width="match_parent" android:layout_height="match_parent"
-                android:paddingVertical="14dp" android:clipToPadding="true">
-                <TextView android:id="@+id/tvLogs" android:layout_width="match_parent"
-                    android:layout_height="wrap_content" android:breakStrategy="simple"
-                    android:fontFamily="monospace" android:hyphenationFrequency="none"
-                    android:paddingHorizontal="16dp" android:scrollHorizontally="false" android:textColor="@color/vault_log_text"
-                    android:textIsSelectable="true" android:textSize="11.5sp"/>
-            </ScrollView>
+            <androidx.recyclerview.widget.RecyclerView android:id="@+id/logScroll"
+                android:layout_width="match_parent" android:layout_height="match_parent"
+                android:scrollbars="vertical" android:paddingVertical="14dp" android:clipToPadding="true"/>
             <LinearLayout android:id="@+id/logState" android:layout_width="wrap_content"
                 android:layout_height="wrap_content" android:layout_gravity="center" android:gravity="center_vertical"
                 android:orientation="horizontal" android:padding="16dp">
@@ -142,7 +144,7 @@
             </LinearLayout>
         </FrameLayout>
         <TextView android:id="@+id/tvLogHint" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="10dp" android:text="@string/log_selection_hint" android:accessibilityLiveRegion="polite"
+            android:layout_marginTop="8dp" android:text="@string/log_selection_hint" android:accessibilityLiveRegion="polite"
             android:drawablePadding="6dp"
             android:textAppearance="@style/TextAppearance.Vault.Supporting"/>
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
@@ -154,8 +156,8 @@
                 app:backgroundTint="@color/vault_surface_subtle"/>
             <com.google.android.material.button.MaterialButton android:id="@+id/btnCopyLogs"
                 style="@style/Widget.Vault.Diagnostics.Action" android:layout_width="0dp"
-                android:layout_height="wrap_content" android:layout_marginStart="12dp" android:layout_weight="1"
-                android:enabled="false" android:text="@string/copy"/>
+                android:layout_height="wrap_content" android:layout_marginStart="16dp" android:layout_weight="1"
+                android:enabled="false" android:text="@string/copy_all_logs"/>
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>

@@ -12,6 +12,7 @@ datastore = "1.1.1"
 
 androidx-core = "1.17.0"
 androidx-appcompat = "1.7.1"
+androidx-recyclerview = "1.2.1"
 androidx-material = "1.13.0"
 
 junit = "4.13.2"
@@ -32,6 +33,7 @@ datastore-preferences = { module = "androidx.datastore:datastore-preferences", v
 
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "androidx-core" }
 androidx-appcompat = { module = "androidx.appcompat:appcompat", version.ref = "androidx-appcompat" }
+androidx-recyclerview = { module = "androidx.recyclerview:recyclerview", version.ref = "androidx-recyclerview" }
 androidx-material = { module = "com.google.android.material:material", version.ref = "androidx-material" }
 
 junit = { module = "junit:junit", version.ref = "junit" }

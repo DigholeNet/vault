@@ -19,7 +19,7 @@
     <string name="log_selection_hint">Selecciona el texto del registro para copiar detalles de diagnóstico.</string>
     <string name="switch_profile_short">Cambiar perfil</string>
     <string name="profile_details">Detalles del perfil</string>
-    <string name="version_about_format">Versión %1$s · BUILD %2$s</string>
+    <string name="version_about_format">Versión %1$s · Compilación %2$s</string>
     <string name="profile_active">En uso</string>
     <string name="status_failed">Error de conexión</string>
     <string name="retry">Reintentar</string>
@@ -61,7 +61,7 @@
     <!-- About Fragment -->
     <string name="version_unknown">Versión desconocida</string>
     <string name="website">https://github.com/DigholeNet/vault</string>
-    <string name="about_description">Un cliente VPN seguro para conectividad interregional.</string>
+    <string name="about_description">Una VPN de código abierto y alojamiento propio para todos tus dispositivos</string>
     <string name="copyright">© 2026 Dighole Team</string>
     <string name="no_browser">No se encontró navegador</string>
 
@@ -103,7 +103,7 @@
 <string name="checks_intro">Comprueba DNS, TCP y HTTPS de la VPN y el acceso de la aplicación.</string>
 <string name="checks_passed">Comprobaciones superadas</string>
 <string name="checks_failed">Se encontraron problemas de conexión</string>
-<string name="checks_incomplete">Diagnóstico incompleto. Algunas comprobaciones no se completaron.</string>
+<string name="checks_incomplete">Diagnóstico incompleto</string>
 <string name="check_dns">DNS del túnel · IPv4</string>
 <string name="check_tcp">TCP del túnel · IPv4</string>
 <string name="check_https">HTTPS del túnel · IPv4</string>
@@ -145,7 +145,10 @@
     <string name="diagnostic_offline_title">Las comprobaciones directas y los registros siempre están disponibles</string>
     <string name="diagnostic_offline_detail">Conéctate para comprobar todo el túnel.</string>
     <string name="diagnostic_start_direct">Iniciar comprobaciones directas</string>
-    <string name="diagnostic_summary_success">%1$d comprobaciones · %2$.1f s</string>
+    <plurals name="diagnostic_summary_success">
+        <item quantity="one">%1$d comprobación · %2$.1f s</item>
+        <item quantity="other">%1$d comprobaciones · %2$.1f s</item>
+    </plurals>
     <string name="diagnostic_summary_partial">%1$d/%2$d superadas · %3$d fallidas</string>
     <string name="diagnostic_row_passed">Superada</string>
     <string name="diagnostic_row_failed">Fallida</string>
@@ -166,4 +169,31 @@
     <string name="status_using_profile">Perfil en uso: %1$s</string>
     <string name="password_unencrypted">Contraseña guardada sin cifrar</string>
     <string name="password_fallback_info">Android Keystore no estaba disponible. Vault guardó la contraseña en texto sin cifrar en el almacenamiento privado de la aplicación. Vuelve a abrir el perfil para reintentar el cifrado.</string>
+    <string name="this_run">Esta prueba</string>
+    <string name="next_run">Próxima prueba</string>
+    <string name="restore_defaults">Restaurar valores</string>
+    <string name="checking_stage">Comprobando</string>
+    <string name="check_details">Detalles de las comprobaciones</string>
+    <string name="additional_checks">Pruebas adicionales</string>
+    <string name="copy_all_logs">Copiar todo</string>
+    <string name="copy_results">Copiar resultados</string>
+    <string name="license_link">Licencia</string>
+    <string name="privacy_link">Privacidad</string>
+    <string name="log_source_all">Todos</string>
+    <string name="log_source_app">App</string>
+    <string name="log_source_tunnel">Túnel</string>
+    <string name="clear_log_search">Borrar búsqueda</string>
+    <string name="search_logs">Buscar registros</string>
+    <string name="no_matching_logs">Sin coincidencias.</string>
+    <string name="connection_check_title">Comprobar conexión</string>
+    <string name="direct_scope">Conexión directa</string>
+    <string name="vpn_scope">Túnel VPN</string>
+    <string name="route_mismatch">Ruta incorrecta</string>
+    <string name="route_missing">Datos de ruta no disponibles</string>
+    <string name="target_details">Detalles de destinos</string>
+    <string name="connection_changed">Cambió la conexión. Repite la prueba.</string>
+    <string name="compare_target">Repite la prueba o compara con otro destino.</string>
+    <string name="check_timeout">Tiempo agotado</string>
+    <string name="dismiss_draft">¿Descartar los cambios sin guardar?</string>
+    <string name="discard_edit">Descartar</string>
 </resources>

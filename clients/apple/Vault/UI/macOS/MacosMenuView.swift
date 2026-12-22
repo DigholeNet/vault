@@ -48,11 +48,11 @@ struct MacosMenuView: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 10) {
                 MacosAppIcon(size: 24)
                 Text("Vault")
-                    .font(.system(size: 18, weight: .bold))
+                    .font(.title2.weight(.semibold))
                     .foregroundStyle(VaultTheme.textPrimary)
                 Spacer()
                 VaultStatusBadge(title: statusTitle, active: emphasizesBadge)
@@ -100,7 +100,6 @@ struct MacosMenuView: View {
                 }
             }
             .buttonStyle(.plain)
-            .font(.system(size: 12))
             .foregroundStyle(VaultTheme.textSecondary)
         }
         .font(.body)
@@ -212,23 +211,23 @@ struct MacosMenuView: View {
                 .frame(width: 24)
                 .accessibilityHidden(true)
             Text(name)
-                .font(.system(size: 13, weight: .semibold))
+                .font(.headline)
                 .foregroundStyle(VaultTheme.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if allowsSwitching {
                 Text(languageManager.tr("Switch Profile"))
-                    .font(.system(size: 12))
+                    .font(.callout)
                     .foregroundStyle(VaultTheme.textSecondary)
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 11))
+                    .font(.subheadline)
                     .foregroundStyle(VaultTheme.textSecondary)
                     .accessibilityHidden(true)
             }
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 8)
-        .frame(minHeight: 46)
+        .frame(minHeight: 38)
         .contentShape(Rectangle())
         .background(VaultTheme.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         .overlay {
@@ -243,7 +242,7 @@ struct MacosMenuView: View {
             if connected, let since = appData.connectedSince {
                 ConnectionDurationView(
                     since: since,
-                    size: 26,
+                    size: 21,
                     design: .monospaced,
                     color: VaultTheme.heroText,
                     verticalPadding: 0
@@ -251,7 +250,7 @@ struct MacosMenuView: View {
                 .padding(.top, 10)
             } else if !connected {
                 Text(connectionDetail)
-                    .font(.system(size: 12))
+                    .font(.callout)
                     .foregroundStyle(VaultTheme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 6)
@@ -259,8 +258,8 @@ struct MacosMenuView: View {
         }
         .multilineTextAlignment(.center)
         .padding(.horizontal, 20)
-        .padding(.vertical, 18)
-        .frame(minHeight: connected ? 186 : 162, alignment: .top)
+        .padding(.vertical, 14)
+        .frame(minHeight: connected ? 170 : 150, alignment: .top)
         .frame(maxWidth: .infinity)
         .background(connected ? VaultTheme.heroSurface : VaultTheme.surfaceMuted)
         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
@@ -304,17 +303,19 @@ struct MacosMenuView: View {
     }
 
     private func footerLabel(_ title: String, symbol: String) -> some View {
-        Label(languageManager.tr(title), systemImage: symbol)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 8)
-            .contentShape(Rectangle())
+        ViewThatFits(in: .horizontal) {
+            Label(languageManager.tr(title), systemImage: symbol).fixedSize()
+            Text(languageManager.tr(title))
+        }
+        .frame(maxWidth: .infinity, minHeight: VaultTheme.controlHeight)
+        .contentShape(Rectangle())
     }
 
     @ViewBuilder
     private var sessionAddresses: some View {
         let addresses = appData.assignedIp.parsedIPv4AndIPv6()
         if !appData.publicIp.isEmpty || addresses.ipv4 != nil || addresses.ipv6 != nil {
-            VStack(spacing: 12) {
+            VStack(spacing: 9) {
                 if !appData.publicIp.isEmpty {
                     VaultAddressRow(title: "WAN", address: appData.publicIp, symbol: "globe", truncatesMiddle: true)
                 }
@@ -328,7 +329,7 @@ struct MacosMenuView: View {
                     VaultAddressRow(title: "IPv6", address: ipv6, symbol: "server.rack")
                 }
             }
-            .vaultCard(padding: 14)
+            .vaultCard(padding: 12)
         }
     }
 
@@ -345,7 +346,7 @@ struct MacosMenuView: View {
             )
         }
         .transaction { $0.animation = nil }
-        .vaultCard(padding: 14)
+        .vaultCard(padding: 12)
     }
 
     private func toggleConnection() {

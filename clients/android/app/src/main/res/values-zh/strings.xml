@@ -19,7 +19,7 @@
     <string name="log_selection_hint">日志用于连接排查，可选择文本后复制。</string>
     <string name="switch_profile_short">切换配置</string>
     <string name="profile_details">配置详情</string>
-    <string name="version_about_format">版本 %1$s · BUILD %2$s</string>
+    <string name="version_about_format">版本 %1$s · 构建 %2$s</string>
     <string name="profile_active">使用中</string>
     <string name="status_failed">连接失败</string>
     <string name="retry">重试</string>
@@ -61,7 +61,7 @@
     <!-- About Fragment -->
     <string name="version_unknown">版本未知</string>
     <string name="website">https://github.com/DigholeNet/vault</string>
-    <string name="about_description">一款用于跨区域连接的安全 VPN 客户端。</string>
+    <string name="about_description">适用于所有设备的开源自托管 VPN</string>
     <string name="copyright">© 2026 Dighole Team</string>
     <string name="no_browser">未找到浏览器应用</string>
 
@@ -103,7 +103,7 @@
     <string name="checks_intro">检查 VPN DNS、TCP、HTTPS 以及应用访问。</string>
     <string name="checks_passed">连接检查通过</string>
     <string name="checks_failed">发现连接问题</string>
-    <string name="checks_incomplete">诊断未完成，部分检查未能完成。</string>
+    <string name="checks_incomplete">诊断未完成</string>
     <string name="check_dns">隧道 DNS · IPv4</string>
     <string name="check_tcp">隧道 TCP · IPv4</string>
     <string name="check_https">隧道 HTTPS · IPv4</string>
@@ -145,7 +145,9 @@
     <string name="diagnostic_offline_title">应用直连检查与运行日志始终可用</string>
     <string name="diagnostic_offline_detail">连接后可检查完整隧道。</string>
     <string name="diagnostic_start_direct">开始直连检查</string>
-    <string name="diagnostic_summary_success">%1$d 项检查 · 耗时 %2$.1f 秒</string>
+    <plurals name="diagnostic_summary_success">
+        <item quantity="other">%1$d 项检查 · 耗时 %2$.1f 秒</item>
+    </plurals>
     <string name="diagnostic_summary_partial">%1$d/%2$d 项通过 · %3$d 项失败</string>
     <string name="diagnostic_row_passed">通过</string>
     <string name="diagnostic_row_failed">失败</string>
@@ -166,4 +168,31 @@
     <string name="status_using_profile">使用配置：%1$s</string>
     <string name="password_unencrypted">密码未加密保存</string>
     <string name="password_fallback_info">Android 密钥库暂不可用。Vault 已将密码以明文保存在应用私有存储中。再次打开此配置时，Vault 会重试加密。</string>
+    <string name="this_run">本次检查</string>
+    <string name="next_run">下次检查</string>
+    <string name="restore_defaults">恢复默认目标</string>
+    <string name="checking_stage">检查中</string>
+    <string name="check_details">检查明细</string>
+    <string name="additional_checks">辅助检查</string>
+    <string name="copy_all_logs">复制全部</string>
+    <string name="copy_results">复制筛选结果</string>
+    <string name="license_link">开源许可</string>
+    <string name="privacy_link">隐私政策</string>
+    <string name="log_source_all">全部</string>
+    <string name="log_source_app">应用</string>
+    <string name="log_source_tunnel">隧道</string>
+    <string name="clear_log_search">清除搜索内容</string>
+    <string name="search_logs">搜索日志</string>
+    <string name="no_matching_logs">没有匹配的日志。</string>
+    <string name="connection_check_title">检查连接</string>
+    <string name="direct_scope">直连检查</string>
+    <string name="vpn_scope">VPN 隧道</string>
+    <string name="route_mismatch">路由不匹配</string>
+    <string name="route_missing">无法获取实时路由信息</string>
+    <string name="target_details">按域名查看结果</string>
+    <string name="connection_changed">连接已变化，请重新检查。</string>
+    <string name="compare_target">请重试，或更换目标对比。</string>
+    <string name="check_timeout">连接超时</string>
+    <string name="dismiss_draft">放弃未保存的更改？</string>
+    <string name="discard_edit">放弃</string>
 </resources>

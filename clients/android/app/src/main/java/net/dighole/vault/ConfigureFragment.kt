@@ -54,12 +54,16 @@ class ConfigureFragment : Fragment() {
             R.id.edtProfileName, R.id.edtHost, R.id.edtPort, R.id.edtPassword,
             R.id.edtMtu, R.id.edtDnsIpv4, R.id.edtDnsIpv6
         ).map { view.findViewById(it) }
-        view.findViewById<EditText>(R.id.edtId).apply {
+        view.findViewById<TextView>(R.id.edtId).apply {
             try {
                 setText(requireContext().deviceId().hex)
             } catch (_: IllegalStateException) {
                 setText(R.string.config_load_failed)
             }
+        }
+        view.findViewById<View>(R.id.advancedToggle).setOnClickListener {
+            val mtu = view.findViewById<View>(R.id.mtuField)
+            showAdvanced(mtu.visibility != View.VISIBLE)
         }
         LanguageSelector(this, view.findViewById(R.id.languageSpinner)).bind()
         fields.forEach { field ->
@@ -163,6 +167,7 @@ class ConfigureFragment : Fragment() {
                     requireContext(),
                     if (selected) R.color.vault_profile_selected_outline else R.color.vault_outline
                 )
+            row.setCardBackgroundColor(requireContext().getColor(if (selected) R.color.vault_indigo_soft else R.color.vault_surface))
             row.findViewById<View>(R.id.profileUse).visibility =
                 if (canSwitch && !selected) View.VISIBLE else View.GONE
             row.findViewById<View>(R.id.profileEdit).setOnClickListener { openProfile(profile.name) }
@@ -275,6 +280,19 @@ class ConfigureFragment : Fragment() {
         return true
     }
 
+    private fun showAdvanced(show: Boolean) {
+        val root = view ?: return
+        val value = fields[4].text.toString()
+        root.findViewById<View>(R.id.mtuField).visibility = if (show) View.VISIBLE else View.GONE
+        root.findViewById<View>(R.id.advancedToggle).stateDescription =
+            getString(if (show) R.string.diagnostic_expanded else R.string.diagnostic_collapsed)
+        root.findViewById<View>(R.id.advancedChevron).rotation = if (show) 90f else 0f
+        root.findViewById<TextView>(R.id.mtuSummary).apply {
+            visibility = if (!show && value.isNotBlank()) View.VISIBLE else View.GONE
+            text = getString(R.string.mtu_summary, value)
+        }
+    }
+
     private fun setFields(config: VaultConfig) {
         editedFields.clear()
         loading = true
@@ -283,6 +301,7 @@ class ConfigureFragment : Fragment() {
             config.dnsIpv4, config.dnsIpv6
         )
         fields.zip(values).forEach { (field, value) -> field.setText(value) }
+        showAdvanced(!SettingsValidation.mtu(config.mtu))
         loading = false
     }
 
@@ -298,6 +317,7 @@ class ConfigureFragment : Fragment() {
         fields.forEach { it.isEnabled = !saving && loaded && editing }
         fields[0].isEnabled = !saving && loaded && editing && !active
         val errors = validationErrors(fields.map { it.text.toString() })
+        if (errors[4] != null) showAdvanced(true)
         fields.zip(errors).forEach { (field, error) ->
             val showError = loaded && editing && (originalName != null || field.id in editedFields)
             (field.parent.parent as? com.google.android.material.textfield.TextInputLayout)?.error =
@@ -305,7 +325,10 @@ class ConfigureFragment : Fragment() {
         }
         view?.findViewById<View>(R.id.action_save)?.isEnabled =
             loaded && editing && !saving && errors.all { it == null }
-        view?.findViewById<View>(R.id.action_delete_profile)?.isEnabled = originalName != null && !active && !saving
+        view?.findViewById<View>(R.id.action_delete_profile)?.apply {
+            visibility = if (originalName == null) View.GONE else View.VISIBLE
+            isEnabled = originalName != null && !active && !saving
+        }
         return loaded && errors.all { it == null }
     }
 

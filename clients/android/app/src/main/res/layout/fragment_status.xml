@@ -22,11 +22,8 @@
                 android:layout_weight="1"
                 android:orientation="vertical">
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="@string/app_name" android:textSize="@dimen/vault_status_page_title"
+                    android:text="@string/app_name"
                     android:textAppearance="@style/TextAppearance.Vault.PageTitle"/>
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp" android:text="@string/status_page_subtitle"
-                    android:textAppearance="@style/TextAppearance.Vault.Supporting"/>
             </LinearLayout>
             <LinearLayout
                 android:id="@+id/headerStatusBadge"
@@ -48,8 +45,8 @@
                     android:layout_height="wrap_content"
                     android:text="@string/status_off"
                     android:textColor="@color/vault_blue_dark"
-                    android:textSize="11.5sp"
-                    android:textStyle="bold"/>
+                    android:textSize="@dimen/vault_caption_text"
+                    android:textFontWeight="600"/>
             </LinearLayout>
         </LinearLayout>
 
@@ -80,8 +77,7 @@
                     android:layout_weight="1"
                     android:text="@string/add_profile"
                     android:textColor="@color/vault_text"
-                    android:textSize="13sp"
-                    android:textStyle="bold"/>
+                    android:textAppearance="@style/TextAppearance.Vault.RowTitle"/>
             </LinearLayout>
             <LinearLayout android:id="@+id/profileSwitchAction"
                 android:layout_width="wrap_content" android:layout_height="wrap_content"
@@ -91,7 +87,7 @@
                     android:layout_height="wrap_content"
                     android:text="@string/switch_profile_short"
                     android:textColor="@color/vault_text_secondary"
-                    android:textSize="11.5sp"/>
+                    android:textAppearance="@style/TextAppearance.Vault.Supporting"/>
                 <ImageView
                     android:layout_width="16dp"
                     android:layout_height="16dp"
@@ -178,7 +174,7 @@
                     android:importantForAccessibility="no"
                     android:text="@string/status_connect"
                     android:textColor="@color/vault_blue"
-                    android:textSize="@dimen/vault_connection_action_text"
+                    android:textSize="@dimen/vault_body_text"
                     android:textStyle="bold"/>
             </LinearLayout>
             <TextView
@@ -201,7 +197,7 @@
                 android:includeFontPadding="false"
                 android:gravity="center"
                 android:textColor="@color/vault_text_secondary"
-                android:textSize="11.5sp"
+                android:textAppearance="@style/TextAppearance.Vault.Supporting"
                 android:visibility="gone"/>
         </LinearLayout>
 
@@ -221,7 +217,7 @@
                     android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
                     <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
                         android:text="@string/ready_to_connect"
-                        android:textAppearance="@style/TextAppearance.Vault.InfoCalloutTitle"/>
+                        android:textAppearance="@style/TextAppearance.Vault.SectionTitle"/>
                     <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
                         android:layout_marginTop="6dp" android:text="@string/ready_to_connect_detail"
                         android:textAppearance="@style/TextAppearance.Vault.Supporting"/>
@@ -260,7 +256,7 @@
                         android:layout_height="wrap_content" android:layout_marginStart="12dp"
                         android:layout_weight="1" android:fontFamily="monospace" android:gravity="end"
                         android:maxLines="1" android:ellipsize="middle"
-                        android:textColor="@color/vault_text" android:textIsSelectable="true" android:includeFontPadding="false" android:textSize="11.5sp"/>
+                        android:textColor="@color/vault_text" android:textIsSelectable="true" android:includeFontPadding="false" android:textSize="@dimen/vault_caption_text"/>
                 </LinearLayout>
                 <View android:id="@+id/networkDivider" android:layout_width="match_parent"
                     android:layout_height="1dp" android:layout_marginVertical="7dp"
@@ -282,7 +278,7 @@
                         <TextView android:id="@+id/tvIpv4Address" android:layout_width="0dp"
                             android:layout_height="wrap_content" android:layout_marginStart="12dp"
                             android:layout_weight="1" android:fontFamily="monospace" android:gravity="end"
-                            android:textColor="@color/vault_text" android:textIsSelectable="true" android:includeFontPadding="false" android:textSize="11.5sp"/>
+                            android:textColor="@color/vault_text" android:textIsSelectable="true" android:includeFontPadding="false" android:textSize="@dimen/vault_caption_text"/>
                     </LinearLayout>
                     <LinearLayout android:id="@+id/rowIpv6" android:layout_width="match_parent"
                         android:layout_height="wrap_content" android:layout_marginTop="8dp"
@@ -299,7 +295,7 @@
                         <TextView android:id="@+id/tvIpv6Address" android:layout_width="0dp"
                             android:layout_height="wrap_content" android:layout_marginStart="12dp"
                             android:layout_weight="1" android:fontFamily="monospace" android:gravity="end"
-                            android:textColor="@color/vault_text" android:textIsSelectable="true" android:includeFontPadding="false" android:textSize="11.5sp"/>
+                            android:textColor="@color/vault_text" android:textIsSelectable="true" android:includeFontPadding="false" android:textSize="@dimen/vault_caption_text"/>
                     </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
@@ -333,7 +329,7 @@
                         <TextView android:id="@+id/tvSentSpeed" android:layout_width="wrap_content"
                             android:layout_height="wrap_content" android:layout_marginTop="5dp"
                             android:fontFamily="monospace" android:text="0.00 B/s"
-                            android:textColor="@color/vault_text" android:includeFontPadding="false" android:textSize="16sp" android:textStyle="bold"/>
+                            android:textColor="@color/vault_text" android:includeFontPadding="false" android:textSize="@dimen/vault_traffic_rate" android:textStyle="bold"/>
                         <TextView android:id="@+id/tvSentBytes" android:layout_width="wrap_content"
                             android:layout_height="wrap_content" android:layout_marginTop="4dp"
                             android:text="0.00 B" android:textAppearance="@style/TextAppearance.Vault.Supporting"/>
@@ -356,7 +352,7 @@
                         <TextView android:id="@+id/tvReceivedSpeed" android:layout_width="wrap_content"
                             android:layout_height="wrap_content" android:layout_marginTop="5dp"
                             android:fontFamily="monospace" android:text="0.00 B/s"
-                            android:textColor="@color/vault_text" android:includeFontPadding="false" android:textSize="16sp" android:textStyle="bold"/>
+                            android:textColor="@color/vault_text" android:includeFontPadding="false" android:textSize="@dimen/vault_traffic_rate" android:textStyle="bold"/>
                         <TextView android:id="@+id/tvReceivedBytes" android:layout_width="wrap_content"
                             android:layout_height="wrap_content" android:layout_marginTop="4dp"
                             android:text="0.00 B" android:textAppearance="@style/TextAppearance.Vault.Supporting"/>

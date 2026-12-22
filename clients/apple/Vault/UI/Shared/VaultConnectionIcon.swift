@@ -81,7 +81,7 @@ struct VaultConnectionActionLabel: View {
     let phase: VaultConnectionPhase
     let noProfile: Bool
     @EnvironmentObject private var languageManager: LanguageManager
-    @ScaledMetric(relativeTo: .body) private var actionSize = 15.0
+    @ScaledMetric(relativeTo: .body) private var actionSize = VaultTheme.actionFontSize
 
     var body: some View {
         #if os(macOS)
@@ -93,7 +93,7 @@ struct VaultConnectionActionLabel: View {
         VStack(spacing: 10) {
             VaultConnectionIcon(
                 phase: phase, size: diameter, symbolSize: diameter / 2,
-                fill: connected ? VaultTheme.heroText : Color(vaultLight: "FFFFFF", dark: "2A3045"),
+                fill: connected ? VaultTheme.powerFill : Color(vaultLight: "FFFFFF", dark: "2A3045"),
                 glyphColor: connected ? VaultTheme.heroPower : nil,
                 showsAddSymbol: noProfile
             )

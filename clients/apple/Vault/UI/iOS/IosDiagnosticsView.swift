@@ -23,7 +23,7 @@ struct IosDiagnosticsView: View {
         VStack(spacing: 0) {
             VaultPageHeader(
                 title: tr("Diagnostics"),
-                subtitle: tr("Diagnose connections and troubleshoot network issues.")
+                subtitle: ""
             )
             .padding(.horizontal, pageInset)
 
@@ -32,7 +32,7 @@ struct IosDiagnosticsView: View {
                 .padding(.top, 16)
                 .padding(.bottom, 16)
 
-            if tab == 0 { checks } else { logs }
+            DiagnosticsPanes(showingLogs: tab == 1) { checks } logs: { logs }
         }
         .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { pageWidth = $0 }
         .vaultScreenBackground()
@@ -67,7 +67,7 @@ struct IosDiagnosticsView: View {
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 4)
                 .padding(.vertical, 6)
-                .frame(maxWidth: .infinity, minHeight: 44)
+                .frame(maxWidth: .infinity, minHeight: 46)
                 .background(
                     selected ? VaultTheme.surface : Color.clear,
                     in: RoundedRectangle(cornerRadius: 13, style: .continuous)
@@ -81,62 +81,55 @@ struct IosDiagnosticsView: View {
     private var checks: some View {
         ScrollView {
             VStack(spacing: 16) {
-                Text(tr("Test VPN DNS, TCP and HTTPS, plus application access."))
-                    .font(.system(size: 13))
-                    .foregroundStyle(VaultTheme.textSecondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-
                 VStack(alignment: .leading, spacing: 12) {
-                    Text(tr("Test targets"))
-                        .font(.subheadline.bold())
-                        .foregroundStyle(VaultTheme.textPrimary)
-                    ProbeDomainsEditor(stacked: true)
-                }
-                .vaultCard(padding: 18)
-
-                if model.running || model.result != nil || appData.vpnStatus != .connected {
+                    HStack {
+                        Text(tr(model.scope(for: appData)))
+                        Spacer()
+                        if let date = model.completedAt { Text(date, style: .time) }
+                    }
+                    .font(.caption)
+                    .foregroundStyle(VaultTheme.textSecondary)
                     resultHeader
-                }
-
-                Button {
-                    IosKeyboardDismissal.dismiss()
-                    if model.running {
-                        model.cancel(using: vpnManager)
-                    } else {
-                        expandedChecks.removeAll()
-                        model.run(using: vpnManager)
+                    if model.connectionChanged(appData) {
+                        Text(tr("Connection changed. Run again for current results.")).font(.callout)
+                    } else if !model.running, !model.incomplete, !model.passed, !model.wasCancelled,
+                              DiagnosticsPresentation.firstFailure(model.result) != nil {
+                        Text(tr("Retry or compare with another target.")).font(.callout)
                     }
-                } label: {
-                    if model.running {
-                        Text(runTitle)
-                    } else {
-                        Label(runTitle, systemImage: "waveform.path.ecg").imageScale(.large)
+                    if !model.running, !model.passed, !model.wasCancelled, let result = model.result,
+                       result.message != nil || !(result.snapshot?.routeIssues.isEmpty ?? true)
+                        || !(result.snapshot?.routeUnavailable.isEmpty ?? true) {
+                        Text(result.summary).font(.caption).textSelection(.enabled)
+                            .foregroundStyle(VaultTheme.textSecondary)
                     }
+                    runButton
                 }
-                .buttonStyle(DiagnosticButtonStyle(
-                    kind: model.cancelRequested ? .cancelling : (model.running ? .cancel : .primary)
-                ))
-                .accessibilityIdentifier("diagnostics.run")
-                .disabled(model.cancelRequested)
+                .vaultCard()
 
+                DiagnosticTargets(model: model)
                 if let result = model.result, result.snapshot != nil {
-                    VStack(spacing: 12) {
-                        ForEach(DiagnosticsPresentation.visibleChecks(result), id: \.self) { id in
+                    let checks = DiagnosticsPresentation.requiredChecks(result)
+                    VStack(spacing: 0) {
+                        ForEach(checks, id: \.self) { id in
                             checkCard(id, result: result)
+                            if id != checks.last { Divider() }
                         }
                     }
-                }
-
-                if let result = model.result, !model.running {
-                    if !model.passed && !model.wasCancelled {
-                        Text(result.summary)
-                            .font(.system(size: 12))
-                            .textSelection(.enabled)
-                            .foregroundStyle(VaultTheme.textSecondary)
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                    .vaultCard(padding: 0)
+                    if DiagnosticsPresentation.visibleChecks(result).contains(where: DiagnosticsPresentation.pingCheckIDs.contains) {
+                        DisclosureGroup(tr("Additional checks")) {
+                            ForEach(DiagnosticsPresentation.visibleChecks(result).filter {
+                                DiagnosticsPresentation.pingCheckIDs.contains($0)
+                            }, id: \.self) { id in
+                                checkCard(id, result: result)
+                            }
+                        }
+                        .vaultCard()
                     }
+                }
+                if let result = model.result, !model.running {
                     if let domains = result.domains, !domains.isEmpty {
-                        VStack(spacing: 12) {
+                        DisclosureGroup(tr("Target Details")) {
                             ForEach(domains, id: \.self) { domain in
                                 NavigationLink {
                                     IosDiagnosticsDetailView(result: result, domain: domain)
@@ -174,6 +167,35 @@ struct IosDiagnosticsView: View {
             .padding(.bottom, 20)
         }
         .scrollDismissesKeyboard(.interactively)
+        .onChange(of: model.completedAt) { _, date in
+            if date != nil, !model.wasCancelled, expandedChecks.isEmpty,
+               let failed = DiagnosticsPresentation.firstFailure(model.result) {
+                expandedChecks.insert(failed)
+            }
+        }
+    }
+
+    private var runButton: some View {
+        Button {
+            IosKeyboardDismissal.dismiss()
+            if model.running {
+                model.cancel(using: vpnManager)
+            } else {
+                expandedChecks.removeAll()
+                model.runFromUI(using: vpnManager)
+            }
+        } label: {
+            if model.running {
+                Text(runTitle)
+            } else {
+                Label(runTitle, systemImage: "waveform.path.ecg").imageScale(.large)
+            }
+        }
+        .buttonStyle(DiagnosticButtonStyle(
+            kind: model.cancelRequested ? .cancelling : (model.running ? .cancel : .primary)
+        ))
+        .accessibilityIdentifier("diagnostics.run")
+        .disabled(model.cancelRequested)
     }
 
     private var runTitle: String {
@@ -187,7 +209,7 @@ struct IosDiagnosticsView: View {
         let hasIssue = !idle && !model.running && !model.wasCancelled && !model.passed
         let neutral = idle || model.wasCancelled
         let issueTint = model.incomplete ? VaultTheme.diagnosticWarning : VaultTheme.danger
-        let issueSurface = model.incomplete ? diagnosticWarningSurface : VaultTheme.failureSurface
+        let connected = appData.vpnStatus == .connected
         let tint = neutral || model.cancelRequested ? VaultTheme.textSecondary
             : (hasIssue ? issueTint : VaultTheme.primaryDark)
         return HStack(alignment: .center, spacing: 12) {
@@ -204,16 +226,21 @@ struct IosDiagnosticsView: View {
                     }
                 }
                     .foregroundStyle(model.passed ? VaultTheme.primary : tint)
-                    .frame(width: 28, height: 28)
+                    .padding(6)
+                    .background(hasIssue ? (model.incomplete ? VaultTheme.warningSurface : VaultTheme.failureSurface)
+                                : (neutral ? VaultTheme.surfaceMuted : VaultTheme.indigoSoft),
+                                in: RoundedRectangle(cornerRadius: 12))
+                    .frame(width: 36, height: 36)
                     .accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: 4) {
-                Text(tr(idle ? "Direct checks and runtime logs are available" :
-                    model.statusTitle))
-                    .font(.footnote.bold())
-                    .foregroundStyle(model.passed || model.wasCancelled ? VaultTheme.textPrimary : tint)
+                Text(idle ? tr("Check your connection")
+                    : model.heading(languageManager))
+                    .font(.title3.bold())
+                    .foregroundStyle(VaultTheme.textPrimary)
                 if idle {
-                    Text(tr("Connect to run the full tunnel checks."))
+                    Text(tr(connected ? "Test VPN DNS, TCP and HTTPS, plus application access."
+                        : "Connect to run the full tunnel checks."))
                         .font(.caption)
                         .foregroundStyle(VaultTheme.textSecondary)
                 } else if model.wasCancelled {
@@ -232,31 +259,25 @@ struct IosDiagnosticsView: View {
                             .tint(VaultTheme.primary)
                     }
                 } else if !model.running, let result = model.result, let snapshot = result.snapshot {
-                    let count = snapshot.plannedChecks.count
-                    let passed = snapshot.checks.filter { $0.state == .passed }.count
-                    let failed = snapshot.checks.filter { $0.state == .failed }.count
+                    let required = DiagnosticsPresentation.requiredChecks(result)
+                    let count = required.count
+                    let passed = snapshot.checks.filter { required.contains($0.id) && $0.state == .passed }.count
+                    let failed = snapshot.checks.filter { required.contains($0.id) && $0.state == .failed }.count
                     let seconds = (Double(snapshot.durationMs) / 1_000).formatted(.number.precision(.fractionLength(1)))
-                    Text(hasIssue
+                    Text(hasIssue && failed > 0
                         ? languageManager.tr("%lld/%lld checks passed · %lld failed", Int64(passed), Int64(count), Int64(failed))
-                        : languageManager.tr("%lld checks · %@ s", Int64(count), seconds))
+                        : languageManager.tr(count == 1 ? "%lld check · %@ s" : "%lld checks · %@ s", Int64(count), seconds))
                         .font(.caption).monospacedDigit()
-                        .foregroundStyle(hasIssue ? tint : VaultTheme.textSecondary)
+                        .foregroundStyle(VaultTheme.textSecondary)
+                    if model.incomplete, let failure = DiagnosticsPresentation.firstFailure(result) {
+                        Text(tr(DiagnosticsPresentation.label(for: failure)) + " · " + tr("Failed"))
+                            .font(.subheadline.weight(.medium))
+                    }
                 }
             }
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 10)
         .frame(maxWidth: .infinity, minHeight: 62, alignment: .leading)
-        .background(
-            idle ? VaultTheme.surfaceMuted : (hasIssue ? issueSurface : VaultTheme.surface),
-            in: RoundedRectangle(cornerRadius: 18)
-        )
-        .overlay {
-            RoundedRectangle(cornerRadius: 18).strokeBorder(VaultTheme.outline)
-        }
     }
-
-    private let diagnosticWarningSurface = Color(vaultLight: "FFFBEB", dark: "372A19")
 
     private func checkCard(_ id: String, result: DiagnosticsResult) -> some View {
         let row = DiagnosticsPresentation.checkRow(id, result: result, running: model.running && !model.cancelRequested)
@@ -292,11 +313,8 @@ struct IosDiagnosticsView: View {
             }
         }
         .padding(.horizontal, 16)
-        .background(VaultTheme.surface, in: RoundedRectangle(cornerRadius: 18))
-        .overlay {
-            RoundedRectangle(cornerRadius: 18)
-                .strokeBorder(expanded ? Color(vaultLight: "C7D2FE", dark: "505779") : VaultTheme.outline)
-        }
+        .background(row.state == .failed && !DiagnosticsPresentation.pingCheckIDs.contains(id)
+                    ? VaultTheme.failureSurface : Color.clear)
     }
 
     private func checkRow(
@@ -336,7 +354,7 @@ struct IosDiagnosticsView: View {
             }
         }
         .padding(.vertical, 10)
-        .frame(minHeight: 68)
+        .frame(minHeight: 56)
     }
 
     private func probeLines(_ probe: DiagnosticProbe) -> some View {
@@ -360,19 +378,38 @@ struct IosDiagnosticsView: View {
         .fontDesign(.monospaced)
     }
 
-    private var logs: some View {
+}
+
+private extension IosDiagnosticsView {
+    var logs: some View {
         VStack(spacing: 8) {
+            // UIKit can expose a transparent text field to accessibility and keyboard focus.
+            if tab == 1 {
+                TextField(tr("Search logs"), text: $model.logSearch)
+                    .autocorrectionDisabled()
+                    .textInputAutocapitalization(.never)
+                    .textFieldStyle(.roundedBorder)
+                    .accessibilityIdentifier("diagnostics.search")
+            }
+            Picker(tr("Runtime Logs"), selection: $model.logFilter) {
+                Text(tr("All")).tag("all")
+                Text(tr("Application")).tag("app")
+                Text(tr("Tunnel")).tag("ne")
+            }
+            .pickerStyle(.segmented)
             Group {
                 if model.loadingLogs || model.clearingLogs {
                     ProgressView(tr(model.clearingLogs ? "Clearing…" : "Loading logs..."))
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else if model.filteredLogText.isEmpty && !model.logText.isEmpty {
+                    Text(tr("No matching logs.")).frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else if model.logText.isEmpty {
                     Text(tr("No log content found."))
                         .foregroundStyle(VaultTheme.textSecondary)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .background(VaultTheme.background)
                 } else {
-                    LogTextView(text: model.logText).padding(.vertical, 14)
+                    LogTextView(text: model.filteredLogText, search: model.logSearch).padding(.vertical, 14)
                 }
             }
             .layoutPriority(-1)
@@ -407,13 +444,13 @@ struct IosDiagnosticsView: View {
                 .buttonStyle(DiagnosticButtonStyle(kind: .destructive))
                 .disabled(model.clearingLogs || model.loadingLogs || model.logText.isEmpty)
                 Button {
-                    UIPasteboard.general.string = model.logText
+                    UIPasteboard.general.string = model.filteredLogText
                     lastCopy = .now
                 } label: {
-                    Text(tr("Copy"))
+                    Text(tr(model.logFilter == "all" && model.logSearch.isEmpty ? "Copy all" : "Copy results"))
                 }
                 .buttonStyle(DiagnosticButtonStyle(kind: .tonal))
-                .disabled(model.clearingLogs || model.loadingLogs || model.logText.isEmpty)
+                .disabled(model.clearingLogs || model.loadingLogs || model.filteredLogText.isEmpty)
             }
         }
         .padding(.horizontal, pageInset)
@@ -436,7 +473,7 @@ private struct DiagnosticButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         let runAction = kind == .primary || kind == .cancel || kind == .cancelling
         let (fill, text): (Color, Color) = switch kind {
-        case .primary: (VaultTheme.primary, VaultTheme.onPrimary)
+        case .primary: (VaultTheme.action, VaultTheme.onPrimary)
         case .cancelling: (VaultTheme.surfaceMuted, VaultTheme.textSecondary)
         case .destructive: (VaultTheme.surfaceMuted, VaultTheme.danger)
         case .cancel, .tonal: (VaultTheme.indigoSoft, VaultTheme.primaryDark)

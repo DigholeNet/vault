@@ -90,6 +90,22 @@ enum DiagnosticsPresentation {
     static let checkIDs = [
         "dns", "tcp", "https", "dns6", "tcp6", "https6", "application", "ping", "ping6"
     ]
+    static func requiredChecks(_ result: DiagnosticsResult?) -> [String] {
+        visibleChecks(result).filter { !pingCheckIDs.contains($0) }
+    }
+
+    static func firstFailure(_ result: DiagnosticsResult?) -> String? {
+        requiredChecks(result).first { id in
+            result?.checks?.contains { $0.id == id && $0.state == .failed } == true
+        }
+    }
+
+    static func failureReason(_ result: DiagnosticsResult?, stage: String) -> String {
+        let probes = result?.probes?.filter { $0.stage == stage && !$0.succeeded } ?? []
+        guard !probes.isEmpty, probes.allSatisfy({ $0.errorKind == .timeout }) else { return "Failed" }
+        return "Timed out"
+    }
+
     static func visibleChecks(_ result: DiagnosticsResult?) -> [String] {
         result?.snapshot?.plannedChecks.map { String(describing: $0) } ?? checkIDs
     }
@@ -97,10 +113,6 @@ enum DiagnosticsPresentation {
     static let pingCheckIDs = ["ping", "ping6"]
     static let pingNote =
         "Ping is informational. ICMP may be filtered; no reply alone does not mean the VPN is broken. RTT averages replies only."
-
-    static func pingProbes(_ result: DiagnosticsResult?) -> [DiagnosticProbe] {
-        (result?.probes ?? []).filter { pingCheckIDs.contains($0.stage) }
-    }
 
     static func label(for id: String) -> String {
         [
@@ -139,99 +151,195 @@ enum DiagnosticsPresentation {
     }
 }
 
-struct ProbeDomainsEditor: View {
-    var stacked = false
+struct DiagnosticTargets: View {
+    @ObservedObject var model: DiagnosticsViewModel
+    @EnvironmentObject private var config: VaultConfig
+    @EnvironmentObject private var language: LanguageManager
+    @State private var presented = false
+
+    var body: some View {
+        Button {
+            presented = true
+        } label: {
+            HStack {
+                Text(language.tr("Test targets"))
+                if let domains = model.result?.domains {
+                    Text("· \(domains.count)").monospacedDigit()
+                } else if !config.diagnosticDomains.isEmpty {
+                    Text("· \(config.diagnosticDomains.count)").monospacedDigit()
+                }
+                Spacer(minLength: 8)
+                Image(systemName: "chevron.right").imageScale(.small)
+            }
+            .font(VaultTheme.linkFont)
+            .frame(minHeight: VaultTheme.controlHeight)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(VaultTheme.primary)
+        .accessibilityIdentifier("diagnostics.targets")
+        .sheet(isPresented: $presented) {
+            ProbeDomainsEditor(domains: model.result?.domains ?? [], readOnly: model.running)
+        }
+    }
+}
+
+private struct ProbeDomainsEditor: View {
+    let domains: [String]
+    let readOnly: Bool
+    @Environment(\.dismiss) private var dismiss
     @EnvironmentObject var config: VaultConfig
     @EnvironmentObject var languageManager: LanguageManager
     @State private var draft = ""
     @State private var feedback: String?
-
-    private var validationError: String? {
-        SettingsValidation.isValidProbeList(draft) ? nil : "Enter up to 32 domain names, separated by commas, without URLs."
-    }
+    @State private var discard = false
+    private var changed: Bool { draft != config.probeDomains }
+    private var valid: Bool { SettingsValidation.isValidProbeList(draft) }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            if stacked {
-                VStack(alignment: .leading, spacing: 8) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(languageManager.tr("Probe Domains"))
-                            .font(.caption)
-                            .foregroundStyle(VaultTheme.textSecondary)
-                            .accessibilityHidden(true)
-                        field
-                            .font(.subheadline)
+        VStack(alignment: .leading, spacing: 16) {
+            Text(languageManager.tr("Test targets")).font(.headline)
+                .accessibilityIdentifier("diagnostics.targets.title")
+                .onTapGesture {
+                    #if os(iOS)
+                    IosKeyboardDismissal.dismiss()
+                    #endif
+                }
+            ScrollView {
+                VStack(alignment: .leading, spacing: 12) {
+                    if !domains.isEmpty {
+                        Text(languageManager.tr("This run")).font(VaultTheme.sectionFont)
+                        Text(domains.joined(separator: ", ")).textSelection(.enabled)
+                    }
+                    if !readOnly {
+                        Text(languageManager.tr("Next run")).font(VaultTheme.sectionFont)
+                        TextField(languageManager.tr("Probe Domains"), text: $draft, axis: .vertical)
+                            .textFieldStyle(.plain)
+                            .lineLimit(1...5)
+                            .autocorrectionDisabled()
+                            #if os(iOS)
+                            .textInputAutocapitalization(.never)
+                            #endif
                             .accessibilityIdentifier("diagnostics.probeDomains")
-                    }
-                    .padding(.horizontal, 13)
-                    .padding(.vertical, 6)
-                    .frame(minHeight: 48)
-                    .background(VaultTheme.fieldSurface, in: RoundedRectangle(cornerRadius: 13))
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 13)
-                            .strokeBorder(validationError == nil ? VaultTheme.fieldOutline : VaultTheme.danger)
-                    }
-                    guidance
-                }
-                saveButton.frame(width: 72).frame(maxWidth: .infinity, alignment: .trailing)
-            } else {
-                HStack(spacing: 10) {
-                    field
-                        .font(.system(size: 13))
-                        .padding(.horizontal, 12)
-                        .frame(minHeight: 44)
-                        .background(VaultTheme.fieldSurface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                        .overlay {
-                            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                .strokeBorder(validationError == nil ? VaultTheme.fieldOutline : VaultTheme.danger)
+                            #if os(macOS)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 6)
+                            #else
+                            .padding(12)
+                            #endif
+                            .frame(minHeight: VaultTheme.controlHeight)
+                            .background(VaultTheme.fieldSurface, in: RoundedRectangle(cornerRadius: 13))
+                            .overlay {
+                                RoundedRectangle(cornerRadius: 13)
+                                    .strokeBorder(valid ? VaultTheme.fieldOutline : VaultTheme.danger)
+                            }
+                        Text(languageManager.tr(valid
+                            ? "Diagnostic probe domains, separated by commas. Leave empty to use defaults."
+                            : "Enter up to 32 domain names, separated by commas, without URLs."))
+                            .font(.callout)
+                            .foregroundStyle(valid ? VaultTheme.textSecondary : VaultTheme.danger)
+                        Button(languageManager.tr("Restore defaults")) { draft = "" }
+                            .buttonStyle(.plain)
+                            .foregroundStyle(VaultTheme.primary)
+                            .frame(minHeight: VaultTheme.controlHeight)
+                        if let feedback {
+                            Text(languageManager.tr(feedback)).foregroundStyle(VaultTheme.danger)
                         }
-                    saveButton.frame(width: 72)
+                    }
                 }
-                guidance
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            if let feedback {
-                Text(languageManager.tr(feedback))
-                    .font(.system(size: 12))
-                    .foregroundStyle(feedback == "Saved." ? VaultTheme.textSecondary : VaultTheme.danger)
+            HStack {
+                Button(languageManager.tr("Cancel")) {
+                    if changed { discard = true } else { dismiss() }
+                }
+                .buttonStyle(VaultSecondaryButtonStyle())
+                if !readOnly {
+                    Button(languageManager.tr("Save")) {
+                        feedback = config.saveProbeDomains(draft)
+                        if feedback == nil { dismiss() }
+                    }
+                    .buttonStyle(VaultPrimaryButtonStyle())
+                    .disabled(!valid || !changed)
+                }
             }
         }
-        .onAppear {
-            draft = config.probeDomains
-            feedback = nil
+        .padding(20)
+        .onAppear { draft = config.probeDomains }
+        .interactiveDismissDisabled(changed)
+        .confirmationDialog(languageManager.tr("Discard unsaved changes?"), isPresented: $discard) {
+            Button(languageManager.tr("Discard"), role: .destructive) { dismiss() }
+            Button(languageManager.tr("Cancel"), role: .cancel) {}
         }
-    }
-
-    private var field: some View {
-        TextField(languageManager.tr("Probe Domains"), text: $draft, prompt: stacked ? Text(verbatim: "") : nil)
-            .textFieldStyle(.plain)
-            .foregroundStyle(VaultTheme.textPrimary)
-            .autocorrectionDisabled()
-            .onSubmit(save)
-    }
-
-    private var guidance: some View {
-        let error = stacked ? validationError : nil
-        return Text(languageManager.tr(error ??
-            "Diagnostic probe domains, separated by commas. Leave empty to use defaults."))
-            .font(stacked ? .caption : .system(size: 12))
-            .foregroundStyle(error == nil ? VaultTheme.textSecondary : VaultTheme.danger)
-    }
-
-    private var saveButton: some View {
-        Button(languageManager.tr("Save"), action: save)
-            .buttonStyle(VaultSecondaryButtonStyle())
-            .disabled(validationError != nil || draft == config.probeDomains)
-    }
-
-    private func save() {
         #if os(iOS)
-        IosKeyboardDismissal.dismiss()
+        .presentationDetents([.medium, .large])
+        #else
+        .frame(width: 460, height: 370)
         #endif
-        if let error = config.saveProbeDomains(draft) {
-            feedback = error
-            return
+    }
+}
+
+/// Retain the native console and its scroll position between visits. The
+/// diagnostics view observes traffic, so unmount it while reading logs.
+struct DiagnosticsPanes<Checks: View, Logs: View>: View {
+    let showingLogs: Bool
+    @ViewBuilder let checks: () -> Checks
+    @ViewBuilder let logs: () -> Logs
+    @State private var openedLogs = false
+
+    var body: some View {
+        ZStack {
+            if !showingLogs { checks() }
+            if showingLogs || openedLogs {
+                logs()
+                    .opacity(showingLogs ? 1 : 0)
+                    .disabled(!showingLogs)
+                    .allowsHitTesting(showingLogs)
+                    .accessibilityHidden(!showingLogs)
+                    .onAppear { openedLogs = true }
+            }
         }
-        draft = config.probeDomains
-        feedback = "Saved."
+    }
+}
+
+// Preserve plain text and selection offsets when highlighting log records.
+final class LogAppearance {
+    var search = ""
+
+    #if os(iOS)
+    typealias Ink = UIColor
+    static let base = VaultTheme.textSecondary
+    static let warning = VaultTheme.diagnosticWarning
+    static let error = VaultTheme.danger
+    static let match = VaultTheme.indigoSoft
+    #else
+    typealias Ink = NSColor
+    // The macOS console keeps a dark background in both appearances.
+    static let base = Color(vaultHex: "F3F5FF")
+    static let warning = Color(vaultHex: "EAC087")
+    static let error = Color(vaultHex: "F3A7B7")
+    static let match = Color(vaultHex: "313657")
+    #endif
+
+    func render(_ text: String, search: String, font: Any) -> NSAttributedString {
+        self.search = search
+        let output = NSMutableAttributedString(string: text, attributes: [.font: font, .foregroundColor: Ink(Self.base)])
+        let source = text as NSString
+        // Limit styling work for common one-character queries without truncating results.
+        func mark(_ term: String, key: NSAttributedString.Key, color: Color) {
+            var start = 0
+            for _ in 0..<1000 {
+                let remaining = NSRange(location: start, length: source.length - start)
+                let range = source.range(of: term, options: .caseInsensitive, range: remaining)
+                guard range.location != NSNotFound, range.length > 0 else { break }
+                output.addAttribute(key, value: Ink(color), range: range)
+                start = NSMaxRange(range)
+            }
+        }
+        mark("[WARNING]", key: .foregroundColor, color: Self.warning)
+        mark("[WARN]", key: .foregroundColor, color: Self.warning)
+        mark("[ERROR]", key: .foregroundColor, color: Self.error)
+        if !search.isEmpty { mark(search, key: .backgroundColor, color: Self.match) }
+        return output
     }
 }

@@ -12,22 +12,25 @@ struct IosAboutView: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 0) {
-                VaultPageHeader(title: languageManager.tr("About"), subtitle: "")
-
-                if let icon = appIcon {
-                    Image(uiImage: icon)
-                        .resizable().scaledToFit().frame(width: 72, height: 72)
-                        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-                        .accessibilityHidden(true)
-                        .padding(.top, 44)
-                        .padding(.bottom, 14)
+        VStack(spacing: 0) {
+            VaultPageHeader(title: languageManager.tr("About"), subtitle: "")
+                .padding(.horizontal, 20)
+            GeometryReader { bounds in
+                ScrollView {
+                    VStack(spacing: 20) {
+                        if let icon = appIcon {
+                            Image(uiImage: icon)
+                                .resizable().scaledToFit().frame(width: 80, height: 80)
+                                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                                .accessibilityHidden(true)
+                        }
+                        AboutContent()
+                    }
+                    .padding(20)
+                    .frame(minHeight: bounds.size.height)
                 }
-                AboutContent()
+                .scrollBounceBehavior(.basedOnSize)
             }
-            .padding(.horizontal, 20)
-            .padding(.bottom, 20)
         }
         .vaultScreenBackground()
         .navigationBarHidden(true)

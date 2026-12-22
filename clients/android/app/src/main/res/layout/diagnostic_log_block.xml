@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/tvLogs" android:layout_width="match_parent"
+    android:layout_height="wrap_content" android:breakStrategy="simple"
+    android:fontFamily="monospace" android:hyphenationFrequency="none"
+    android:paddingHorizontal="16dp" android:scrollHorizontally="false"
+    android:textColor="@color/vault_log_text" android:textIsSelectable="true"
+    android:saveEnabled="false" android:includeFontPadding="false" android:textSize="@dimen/vault_caption_text"/>

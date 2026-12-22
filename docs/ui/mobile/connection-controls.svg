@@ -1,136 +1,84 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1584" height="1380" viewBox="0 0 1584 1380" font-family="system-ui, sans-serif" role="img">
-  <title>Vault · Connection controls and narrow layouts</title>
-  <rect width="1584" height="1380" fill="#F6F7FB"/>
-<defs>
-<symbol id="i-power" viewBox="0 0 24 24">
-      <path d="M12 3v9m-5.25-6.25a8.5 8.5 0 1 0 10.5 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-    </symbol><symbol id="i-server" viewBox="0 0 24 24">
-      <rect x="3" y="3" width="18" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>
-      <rect x="3" y="14" width="18" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>
-      <circle cx="7" cy="6.5" r="1" fill="currentColor"/><circle cx="7" cy="17.5" r="1" fill="currentColor"/>
-      <path d="M12 6.5h5M12 17.5h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-    </symbol><symbol id="i-shield" viewBox="0 0 24 24">
-      <path d="M12 3l7 3v5c0 4.5-2.6 7.4-7 10-4.4-2.6-7-5.5-7-10V6l7-3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
-      <path d="M12 8v4m0 3v.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-    </symbol><symbol id="i-plus" viewBox="0 0 24 24">
-      <path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-    </symbol><symbol id="i-chevron" viewBox="0 0 24 24">
-      <path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-    </symbol><symbol id="i-retry" viewBox="0 0 24 24">
-      <path d="M20 10a8 8 0 1 0-.6 6M20 5v5h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-    </symbol><g id="connected-hero-content" text-anchor="middle" font-family="sans-serif">
-      <text y="40" font-size="21" font-weight="700" fill="#F1F5F9">Connected</text>
-      <g aria-label="Disconnect">
-        <rect x="-80" y="48" width="160" height="122" rx="20" fill="transparent"/>
-        <circle cy="92" r="38" fill="#F1F5F9"/>
-        <use xlink:href="#i-power" x="-19" y="73" width="38" height="38" color="#4F46E5"/>
-        <text y="159" font-size="15" font-weight="600" fill="#F1F5F9">Disconnect</text>
-      </g>
-      <text y="199" font-size="26" font-family="monospace" font-weight="400" letter-spacing="2" fill="#F1F5F9">00:42:18</text>
-    </g></defs>
-<text x="36" y="54" font-size="32" font-weight="600" fill="#172033">Vault  /  Connection controls</text>
-<text x="36" y="88" font-size="17" font-weight="400" fill="#526078">Android and iOS     ·     The icon and action label share one tap target. The timer and supporting text sit outside it.</text>
-<g transform="translate(-60 -1448)">
-<rect x="96" y="1572" width="360" height="224" rx="24" fill="#EDF0F5"/>
-      <text x="276" y="1612" font-size="21" font-family="sans-serif" font-weight="700" text-anchor="middle" fill="#475569">No configuration</text>
-      <circle cx="276" cy="1664" r="38" fill="#FFFFFF" fill-opacity="0.94"/>
-      <use xlink:href="#i-plus" x="257" y="1645" width="38" height="38" color="#4F46E5"/>
-      <text x="276" y="1731" font-size="15" font-family="sans-serif" font-weight="600" text-anchor="middle" fill="#4F46E5">Add Profile</text>
-      <text x="276" y="1756" font-size="12" font-family="sans-serif" font-weight="400" text-anchor="middle" fill="#526078">No server configuration has been added.</text>
-</g>
-<g transform="translate(388 -28)">
-<rect x="32" y="152" width="360" height="224" rx="24" fill="#EDF0F5"/>
-        <g text-anchor="middle">
-          <text x="212" y="192" font-size="21" font-weight="700" fill="#475569">Disconnected</text>
-          <circle cx="212" cy="244" r="38" fill="#FFFFFF" stroke="#DEE2EC"/>
-          <use xlink:href="#i-power" x="193" y="225" width="38" height="38" color="#4F46E5"/>
-          <text x="212" y="311" font-size="15" font-weight="600" fill="#4F46E5">Connect</text>
-          <text x="212" y="336" font-size="12" fill="#526078">Using Work network</text>
-        </g>
-</g>
-<g transform="translate(-380 -1448)">
-<rect x="1184" y="1572" width="360" height="224" rx="24" fill="#EDF0F5"/>
-        <text x="1364" y="1612" font-size="21" font-family="sans-serif" font-weight="700" text-anchor="middle" fill="#172033">Connecting</text>
-        <circle cx="1364" cy="1664" r="38" fill="#FFFFFF" fill-opacity="0.94"/>
-        <circle cx="1364" cy="1664" r="25" fill="none" stroke="#4F46E5" stroke-width="4" stroke-dasharray="95 65" stroke-linecap="round"/>
-        <text x="1364" y="1731" font-size="15" font-family="sans-serif" font-weight="600" text-anchor="middle" fill="#4F46E5">Cancel connection</text>
-        <text x="1364" y="1756" font-size="12" font-family="sans-serif" font-weight="400" text-anchor="middle" fill="#526078">Establishing a secure tunnel</text>
-</g>
-<g transform="translate(-1084 -1448)">
-<rect x="2272" y="1572" width="360" height="224" rx="24" fill="#18244D"/>
-          <use xlink:href="#connected-hero-content" x="2452" y="1572"/>
-</g>
-<g transform="translate(-2236 -1200)">
-<rect x="2272" y="1572" width="360" height="224" rx="24" fill="#EDF0F5"/>
-          <text x="2452" y="1612" font-size="21" font-family="sans-serif" font-weight="700" text-anchor="middle" fill="#172033">Reconnecting</text>
-          <circle cx="2452" cy="1664" r="38" fill="#FFFFFF" fill-opacity="0.94"/>
-          <circle cx="2452" cy="1664" r="25" fill="none" stroke="#4F46E5" stroke-width="4" stroke-dasharray="95 65" stroke-linecap="round"/>
-          <text x="2452" y="1731" font-size="15" font-family="sans-serif" font-weight="600" text-anchor="middle" fill="#4F46E5">Disconnect</text>
-          <text x="2452" y="1756" font-size="12" font-family="sans-serif" font-weight="400" text-anchor="middle" fill="#526078">Restoring a secure tunnel</text>
-</g>
-<g transform="translate(324 -1710)">
-<rect x="96" y="2082" width="360" height="224" rx="24" fill="#EDF0F5"/>
-          <text x="276" y="2122" font-size="21" font-family="sans-serif" font-weight="700" text-anchor="middle" fill="#475569">Disconnecting</text>
-          <circle cx="276" cy="2174" r="38" fill="#FFFFFF" fill-opacity="0.94"/>
-          <circle cx="276" cy="2174" r="25" fill="none" stroke="#526078" stroke-width="4" stroke-dasharray="95 65" stroke-linecap="round"/>
-          <text x="276" y="2241" font-size="15" font-family="sans-serif" font-weight="600" text-anchor="middle" fill="#526078">Please wait…</text>
-          <text x="276" y="2266" font-size="12" font-family="sans-serif" font-weight="400" text-anchor="middle" fill="#526078">Closing the secure tunnel</text>
-</g>
-<g transform="translate(-380 -1710)">
-<rect x="1184" y="2082" width="360" height="224" rx="24" fill="#EDF0F5" stroke="#DEE2EC"/>
-          <text x="1364" y="2122" font-size="21" font-family="sans-serif" font-weight="700" text-anchor="middle" fill="#475569">Connection failed</text>
-          <circle cx="1364" cy="2174" r="38" fill="#FFFFFF" stroke="#DEE2EC"/>
-          <use xlink:href="#i-retry" x="1345" y="2155" width="38" height="38" color="#BE123C"/>
-          <text x="1364" y="2241" font-size="15" font-family="sans-serif" font-weight="600" text-anchor="middle" fill="#4F46E5">Retry</text>
-          <text x="1364" y="2266" font-size="12" font-family="sans-serif" font-weight="400" text-anchor="middle" fill="#526078">Could not resolve the server address</text>
-</g>
-<g transform="translate(-1084 -1710)">
-<rect x="2272" y="2082" width="360" height="224" rx="24" fill="#EDF0F5" stroke="#DEE2EC"/>
-          <text x="2452" y="2122" font-size="21" font-family="sans-serif" font-weight="700" text-anchor="middle" fill="#475569">VPN permission required</text>
-          <circle cx="2452" cy="2174" r="38" fill="#FFFFFF" stroke="#DEE2EC"/>
-          <use xlink:href="#i-shield" x="2433" y="2155" width="38" height="38" color="#A16207"/>
-          <text x="2452" y="2241" font-size="15" font-family="sans-serif" font-weight="600" text-anchor="middle" fill="#4F46E5">Authorize VPN</text>
-          <text x="2452" y="2266" font-size="12" font-family="sans-serif" font-weight="400" text-anchor="middle" fill="#526078">System permission is required to connect</text>
-</g>
-<text x="36" y="664" font-size="26" font-weight="600" fill="#172033">Narrow layouts</text>
-<text x="36" y="694" font-size="15" font-weight="600" fill="#526078">320 dp screen width   /   16 dp side insets</text>
-<g transform="translate(52 720)"><rect width="288" height="116" rx="16" fill="#FFFFFF" stroke="#DEE2EC"/><use xlink:href="#i-server" x="16" y="18" width="20" height="20" color="#526078"/><text x="48" y="34" font-size="17" font-weight="600" fill="#172033">Work network · Singapore</text>
-<text x="48" y="58" font-size="17" font-weight="600" fill="#172033">Engineering team</text>
-<text x="48" y="94" font-size="15" font-weight="600" fill="#4F46E5">Switch profile</text>
-<use xlink:href="#i-chevron" x="250" y="78" width="20" height="20" color="#526078"/></g><g transform="translate(52 852)"><rect width="288" height="146" rx="20" fill="#FFFFFF" stroke="#DEE2EC"/><text x="16" y="32" font-size="17" font-weight="600" fill="#172033">WAN address</text>
-<g font-family="monospace" font-size="17" fill="#172033"><text x="16" y="62">2001:0db8:f00d:0001:</text><text x="16" y="85">5678:9abc:def0:1234</text></g><text x="16" y="128" font-size="15" font-weight="600" fill="#4F46E5">Copy address</text>
-</g><text x="420" y="664" font-size="26" font-weight="600" fill="#172033">Touch and focus</text>
-<text x="420" y="694" font-size="15" font-weight="600" fill="#526078">The dashed line marks the shared target at default text size.</text>
-<g transform="translate(420 720)"><rect width="360" height="224" rx="24" fill="#18244D"/><use xlink:href="#connected-hero-content" x="180"/><rect x="100" y="48" width="160" height="122" rx="20" fill="none" stroke="#A5B4FC" stroke-width="2" stroke-dasharray="6 4"/></g><text x="420" y="976" font-size="17" font-weight="600" fill="#172033">Touch area</text>
-<g transform="translate(804 720)"><rect width="360" height="224" rx="24" fill="#18244D"/><use xlink:href="#connected-hero-content" x="180"/><rect x="100" y="48" width="160" height="122" rx="20" fill="none" stroke="#A5B4FC" stroke-width="3"/></g><text x="804" y="976" font-size="17" font-weight="600" fill="#172033">Keyboard focus</text>
-<g transform="translate(1188 720)"><rect width="360" height="224" rx="24" fill="#18244D"/><g text-anchor="middle" fill="#F1F5F9"><text x="180" y="40" font-size="28" font-weight="700">Connected</text><circle cx="180" cy="92" r="38"/><use xlink:href="#i-power" x="161" y="73" width="38" height="38" color="#4F46E5"/><text x="180" y="161" font-size="24" font-weight="600">Disconnect</text><text x="180" y="202" font-family="monospace" font-size="32">00:42:18</text></g></g><text x="1188" y="976" font-size="17" font-weight="600" fill="#172033">Large text</text>
-<g transform="translate(36 1060)">
-  <text y="20" font-size="26" font-weight="600" fill="#172033">Android · Disconnect failed</text>
-  <text y="49" font-size="15" fill="#526078">OK clears the warning. Connecting again requires a separate tap.</text>
-  <g transform="translate(0 72)" text-anchor="middle">
-    <rect width="360" height="224" rx="24" fill="#EDF0F5" stroke="#DEE2EC"/>
-    <text x="180" y="38" font-size="21" font-weight="700" fill="#475569">Disconnect failed</text>
-    <circle cx="180" cy="92" r="38" fill="#FFFFFF" stroke="#DEE2EC"/>
-    <g transform="translate(161 73) scale(1.58333)" stroke="#BE123C" fill="none" stroke-linecap="round" stroke-width="1.8">
-      <circle cx="12" cy="12" r="9"/>
-      <path d="M12 7.5v5m0 3.5v.15"/>
-    </g>
-    <text x="180" y="157" font-size="15" font-weight="600" fill="#4F46E5">OK</text>
-    <text x="180" y="181" font-size="12" fill="#526078">The previous VPN session did not close cleanly.
-      <tspan x="180" dy="17">No new connection was started.</tspan>
-    </text>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1620" height="788" viewBox="0 0 1620 788" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, sans-serif" role="img">
+  <title>Vault · mobile/connection-controls · 0.2.1</title>
+  <rect width="100%" height="100%" fill="#F4F6FA"/>
+  <g transform="translate(37.0 30)">
+  <rect x="0" y="0" width="350" height="215.2" rx="23" fill="#E8EDF5"/>
+  <text x="132.4" y="38.8" font-size="18" font-weight="700" fill="#151F37">No profile</text>
+  <rect x="138" y="58.1" width="74" height="74" rx="37" fill="#FFFFFF"/>
+  <path transform="translate(157 77.1) scale(1.5)" d="M12 4v16M4 12h16" fill="none" stroke="#4842BF" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="137.2" y="154.5" font-size="14" font-weight="600" fill="#151F37">Add profile</text>
+  <text x="100.7" y="181.9" font-size="13" font-weight="400" fill="#53627A">Add a profile to connect</text>
   </g>
-</g>
-<g transform="translate(804 1060)">
-  <text y="20" font-size="26" font-weight="600" fill="#172033">iOS · Disconnect failed</text>
-  <text y="49" font-size="15" fill="#526078">Retry Disconnect finishes VPN cleanup without starting another connection.</text>
-  <g transform="translate(0 72)" text-anchor="middle">
-    <rect width="360" height="224" rx="24" fill="#EDF0F5" stroke="#DEE2EC"/>
-    <text x="180" y="38" font-size="21" font-weight="700" fill="#475569">Disconnect failed</text>
-    <circle cx="180" cy="92" r="38" fill="#FFFFFF" stroke="#DEE2EC"/>
-    <use xlink:href="#i-retry" x="161" y="73" width="38" height="38" color="#BE123C"/>
-    <text x="180" y="157" font-size="15" font-weight="600" fill="#4F46E5">Retry Disconnect</text>
-    <text x="180" y="184" font-size="12" fill="#526078">Unable to disconnect. Please try again.</text>
+  <g transform="translate(437.0 30)">
+  <rect x="0" y="0" width="350" height="215.2" rx="23" fill="#E8EDF5"/>
+  <text x="145.4" y="38.8" font-size="18" font-weight="700" fill="#151F37">Offline</text>
+  <rect x="138" y="58.1" width="74" height="74" rx="37" fill="#FFFFFF"/>
+  <path transform="translate(157 77.1) scale(1.5)" d="M12 2v10M6 5a9 9 0 1 0 12 0" fill="none" stroke="#4842BF" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="146" y="154.5" font-size="14" font-weight="600" fill="#151F37">Connect</text>
+  <text x="139.5" y="181.9" font-size="13" font-weight="400" fill="#53627A">Using Work</text>
   </g>
-</g>
+  <g transform="translate(837.0 30)">
+  <rect x="0" y="0" width="350" height="215.2" rx="23" fill="#E8EDF5"/>
+  <text x="124.7" y="38.8" font-size="18" font-weight="700" fill="#151F37">Connecting</text>
+  <rect x="138" y="58.1" width="74" height="74" rx="37" fill="#FFFFFF"/>
+  <path transform="translate(157 77.1) scale(1.5)" d="M20 10a8 8 0 1 0-1 7M20 4v6h-6" fill="none" stroke="#4842BF" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="136" y="154.5" font-size="14" font-weight="600" fill="#151F37">Please wait</text>
+  <text x="73.2" y="181.9" font-size="13" font-weight="400" fill="#53627A">Establishing a secure connection</text>
+  </g>
+  <g transform="translate(1237.0 30)">
+  <rect x="0" y="0" width="350" height="223.6" rx="23" fill="#182654"/>
+  <text x="127.3" y="38.8" font-size="18" font-weight="700" fill="#FFFFFF">Connected</text>
+  <rect x="138" y="58.1" width="74" height="74" rx="37" fill="#FFFFFF"/>
+  <path transform="translate(157 77.1) scale(1.5)" d="M12 2v10M6 5a9 9 0 1 0 12 0" fill="none" stroke="#4842BF" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="136.2" y="154.5" font-size="14" font-weight="600" fill="#FFFFFF">Disconnect</text>
+  <text x="110.8" y="193.6" font-size="25" font-weight="550" fill="#FFFFFF" font-family="monospace">00:42:18</text>
+  </g>
+  <g transform="translate(37.0 286)">
+  <rect x="0" y="0" width="350" height="215.2" rx="23" fill="#E8EDF5"/>
+  <text x="114.9" y="38.8" font-size="18" font-weight="700" fill="#151F37">Reconnecting</text>
+  <rect x="138" y="58.1" width="74" height="74" rx="37" fill="#FFFFFF"/>
+  <path transform="translate(157 77.1) scale(1.5)" d="M20 10a8 8 0 1 0-1 7M20 4v6h-6" fill="none" stroke="#4842BF" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="136.2" y="154.5" font-size="14" font-weight="600" fill="#151F37">Disconnect</text>
+  <text x="69" y="181.9" font-size="13" font-weight="400" fill="#53627A">Network changed. Reconnecting…</text>
+  </g>
+  <g transform="translate(437.0 286)">
+  <rect x="0" y="0" width="350" height="215.2" rx="23" fill="#E8EDF5"/>
+  <text x="112.1" y="38.8" font-size="18" font-weight="700" fill="#151F37">Disconnecting</text>
+  <rect x="138" y="58.1" width="74" height="74" rx="37" fill="#FFFFFF"/>
+  <path transform="translate(157 77.1) scale(1.5)" d="M20 10a8 8 0 1 0-1 7M20 4v6h-6" fill="none" stroke="#4842BF" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="136" y="154.5" font-size="14" font-weight="600" fill="#151F37">Please wait</text>
+  <text x="98.9" y="181.9" font-size="13" font-weight="400" fill="#53627A">Stopping the VPN tunnel</text>
+  </g>
+  <g transform="translate(837.0 286)">
+  <rect x="0" y="0" width="350" height="215.2" rx="23" fill="#E8EDF5"/>
+  <text x="98.4" y="38.8" font-size="18" font-weight="700" fill="#151F37">Connection failed</text>
+  <rect x="138" y="58.1" width="74" height="74" rx="37" fill="#FFFFFF"/>
+  <path transform="translate(157 77.1) scale(1.5)" d="M20 10a8 8 0 1 0-1 7M20 4v6h-6" fill="none" stroke="#A73551" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="156.4" y="154.5" font-size="14" font-weight="600" fill="#151F37">Retry</text>
+  <text x="47.2" y="181.9" font-size="13" font-weight="400" fill="#53627A">No server response. Check your network.</text>
+  </g>
+  <g transform="translate(1237.0 286)">
+  <rect x="0" y="0" width="350" height="215.2" rx="23" fill="#E8EDF5"/>
+  <text x="66.4" y="38.8" font-size="18" font-weight="700" fill="#151F37">VPN permission required</text>
+  <rect x="138" y="58.1" width="74" height="74" rx="37" fill="#FFFFFF"/>
+  <path transform="translate(157 77.1) scale(1.5)" d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 11v5m0-9v.4" fill="none" stroke="#89591F" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="139.5" y="154.5" font-size="14" font-weight="600" fill="#151F37">Allow VPN</text>
+  <text x="84.8" y="181.9" font-size="13" font-weight="400" fill="#53627A">Allow access when prompted</text>
+  </g>
+  <g transform="translate(22.0 542)">
+  <rect x="0" y="0" width="380" height="215.2" rx="23" fill="#E8EDF5"/>
+  <text x="114.2" y="38.8" font-size="18" font-weight="700" fill="#151F37">Disconnect failed</text>
+  <rect x="153" y="58.1" width="74" height="74" rx="37" fill="#FFFFFF"/>
+  <path transform="translate(172 77.1) scale(1.5)" d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 11v5m0-9v.4" fill="none" stroke="#A73551" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="179.7" y="154.5" font-size="14" font-weight="600" fill="#151F37">OK</text>
+  <text x="53.9" y="181.9" font-size="13" font-weight="400" fill="#53627A">Could not disconnect. Check system status.</text>
+  </g>
+  <g transform="translate(437.0 542)">
+  <rect x="0" y="0" width="350" height="215.2" rx="23" fill="#E8EDF5"/>
+  <text x="99.2" y="38.8" font-size="18" font-weight="700" fill="#151F37">Disconnect failed</text>
+  <rect x="138" y="58.1" width="74" height="74" rx="37" fill="#FFFFFF"/>
+  <path transform="translate(157 77.1) scale(1.5)" d="M20 10a8 8 0 1 0-1 7M20 4v6h-6" fill="none" stroke="#A73551" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="116.5" y="154.5" font-size="14" font-weight="600" fill="#151F37">Retry disconnect</text>
+  <text x="74.8" y="181.9" font-size="13" font-weight="400" fill="#53627A">Could not disconnect. Try again.</text>
+  </g>
 </svg>

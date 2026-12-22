@@ -6,7 +6,7 @@
   const themeLabel = document.getElementById('theme-label');
   function updateThemeControl() {
     const dark = window.vaultTheme?.get() === 'dark';
-    themeLabel.textContent = dark ? 'Light' : 'Dark';
+    themeLabel.textContent = language === 'zh' ? (dark ? '浅色' : '深色') : (dark ? 'Light' : 'Dark');
     const label = language === 'zh'
       ? (dark ? '切换浅色风格' : '切换深色风格')
       : (dark ? 'Switch to light theme' : 'Switch to dark theme');
@@ -20,6 +20,27 @@
   let language = 'zh';
   try { language = localStorage.getItem('vault-language') || (navigator.language.startsWith('zh') ? 'zh' : 'en'); } catch {}
   if (!['zh', 'en'].includes(language)) language = 'zh';
+  const diagram = document.querySelector('.architecture-detail');
+  const smallScreen = window.matchMedia('(max-width: 760px)');
+  function sizeDiagram() {
+    diagram.open = !smallScreen.matches;
+  }
+  sizeDiagram();
+  smallScreen.addEventListener('change', sizeDiagram);
+
+  // Only highlight a likely platform. Package availability still comes from the release snapshot.
+  const ua = navigator.userAgent;
+  const platform = /Android/i.test(ua) ? 'Android'
+    : /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? 'iOS'
+    : /Macintosh/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : null;
+  const heading = document.querySelector(`[data-platform="${platform}"]`);
+  if (heading) {
+    const badge = document.createElement('small');
+    badge.className = 'platform-badge';
+    badge.dataset.zh = '当前平台';
+    badge.dataset.en = 'Your platform';
+    heading.append(badge);
+  }
   let selectedLinuxArch = 'amd64';
   const preview = document.querySelector('.preview-dialog');
   document.querySelectorAll('.client-shot-surface').forEach(link => {
@@ -40,7 +61,7 @@
   const linuxDialogTitle = document.getElementById('linux-dialog-title');
   const linuxDialogClose = document.getElementById('linux-dialog-close');
   function updateLinuxDialog() {
-    const archLabel = selectedLinuxArch[0].toUpperCase() + selectedLinuxArch.slice(1);
+    const archLabel = selectedLinuxArch.toUpperCase();
     linuxDialogTitle.textContent = `Edge · ${archLabel}`;
     linuxDialogClose.setAttribute('aria-label', language === 'zh' ? '关闭下载窗口' : 'Close download dialog');
     linuxDialog.querySelectorAll('[data-linux-component]').forEach(link => {
@@ -73,7 +94,7 @@
       const labels = formats.filter(([prefix]) => arches.some(arch => available(arch, prefix)));
       const card = actions.closest('article');
       const availableArches = arches.filter(hasArch);
-      const platform = component === 'edge' ? 'edge' : 'Linux server';
+      const platform = component === 'edge' ? 'Edge' : (language === 'zh' ? 'Linux 服务端' : 'Linux server');
       card.querySelector('.download-requirement').textContent =
         [platform, availableArches.join(' / ')].filter(Boolean).join(' · ');
       const badge = card.querySelector('.download-format');
@@ -106,7 +127,7 @@
     const labels = language === 'zh'
       ? { android: '下载 APK', macos: '下载 macOS ZIP' }
       : { android: 'Download APK', macos: 'Download macOS ZIP' };
-    const formatLabels = { deb: 'DEB', rpm: 'RPM', binary: 'Binary (.tar.gz)' };
+    const formatLabels = { deb: 'DEB', rpm: 'RPM', binary: language === 'zh' ? '二进制包 (.tar.gz)' : 'Binary (.tar.gz)' };
     document.querySelectorAll('[data-release-asset]').forEach(link => {
       const key = link.dataset.releaseAsset;
       const asset = release.assets[key];
@@ -157,7 +178,7 @@
     });
     updateLinuxDialog();
     renderRelease();
-    button.textContent = language === 'zh' ? 'EN ↗' : '中文 ↗';
+    button.textContent = language === 'zh' ? 'EN' : '中文';
     button.setAttribute('aria-label', language === 'zh' ? 'Switch to English' : '切换到中文');
     document.title = language === 'zh' ? 'Vault — 连接，由你掌控。' : 'Vault — Your network. Your rules.';
     document.querySelector('meta[name="description"]').content = language === 'zh'
@@ -168,6 +189,7 @@
     language = language === 'zh' ? 'en' : 'zh';
     try { localStorage.setItem('vault-language', language); } catch {}
     render();
+    syncHeader();
   });
   document.querySelectorAll('[data-linux-arch]').forEach(archButton => {
     archButton.addEventListener('click', () => {
@@ -186,7 +208,7 @@
     }
   });
   copy.addEventListener('click', async () => {
-    const command = 'git clone https://github.com/DigholeNet/vault.git';
+    const command = document.querySelector('.clone code').textContent;
     try {
       if (!navigator.clipboard) throw new Error('Clipboard unavailable');
       await navigator.clipboard.writeText(command);
@@ -213,32 +235,28 @@
     });
   }
   let framePending = false;
-  let clickedChapter = null;
-  let releaseTimer;
+  const header = document.querySelector('header');
   function updateNavigation() {
-    if (clickedChapter) return;
-    const boundary = document.querySelector('header').getBoundingClientRect().bottom + 60;
-    let current = chapters[0];
+    const boundary = header.getBoundingClientRect().bottom + 2;
+    let current = null;
     for (const chapter of chapters) {
-      if (chapter.getBoundingClientRect().top <= boundary) current = chapter;
+      if (chapter.getBoundingClientRect().top > boundary) break;
+      current = chapter;
     }
-    if (current) highlight(current.id);
+    highlight(current?.id);
   }
-  navigation.forEach(link => link.addEventListener('click', () => {
-    clickedChapter = link.getAttribute('href').slice(1);
-    highlight(clickedChapter);
-    clearTimeout(releaseTimer);
-    releaseTimer = setTimeout(() => { clickedChapter = null; updateNavigation(); }, 1000);
-  }));
+  function syncHeader() {
+    document.documentElement.style.setProperty('--header-height', header.offsetHeight + 'px');
+    updateNavigation();
+  }
   window.addEventListener('scroll', () => {
     if (framePending) return;
     framePending = true;
     requestAnimationFrame(() => { framePending = false; updateNavigation(); });
   }, { passive: true });
-  window.addEventListener('resize', updateNavigation);
-  window.addEventListener('hashchange', () => {
-    if (!clickedChapter) updateNavigation();
-  });
   render();
-  updateNavigation();
+  syncHeader();
+  new ResizeObserver(syncHeader).observe(header);
+  window.addEventListener('resize', syncHeader);
+  window.addEventListener('hashchange', updateNavigation);
 })();

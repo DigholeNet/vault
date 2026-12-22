@@ -466,8 +466,7 @@ class StatusFragment : Fragment() {
             else -> profileName ?: getString(R.string.add_profile)
         }
         tvStatus.setText(state.title)
-        val showsBadge = state != CardState.Failure && state != CardState.DisconnectFailed &&
-            state != CardState.Permission
+        val showsBadge = state == CardState.Connected
         root.findViewById<View>(R.id.headerStatusBadge).visibility = if (showsBadge) View.VISIBLE else View.GONE
         if (showsBadge) renderStatusBadge(root, state.usesIndigo)
     }

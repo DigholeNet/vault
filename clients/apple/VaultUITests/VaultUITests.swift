@@ -95,9 +95,13 @@ final class VaultUITests: XCTestCase {
         XCTAssertEqual(start.label, "Start Direct Checks")
         let probe = app.textFields["diagnostics.probeDomains"]
         let save = app.buttons["Save"]
-        XCTAssertTrue(probe.exists)
+        XCTAssertFalse(probe.exists)
+        app.buttons["diagnostics.targets"].tap()
+        XCTAssertTrue(probe.waitForExistence(timeout: 5))
         XCTAssertTrue(save.exists)
         XCTAssertGreaterThan(save.frame.minY, probe.frame.maxY)
+        app.buttons["Cancel"].tap()
+        XCTAssertTrue(probe.waitForNonExistence(timeout: 5))
         let logs = app.buttons["Runtime Logs"]
         XCTAssertTrue(logs.exists)
         XCTAssertGreaterThanOrEqual(logs.frame.height, 44)
@@ -106,7 +110,8 @@ final class VaultUITests: XCTestCase {
         start.tap()
         let outcome = app.staticTexts.matching(NSPredicate(
             format: "label IN %@",
-            ["Connectivity checks passed", "Connectivity issues found", "Diagnostics incomplete"]
+            ["Connectivity checks passed", "Connectivity issues found", "Diagnostics incomplete",
+             "Application access · Failed", "Application access · Timed out", "Route mismatch", "Route data unavailable"]
         )).firstMatch
         XCTAssertTrue(outcome.waitForExistence(timeout: 45), app.debugDescription)
         attachScreenshot("iOS Connection Checks", app: app)
@@ -122,7 +127,7 @@ final class VaultUITests: XCTestCase {
             logs.tap()
         }
         XCTAssertTrue(logs.wait(for: \.isSelected, toEqual: true, timeout: 10), app.debugDescription)
-        let copy = app.buttons["Copy"]
+        let copy = app.buttons["Copy all"]
         XCTAssertTrue(copy.waitForExistence(timeout: 10), app.debugDescription)
         let clear = app.buttons["Clear"]
         XCTAssertTrue(clear.exists)
@@ -131,9 +136,7 @@ final class VaultUITests: XCTestCase {
         XCTAssertLessThanOrEqual(clear.frame.maxY, tabBar.frame.minY, app.debugDescription)
         XCTAssertFalse(start.exists)
         XCTAssertFalse(app.switches["Auto-scroll"].exists)
-        XCTAssertFalse(app.textFields["Search logs"].exists)
-        XCTAssertFalse(app.buttons["Application"].exists)
-        XCTAssertFalse(app.buttons["Tunnel"].exists)
+        XCTAssertTrue(app.textFields["diagnostics.search"].exists)
         let emptyLogs = app.staticTexts["No log content found."]
         let logsLoaded = XCTNSPredicateExpectation(
             predicate: NSPredicate { _, _ in clear.isEnabled || emptyLogs.exists }, object: nil
@@ -151,6 +154,12 @@ final class VaultUITests: XCTestCase {
             XCTAssertFalse(copy.isEnabled)
         }
         attachScreenshot("iOS Diagnostics Logs", app: app)
+        app.buttons["Connection Checks"].tap()
+        XCTAssertTrue(start.waitForExistence(timeout: 5))
+        XCTAssertFalse(app.textFields["diagnostics.search"].exists)
+        logs.tap()
+        XCTAssertTrue(copy.waitForExistence(timeout: 5))
+        XCTAssertFalse(start.exists)
     }
 
     @MainActor
@@ -158,15 +167,19 @@ final class VaultUITests: XCTestCase {
         let app = launchApplication()
         let probe = app.textFields["diagnostics.probeDomains"]
         let keyboard = app.keyboards.firstMatch
-        selectTab("Diagnostics", in: app, ready: probe)
+        let targets = app.buttons["diagnostics.targets"]
+        selectTab("Diagnostics", in: app, ready: targets)
+        targets.tap()
+        XCTAssertTrue(probe.waitForExistence(timeout: 5))
 
         probe.tap()
         XCTAssertTrue(keyboard.waitForExistence(timeout: 5), app.debugDescription)
-        app.staticTexts["Test targets"].tap()
+        app.staticTexts["diagnostics.targets.title"].tap()
         XCTAssertTrue(keyboard.waitForNonExistence(timeout: 5), app.debugDescription)
 
         probe.tap()
         XCTAssertTrue(keyboard.waitForExistence(timeout: 5), app.debugDescription)
+        app.buttons["Cancel"].tap()
         app.buttons["Runtime Logs"].tap()
         XCTAssertTrue(app.buttons["Clear"].waitForExistence(timeout: 5), app.debugDescription)
         XCTAssertTrue(keyboard.waitForNonExistence(timeout: 5), app.debugDescription)
@@ -201,11 +214,13 @@ final class VaultUITests: XCTestCase {
     @MainActor
     func testAboutPage() throws {
         let app = launchApplication()
-        let description = app.staticTexts["A secure VPN client for cross-regional connectivity."]
+        let description = app.staticTexts["An open-source, self-hosted VPN for all your devices"]
         selectTab("About", in: app, ready: description)
-        XCTAssertEqual(description.label, "A secure VPN client for cross-regional connectivity.")
-        XCTAssertTrue(app.staticTexts["https://github.com/DigholeNet/vault"].exists
-            || app.links["https://github.com/DigholeNet/vault"].exists)
+        XCTAssertEqual(description.label, "An open-source, self-hosted VPN for all your devices")
+        for label in ["https://github.com/DigholeNet/vault", "License", "Privacy policy"] {
+            // SwiftUI Link is exposed as a button on recent iOS versions.
+            XCTAssertTrue(app.buttons[label].exists || app.links[label].exists, label)
+        }
         XCTAssertFalse(app.buttons["View Logs"].exists)
         XCTAssertFalse(app.buttons["Copy"].exists)
         attachScreenshot("iOS About", app: app)

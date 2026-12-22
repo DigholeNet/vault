@@ -19,7 +19,7 @@
     <string name="log_selection_hint">ログのテキストを選択して、診断情報をコピーできます。</string>
     <string name="switch_profile_short">プロフィール切替</string>
     <string name="profile_details">プロフィール詳細</string>
-    <string name="version_about_format">バージョン %1$s · BUILD %2$s</string>
+    <string name="version_about_format">バージョン %1$s · ビルド %2$s</string>
     <string name="profile_active">使用中</string>
     <string name="status_failed">接続に失敗しました</string>
     <string name="retry">再試行</string>
@@ -61,7 +61,7 @@
     <!-- About Fragment -->
     <string name="version_unknown">バージョン不明</string>
     <string name="website">https://github.com/DigholeNet/vault</string>
-    <string name="about_description">クロスリージョン接続用の安全な VPN クライアント。</string>
+    <string name="about_description">あらゆるデバイスで使えるオープンソースのセルフホスト型 VPN</string>
     <string name="copyright">© 2026 Dighole Team</string>
     <string name="no_browser">ブラウザアプリが見つかりません</string>
 
@@ -103,7 +103,7 @@
 <string name="checks_intro">VPN の DNS、TCP、HTTPS とアプリからのアクセスを確認します。</string>
 <string name="checks_passed">接続チェックに成功しました</string>
 <string name="checks_failed">接続の問題が見つかりました</string>
-<string name="checks_incomplete">診断未完了。一部のチェックを完了できませんでした。</string>
+<string name="checks_incomplete">診断未完了</string>
 <string name="check_dns">トンネル DNS · IPv4</string>
 <string name="check_tcp">トンネル TCP · IPv4</string>
 <string name="check_https">トンネル HTTPS · IPv4</string>
@@ -145,7 +145,9 @@
     <string name="diagnostic_offline_title">直接接続チェックと実行ログは常に利用できます</string>
     <string name="diagnostic_offline_detail">接続するとトンネル全体を確認できます。</string>
     <string name="diagnostic_start_direct">直接接続チェックを開始</string>
-    <string name="diagnostic_summary_success">%1$d 件のチェック · %2$.1f 秒</string>
+    <plurals name="diagnostic_summary_success">
+        <item quantity="other">%1$d 件のチェック · %2$.1f 秒</item>
+    </plurals>
     <string name="diagnostic_summary_partial">%1$d/%2$d 件成功 · %3$d 件失敗</string>
     <string name="diagnostic_row_passed">成功</string>
     <string name="diagnostic_row_failed">失敗</string>
@@ -166,4 +168,31 @@
     <string name="status_using_profile">使用中のプロファイル：%1$s</string>
     <string name="password_unencrypted">パスワードが暗号化されていません</string>
     <string name="password_fallback_info">Android キーストアを利用できなかったため、パスワードをアプリ専用領域に平文で保存しました。プロファイルを開き直すと暗号化を再試行します。</string>
+    <string name="this_run">今回のチェック</string>
+    <string name="next_run">次回のチェック</string>
+    <string name="restore_defaults">既定値に戻す</string>
+    <string name="checking_stage">確認中</string>
+    <string name="check_details">チェックの詳細</string>
+    <string name="additional_checks">補助チェック</string>
+    <string name="copy_all_logs">すべてコピー</string>
+    <string name="copy_results">結果をコピー</string>
+    <string name="license_link">ライセンス</string>
+    <string name="privacy_link">プライバシー</string>
+    <string name="log_source_all">すべて</string>
+    <string name="log_source_app">アプリ</string>
+    <string name="log_source_tunnel">トンネル</string>
+    <string name="clear_log_search">検索をクリア</string>
+    <string name="search_logs">ログを検索</string>
+    <string name="no_matching_logs">該当するログがありません。</string>
+    <string name="connection_check_title">接続を確認</string>
+    <string name="direct_scope">直接接続の確認</string>
+    <string name="vpn_scope">VPN トンネル</string>
+    <string name="route_mismatch">経路の不一致</string>
+    <string name="route_missing">経路情報なし</string>
+    <string name="target_details">対象の詳細</string>
+    <string name="connection_changed">接続が変更されました。もう一度確認してください。</string>
+    <string name="compare_target">再試行するか、別の対象と比較してください。</string>
+    <string name="check_timeout">タイムアウト</string>
+    <string name="dismiss_draft">未保存の変更を破棄しますか？</string>
+    <string name="discard_edit">破棄</string>
 </resources>

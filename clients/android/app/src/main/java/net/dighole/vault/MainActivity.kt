@@ -31,7 +31,7 @@ class MainActivity : BaseActivity() {
             override fun onSingleTapUp(event: MotionEvent): Boolean {
                 val field = currentFocus as? EditText ?: return false
                 val inputArea = generateSequence(field as View) { it.parent as? View }.firstOrNull {
-                    it is TextInputLayout || it.id == R.id.probeDomainsField
+                    it is TextInputLayout
                 } ?: field
                 val bounds = Rect()
                 if (inputArea.getLocalVisibleRect(bounds)) {

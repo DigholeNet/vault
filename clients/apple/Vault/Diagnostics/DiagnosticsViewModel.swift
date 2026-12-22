@@ -49,6 +49,40 @@ final class DiagnosticsViewModel: ObservableObject {
         if wasCancelled { return "Checks cancelled" }
         return DiagnosticsPresentation.resultTitle(result, running: running)
     }
+    private var originalConnection: Date?
+    private var originalProfile: String?
+    private var originalTunnel = false
+
+    func runFromUI(using manager: VpnManager) {
+        guard !running else { return }
+        originalConnection = manager.appData.connectedSince
+        originalProfile = manager.appData.runningProfileName
+        originalTunnel = manager.appData.vpnStatus == .connected
+        run(using: manager)
+    }
+
+    func scope(for app: AppData) -> String {
+        let tunnel = result == nil ? app.vpnStatus == .connected : originalTunnel
+        return tunnel ? "VPN tunnel" : "Direct checks"
+    }
+
+    func connectionChanged(_ app: AppData) -> Bool {
+        result != nil && !running && (originalConnection != app.connectedSince ||
+            originalProfile != app.runningProfileName || originalTunnel != (app.vpnStatus == .connected))
+    }
+
+    func heading(_ language: LanguageManager) -> String {
+        if running, !cancelRequested, let stage = result?.activeCheck {
+            return language.tr("Checking") + " · " + language.tr(DiagnosticsPresentation.label(for: stage))
+        }
+        guard !running, !wasCancelled, !passed, let snapshot = result?.snapshot else { return language.tr(statusTitle) }
+        if !snapshot.routeIssues.isEmpty { return language.tr("Route mismatch") }
+        if incomplete { return language.tr(snapshot.routeUnavailable.isEmpty ? statusTitle : "Route data unavailable") }
+        guard let stage = DiagnosticsPresentation.firstFailure(result) else { return language.tr(statusTitle) }
+        return language.tr(DiagnosticsPresentation.label(for: stage)) + " · " +
+            language.tr(DiagnosticsPresentation.failureReason(result, stage: stage))
+    }
+
     var diagnosticText: String { ([result?.summary ?? ""] + (result?.lines ?? [])).joined(separator: "\n") }
 
     func run(using manager: any DiagnosticsRunner) {
@@ -111,18 +145,13 @@ final class DiagnosticsViewModel: ObservableObject {
     func refreshLogs(using manager: any RuntimeLogStore) async {
         refreshGeneration &+= 1
         let refreshToken = refreshGeneration
-        let refreshID = String(UUID().uuidString.prefix(8))
-        var polls = 0
-        FileLogger.shared.log("[logRefresh:\(refreshID)] started appPID=\(ProcessInfo.processInfo.processIdentifier)", level: "NOTICE")
         setLoadingLogs(logText.isEmpty)
         defer {
             if refreshToken == refreshGeneration { setLoadingLogs(false) }
-            FileLogger.shared.log("[logRefresh:\(refreshID)] ended cancelled=\(Task.isCancelled) polls=\(polls)", level: "NOTICE")
         }
         while !Task.isCancelled, refreshToken == refreshGeneration {
             let token = logGeneration
             if !clearingLogs {
-                polls += 1
                 let text = await manager.collectLogs()
                 guard !Task.isCancelled, refreshToken == refreshGeneration else { return }
                 if token == logGeneration, !clearingLogs {
