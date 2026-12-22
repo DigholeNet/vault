@@ -208,13 +208,13 @@ class DiagnosticsFragment : Fragment() {
                 idle -> R.string.connection_check_title
                 state.cancelling -> R.string.checks_cancelling
                 state.cancelled -> R.string.checks_cancelled
-                failed && !snapshot?.routeIssues.isNullOrEmpty() -> R.string.route_mismatch
-                !state.running && !snapshot?.routeUnavailable.isNullOrEmpty() -> R.string.route_missing
+                state.routeProblem == RouteProblem.MISMATCH -> R.string.route_mismatch
+                state.routeProblem == RouteProblem.UNAVAILABLE -> R.string.route_missing
                 else -> state.header
             })
             if (state.running && !state.cancelling) {
                 labels[snapshot?.activeStage]?.let { text = listOf(getString(R.string.checking_stage), getString(it)).joinToString(" · ") }
-            } else if (failed && snapshot?.routeIssues.isNullOrEmpty()) {
+            } else if (failed && state.routeProblem == null) {
                 failedStage(state)?.let { text = it }
             }
         }
@@ -226,7 +226,9 @@ class DiagnosticsFragment : Fragment() {
         val label = labels[problem.stage] ?: return null
         val failures = snapshot.probes.filter { it.request.stage == problem.stage && !it.succeeded }
         val timedOut = failures.isNotEmpty() && failures.all { it.errorKind == DiagnosticErrorKind.TIMEOUT }
-        return getString(label) + " · " + getString(if (timedOut) R.string.check_timeout else R.string.diagnostic_row_failed)
+        val reason = getString(if (timedOut) R.string.check_timeout else R.string.diagnostic_row_failed)
+        val domain = failures.map { it.request.domain }.distinct().singleOrNull()?.takeIf { it.isNotBlank() }
+        return listOfNotNull(getString(label), reason, domain).joinToString(" · ")
     }
 
     private fun bindSummaryIcon(root: View, state: DiagnosticsState, idle: Boolean, passed: Boolean, hasIssue: Boolean, tint: Int) {
@@ -298,7 +300,7 @@ class DiagnosticsFragment : Fragment() {
                 state.running -> getString(R.string.elapsed, android.os.SystemClock.elapsedRealtime() - state.startedAt)
                 snapshot == null -> ""
                 hasIssue && snapshot.checks.none { it.stage !in optional && it.state == DiagnosticState.FAILED } ->
-                    getString(R.string.checks_cancelled_detail)
+                    if (state.routeProblem == null) getString(R.string.checks_cancelled_detail) else ""
                 hasIssue -> getString(R.string.diagnostic_summary_partial,
                     snapshot.checks.count { it.stage !in optional && it.state == DiagnosticState.PASSED }, required,
                     snapshot.checks.count { it.stage !in optional && it.state == DiagnosticState.FAILED })
@@ -329,6 +331,14 @@ class DiagnosticsFragment : Fragment() {
         val rows = root.findViewById<LinearLayout>(R.id.diagnosticRows)
         rows.removeAllViews()
         val snapshot = state.snapshot ?: return
+        state.routeProblem?.let { problem ->
+            val mismatch = problem == RouteProblem.MISMATCH
+            addRow(rows, ResultRow(
+                "route", getString(R.string.tunnel_route),
+                getString(if (mismatch) R.string.route_differs else R.string.route_unverified),
+                if (mismatch) DiagnosticState.FAILED else null, emptyList()
+            ))
+        }
         val probesByStage = snapshot.probes.groupBy { it.request.stage }
         val stages = labels.filterKeys { it in snapshot.plannedChecks }
         stages.forEach { (stage, label) ->
@@ -372,7 +382,7 @@ class DiagnosticsFragment : Fragment() {
                 if (!expanded.add(key)) expanded.remove(key)
                 view?.let { renderRows(it, model.state.value) }
             }
-            setTextAppearance(R.style.TextAppearance_Vault_RowTitle)
+            setTextAppearance(R.style.TextAppearance_Vault_SectionTitle)
             setPadding(inset, inset, inset, inset)
             setBackgroundColor(context.getColor(R.color.vault_surface_muted))
             setTextColor(context.getColor(R.color.vault_text))
@@ -418,6 +428,11 @@ class DiagnosticsFragment : Fragment() {
             getString(if (isExpanded) R.string.diagnostic_expanded else R.string.diagnostic_collapsed)
         row.findViewById<View>(R.id.checkChevron).rotation = if (isExpanded) 90f else 0f
         row.findViewById<ImageView>(R.id.checkIcon).apply {
+            if (result.key == "route" && result.state == null) {
+                setImageResource(R.drawable.ic_info)
+                imageTintList = ColorStateList.valueOf(context.getColor(R.color.vault_diagnostic_warning))
+                return@apply
+            }
             setImageResource(when (result.state) {
                 DiagnosticState.PASSED -> R.drawable.ic_check
                 DiagnosticState.FAILED -> R.drawable.ic_error

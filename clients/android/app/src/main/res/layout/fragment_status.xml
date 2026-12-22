@@ -43,8 +43,8 @@
                     android:id="@+id/tvHeaderStatus"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/status_off"
-                    android:textColor="@color/vault_blue_dark"
+                    android:text="@string/status_running"
+                    android:textColor="@color/vault_text_secondary"
                     android:textSize="@dimen/vault_caption_text"
                     android:textFontWeight="600"/>
             </LinearLayout>

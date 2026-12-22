@@ -29,7 +29,7 @@
         android:layout_height="0dp" android:layout_weight="1" android:fillViewport="true">
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
             android:orientation="vertical" android:paddingHorizontal="@dimen/vault_page_inset"
-            android:paddingTop="16dp" android:paddingBottom="20dp">
+            android:paddingTop="10dp" android:paddingBottom="20dp">
             <com.google.android.material.card.MaterialCardView android:id="@+id/diagnosticSummaryCard"
                 style="@style/Widget.Vault.Card" android:layout_width="match_parent" android:layout_height="wrap_content"
                 app:cardCornerRadius="18dp">
@@ -62,7 +62,7 @@
                             android:textAppearance="@style/TextAppearance.Vault.Supporting"/>
                     </LinearLayout>
                     <TextView android:id="@+id/tvDiagnosticSummary" android:layout_width="match_parent"
-                        android:layout_height="wrap_content" android:layout_marginTop="14dp" android:accessibilityLiveRegion="polite"
+                        android:layout_height="wrap_content" android:layout_marginTop="10dp" android:accessibilityLiveRegion="polite"
                         android:textAppearance="@style/TextAppearance.Vault.CardTitle"/>
                     <TextView android:id="@+id/tvDiagnosticElapsed" android:layout_width="match_parent"
                         android:layout_height="wrap_content" android:layout_marginTop="5dp"
@@ -77,7 +77,7 @@
                         android:textAppearance="@style/TextAppearance.Vault.Supporting"/>
                     <com.google.android.material.button.MaterialButton android:id="@+id/btnRunChecks"
                         style="@style/Widget.Vault.Diagnostics.Primary" android:layout_width="match_parent"
-                        android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="@string/run_checks"
+                        android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="@string/run_checks"
                         app:icon="@drawable/ic_diagnostics" app:iconTint="@color/vault_on_primary"
                         app:iconGravity="textStart" app:iconSize="18dp"/>
                 </LinearLayout>
@@ -103,7 +103,7 @@
     </ScrollView>
     <LinearLayout android:id="@+id/logsPanel" android:layout_width="match_parent"
         android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical"
-        android:visibility="gone" android:paddingHorizontal="@dimen/vault_page_inset" android:paddingTop="16dp"
+        android:visibility="gone" android:paddingHorizontal="@dimen/vault_page_inset" android:paddingTop="10dp"
         android:paddingBottom="0dp">
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
             android:background="@drawable/vault_bg_log_search" android:orientation="horizontal"
@@ -132,7 +132,7 @@
             android:layout_weight="1" android:background="@drawable/vault_bg_log">
             <androidx.recyclerview.widget.RecyclerView android:id="@+id/logScroll"
                 android:layout_width="match_parent" android:layout_height="match_parent"
-                android:scrollbars="vertical" android:paddingVertical="14dp" android:clipToPadding="true"/>
+                android:scrollbars="vertical" android:paddingVertical="8dp" android:clipToPadding="true"/>
             <LinearLayout android:id="@+id/logState" android:layout_width="wrap_content"
                 android:layout_height="wrap_content" android:layout_gravity="center" android:gravity="center_vertical"
                 android:orientation="horizontal" android:padding="16dp">

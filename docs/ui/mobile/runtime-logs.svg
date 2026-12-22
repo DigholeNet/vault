@@ -18,33 +18,38 @@
   <text x="46" y="128.5" font-size="14" font-weight="400" fill="#53627A">Connection checks</text>
   <rect x="196" y="102.1" width="170" height="44" rx="12" fill="#FFFFFF"/>
   <text x="236.1" y="128.5" font-size="14" font-weight="600" fill="#4842BF">Runtime logs</text>
-  <rect x="20" y="166.1" width="350" height="44" rx="12" fill="#F8FAFD"/>
-  <rect x="20" y="166.1" width="350" height="44" rx="12" fill="none" stroke="#DFE5EF"/>
-  <path transform="translate(33 178.1) scale(0.83333)" d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6" fill="none" stroke="#151F37" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="63" y="192.3" font-size="14" font-weight="400" fill="#151F37">HTTPS</text>
-  <rect x="20" y="220.1" width="350" height="52" rx="16" fill="#E8EDF5"/>
-  <text x="72.1" y="250.5" font-size="14" font-weight="400" fill="#53627A">All</text>
-  <text x="181.7" y="250.5" font-size="14" font-weight="400" fill="#53627A">App</text>
-  <rect x="253.3" y="224.1" width="112.7" height="44" rx="12" fill="#FFFFFF"/>
-  <text x="286.6" y="250.5" font-size="14" font-weight="600" fill="#4842BF">Tunnel</text>
+  <rect x="20" y="160.1" width="350" height="44" rx="12" fill="#F8FAFD"/>
+  <rect x="20" y="160.1" width="350" height="44" rx="12" fill="none" stroke="#DFE5EF"/>
+  <path transform="translate(33 172.1) scale(0.83333)" d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6" fill="none" stroke="#151F37" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="63" y="186.3" font-size="14" font-weight="400" fill="#151F37">HTTPS</text>
+  <rect x="20" y="212.1" width="350" height="52" rx="16" fill="#E8EDF5"/>
+  <text x="72.1" y="242.5" font-size="14" font-weight="400" fill="#53627A">All</text>
+  <text x="181.7" y="242.5" font-size="14" font-weight="400" fill="#53627A">App</text>
+  <rect x="253.3" y="216.1" width="112.7" height="44" rx="12" fill="#FFFFFF"/>
+  <text x="286.6" y="242.5" font-size="14" font-weight="600" fill="#4842BF">Tunnel</text>
   <clipPath id="clip5">
-  <rect x="20" y="282.1" width="350" height="378.1" rx="19"/>
+  <rect x="20" y="272.1" width="350" height="392.1" rx="19"/>
   </clipPath>
   <g clip-path="url(#clip5)">
-  <rect x="20" y="282.1" width="350" height="378.1" rx="19" fill="#FFFFFF"/>
-  <rect x="20" y="282.1" width="350" height="378.1" rx="19" fill="none" stroke="#DFE5EF"/>
+  <rect x="20" y="272.1" width="350" height="392.1" rx="19" fill="#FFFFFF"/>
+  <rect x="20" y="272.1" width="350" height="392.1" rx="19" fill="none" stroke="#DFE5EF"/>
+  <g transform="translate(0 -10)">
   <text x="34" y="309.3" font-size="12" font-weight="400" fill="#53627A" font-family="monospace">14:32:09</text>
   <text x="100.8" y="309.3" font-size="12" font-weight="400" fill="#151F37" font-family="monospace">Tunnel </text>
   <rect x="151.4" y="298.1" width="36.1" height="14" rx="3" fill="#EEEFFB"/>
   <text x="151.4" y="309.3" font-size="12" font-weight="400" fill="#4842BF" font-family="monospace">HTTPS</text>
   <text x="194.7" y="309.3" font-size="12" font-weight="400" fill="#151F37" font-family="monospace">example.com HTTP 200</text>
+  </g>
+  <g transform="translate(0 -14)">
   <circle cx="37.5" cy="336.9" r="3.5" fill="#89591F"/>
   <text x="46" y="340.5" font-size="12" font-weight="400" fill="#53627A" font-family="monospace">14:32:10</text>
   <text x="107.8" y="340.5" font-size="12" font-weight="400" fill="#151F37" font-family="monospace">Tunnel Warning </text>
   <rect x="216.2" y="329.3" width="36.1" height="14" rx="3" fill="#EEEFFB"/>
   <text x="216.2" y="340.5" font-size="12" font-weight="400" fill="#4842BF" font-family="monospace">HTTPS</text>
   <text x="259.5" y="340.5" font-size="12" font-weight="400" fill="#151F37" font-family="monospace">retry</text>
-  <circle cx="37.5" cy="377.7" r="3.5" fill="#A73551"/>
+  </g>
+  <g transform="translate(0 -18)">
+  <circle cx="37.5" cy="368.1" r="3.5" fill="#A73551"/>
   <text x="46" y="371.7" font-size="12" font-weight="400" fill="#53627A" font-family="monospace">14:32:11</text>
   <text x="107.8" y="371.7" font-size="12" font-weight="400" fill="#151F37" font-family="monospace">Tunnel Error </text>
   <rect x="201.7" y="360.5" width="36.1" height="14" rx="3" fill="#EEEFFB"/>
@@ -52,7 +57,8 @@
   <text x="245.1" y="371.7" font-size="12" font-weight="400" fill="#151F37" font-family="monospace">example.org</text>
   <text x="34" y="390.8" font-size="12" font-weight="400" fill="#151F37" font-family="monospace">timeout</text>
   </g>
-  <text x="20" y="683.8" font-size="13" font-weight="400" fill="#53627A">Only matching entries will be copied</text>
+  </g>
+  <text x="20" y="685.8" font-size="13" font-weight="400" fill="#53627A">Only matching entries will be copied</text>
   <rect x="20" y="699.1" width="170" height="48" rx="14" fill="#E8EDF5"/>
   <text x="85.7" y="727.4" font-size="15" font-weight="600" fill="#A73551">Clear</text>
   <rect x="200" y="699.1" width="170" height="48" rx="14" fill="#EEEFFB"/>

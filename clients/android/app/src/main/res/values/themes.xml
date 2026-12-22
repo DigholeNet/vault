@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.Vault" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.Vault.AlertDialog</item>
         <item name="colorPrimary">@color/vault_blue</item>
         <item name="colorOnPrimary">@color/vault_on_primary</item>
         <item name="colorSecondaryContainer">@color/vault_tonal_container</item>
@@ -20,6 +21,14 @@
         <item name="android:navigationBarColor">@color/vault_background</item>
         <item name="android:statusBarColor">@color/vault_background</item>
         <item name="android:windowLightStatusBar">?attr/isLightTheme</item>
+    </style>
+    <style name="ThemeOverlay.Vault.AlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="materialAlertDialogTitleTextStyle">@style/Widget.Vault.DialogTitle</item>
+    </style>
+    <style name="Widget.Vault.DialogTitle" parent="MaterialAlertDialog.Material3.Title.Text">
+        <item name="android:textAppearance">@style/TextAppearance.Vault.EditorTitle</item>
+        <item name="android:singleLine">false</item>
+        <item name="android:accessibilityHeading">true</item>
     </style>
     <style name="Widget.Vault.BottomNavigation.ActiveIndicator"
         parent="Widget.Material3.BottomNavigationView.ActiveIndicator">

@@ -7,7 +7,6 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
-import android.content.res.ColorStateList
 import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.TransitionDrawable
@@ -390,12 +389,12 @@ class StatusFragment : Fragment() {
         updateUI()
     }
 
-    private enum class CardState(val title: Int, val action: Int, val usesIndigo: Boolean = false) {
+    private enum class CardState(val title: Int, val action: Int) {
         NoProfile(R.string.status_no_profile, R.string.add_profile),
         Disconnected(R.string.status_off, R.string.status_connect),
-        Connecting(R.string.status_connecting, R.string.status_cancel_connection, true),
-        Connected(R.string.status_on, R.string.status_disconnect, true),
-        Reconnecting(R.string.status_reconnecting, R.string.status_disconnect, true),
+        Connecting(R.string.status_connecting, R.string.status_cancel_connection),
+        Connected(R.string.status_on, R.string.status_disconnect),
+        Reconnecting(R.string.status_reconnecting, R.string.status_disconnect),
         Disconnecting(R.string.status_disconnecting, R.string.status_wait),
         DisconnectFailed(R.string.status_disconnect_failed, android.R.string.ok),
         Failure(R.string.status_failed, R.string.retry),
@@ -468,7 +467,6 @@ class StatusFragment : Fragment() {
         tvStatus.setText(state.title)
         val showsBadge = state == CardState.Connected
         root.findViewById<View>(R.id.headerStatusBadge).visibility = if (showsBadge) View.VISIBLE else View.GONE
-        if (showsBadge) renderStatusBadge(root, state.usesIndigo)
     }
 
     private fun dismissProfileDialog() {
@@ -481,40 +479,25 @@ class StatusFragment : Fragment() {
         super.onDestroyView()
     }
 
-    private fun renderStatusBadge(root: View, emphasized: Boolean) {
-        root.findViewById<View>(R.id.headerStatusBadge).backgroundTintList =
-            ColorStateList.valueOf(root.context.getColor(when {
-                emphasized -> R.color.vault_indigo_soft
-                else -> R.color.vault_surface_subtle
-            }))
-        root.findViewById<TextView>(R.id.tvHeaderStatus).apply {
-            text = if (vpnState.isConnected && !vpnState.isConnecting) getString(R.string.status_running) else tvStatus.text
-            setTextColor(ContextCompat.getColor(
-                requireContext(), when {
-                    emphasized -> R.color.vault_blue_dark
-                    else -> R.color.vault_text_secondary
-                }
-            ))
-        }
-        root.findViewById<View>(R.id.headerStatusDot).backgroundTintList =
-            ColorStateList.valueOf(ContextCompat.getColor(
-                requireContext(), when {
-                    emphasized -> R.color.connection_connected
-                    else -> R.color.connection_disconnected
-                }
-            ))
-    }
-
     private fun adaptStatusLayout(root: View) {
         val configuration = resources.configuration
+        if (configuration.screenWidthDp < 390) {
+            val cards = networkCard.parent as LinearLayout
+            val traffic = root.findViewById<View>(R.id.connectionInfo)
+            cards.removeView(traffic)
+            cards.addView(traffic, cards.indexOfChild(networkCard))
+        }
+        val stackMetrics = configuration.fontScale > 1f || configuration.screenWidthDp < 320
         val stacked = configuration.screenWidthDp <= 360 || configuration.fontScale >= 1.3f
         if (!stacked) return
 
-        val header = root.findViewById<LinearLayout>(R.id.statusHeader)
-        header.orientation = LinearLayout.VERTICAL
-        header.gravity = android.view.Gravity.START
-        header.getChildAt(0).layoutParams = LinearLayout.LayoutParams(-1, -2)
-        (header.getChildAt(1).layoutParams as LinearLayout.LayoutParams).topMargin = dp(8)
+        if (stackMetrics) {
+            val header = root.findViewById<LinearLayout>(R.id.statusHeader)
+            header.orientation = LinearLayout.VERTICAL
+            header.gravity = android.view.Gravity.START
+            header.getChildAt(0).layoutParams = LinearLayout.LayoutParams(-1, -2)
+            (header.getChildAt(1).layoutParams as LinearLayout.LayoutParams).topMargin = dp(8)
+        }
 
         val profile = root.findViewById<LinearLayout>(R.id.btnProfile)
         profile.orientation = LinearLayout.VERTICAL
@@ -532,6 +515,7 @@ class StatusFragment : Fragment() {
             address.gravity = android.view.Gravity.START
         }
 
+        if (!stackMetrics) return
         val traffic = root.findViewById<LinearLayout>(R.id.trafficColumns)
         traffic.orientation = LinearLayout.VERTICAL
         for (index in listOf(0, 2)) {

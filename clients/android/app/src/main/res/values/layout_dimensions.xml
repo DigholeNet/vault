@@ -4,7 +4,7 @@
     <dimen name="vault_page_title">24sp</dimen>
     <dimen name="vault_body_text">13sp</dimen>
     <dimen name="vault_supporting_text">12sp</dimen>
-    <dimen name="vault_traffic_rate">16sp</dimen>
+    <dimen name="vault_traffic_rate">18sp</dimen>
     <dimen name="vault_status_card_spacing">12dp</dimen>
     <dimen name="vault_status_card_radius">18dp</dimen>
     <dimen name="vault_status_card_horizontal_padding">14dp</dimen>

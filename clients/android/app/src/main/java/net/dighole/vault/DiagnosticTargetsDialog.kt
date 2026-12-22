@@ -38,7 +38,7 @@ class DiagnosticTargetsDialog : DialogFragment() {
             content.findViewById<View>(R.id.runTargetsHeading).visibility = visibility
             text = domains.joinToString(", ")
         }
-        builder.setCustomTitle(inflater.inflate(R.layout.diagnostic_targets_title, null))
+        builder.setTitle(R.string.test_targets)
             .setView(content)
             .setNegativeButton(R.string.cancel_description, null)
         if (state.running) {

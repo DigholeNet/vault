@@ -34,6 +34,10 @@ Use the 0.2.1 state viewer for the current layouts. Keep titles and descriptions
 
 Show the diagnostic scope and conclusion before the action. Collapse saved targets into one row. Edit a separate draft and identify the targets used by the last run. Expand the first failed check on completion, keep stage order and separate informational Ping from required checks. On macOS align the action to the right when space permits. Log search only affects displayed and copied entries. Clearing still requires explicit confirmation for all logs.
 
+When route verification fails or is unavailable, show the tunnel route first in the details. Keep it separate from the four connectivity checks. Identify the affected domain in the HTTPS timeout summary so it remains visible on short screens.
+
+In compact mobile previews, show live traffic above the address list. Keep the entire device ID visible and allow a line break at its midpoint. Size the macOS popover to its contents, including the bottom shortcuts.
+
 ## Design review
 
 - The original mobile concept used 10-unit navigation labels, field labels as small as 8.5 units, and 36-unit inputs. The revised concept raises navigation and field labels to 12 units, shows 52-unit configuration inputs, and hides the bottom navigation in the editor to give the form more room.

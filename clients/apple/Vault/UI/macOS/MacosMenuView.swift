@@ -42,7 +42,7 @@ struct MacosMenuView: View {
         }
         return languageManager.tr(key)
     }
-    private var emphasizesBadge: Bool { appData.vpnStatus == .connected || appData.vpnStatus == .connecting }
+    private var emphasizesBadge: Bool { appData.vpnStatus == .connecting }
     private var connectionControlEnabled: Bool {
         appData.canToggleConnection
     }
@@ -104,7 +104,8 @@ struct MacosMenuView: View {
         }
         .font(.body)
         .padding(.horizontal, 16)
-        .padding(.vertical, 12)
+        .padding(.top, 12)
+        .padding(.bottom, 6)
         .frame(width: 340)
         .fixedSize(horizontal: false, vertical: true)
         .background(VaultTheme.background)
@@ -247,7 +248,7 @@ struct MacosMenuView: View {
                     color: VaultTheme.heroText,
                     verticalPadding: 0
                 )
-                .padding(.top, 10)
+                .padding(.top, 6)
             } else if !connected {
                 Text(connectionDetail)
                     .font(.callout)
@@ -258,8 +259,7 @@ struct MacosMenuView: View {
         }
         .multilineTextAlignment(.center)
         .padding(.horizontal, 20)
-        .padding(.vertical, 14)
-        .frame(minHeight: connected ? 170 : 150, alignment: .top)
+        .padding(.vertical, 12)
         .frame(maxWidth: .infinity)
         .background(connected ? VaultTheme.heroSurface : VaultTheme.surfaceMuted)
         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
@@ -278,7 +278,8 @@ struct MacosMenuView: View {
         case .connected: return ""
         case .disconnecting:
             return languageManager.tr("Closing the secure tunnel")
-        case .failed, .disconnectFailed:
+        case .disconnectFailed: return languageManager.tr(appData.disconnectFailureDetail)
+        case .failed:
             return languageManager.tr(appData.connectionError ?? "Connection failed")
         case .permissionRequired:
             return languageManager.tr(AppData.vpnPermissionError)

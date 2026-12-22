@@ -175,6 +175,30 @@ final class DiagnosticsPresentationTests: XCTestCase {
         XCTAssertNil(DiagnosticsPresentation.firstFailure(DiagnosticsResult(snapshot: native)))
     }
 
+    func testRouteProblem() {
+        var native = snapshot()
+        XCTAssertNil(DiagnosticsPresentation.routeProblem(DiagnosticsResult(snapshot: native)))
+        native.routeUnavailable = ["No live route"]
+        XCTAssertEqual(DiagnosticsPresentation.routeProblem(DiagnosticsResult(snapshot: native)), .unavailable)
+        native.routeIssues = ["Unexpected interface"]
+        XCTAssertEqual(DiagnosticsPresentation.routeProblem(DiagnosticsResult(snapshot: native)), .mismatch)
+        native.cancelled = true
+        XCTAssertNil(DiagnosticsPresentation.routeProblem(DiagnosticsResult(snapshot: native)))
+    }
+
+    func testFailedDomain() {
+        var native = snapshot()
+        func domain() -> String? {
+            DiagnosticsPresentation.failedDomain(DiagnosticsResult(snapshot: native), stage: "https")
+        }
+        XCTAssertNil(domain())
+        native.probes[0].succeeded = false
+        native.probes.append(native.probes[0])
+        XCTAssertEqual(domain(), "example.com")
+        native.probes[1].request.domain = "example.org"
+        XCTAssertNil(domain())
+    }
+
     func testResultTitles() {
         var result = DiagnosticsResult(snapshot: snapshot())
         XCTAssertEqual(DiagnosticsPresentation.resultTitle(result, running: false), "Connectivity checks passed")

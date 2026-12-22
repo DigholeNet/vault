@@ -32,6 +32,8 @@ import net.dighole.vaultcore.uniffi.DiagnosticState
 import net.dighole.vaultcore.uniffi.DiagnosticTransport
 import java.net.InetAddress
 
+internal enum class RouteProblem { MISMATCH, UNAVAILABLE }
+
 internal data class DiagnosticsState(
     val running: Boolean = false,
     val cancellationRequested: Boolean = false,
@@ -45,6 +47,13 @@ internal data class DiagnosticsState(
     val snapshot: DiagnosticSnapshot? = null,
     val error: String? = null
 ) {
+    val routeProblem: RouteProblem?
+        get() = when {
+            running || cancellationRequested || snapshot == null || snapshot.cancelled -> null
+            snapshot.routeIssues.isNotEmpty() -> RouteProblem.MISMATCH
+            snapshot.routeUnavailable.isNotEmpty() -> RouteProblem.UNAVAILABLE
+            else -> null
+        }
     val cancelling: Boolean get() = running && cancellationRequested
     val cancelled: Boolean get() = !running && cancellationRequested
 }

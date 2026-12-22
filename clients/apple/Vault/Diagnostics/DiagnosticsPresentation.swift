@@ -100,6 +100,22 @@ enum DiagnosticsPresentation {
         }
     }
 
+    static func failedDomain(_ result: DiagnosticsResult?, stage: String) -> String? {
+        let domains = Set(result?.probes?.filter { $0.stage == stage && !$0.succeeded }.map(\.domain) ?? [])
+        guard domains.count == 1, let domain = domains.first, !domain.isEmpty else { return nil }
+        return domain
+    }
+
+    enum RouteProblem {
+        case mismatch, unavailable
+    }
+
+    static func routeProblem(_ result: DiagnosticsResult?) -> RouteProblem? {
+        guard let snapshot = result?.snapshot, !snapshot.running, !snapshot.cancelled else { return nil }
+        if !snapshot.routeIssues.isEmpty { return .mismatch }
+        return snapshot.routeUnavailable.isEmpty ? nil : .unavailable
+    }
+
     static func failureReason(_ result: DiagnosticsResult?, stage: String) -> String {
         let probes = result?.probes?.filter { $0.stage == stage && !$0.succeeded } ?? []
         guard !probes.isEmpty, probes.allSatisfy({ $0.errorKind == .timeout }) else { return "Failed" }
@@ -148,6 +164,37 @@ enum DiagnosticsPresentation {
     static func connectionDuration(_ elapsed: TimeInterval) -> String {
         let seconds = max(0, Int(elapsed))
         return String(format: "%02d:%02d:%02d", seconds / 3600, (seconds / 60) % 60, seconds % 60)
+    }
+}
+
+struct DiagnosticRouteRow: View {
+    let problem: DiagnosticsPresentation.RouteProblem
+    @EnvironmentObject private var language: LanguageManager
+
+    var body: some View {
+        let failed = problem == .mismatch
+        HStack(spacing: 8) {
+            Image(systemName: failed ? "xmark.circle" : "info.circle")
+                .foregroundStyle(failed ? VaultTheme.danger : VaultTheme.diagnosticWarning)
+                .accessibilityHidden(true)
+            Text(language.tr("Tunnel route")).fontWeight(.semibold)
+            Spacer()
+            Text(language.tr(failed ? "Mismatch" : "Not verified"))
+                .foregroundStyle(failed ? VaultTheme.danger : VaultTheme.textSecondary)
+                .multilineTextAlignment(.trailing)
+                #if os(macOS)
+                .frame(width: 80)
+                #endif
+            #if os(macOS)
+            Text("—").frame(width: 126, alignment: .trailing)
+            Color.clear.frame(width: 16, height: 1)
+            #endif
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 8)
+        .frame(minHeight: VaultTheme.controlHeight)
+        .background(failed ? VaultTheme.failureSurface : Color.clear)
+        .accessibilityElement(children: .combine)
     }
 }
 

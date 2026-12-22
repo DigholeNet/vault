@@ -72,6 +72,14 @@ extension AppData {
         )
     }
 
+    var disconnectFailureDetail: String {
+        switch vpnStatus {
+        case .disconnecting: "The system is still disconnecting the VPN."
+        case .disconnected: "The VPN is off. Retry to finish clearing its settings."
+        default: "Unable to disconnect. Please try again."
+        }
+    }
+
     var tunnelPhase: VaultConnectionPhase {
         disconnectFailed ? VaultConnectionPhase(status: vpnStatus, failed: false, recovering: isRecovering) : connectionPhase
     }

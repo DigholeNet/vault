@@ -29,8 +29,7 @@ struct IosDiagnosticsView: View {
 
             diagnosticTabs
                 .padding(.horizontal, pageInset)
-                .padding(.top, 16)
-                .padding(.bottom, 16)
+                .padding(.vertical, 10)
 
             DiagnosticsPanes(showingLogs: tab == 1) { checks } logs: { logs }
         }
@@ -80,8 +79,8 @@ struct IosDiagnosticsView: View {
 
     private var checks: some View {
         ScrollView {
-            VStack(spacing: 16) {
-                VStack(alignment: .leading, spacing: 12) {
+            VStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 10) {
                     HStack {
                         Text(tr(model.scope(for: appData)))
                         Spacer()
@@ -110,6 +109,10 @@ struct IosDiagnosticsView: View {
                 if let result = model.result, result.snapshot != nil {
                     let checks = DiagnosticsPresentation.requiredChecks(result)
                     VStack(spacing: 0) {
+                        if !model.running, !model.wasCancelled, let problem = DiagnosticsPresentation.routeProblem(result) {
+                            DiagnosticRouteRow(problem: problem)
+                            Divider()
+                        }
                         ForEach(checks, id: \.self) { id in
                             checkCard(id, result: result)
                             if id != checks.last { Divider() }
@@ -409,7 +412,7 @@ private extension IosDiagnosticsView {
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .background(VaultTheme.background)
                 } else {
-                    LogTextView(text: model.filteredLogText, search: model.logSearch).padding(.vertical, 14)
+                    LogTextView(text: model.filteredLogText, search: model.logSearch).padding(.vertical, 8)
                 }
             }
             .layoutPriority(-1)

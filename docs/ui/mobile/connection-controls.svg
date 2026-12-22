@@ -71,7 +71,7 @@
   <rect x="153" y="58.1" width="74" height="74" rx="37" fill="#FFFFFF"/>
   <path transform="translate(172 77.1) scale(1.5)" d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 11v5m0-9v.4" fill="none" stroke="#A73551" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
   <text x="179.7" y="154.5" font-size="14" font-weight="600" fill="#151F37">OK</text>
-  <text x="53.9" y="181.9" font-size="13" font-weight="400" fill="#53627A">Could not disconnect. Check system status.</text>
+  <text x="190" text-anchor="middle" y="181.9" font-size="13" font-weight="400" fill="#53627A">Check VPN status in system settings.</text>
   </g>
   <g transform="translate(437.0 542)">
   <rect x="0" y="0" width="350" height="215.2" rx="23" fill="#E8EDF5"/>
@@ -79,6 +79,6 @@
   <rect x="138" y="58.1" width="74" height="74" rx="37" fill="#FFFFFF"/>
   <path transform="translate(157 77.1) scale(1.5)" d="M20 10a8 8 0 1 0-1 7M20 4v6h-6" fill="none" stroke="#A73551" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
   <text x="116.5" y="154.5" font-size="14" font-weight="600" fill="#151F37">Retry disconnect</text>
-  <text x="74.8" y="181.9" font-size="13" font-weight="400" fill="#53627A">Could not disconnect. Try again.</text>
+  <text x="175" text-anchor="middle" y="181.9" font-size="13" font-weight="400" fill="#53627A">System still reports “Disconnecting”.</text>
   </g>
 </svg>

@@ -19,26 +19,26 @@
   <text x="43.4" y="128.5" font-size="14" font-weight="600" fill="#4842BF">Connection checks</text>
   <text x="238.1" y="128.5" font-size="14" font-weight="400" fill="#53627A">Runtime logs</text>
   <clipPath id="clip1">
-  <rect x="20" y="166.1" width="350" height="223.2" rx="19"/>
+  <rect x="20" y="166.1" width="350" height="194.3" rx="19"/>
   </clipPath>
   <g clip-path="url(#clip1)">
-  <rect x="20" y="166.1" width="350" height="223.2" rx="19" fill="#FFFFFF"/>
-  <rect x="20" y="166.1" width="350" height="223.2" rx="19" fill="none" stroke="#DFE5EF"/>
+  <rect x="20" y="166.1" width="350" height="194.3" rx="19" fill="#FFFFFF"/>
+  <rect x="20" y="166.1" width="350" height="194.3" rx="19" fill="none" stroke="#DFE5EF"/>
   <rect x="37" y="183.6" width="38" height="38" rx="13" fill="#FCF2F5"/>
   <path transform="translate(44 190.6) scale(1.0)" d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M9 9l6 6m0-6-6 6" fill="none" stroke="#A73551" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
   <text x="85" y="197.5" font-size="14" font-weight="600" fill="#151F37">Work</text>
   <text x="85" y="216.9" font-size="13" font-weight="400" fill="#53627A">VPN tunnel · IPv4</text>
   <text x="273.7" y="206.8" font-size="13" font-weight="400" fill="#53627A">14:32 · 3.6 s</text>
-  <text x="37" y="257.6" font-size="21" font-weight="650" fill="#151F37">HTTPS timed out for 1 target</text>
-  <text x="37" y="284.1" font-size="13" font-weight="400" fill="#53627A">DNS and TCP passed. Retry or try a different</text>
-  <text x="37" y="303" font-size="13" font-weight="400" fill="#53627A">target.</text>
-  <rect x="37" y="324.3" width="316" height="48" rx="14" fill="#514BC8"/>
-  <path transform="translate(144.1 338.3) scale(0.83333)" d="M20 10a8 8 0 1 0-1 7M20 4v6h-6" fill="none" stroke="#FFFFFF" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="174.1" y="352.6" font-size="15" font-weight="600" fill="#FFFFFF">Run again</text>
+  <text x="37" y="253.6" font-size="21" font-weight="650" fill="#151F37">HTTPS timeout</text>
+  <text x="37" y="278.1" font-size="13" font-weight="400" fill="#53627A">example.org timed out. Retry or change targets.</text>
+  <rect x="37" y="295.4" width="316" height="48" rx="14" fill="#514BC8"/>
+  <path transform="translate(144.1 309.4) scale(0.83333)" d="M20 10a8 8 0 1 0-1 7M20 4v6h-6" fill="none" stroke="#FFFFFF" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="174.1" y="323.7" font-size="15" font-weight="600" fill="#FFFFFF">Run again</text>
   </g>
-  <text x="24" y="420.4" font-size="13" font-weight="400" fill="#53627A">This run · 2 domains</text>
-  <text x="309.3" y="420.5" font-size="14" font-weight="400" fill="#4842BF">View</text>
-  <path transform="translate(351 409.9) scale(0.625)" d="M9 5l7 7-7 7" fill="none" stroke="#53627A" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="24" y="388.5" font-size="13" font-weight="400" fill="#53627A">This run · 2 domains</text>
+  <text x="309.3" y="388.6" font-size="14" font-weight="400" fill="#4842BF">View</text>
+  <path transform="translate(351 378) scale(0.625)" d="M9 5l7 7-7 7" fill="none" stroke="#53627A" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+  <g transform="translate(0 -34.9)">
   <text x="23" y="461.7" font-size="14" font-weight="600" fill="#151F37">Check details</text>
   <clipPath id="clip2">
   <rect x="20" y="476.5" width="350" height="279" rx="19"/>
@@ -80,6 +80,7 @@
   <text x="24" y="841.3" font-size="14" font-weight="600" fill="#151F37">Additional checks</text>
   <text x="252.6" y="841.2" font-size="13" font-weight="400" fill="#53627A">Ping · optional</text>
   <path transform="translate(351 830.7) scale(0.625)" d="M9 5l7 7-7 7" fill="none" stroke="#53627A" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
   </g>
   <rect x="12" y="762.1" width="366" height="59.9" rx="25" fill="#FFFFFF"/>
   <path transform="translate(58.3 773.1) scale(0.83333)" d="M4 18v-6m5 6V6m5 12v-8m5 8V3" fill="none" stroke="#53627A" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>

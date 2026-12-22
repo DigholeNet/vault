@@ -79,8 +79,10 @@ final class DiagnosticsViewModel: ObservableObject {
         if !snapshot.routeIssues.isEmpty { return language.tr("Route mismatch") }
         if incomplete { return language.tr(snapshot.routeUnavailable.isEmpty ? statusTitle : "Route data unavailable") }
         guard let stage = DiagnosticsPresentation.firstFailure(result) else { return language.tr(statusTitle) }
-        return language.tr(DiagnosticsPresentation.label(for: stage)) + " · " +
-            language.tr(DiagnosticsPresentation.failureReason(result, stage: stage))
+        let label = language.tr(DiagnosticsPresentation.label(for: stage))
+        let reason = language.tr(DiagnosticsPresentation.failureReason(result, stage: stage))
+        let domain = DiagnosticsPresentation.failedDomain(result, stage: stage)
+        return [label, reason, domain].compactMap { $0 }.joined(separator: " · ")
     }
 
     var diagnosticText: String { ([result?.summary ?? ""] + (result?.lines ?? [])).joined(separator: "\n") }

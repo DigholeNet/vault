@@ -27,7 +27,7 @@
     <string name="status_authorize">Authorize VPN</string>
     <string name="status_permission_detail">System permission is required to connect.</string>
     <string name="status_disconnect_failed">Disconnect failed</string>
-    <string name="error_disconnect">The previous VPN session did not close cleanly. No new connection was started.</string>
+    <string name="error_disconnect">Check VPN status in system settings.</string>
     <string name="error_connection_timeout">Could not reach the server.</string>
 
     <!-- Navigation -->
@@ -138,7 +138,7 @@
     <string name="switch_profile">Switch profile</string>
     <string name="switch_profile_confirmation">The current tunnel will disconnect before connecting to %1$s.</string>
     <string name="disconnect_and_connect">Disconnect and connect</string>
-    <string name="delete_profile_confirmation">Delete profile %1$s?</string>
+    <string name="delete_profile_confirmation">“%1$s” will be deleted. This cannot be undone.</string>
     <string name="error_profile_name_required">Profile name is required</string>
     <string name="add_profile_empty">Add a profile to configure a Supernode.</string>
     <string name="back_description">Back</string>
@@ -190,6 +190,9 @@
     <string name="connection_check_title">Check your connection</string>
     <string name="direct_scope">Direct checks</string>
     <string name="vpn_scope">VPN tunnel</string>
+    <string name="tunnel_route">Tunnel route</string>
+    <string name="route_differs">Mismatch</string>
+    <string name="route_unverified">Not verified</string>
     <string name="route_mismatch">Route mismatch</string>
     <string name="route_missing">Route data unavailable</string>
     <string name="target_details">Target Details</string>

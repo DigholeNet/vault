@@ -22,7 +22,8 @@ struct IosStatusView: View {
     private var noProfile: Bool { phase == .disconnected && config.profiles.isEmpty }
     private var showsStatusBadge: Bool { isConnected || phase == .disconnectFailed }
     private var isConnected: Bool { phase == .connected }
-    private var emphasizesBadge: Bool { appData.vpnStatus == .connected || appData.vpnStatus == .connecting }
+    private var emphasizesBadge: Bool { appData.vpnStatus == .connecting }
+    private var compact: Bool { availableWidth < 390 }
     private var stacked: Bool { dynamicTypeSize.isAccessibilitySize || availableWidth <= 360 }
     @State private var availableWidth: CGFloat = .infinity
     private var statusTitle: String {
@@ -31,7 +32,7 @@ struct IosStatusView: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 16) {
+            VStack(spacing: compact ? 12 : 16) {
                 let headerLayout = stacked
                     ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
                     : AnyLayout(HStackLayout(spacing: 12))
@@ -67,8 +68,9 @@ struct IosStatusView: View {
                             )
                     )
                 } else if appData.vpnStatus == .connected {
+                    if compact { traffic }
                     networkDetails
-                    traffic
+                    if !compact { traffic }
                 }
             }
             .padding(.horizontal, availableWidth <= 360 ? 16 : 20)
@@ -112,7 +114,8 @@ struct IosStatusView: View {
         case .reconnecting: languageManager.tr("Restoring the secure tunnel")
         case .disconnecting: languageManager.tr("Closing the secure tunnel")
         case .connected: nil
-        case .failed, .disconnectFailed, .permissionRequired:
+        case .disconnectFailed: languageManager.tr(appData.disconnectFailureDetail)
+        case .failed, .permissionRequired:
             appData.connectionError.map { languageManager.tr($0) }
         }
     }
@@ -153,9 +156,9 @@ struct IosStatusView: View {
         }
         .multilineTextAlignment(.center)
         .padding(.horizontal, 20)
-        .padding(.vertical, 20)
+        .padding(.vertical, compact ? 14 : 20)
         .frame(maxWidth: .infinity)
-        .frame(minHeight: 224, alignment: .top)
+        .frame(minHeight: compact ? 200 : 224, alignment: .top)
         .background(isConnected ? VaultTheme.heroSurface : VaultTheme.surfaceMuted)
         .clipShape(RoundedRectangle(cornerRadius: 24))
         .overlay {

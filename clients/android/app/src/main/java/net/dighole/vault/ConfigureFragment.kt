@@ -56,7 +56,13 @@ class ConfigureFragment : Fragment() {
         ).map { view.findViewById(it) }
         view.findViewById<TextView>(R.id.edtId).apply {
             try {
-                setText(requireContext().deviceId().hex)
+                // Keep both halves together without changing the selectable ID.
+                val id = requireContext().deviceId().hex
+                text = SpannableStringBuilder(id).apply {
+                    val middle = length / 2
+                    setSpan(LineBreakConfigSpan.createNoBreakSpan(), 0, middle, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    setSpan(LineBreakConfigSpan.createNoBreakSpan(), middle, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                }
             } catch (_: IllegalStateException) {
                 setText(R.string.config_load_failed)
             }
@@ -394,6 +400,7 @@ class ConfigureFragment : Fragment() {
             return
         }
         com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.delete_profile)
             .setMessage(getString(R.string.delete_profile_confirmation, name))
             .setPositiveButton(R.string.delete_profile) { _, _ -> deleteProfile(name) }
             .setNegativeButton(R.string.cancel_description, null).show()

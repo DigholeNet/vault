@@ -126,7 +126,7 @@ struct MacosStatusView: View {
                 }
             }
             .padding(.horizontal, 20)
-            .padding(.vertical, 12)
+            .padding(.vertical, 8)
             Group {
                 if model.loadingLogs {
                     ProgressView(languageManager.tr("Loading logs..."))
@@ -420,6 +420,10 @@ private struct MacosConnectionDiagnostics: View {
             .padding(.horizontal, 14)
             .padding(.vertical, 8)
             .background(VaultTheme.surfaceMuted)
+            if !running, !model.wasCancelled, let problem = DiagnosticsPresentation.routeProblem(result) {
+                DiagnosticRouteRow(problem: problem)
+                Divider()
+            }
             ForEach(DiagnosticsPresentation.visibleChecks(result), id: \.self) { id in
                 if id == DiagnosticsPresentation.visibleChecks(result).first(where: DiagnosticsPresentation.pingCheckIDs.contains) {
                     Text(languageManager.tr("Additional checks")).font(.headline)

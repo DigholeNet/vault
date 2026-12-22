@@ -66,8 +66,9 @@ const group=()=>groups.find(g=>g[0]===page)
 function modal(title,body,action,style=''){return div('sheet',div('pad stack','<h3>'+title+'</h3>'+body+div('row',(action==='Done'?'':btn(action==='Edit next run'?'Close':'Cancel','soft grow'))+btn(action,'grow '+style))))}
 function diagnostic(){
 let s=state>13?3:state,edit=s===7||s===8,domain=s===9,run=s===2,idle=s<2||edit,failed=s===4||domain,partial=s===5||s===12,route=s===10,direct=s===0||s===11,cancel=s===6,changed=s===13,pass=s===3||s===11||changed
-let title=['Check your network','Check your VPN','Checking HTTPS','All required checks passed','HTTPS timed out for 1 target','Diagnostics incomplete','Checks cancelled','Check your VPN','Check your VPN','HTTPS timed out for 1 target','Route mismatch','Direct checks passed','No results available','Last check passed'][s]
-let note=['Checks application access only. Connect to test the tunnel.','Test DNS, TCP, HTTPS and application access through the tunnel.','2 of 6 complete, including 2 optional checks.','4 / 4 required checks passed. Routes match.','DNS and TCP passed. Retry or try a different target.','Live route data is unavailable. The tunnel path could not be verified.','2 results saved. Remaining checks were not run.','','','','4 required checks passed. Review your routes and try again.','Application access passed. The VPN tunnel was not tested.','No diagnostic data received. Retry or view the logs.','The profile changed. These results are from the previous connection.'][s]||'Test DNS, TCP, HTTPS and application access through the tunnel.'
+let title=['Check your network','Check your VPN','Checking HTTPS','All required checks passed','HTTPS timeout','Diagnostics incomplete','Checks cancelled','Check your VPN','Check your VPN','HTTPS timeout','Route mismatch','Direct checks passed','No results available','Last check passed'][s]
+let note=['Checks application access only. Connect to test the tunnel.','Test DNS, TCP, HTTPS and application access through the tunnel.','2 of 6 complete, including 2 optional checks.','4 / 4 required checks passed. Routes match.','example.org timed out. Retry or change targets.','Couldn’t verify the tunnel route. Try again.','2 results saved. Remaining checks were not run.','','','','Review the tunnel routes and try again.','Application access passed. The VPN tunnel was not tested.','No diagnostic data received. Retry or view the logs.','The profile changed. These results are from the previous connection.'][s]||'Test DNS, TCP, HTTPS and application access through the tunnel.'
+if(failed&&narrow&&!mac)note='example.org timed out. Try again.'
 let kind=failed||route?'fail':partial?'partial':cancel?'cancel':'',ic=failed||route?'fail':pass?'check':partial||cancel?'info':run?'clock':'pulse'
 let action=idle?(direct?'Start direct checks':'Start checks'):run?'Cancel checks':direct?'Run direct checks again':'Run again'
 let top=row(div('row',div('signal',I(ic))+div('',b(direct?'Direct checks':'Work')+sm(direct?'VPN disconnected':'VPN tunnel · IPv4'))),sm(idle?(direct?'Direct':'Connected'):run?'1.2 s elapsed':cancel?'14:32':s===12?'14:32':'14:32 · 3.6 s'))
@@ -80,7 +81,12 @@ let bad=failed&&j===2,waiting=(run||cancel)&&j>1,active=run&&j===2,ico=bad?'fail
 let key=div('row',div(bad?'bad':waiting&&!active?'hint':'good',I(ico))+b(name)),suffix=bad?I('down'):waiting?'':arrow
 return (direct&&j!==3?'':mac?div('cell rowcell '+(bad?'focusrow':''),key+div('',bad||waiting?text:'2 / 2 passed')+div('mono',ms)+div('',suffix)):cell(key,div('row tight',(bad?b(text):sm(waiting?text:text+' · '+ms))+suffix),bad?'focusrow':''))+(bad?div('detail focusrow',row('<span>example.org</span>','<span>Timed out</span>')+row('<span>example.com</span>','<span>HTTP 200</span>','hint')):'')
 }).join('')
-let content=idle?head('What we check')+card((direct?'':cell(b('VPN tunnel'),sm('DNS, TCP, HTTPS')))+cell(b('App access'),sm('HTTPS'))+cell(b('Additional checks'),sm('Ping · optional'))):s===12?div('note',link('View runtime logs ›')):head('Check details')+card((mac?div('cell rowcell hint','<span>Check</span><span>Targets</span><span>Time</span><span></span>'):'')+rows)+(run?'':row(link('Results by domain'),arrow,'target'))+row(b('Additional checks'),go(sm(run?'Waiting':cancel?'Not tested':'Ping · optional')),'rule target')
+if(route||s===5){
+  const label=div('row',div(route?'bad':'warn',I(route?'fail':'info'))+b('Tunnel route'))
+  const result=div(route?'bad':'hint',route?'Mismatch':'Not verified')
+  rows=(mac?div('cell rowcell '+(route?'focusrow':''),label+result+div('mono','—')):cell(label,result,route?'focusrow':''))+rows
+}
+let content=idle?head('What we check')+card((direct?'':cell(b('VPN tunnel'),sm('DNS, TCP, HTTPS')))+cell(b('App access'),sm('HTTPS'))+cell(b('Additional checks'),sm('Ping · optional'))):s===12?div('note',link('View runtime logs ›')):head('Check details')+card((mac?div('cell rowcell hint','<span>Check</span><span>Result</span><span>Time</span><span></span>'):'')+rows)+(run?'':row(link('Results by domain'),arrow,'target'))+row(b('Additional checks'),go(sm(run?'Waiting':cancel?'Not tested':'Ping · optional')),'rule target')
 let overlay=edit?modal('Edit targets',sm('Separate domains with commas. Leave blank to use defaults.')+field('Domains',s===8?'https://example.org':'example.org, example.com',s===8)+(s===8?div('bad','Remove https:// and enter the domain only.'):sm('Changes apply to the next run.'))+link('Restore defaults'),'Save',s===8?'disabled':''):domain?modal('Results by domain',sm('This run · 14:32 · Work')+card(cell(b('example.org'),div('bad','HTTPS timeout'))+div('detail',sm('DNS, TCP and app access passed.'))+cell(b('example.com'),link('All passed'))),'Done'):''
 if(state===14)overlay=modal('Targets for this run',sm('Work · 14:32')+card(cell('example.org',I('copy'))+cell('example.com',I('copy')))+sm('Editing targets will not change these results.'),'Edit next run')
 if(state===15)overlay=modal('Additional checks',card(cell('Ping · IPv4',sm('2 / 2 replies · 24 ms'))+cell('Ping · IPv6',sm('No reply')))+sm('The network may block ICMP. A missing reply alone does not indicate a VPN failure.'),'Done')
@@ -95,12 +101,12 @@ return div('logs',(mac?div('row',seg+search):search+seg)+card(state===5?sm('No l
 function status(){
 let s=state,up=s===0,error=s===3,no=s===4,auth=s===5,wait=s===2||s===6||s===8
 let names=['Connected','Offline','Connecting','Disconnect failed','No profile','VPN permission required','Reconnecting','Connection failed','Disconnecting'],acts=['Disconnect','Connect','Please wait',mac||ios?'Retry disconnect':'OK','Add profile','Allow VPN','Disconnect','Retry','Please wait']
-let title=row(line('','Vault').replace(I(''),pic('logo')),div('chip '+(up||wait?'':'quiet'),error&&(mac||ios)?'Disconnecting':up?'Running':no?'Settings':names[s]),'titlebar')
+let title=row(line('','Vault').replace(I(''),pic('logo')),div('chip '+(wait?'':'quiet'),error&&(mac||ios)?'Disconnecting':up?'Running':no?'Settings':names[s]),'titlebar')
 let profile=card(cell(line('server',b('Work')),wait||error?sm('Current profile'):go(link('Switch profile'))))
-let control=div('connection '+(up?'connected':''),'<h3>'+names[s]+'</h3>'+div('power '+(error||s===7?'bad':auth?'warn':''),I(error&&!mac&&!ios?'info':error||s===7||wait?'refresh':no?'plus':auth?'info':'power'))+b(acts[s])+(up?div('time','00:42:18'):div('hint','<p>'+['','Using Work','Establishing a secure connection','Could not disconnect. '+(mac||ios?'Try again.':'Check system status.'),'Add a profile to connect','Allow access when prompted','Network changed. Reconnecting…','No server response. Check your network.','Stopping the VPN tunnel'][s]+'</p>')))
+let control=div('connection '+(up?'connected':''),'<h3>'+names[s]+'</h3>'+div('power '+(error||s===7?'bad':auth?'warn':''),I(error&&!mac&&!ios?'info':error||s===7||wait?'refresh':no?'plus':auth?'info':'power'))+b(acts[s])+(up?div('time','00:42:18'):div('hint','<p>'+['','Using Work','Establishing a secure connection',mac||ios?'System still reports “Disconnecting”.':'Check VPN status in system settings.','Add a profile to connect','Allow access when prompted','Network changed. Reconnecting…','No server response. Check your network.','Stopping the VPN tunnel'][s]+'</p>')))
 let details=card([['WAN','192.0.2.8'],['IPv4','10.8.0.4'],['IPv6','2001:db8::a1']].map(([k,v])=>cell(sm(k),div('mono',v))).join(''))
 let speeds=card(div('traffic',div('',sm('↑ Upload')+'<strong>1.28</strong> MB/s'+sm('326.8 MB')+sm('94,814 packets'))+div('',sm('↓ Download')+'<strong>8.42</strong> MB/s'+sm('5.24 GB')+sm('1,428,672 packets'))),'pad')
-return title+div('stack',(no?'':profile)+control+(up?details+speeds:'')+(mac?div('between rule note','<span>Settings</span><span>Diagnostics</span><span>Quit</span>'):''))
+return title+div('stack',(no?'':profile)+control+(up?(narrow&&!mac?speeds+details:details+speeds):'')+(mac?div('between rule note','<span>Settings</span><span>Diagnostics</span><span>Quit</span>'):''))
 }
 function profiles(){
 let selected=card(cell(line('server',div('',b('Work')+sm('vpn.example.org:9527'))),div('link center',I('check')+'In use')),'selected')
@@ -111,7 +117,7 @@ let bad=state===1,del=state===2
 let vals=[[mac?'Profile name':'Profile Name','Work'],[mac?'Server':'Host','vpn.example.org'],['Port',bad?'70000':'9527'],['Password',row('<span>••••••••</span>',I('eye'))],['IPv4 DNS','1.1.1.1'],['IPv6 DNS','2606:4700:4700::1111'],['MTU','Auto']]
 let f=j=>(mac?row(vals[j][0],div('field '+(bad&&j===2?'invalid':''),vals[j][1]),'form'):field(...vals[j],bad&&j===2))+(bad&&j===2?div('bad','Enter a port from 1 to 65535.'):'')
 const section=(name,body)=>card(b(name)+body,'profile-group')
-const identity=div('field readonly',sm('Device ID')+'<code>9f2c7a1e08924b93b85eb56e807584bd</code>')
+const identity=div('field readonly',sm('Device ID')+'<code>9f2c7a1e08924b93<wbr>b85eb56e807584bd</code>')
 const mobileEditor=()=>div('stack profile-form',
   section('Basic information',f(0)+identity)+
   section('Server',f(1)+f(2)+f(3))+
@@ -160,7 +166,26 @@ return chrome+sys+content+nav+(mac&&diag?row(sm('Results apply only to the targe
 .frame .connection .power.bad{color:var(--bad)}
 .frame .connection .power.warn{color:var(--amber)}
 .card.log.center{align-items:center}.frame:not(.mac) .logs .field{min-height:44px}.mac .summary .progress{width:300px}.mac .pad .btn{white-space:nowrap}
-.popover .time{margin-top:0}.popover .power{margin-block:8px 4px}.popover .note{padding:9px 0}.popover .connection{padding:12px}.popover .cell{min-height:36px}.popover .pad{padding:10px}.popover .traffic strong{font-size:16px}.frame .selected .cell{background:var(--tint)}.mac .detail>div{max-width:420px}.target+.label{margin-top:4px}.frame .body>.label:first-child{margin-top:0}.mac .settings .body{flex:1;min-height:0}.frame .summary .headline{font-weight:650}.logs .log{flex:1 1 0}.mac .macbar .btn{min-height:32px}.mac .logs .log{padding:18px}.mac .sheet .card{width:100%}</style><script>
+.popover .time{margin-top:0}.popover .power{margin-block:8px 4px}.popover .note{padding:9px 0}.popover .connection{padding:12px}.popover .cell{min-height:36px}.popover .pad{padding:10px}.popover .traffic strong{font-size:16px}.frame .selected .cell{background:var(--tint)}.mac .detail>div{max-width:420px}.target+.label{margin-top:4px}.frame .body>.label:first-child{margin-top:0}.mac .settings .body{flex:1;min-height:0}.frame .summary .headline{font-weight:650}.logs .log{flex:1 1 0}.mac .macbar .btn{min-height:32px}.mac .logs .log{padding:18px}.mac .sheet .card{width:100%}
+.popover .body{flex:none;padding-bottom:6px}
+.frame:not(.mac) .summary .headline{margin:10px 0 4px}
+.frame:not(.mac) .summary .btn{margin-top:12px}
+.frame:not(.mac) .summary+.target{min-height:48px}
+.frame:not(.mac) .logbody>.tabs{margin-bottom:10px}
+.frame:not(.mac) .logs{gap:8px}
+.frame:not(.mac) .log>div{margin-bottom:8px}
+.frame.android .logs .field{min-height:48px}
+.compact .titlebar{padding-bottom:10px}
+.compact .body>.tabs{margin-bottom:10px}
+.compact .summary~.card .cell{min-height:48px}
+.compact .stack:has(.connected){gap:12px}
+.compact .connected{padding:16px;min-height:200px;border-radius:20px}
+.compact .connected .power{width:64px;height:64px;margin:8px auto 4px}
+.compact .connected .power svg{width:32px;height:32px}
+.compact .time{font-size:22px;margin-top:4px}
+.compact .connected~.card .cell{min-height:44px}
+.compact .traffic strong{font-size:20px}
+</style><script>
 function reviewSite(){
 let a=web.replace('<html ','<html data-theme="'+(dark?'dark':'light')+'" ')
 a=a.replace('<div class="architecture-map">','<div class="simple"><strong>From device to peer</strong><div>Apple  /  Android  /  Linux</div>↓<div>Vault Core · Routing and encryption</div>↓<div>Direct or relayed</div><p>Peers connect directly when possible and use a relay when needed.</p><b>Full architecture ↗</b></div><div class="architecture-map">')
@@ -172,11 +197,16 @@ return a
 }
 function renderFrame(force=false){
 let w=mac?(page==='status'?340:['diag','logs'].includes(page)?960:narrow?680:800):narrow?(ios?375:320):ios?390:412
-let h=mac?(page==='status'?(state===0?586:state===4?302:350):['diag','logs'].includes(page)?narrow?720:752:narrow?520:652):narrow?(ios?667:640):ios?844:892
+let h=mac?(page==='status'?null:['diag','logs'].includes(page)?narrow?720:752:narrow?520:652):narrow?(ios?667:640):ios?844:892
 let el=document.createElement(page==='site'?'iframe':'div')
 if(page==='site'){w=narrow?390:1440;h=narrow?844:950;el.title='Website preview';let idx=state,slim=narrow;el.onload=()=>{let doc=el.contentDocument;if(doc){doc.querySelectorAll('header nav a').forEach((a,j)=>a.classList.toggle('active',j===Math.min(4,idx-2)));let dest=doc.querySelector(['.hero','.hero-preview','#architecture','#downloads','#start','#developers','#faq','.closing'][idx]);if(idx&&dest)el.contentWindow.scrollTo({top:dest.getBoundingClientRect().top+el.contentWindow.scrollY-doc.querySelector("header").offsetHeight-12,behavior:"instant"})}};el.srcdoc=reviewSite()}
 else{el.className='frame '+(mac?'mac '+(page==='status'?'popover':''):ios?'ios':'android')+(dark?' night':'')+(narrow&&!mac?' compact':'');el.innerHTML=frame()}
-el.style.width=w+'px';el.style.height=h+'px'
+el.style.width=w+'px';if(h===null){
+  $('stage').append(el)
+  h=el.offsetHeight
+  el.remove()
+}
+el.style.height=h+'px'
 let fig=document.createElement('figure');fig.innerHTML='<figcaption><span>'+(device+' '+group()[3][state])+'</span><span>'+w+' × '+h+'</span></figcaption>';fig.append(el)
 let z=actual||force?1:Math.min(1,Math.max(300,$('canvas').clientWidth-(innerWidth<870?18:56))/w,Math.max(560,Math.min(960,$('canvas').clientHeight)-$('bar').offsetHeight-$('desc').offsetHeight-68)/h)
 fig.style.zoom=z

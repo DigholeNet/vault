@@ -27,7 +27,7 @@
     <string name="status_authorize">Autorizar VPN</string>
     <string name="status_permission_detail">Se requiere permiso del sistema para conectar.</string>
     <string name="status_disconnect_failed">Error al desconectar</string>
-    <string name="error_disconnect">La sesión VPN anterior no se cerró correctamente. No se inició otra conexión.</string>
+    <string name="error_disconnect">Comprueba el estado de la VPN en los ajustes del sistema.</string>
     <string name="error_connection_timeout">No se pudo conectar con el servidor.</string>
 
     <!-- Navigation -->
@@ -136,7 +136,7 @@
     <string name="switch_profile">Cambiar perfil</string>
     <string name="switch_profile_confirmation">El túnel actual se desconectará antes de conectar con %1$s.</string>
     <string name="disconnect_and_connect">Desconectar y conectar</string>
-    <string name="delete_profile_confirmation">¿Eliminar el perfil %1$s?</string>
+    <string name="delete_profile_confirmation">Se eliminará «%1$s». Esta acción no se puede deshacer.</string>
     <string name="error_profile_name_required">El nombre del perfil es obligatorio</string>
     <string name="add_profile_empty">Añade un perfil para configurar un Supernode.</string>
     <string name="back_description">Atrás</string>
@@ -188,6 +188,9 @@
     <string name="connection_check_title">Comprobar conexión</string>
     <string name="direct_scope">Conexión directa</string>
     <string name="vpn_scope">Túnel VPN</string>
+    <string name="tunnel_route">Ruta del túnel</string>
+    <string name="route_differs">No coincide</string>
+    <string name="route_unverified">Sin verificar</string>
     <string name="route_mismatch">Ruta incorrecta</string>
     <string name="route_missing">Datos de ruta no disponibles</string>
     <string name="target_details">Detalles de destinos</string>

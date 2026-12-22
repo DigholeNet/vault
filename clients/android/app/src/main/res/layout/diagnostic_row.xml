@@ -7,7 +7,7 @@
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="vertical" android:paddingHorizontal="12dp">
         <LinearLayout android:id="@+id/checkHeader" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:gravity="center_vertical" android:orientation="horizontal" android:minHeight="54dp" android:baselineAligned="false"
+            android:gravity="center_vertical" android:orientation="horizontal" android:minHeight="48dp" android:baselineAligned="false"
             android:paddingVertical="8dp">
             <ImageView android:id="@+id/checkIcon" android:layout_width="22dp"
                 android:layout_height="22dp" android:importantForAccessibility="no"

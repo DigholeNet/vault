@@ -263,9 +263,17 @@ struct IosConfigureView: View {
                                 .disabled(isActiveProfile)
                         }
                         field(languageManager.tr("Device ID"), readOnly: true) {
-                            Text(config.id)
-                                .monospaced()
-                                .textSelection(.enabled)
+                            // Constrain the line width without inserting characters into copied IDs.
+                            let font = UIFont.monospacedSystemFont(ofSize: fieldTextSize, weight: .regular)
+                            let half = String(config.id.prefix((config.id.count + 1) / 2))
+                            let width = ceil((half as NSString).size(withAttributes: [.font: font]).width)
+                            ViewThatFits(in: .horizontal) {
+                                Text(config.id).fixedSize(horizontal: true, vertical: true)
+                                Text(config.id)
+                                    .frame(maxWidth: width, alignment: .leading)
+                            }
+                            .font(.system(size: fieldTextSize, design: .monospaced))
+                            .textSelection(.enabled)
                         }
                     }
 

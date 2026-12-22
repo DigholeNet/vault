@@ -3,19 +3,21 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent" android:layout_height="match_parent"
     android:orientation="vertical">
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="52dp"
-        android:gravity="center_vertical" android:orientation="horizontal" android:paddingHorizontal="12dp">
+    <net.dighole.vault.ProfileEditorHeader
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:minHeight="52dp" android:paddingHorizontal="12dp">
         <com.google.android.material.button.MaterialButton android:id="@+id/action_back"
             style="@style/Widget.Material3.Button.IconButton" android:layout_width="56dp"
             android:layout_height="48dp" android:contentDescription="@string/back_description"
             app:icon="@drawable/ic_back" app:iconTint="@color/vault_text"/>
-        <TextView android:layout_width="0dp" android:layout_height="wrap_content"
-            android:layout_weight="1" android:gravity="center" android:text="@string/profile_details"
+        <TextView android:id="@+id/profileEditorTitle" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:gravity="center" android:padding="8dp"
+            android:accessibilityHeading="true" android:text="@string/profile_details"
             android:textAppearance="@style/TextAppearance.Vault.EditorTitle"/>
         <com.google.android.material.button.MaterialButton android:id="@+id/action_save"
             style="@style/Widget.Vault.Configure.Action" android:layout_width="wrap_content"
             android:layout_height="wrap_content" android:enabled="false" android:text="@string/save_description"/>
-    </LinearLayout>
+    </net.dighole.vault.ProfileEditorHeader>
     <ScrollView android:layout_width="match_parent" android:layout_height="0dp"
         android:layout_weight="1" android:fillViewport="true">
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
@@ -45,6 +47,7 @@
                         <TextView android:id="@id/edtId" android:layout_width="match_parent"
                             android:layout_height="wrap_content" android:layout_marginTop="4dp"
                             android:textIsSelectable="true" android:textDirection="ltr"
+                            android:breakStrategy="balanced" android:hyphenationFrequency="none"
                             android:fontFamily="monospace" android:textSize="@dimen/vault_small_text"
                             android:textColor="@color/configure_input_text"/>
                     </LinearLayout>
