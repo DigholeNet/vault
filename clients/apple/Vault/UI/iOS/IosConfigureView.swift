@@ -176,11 +176,8 @@ struct IosConfigureView: View {
                         Text(languageManager.tr("language"))
                             .font(.system(size: 15, weight: .medium))
                         Spacer()
-                        Picker(languageManager.tr("language"), selection: $languageManager.language) {
-                            ForEach(AppLanguage.allCases) { language in
-                                Text(language.displayName).tag(language)
-                            }
-                        }
+                        LanguagePicker()
+                        .accessibilityIdentifier("configure.language")
                         .labelsHidden()
                         .tint(VaultTheme.textSecondary)
                     }

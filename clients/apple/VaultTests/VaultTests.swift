@@ -45,7 +45,9 @@ final class LocalizationTests: XCTestCase {
         manager.language = .japanese
         XCTAssertEqual(manager.tr("status_connected"), try resource("status_connected", "ja"))
         for language in AppLanguage.allCases where language != .system {
-            XCTAssertEqual(language.displayName, try resource("language_native", language.rawValue))
+            manager.language = language
+            XCTAssertEqual(manager.tr("language_system"), try resource("language_system", language.rawValue))
+            XCTAssertEqual(language.nativeName, try resource("language_native", language.rawValue))
         }
         manager.language = .en
         XCTAssertEqual(manager.tr("diagnostic_summary_success", Int64(1), 1.2), "1 check · 1.2 s")

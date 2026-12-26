@@ -330,11 +330,7 @@ struct MacosConfigureView: View {
             }
             Section {
                 Toggle(languageManager.tr("macos_show_dock"), isOn: $preferences.showInDock)
-                Picker(languageManager.tr("language"), selection: $languageManager.language) {
-                    ForEach(AppLanguage.allCases) { language in
-                        Text(language.displayName).tag(language)
-                    }
-                }
+                LanguagePicker()
             } header: {
                 Text(languageManager.tr("appearance"))
             } footer: {

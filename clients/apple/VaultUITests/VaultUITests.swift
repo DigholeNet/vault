@@ -62,6 +62,20 @@ final class VaultUITests: XCTestCase {
     }
 
     @MainActor
+    func testSystemLanguageLabelRefreshes() {
+        let app = launchApplication()
+        let picker = app.buttons["configure.language"]
+        selectTab("Configure", in: app, ready: picker)
+        picker.tap()
+        XCTAssertTrue(app.buttons["System Default"].waitForExistence(timeout: 5))
+        app.buttons["Español"].tap()
+        XCTAssertTrue(app.staticTexts["Idioma"].waitForExistence(timeout: 5))
+        picker.tap()
+        XCTAssertTrue(app.buttons["Predeterminado del sistema"].waitForExistence(timeout: 5))
+        app.buttons["English"].tap()
+    }
+
+    @MainActor
     func testStatusPage() throws {
         let app = launchApplication()
         let tab = app.tabBars.buttons["Status"]

@@ -10,8 +10,7 @@ enum AppLanguage: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
-    var displayName: String {
-        if self == .system { return LanguageManager.shared.tr("language_system") }
+    var nativeName: String {
         return makeBundle()?.localizedString(forKey: "language_native", value: rawValue, table: nil) ?? rawValue
     }
 
@@ -71,6 +70,20 @@ final class LanguageManager: ObservableObject {
 
     func tr(_ key: String, _ args: CVarArg...) -> String {
         String(format: tr(key), locale: locale, arguments: args)
+    }
+}
+
+struct LanguagePicker: View {
+    @EnvironmentObject private var manager: LanguageManager
+
+    var body: some View {
+        Picker(manager.tr("language"), selection: $manager.language) {
+            Text(verbatim: manager.tr("language_system")).tag(AppLanguage.system)
+            ForEach(AppLanguage.allCases.filter { $0 != .system }) { language in
+                Text(verbatim: language.nativeName).tag(language)
+            }
+        }
+        .id(manager.language)
     }
 }
 
