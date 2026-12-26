@@ -25,26 +25,26 @@ enum VaultConnectionPhase: Hashable {
 
     func statusTitle(hasProfiles: Bool) -> String {
         switch self {
-        case .disconnected: hasProfiles ? "Disconnected" : "No configuration"
-        case .connecting: "Connecting…"
-        case .connected: "VPN connected"
-        case .disconnecting: "Disconnecting…"
-        case .reconnecting: "Reconnecting"
-        case .failed: "Connection failed"
-        case .disconnectFailed: "Disconnect failed"
-        case .permissionRequired: "VPN permission required"
+        case .disconnected: hasProfiles ? "status_disconnected" : "status_no_profile"
+        case .connecting: "status_connecting"
+        case .connected: "status_connected"
+        case .disconnecting: "status_disconnecting"
+        case .reconnecting: "status_reconnecting"
+        case .failed: "status_failed"
+        case .disconnectFailed: "status_disconnect_failed"
+        case .permissionRequired: "status_permission_required"
         }
     }
 
     func actionTitle(noProfile: Bool) -> String {
         switch self {
-        case .disconnected: noProfile ? "Add Profile" : "Connect"
-        case .connecting: "Cancel Connection"
-        case .connected, .reconnecting: "Disconnect"
-        case .disconnecting: "Please wait…"
-        case .failed: "Retry"
-        case .disconnectFailed: "Retry Disconnect"
-        case .permissionRequired: "Authorize VPN"
+        case .disconnected: noProfile ? "add_profile" : "status_connect"
+        case .connecting: "status_cancel_connection"
+        case .connected, .reconnecting: "status_disconnect"
+        case .disconnecting: "status_wait"
+        case .failed: "retry"
+        case .disconnectFailed: "retry_disconnect"
+        case .permissionRequired: "status_authorize"
         }
     }
 
@@ -78,9 +78,9 @@ extension AppData {
 
     var disconnectFailureDetail: String {
         switch vpnStatus {
-        case .disconnecting: "The system is still disconnecting the VPN."
-        case .disconnected: "The VPN is off. Retry to finish clearing its settings."
-        default: "Unable to disconnect. Please try again."
+        case .disconnecting: "disconnect_pending"
+        case .disconnected: "disconnect_cleanup"
+        default: "error_disconnect"
         }
     }
 

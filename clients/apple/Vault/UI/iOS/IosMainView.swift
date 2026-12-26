@@ -6,10 +6,10 @@ private enum IosTab: CaseIterable {
 
     var titleKey: String {
         switch self {
-        case .status: "Status"
-        case .configure: "Configure"
-        case .diagnostics: "Diagnostics"
-        case .about: "About"
+        case .status: "nav_status"
+        case .configure: "nav_configure"
+        case .diagnostics: "nav_diagnostics"
+        case .about: "nav_about"
         }
     }
 
@@ -44,13 +44,13 @@ struct IosMainView: View {
         .onChange(of: selectedTab) { _, _ in IosKeyboardDismissal.dismiss() }
         .tint(VaultTheme.primary)
         .alert(
-            languageManager.tr("Server Not Configured"),
+            languageManager.tr("server_missing"),
             isPresented: $appData.showConfigureGuide
         ) {
-            Button(languageManager.tr("Configure")) { selectedTab = .configure }
-            Button(languageManager.tr("Cancel"), role: .cancel) {}
+            Button(languageManager.tr("nav_configure")) { selectedTab = .configure }
+            Button(languageManager.tr("cancel_description"), role: .cancel) {}
         } message: {
-            Text(languageManager.tr("Please fill in the server host and password before connecting."))
+            Text(languageManager.tr("configure_hint"))
         }
     }
 

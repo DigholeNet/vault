@@ -112,11 +112,11 @@ private struct VaultLogClearConfirmation: ViewModifier {
     let onClear: () -> Void
 
     func body(content: Content) -> some View {
-        content.alert(languageManager.tr("Clear runtime logs?"), isPresented: $isPresented) {
-            Button(languageManager.tr("Clear all"), role: .destructive, action: onClear)
-            Button(languageManager.tr("Cancel"), role: .cancel) {}
+        content.alert(languageManager.tr("clear_runtime_logs_title"), isPresented: $isPresented) {
+            Button(languageManager.tr("clear_all_logs"), role: .destructive, action: onClear)
+            Button(languageManager.tr("cancel_description"), role: .cancel) {}
         } message: {
-            Text(languageManager.tr("This clears all runtime logs."))
+            Text(languageManager.tr("clear_runtime_logs_message"))
         }
     }
 }
@@ -308,8 +308,8 @@ struct VaultAddressRow: View {
                 }
             }
             .alert(Text(verbatim: title), isPresented: $showsFullAddress) {
-                Button(languageManager.tr("Copy"), action: copyAddress)
-                Button(languageManager.tr("Cancel"), role: .cancel) {}
+                Button(languageManager.tr("copy"), action: copyAddress)
+                Button(languageManager.tr("cancel_description"), role: .cancel) {}
             } message: {
                 Text(verbatim: address)
             }
@@ -395,7 +395,7 @@ struct VaultTrafficColumn: View {
                 .font(.system(size: detailSize))
                 .monospacedDigit()
                 .foregroundStyle(VaultTheme.textSecondary)
-            Text(languageManager.tr("Packets") + " \(packets)")
+            Text(languageManager.tr("packets", Int64(clamping: packets)))
                 .font(.system(size: detailSize))
                 .monospacedDigit()
                 .foregroundStyle(VaultTheme.textSecondary)

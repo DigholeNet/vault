@@ -6,6 +6,8 @@ on:
   push:
     branches: [main, develop]
     paths:
+      - 'localization/**'
+      - 'scripts/localize.py'
       - 'clients/android/**'
       - 'clients/bridge/**'
       - 'core/**'
@@ -16,6 +18,8 @@ on:
       - 'scripts/package-android.sh'
   pull_request:
     paths:
+      - 'localization/**'
+      - 'scripts/localize.py'
       - 'clients/android/**'
       - 'clients/bridge/**'
       - 'core/**'
@@ -35,6 +39,9 @@ jobs:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
+
+      - name: Check localized resources
+        run: python3 "$GITHUB_WORKSPACE/scripts/localize.py" check
 
       # Keep detekt on JDK 24: this pin dates from the detekt 1.x era
       # (detekt 1.23.8 failed on newer JDKs with the bare JDK version string

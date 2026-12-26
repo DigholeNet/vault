@@ -71,6 +71,31 @@ architecture. Release CI writes packages into runner temporary directories
 outside the Cargo cache and uploads only each matrix component's packages.
 Cached packages from previous builds are not collected as release artifacts.
 
+## App translations
+
+Edit the five UTF-8 files under `localization/` together. Use a shared snake_case
+key for the same message. Reserve `android_`, `apple_`, `ios_` and `macos_` for
+platform-specific text such as Android notification channels or macOS login items.
+A message used by only one client can still have a shared key. Name variants
+by purpose, e.g. `switch_profile` for the action, `switch_profile_title` for
+the confirmation title and `switch_profile_confirmation` for its message.
+Translate whole sentences. Use zero-based arguments
+such as `{0}` for text, `{0:d}` for integers and `{1:.1f}` for one decimal place.
+Keep argument numbers and types when reordering a translation.
+
+Plural messages use the first integer argument `{0:d}` as the count. Supply
+`one` and `other` for English, `one`, `many` and `other` for Spanish, and only
+`other` for Japanese and both Chinese scripts. See `diagnostic_summary_success` for an example.
+
+Commit the JSON files and run `python3 scripts/localize.py check` (Python 3.9+)
+to validate all translations and render the native resources in memory. CI and
+packaging run the same check without requiring a previous build.
+
+Gradle generates XML under the app build directory for strings referenced
+directly in Kotlin, Java or XML under `clients/android/app/src`. Xcode generates
+target-specific catalogs in Derived Data and compiles them into each bundle.
+Keep generated XML and string catalogs out of source control.
+
 ## Protocol v2 rollout
 
 Upgrade the Supernode and every client in the same maintenance window.

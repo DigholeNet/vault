@@ -1,4 +1,18 @@
-(() => {
+(async () => {
+  let zh;
+  try {
+    const response = await fetch(document.getElementById('zh-catalog').href);
+    if (!response.ok) throw new Error(response.statusText);
+    zh = await response.json();
+    for (const attr of ['data-zh', 'data-label-zh', 'data-available-zh']) {
+      document.querySelectorAll('[' + attr + ']').forEach(element => {
+        const key = element.getAttribute(attr);
+        element.setAttribute(attr, zh[key] ?? element.getAttribute(attr.replace('zh', 'en')));
+      });
+    }
+  } catch {
+    zh = null;
+  }
   const button = document.getElementById('language');
   const copy = document.getElementById('copy');
   const status = document.getElementById('copy-status');
@@ -6,9 +20,9 @@
   const themeLabel = document.getElementById('theme-label');
   function updateThemeControl() {
     const dark = window.vaultTheme?.get() === 'dark';
-    themeLabel.textContent = language === 'zh' ? (dark ? '浅色' : '深色') : (dark ? 'Light' : 'Dark');
+    themeLabel.textContent = language === 'zh' ? (dark ? zh.light : zh.dark) : (dark ? 'Light' : 'Dark');
     const label = language === 'zh'
-      ? (dark ? '切换浅色风格' : '切换深色风格')
+      ? (dark ? zh.switch_light : zh.switch_dark)
       : (dark ? 'Switch to light theme' : 'Switch to dark theme');
     themeButton.setAttribute('aria-label', label);
     themeButton.title = label;
@@ -20,6 +34,10 @@
   let language = 'zh';
   try { language = localStorage.getItem('vault-language') || (navigator.language.startsWith('zh') ? 'zh' : 'en'); } catch {}
   if (!['zh', 'en'].includes(language)) language = 'zh';
+  if (!zh) {
+    language = 'en';
+    button.hidden = true;
+  }
   const diagram = document.querySelector('.architecture-detail');
   const smallScreen = window.matchMedia('(max-width: 760px)');
   function sizeDiagram() {
@@ -37,7 +55,7 @@
   if (heading) {
     const badge = document.createElement('small');
     badge.className = 'platform-badge';
-    badge.dataset.zh = '当前平台';
+    badge.dataset.zh = zh?.current_platform ?? 'Your platform';
     badge.dataset.en = 'Your platform';
     heading.append(badge);
   }
@@ -63,7 +81,7 @@
   function updateLinuxDialog() {
     const archLabel = selectedLinuxArch.toUpperCase();
     linuxDialogTitle.textContent = `Edge · ${archLabel}`;
-    linuxDialogClose.setAttribute('aria-label', language === 'zh' ? '关闭下载窗口' : 'Close download dialog');
+    linuxDialogClose.setAttribute('aria-label', language === 'zh' ? zh.close_download : 'Close download dialog');
     linuxDialog.querySelectorAll('[data-linux-component]').forEach(link => {
       const format = link.dataset.linuxFormat === 'deb' ? '' : `${link.dataset.linuxFormat}-`;
       link.dataset.releaseAsset = `${link.dataset.linuxComponent}-${format}${selectedLinuxArch}`;
@@ -77,7 +95,7 @@
       description.textContent = copy[language];
     } else if (arches.length === 1) {
       description.textContent = language === 'zh'
-        ? `当前仅提供 ${arches[0]} 安装包，请确认设备架构匹配。`
+        ? zh.only_arch.replace('{arch}', arches[0])
         : `Only ${arches[0]} packages are available. Check your CPU architecture before downloading.`;
     } else {
       description.textContent = language === 'zh' ? copy.availableZh : copy.availableEn;
@@ -94,7 +112,7 @@
       const labels = formats.filter(([prefix]) => arches.some(arch => available(arch, prefix)));
       const card = actions.closest('article');
       const availableArches = arches.filter(hasArch);
-      const platform = component === 'edge' ? 'Edge' : (language === 'zh' ? 'Linux 服务端' : 'Linux server');
+      const platform = component === 'edge' ? 'Edge' : (language === 'zh' ? zh.linux_server : 'Linux server');
       card.querySelector('.download-requirement').textContent =
         [platform, availableArches.join(' / ')].filter(Boolean).join(' · ');
       const badge = card.querySelector('.download-format');
@@ -105,7 +123,7 @@
       actions.querySelectorAll('[data-linux-arch]').forEach(button => {
         const arch = button.dataset.linuxArch;
         button.hidden = !hasArch(arch);
-        button.querySelector('span').textContent = (language === 'zh' ? '下载 ' : 'Download ') + arch;
+        button.querySelector('span').textContent = (language === 'zh' ? zh.download : 'Download ') + arch;
       });
       const divider = actions.querySelector('.package-supernode-divider');
       if (divider) divider.hidden = !arches.every(hasArch);
@@ -121,13 +139,13 @@
     document.getElementById('hero-release-version').textContent = release.version || 'DEV';
     if (release.version) {
       document.getElementById('hero-release-description').textContent = language === 'zh'
-        ? '正式版已发布 · ' + release.published
+        ? zh.published + release.published
         : 'Stable release · ' + release.published;
     }
     const labels = language === 'zh'
-      ? { android: '下载 APK', macos: '下载 macOS ZIP' }
+      ? { android: zh.download_apk, macos: zh.download_mac }
       : { android: 'Download APK', macos: 'Download macOS ZIP' };
-    const formatLabels = { deb: 'DEB', rpm: 'RPM', binary: language === 'zh' ? '二进制包 (.tar.gz)' : 'Binary (.tar.gz)' };
+    const formatLabels = { deb: 'DEB', rpm: 'RPM', binary: language === 'zh' ? zh.binary : 'Binary (.tar.gz)' };
     document.querySelectorAll('[data-release-asset]').forEach(link => {
       const key = link.dataset.releaseAsset;
       const asset = release.assets[key];
@@ -141,7 +159,7 @@
       }
       const label = link.querySelector('.download-label');
       if (label) {
-        const fallback = language === 'zh' ? '查看发布页' : 'View releases';
+        const fallback = language === 'zh' ? zh.releases : 'View releases';
         label.textContent = asset ? (formatLabels[link.dataset.linuxFormat] || labels[key] || fallback) : fallback;
       }
     });
@@ -150,16 +168,16 @@
     if (release.version) {
       document.getElementById('release-status').textContent = release.version + ' · ' + release.published;
       document.getElementById('release-description').textContent = language === 'zh'
-        ? '以下入口来自最新正式 Release。若某个平台没有对应安装包，请查看发布说明或从源码构建。'
+        ? zh.release_info
         : 'These links come from the latest stable release. If an asset is unavailable for your platform, check release notes or build from source.';
     }
     const qr = document.querySelector('.android-qr-link');
-    const qrAction = release.assets.android ? labels.android : (language === 'zh' ? '查看 Android 发布页' : 'View Android releases');
+    const qrAction = release.assets.android ? labels.android : (language === 'zh' ? zh.android_releases : 'View Android releases');
     qr.setAttribute('aria-label', qrAction);
-    qr.querySelector('img').alt = qrAction + (language === 'zh' ? '二维码' : ' QR code');
+    qr.querySelector('img').alt = qrAction + (language === 'zh' ? zh.qr_code : ' QR code');
     document.getElementById('android-qr-caption').textContent = release.assets.android
-      ? (language === 'zh' ? '扫码下载同一 APK' : 'Scan to download the same APK')
-      : (language === 'zh' ? '扫码查看发布页' : 'Scan to view releases');
+      ? (language === 'zh' ? zh.scan_apk : 'Scan to download the same APK')
+      : (language === 'zh' ? zh.scan_releases : 'Scan to view releases');
   }
   function render() {
     updateThemeControl();
@@ -178,11 +196,11 @@
     });
     updateLinuxDialog();
     renderRelease();
-    button.textContent = language === 'zh' ? 'EN' : '中文';
-    button.setAttribute('aria-label', language === 'zh' ? 'Switch to English' : '切换到中文');
-    document.title = language === 'zh' ? 'Vault — 连接，由你掌控。' : 'Vault — Your network. Your rules.';
+    button.textContent = language === 'zh' ? 'EN' : zh?.chinese;
+    button.setAttribute('aria-label', language === 'zh' ? 'Switch to English' : zh?.switch_chinese);
+    document.title = language === 'zh' ? zh.title : 'Vault — Your network. Your rules.';
     document.querySelector('meta[name="description"]').content = language === 'zh'
-      ? 'Vault 是开源、跨平台、自托管的 VPN，以共享 Rust 核心连接 Apple、Android 与 Linux。'
+      ? zh.description
       : 'Vault is an open-source, cross-platform, self-hosted VPN connecting Apple, Android and Linux with one Rust core.';
   }
   button.addEventListener('click', () => {
@@ -212,14 +230,14 @@
     try {
       if (!navigator.clipboard) throw new Error('Clipboard unavailable');
       await navigator.clipboard.writeText(command);
-      copy.textContent = language === 'zh' ? '已复制 ✓' : 'Copied ✓';
+      copy.textContent = language === 'zh' ? zh.copied : 'Copied ✓';
       status.textContent = copy.textContent;
     } catch {
       const range = document.createRange();
       range.selectNodeContents(document.querySelector('.clone code'));
       const selection = window.getSelection();
       selection.removeAllRanges(); selection.addRange(range);
-      copy.textContent = language === 'zh' ? '请手动复制' : 'Copy selected text';
+      copy.textContent = language === 'zh' ? zh.manual_copy : 'Copy selected text';
       status.textContent = copy.textContent;
     }
     setTimeout(() => { copy.textContent = copy.dataset[language]; }, 2400);

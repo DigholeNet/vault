@@ -49,6 +49,7 @@ elif (($#)); then
     echo "Usage: $0 [--version-code [VERSION]]" >&2
     exit 1
 fi
+python3 "$ROOT/scripts/localize.py" check
 VERSION_CODE="$(version_code "$VERSION")"
 cd "$ANDROID_DIR"
 echo "==> Version: $VERSION (versionCode $VERSION_CODE)"

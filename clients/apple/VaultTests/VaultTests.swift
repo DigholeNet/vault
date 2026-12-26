@@ -8,6 +8,57 @@ import SwiftUI
 #endif
 @testable import Vault
 
+final class LocalizationTests: XCTestCase {
+    func testLanguageSelection() {
+        XCTAssertEqual(AppLanguage.matching(["fr", "zh-HK"]), .zhHant)
+        XCTAssertEqual(AppLanguage.matching(["zh-Hans-TW"]), .zhHans)
+        XCTAssertEqual(AppLanguage.matching(["zh-Hant-CN"]), .zhHant)
+        XCTAssertEqual(AppLanguage.matching(["fr"]), .en)
+    }
+
+    func testNativeResourcesAndFormats() throws {
+        let suite = "LocalizationTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        defaults.set("zh_TW", forKey: "appLanguage")
+        let manager = LanguageManager(defaults: defaults)
+        XCTAssertEqual(manager.language, .zhHant)
+        func resource(_ key: String, _ tag: String) throws -> String {
+            let path = try XCTUnwrap(Bundle.main.path(forResource: tag, ofType: "lproj"))
+            let bundle = try XCTUnwrap(Bundle(path: path))
+            let text = bundle.localizedString(forKey: key, value: nil, table: nil)
+            XCTAssertNotEqual(text, key)
+            return text
+        }
+        let traditional = try resource("status_connected", "zh-Hant")
+        XCTAssertEqual(manager.tr("status_connected"), traditional)
+        manager.language = .zhHans
+        XCTAssertNotEqual(manager.tr("status_connected"), traditional)
+        for key in ["status_connected", "switch_profile_title", "delete_profile_title"] {
+            XCTAssertEqual(manager.tr(key), try resource(key, "zh-Hans"))
+        }
+        let confirmation = try resource("delete_profile_confirmation", "zh-Hans")
+        XCTAssertEqual(manager.tr("delete_profile_confirmation", "50%"), confirmation.replacingOccurrences(of: "%1$@", with: "50%"))
+        let summary = manager.tr("diagnostic_summary_success", Int64(1), 1.2)
+        XCTAssertTrue(summary.contains("1.2"))
+        XCTAssertFalse(summary.contains("%"))
+        manager.language = .japanese
+        XCTAssertEqual(manager.tr("status_connected"), try resource("status_connected", "ja"))
+        for language in AppLanguage.allCases where language != .system {
+            XCTAssertEqual(language.displayName, try resource("language_native", language.rawValue))
+        }
+        manager.language = .en
+        XCTAssertEqual(manager.tr("diagnostic_summary_success", Int64(1), 1.2), "1 check · 1.2 s")
+        XCTAssertEqual(manager.tr("diagnostic_summary_success", Int64(0), 1.2), "0 checks · 1.2 s")
+        XCTAssertEqual(manager.tr("diagnostic_summary_partial", Int64(1), Int64(2), Int64(1)), "Passed 1/2 · Failed 1")
+        XCTAssertEqual(manager.tr("status_using_profile", "50%"), "Using profile: 50%")
+        XCTAssertEqual(manager.tr("probe_detail", Int64(1), Int64(2), "34 ms"), "Passed 1/2 · 34 ms")
+        manager.language = .spanish
+        XCTAssertEqual(manager.tr("diagnostic_summary_success", Int64(1), 1.2), "1 comprobación · 1,2 s")
+        XCTAssertEqual(manager.tr("diagnostic_summary_success", Int64(2), 1.2), "2 comprobaciones · 1,2 s")
+    }
+}
+
 final class VaultTests: XCTestCase {
     func makeConfig() throws -> (config: VaultConfig, defaults: UserDefaults) {
         let suite = "VaultTests.\(UUID().uuidString)"
@@ -53,11 +104,11 @@ final class VaultTests: XCTestCase {
     }
 
     func testStatusTitles() {
-        XCTAssertEqual(VaultConnectionPhase.disconnected.statusTitle(hasProfiles: true), "Disconnected")
-        XCTAssertEqual(VaultConnectionPhase.disconnected.statusTitle(hasProfiles: false), "No configuration")
-        XCTAssertEqual(VaultConnectionPhase.connecting.statusTitle(hasProfiles: true), "Connecting…")
-        XCTAssertEqual(VaultConnectionPhase.connected.statusTitle(hasProfiles: true), "VPN connected")
-        XCTAssertEqual(VaultConnectionPhase.disconnecting.statusTitle(hasProfiles: true), "Disconnecting…")
+        XCTAssertEqual(VaultConnectionPhase.disconnected.statusTitle(hasProfiles: true), "status_disconnected")
+        XCTAssertEqual(VaultConnectionPhase.disconnected.statusTitle(hasProfiles: false), "status_no_profile")
+        XCTAssertEqual(VaultConnectionPhase.connecting.statusTitle(hasProfiles: true), "status_connecting")
+        XCTAssertEqual(VaultConnectionPhase.connected.statusTitle(hasProfiles: true), "status_connected")
+        XCTAssertEqual(VaultConnectionPhase.disconnecting.statusTitle(hasProfiles: true), "status_disconnecting")
     }
 
     func testQuickDisconnectFeedback() {
@@ -72,12 +123,12 @@ final class VaultTests: XCTestCase {
     }
 
     func testConnectionActionLabels() {
-        XCTAssertEqual(VaultConnectionPhase.disconnected.actionTitle(noProfile: true), "Add Profile")
+        XCTAssertEqual(VaultConnectionPhase.disconnected.actionTitle(noProfile: true), "add_profile")
         let actions: [(VaultConnectionPhase, String)] = [
-            (.disconnected, "Connect"), (.connecting, "Cancel Connection"),
-            (.connected, "Disconnect"), (.reconnecting, "Disconnect"),
-            (.disconnecting, "Please wait…"), (.failed, "Retry"),
-            (.disconnectFailed, "Retry Disconnect"), (.permissionRequired, "Authorize VPN")
+            (.disconnected, "status_connect"), (.connecting, "status_cancel_connection"),
+            (.connected, "status_disconnect"), (.reconnecting, "status_disconnect"),
+            (.disconnecting, "status_wait"), (.failed, "retry"),
+            (.disconnectFailed, "retry_disconnect"), (.permissionRequired, "status_authorize")
         ]
         for (phase, action) in actions {
             XCTAssertEqual(phase.actionTitle(noProfile: false), action)
@@ -129,24 +180,24 @@ final class VaultTests: XCTestCase {
 
     func testConnectionTitles() {
         let data = AppData()
-        XCTAssertEqual(data.connectionActionTitle, "Connect")
+        XCTAssertEqual(data.connectionActionTitle, "status_connect")
         data.connectionError = "failed"
-        XCTAssertEqual(data.connectionActionTitle, "Retry")
+        XCTAssertEqual(data.connectionActionTitle, "retry")
         data.vpnStatus = .connecting
-        XCTAssertEqual(data.connectionActionTitle, "Cancel Connection")
+        XCTAssertEqual(data.connectionActionTitle, "status_cancel_connection")
         data.isRecovering = true
-        XCTAssertEqual(data.connectionActionTitle, "Disconnect")
+        XCTAssertEqual(data.connectionActionTitle, "status_disconnect")
         data.vpnStatus = .connected
-        XCTAssertEqual(data.connectionActionTitle, "Disconnect")
+        XCTAssertEqual(data.connectionActionTitle, "status_disconnect")
         data.vpnStatus = .disconnecting
         XCTAssertFalse(data.canToggleConnection)
         data.reportDisconnectFailure()
-        XCTAssertEqual(data.connectionActionTitle, "Retry Disconnect")
+        XCTAssertEqual(data.connectionActionTitle, "retry_disconnect")
         data.vpnStatus = .disconnected
-        XCTAssertEqual(data.connectionActionTitle, "Retry Disconnect")
+        XCTAssertEqual(data.connectionActionTitle, "retry_disconnect")
         data.vpnStatus = .disconnecting
         data.connectionError = nil
-        XCTAssertEqual(data.connectionActionTitle, "Disconnecting…")
+        XCTAssertEqual(data.connectionActionTitle, "status_disconnecting")
     }
     #endif
 

@@ -64,7 +64,7 @@ final class MacosPreferences: ObservableObject {
             if enabled { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
             refreshLoginStatus()
             if SMAppService.mainApp.status == .requiresApproval {
-                launchError = "Approve Vault in System Settings → General → Login Items."
+                launchError = "macos_login_approval"
             }
         } catch {
             launchError = error.localizedDescription

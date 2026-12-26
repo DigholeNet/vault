@@ -31,7 +31,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             NSApp.reply(toApplicationShouldTerminate: succeeded)
             if !succeeded {
                 let alert = NSAlert()
-                alert.messageText = LanguageManager.shared.tr("Unable to disconnect. Please try again.")
+                alert.messageText = LanguageManager.shared.tr("error_disconnect")
                 alert.runModal()
             }
         }
@@ -79,12 +79,12 @@ struct MacosAppCommands: Commands {
     @ObservedObject private var languageManager = LanguageManager.shared
     var body: some Commands {
         CommandGroup(replacing: .appSettings) {
-            Button(languageManager.tr("Settings…")) { WindowManager.shared.showWindow(withIdentifier: "configure") }
+            Button(languageManager.tr("settings_menu")) { WindowManager.shared.showWindow(withIdentifier: "configure") }
                 .keyboardShortcut(",")
         }
         CommandGroup(replacing: .appInfo) {}
         CommandGroup(after: .newItem) {
-            Button(languageManager.tr("Close")) { NSApp.keyWindow?.performClose(nil) }
+            Button(languageManager.tr("close")) { NSApp.keyWindow?.performClose(nil) }
                 .keyboardShortcut("w")
         }
         CommandGroup(after: .appSettings) {
@@ -95,11 +95,11 @@ struct MacosAppCommands: Commands {
             }
             .keyboardShortcut(.return, modifiers: .command)
             .disabled(!appData.canToggleConnection)
-            Button(languageManager.tr("Diagnostics & Logs")) { WindowManager.shared.showWindow(withIdentifier: "status") }
+            Button(languageManager.tr("diagnostics_logs")) { WindowManager.shared.showWindow(withIdentifier: "status") }
                 .keyboardShortcut("d", modifiers: [.command, .shift])
         }
         CommandGroup(replacing: .appTermination) {
-            Button(languageManager.tr("Quit")) { NSApp.terminate(nil) }.keyboardShortcut("q")
+            Button(languageManager.tr("quit")) { NSApp.terminate(nil) }.keyboardShortcut("q")
         }
     }
 }
@@ -147,9 +147,9 @@ struct VaultApp: App {
         #if os(macOS)
         MenuBarExtra {
             MacosMenuView(vpnManager: vpnManager)
-                .environmentObject(appData).environmentObject(config).environmentObject(LanguageManager.shared)
+                .environmentObject(appData).environmentObject(config).modifier(AppLocalization())
         } label: {
-            MacosMenuLabel(appData: appData, config: config).environmentObject(LanguageManager.shared)
+            MacosMenuLabel(appData: appData, config: config).modifier(AppLocalization())
         }
         .menuBarExtraStyle(.window)
         .commands {
@@ -159,7 +159,7 @@ struct VaultApp: App {
         #else
         WindowGroup {
             IosMainView(vpnManager: vpnManager).environmentObject(appData)
-                .environmentObject(config).environmentObject(LanguageManager.shared)
+                .environmentObject(config).modifier(AppLocalization())
                 .onAppear { config.importHostLatency() }
                 .onChange(of: scenePhase) { _, phase in
                     if phase == .active { config.importHostLatency() }

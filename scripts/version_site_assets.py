@@ -4,7 +4,7 @@ import re
 from pathlib import Path
 
 ASSETS = (
-    "theme.js", "style.css", "release-data.js", "app.js",
+    "theme.js", "style.css", "release-data.js", "zh-CN.json", "app.js",
     "assets/android-release-qr.svg", "assets/app-icon.png",
     "assets/macOS/menu-connected.svg",
     "assets/mobile/status-connected.svg",

@@ -52,3 +52,14 @@ dist/
 *.swp
 *.swo
 *~
+
+# Native translations are generated from localization/*.json in build directories.
+# Keep legacy in-tree outputs out of Git as well.
+/clients/android/app/src/main/res/values/strings.xml
+/clients/android/app/src/main/res/values-es/strings.xml
+/clients/android/app/src/main/res/values-ja/strings.xml
+/clients/android/app/src/main/res/values-b+zh+Hans/strings.xml
+/clients/android/app/src/main/res/values-b+zh+Hant/strings.xml
+/clients/apple/Vault/Localizable.xcstrings
+/clients/apple/Vault/InfoPlist.xcstrings
+/clients/apple/VaultSystemExtension/InfoPlist.xcstrings

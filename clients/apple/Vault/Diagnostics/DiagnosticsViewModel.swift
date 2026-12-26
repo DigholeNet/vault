@@ -47,8 +47,8 @@ final class DiagnosticsViewModel: ObservableObject {
     var passed: Bool { DiagnosticsPresentation.passed(result) }
     var incomplete: Bool { DiagnosticsPresentation.incomplete(result) }
     var statusTitle: String {
-        if cancelRequested { return "Cancelling…" }
-        if wasCancelled { return "Checks cancelled" }
+        if cancelRequested { return "checks_cancelling" }
+        if wasCancelled { return "checks_cancelled" }
         return DiagnosticsPresentation.resultTitle(result, running: running)
     }
     private var originalConnection: Date?
@@ -65,7 +65,7 @@ final class DiagnosticsViewModel: ObservableObject {
 
     func scope(for app: AppData) -> String {
         let tunnel = result == nil ? app.vpnStatus == .connected : originalTunnel
-        return tunnel ? "VPN tunnel" : "Direct checks"
+        return tunnel ? "vpn_scope" : "direct_scope"
     }
 
     func connectionChanged(_ app: AppData) -> Bool {
@@ -75,11 +75,11 @@ final class DiagnosticsViewModel: ObservableObject {
 
     func heading(_ language: LanguageManager) -> String {
         if running, !cancelRequested, let stage = result?.activeCheck {
-            return language.tr("Checking") + " · " + language.tr(DiagnosticsPresentation.label(for: stage))
+            return language.tr("checking_stage") + " · " + language.tr(DiagnosticsPresentation.label(for: stage))
         }
         guard !running, !wasCancelled, !passed, let snapshot = result?.snapshot else { return language.tr(statusTitle) }
-        if !snapshot.routeIssues.isEmpty { return language.tr("Route mismatch") }
-        if incomplete { return language.tr(snapshot.routeUnavailable.isEmpty ? statusTitle : "Route data unavailable") }
+        if !snapshot.routeIssues.isEmpty { return language.tr("route_mismatch") }
+        if incomplete { return language.tr(snapshot.routeUnavailable.isEmpty ? statusTitle : "route_missing") }
         guard let stage = DiagnosticsPresentation.firstFailure(result) else { return language.tr(statusTitle) }
         let label = language.tr(DiagnosticsPresentation.label(for: stage))
         let reason = language.tr(DiagnosticsPresentation.failureReason(result, stage: stage))
@@ -140,9 +140,9 @@ final class DiagnosticsViewModel: ObservableObject {
         defer { clearingLogs = false }
         do {
             let complete = try await manager.clearLogs()
-            if !complete { logMessage = "Local logs cleared. Provider logs will be cleared on the next connection." }
+            if !complete { logMessage = "macos_provider_logs_pending" }
         } catch {
-            logMessage = "Unable to clear all log files. Please try again."
+            logMessage = "error_clear_logs"
         }
     }
 

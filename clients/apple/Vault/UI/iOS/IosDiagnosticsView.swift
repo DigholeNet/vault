@@ -22,7 +22,7 @@ struct IosDiagnosticsView: View {
     var body: some View {
         VStack(spacing: 0) {
             VaultPageHeader(
-                title: tr("Diagnostics"),
+                title: tr("nav_diagnostics"),
                 subtitle: ""
             )
             .padding(.horizontal, pageInset)
@@ -47,8 +47,8 @@ struct IosDiagnosticsView: View {
 
     private var diagnosticTabs: some View {
         HStack(spacing: 0) {
-            diagnosticTab(title: tr("Connection Checks"), index: 0)
-            diagnosticTab(title: tr("Runtime Logs"), index: 1)
+            diagnosticTab(title: tr("checks"), index: 0)
+            diagnosticTab(title: tr("runtime_logs"), index: 1)
         }
         .padding(4)
         .background(VaultTheme.surfaceMuted, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
@@ -90,10 +90,10 @@ struct IosDiagnosticsView: View {
                     .foregroundStyle(VaultTheme.textSecondary)
                     resultHeader
                     if model.connectionChanged(appData) {
-                        Text(tr("Connection changed. Run again for current results.")).font(.callout)
+                        Text(tr("connection_changed")).font(.callout)
                     } else if !model.running, !model.incomplete, !model.passed, !model.wasCancelled,
                               DiagnosticsPresentation.firstFailure(model.result) != nil {
-                        Text(tr("Retry or compare with another target.")).font(.callout)
+                        Text(tr("compare_target")).font(.callout)
                     }
                     if !model.running, !model.passed, !model.wasCancelled, let result = model.result,
                        result.message != nil || !(result.snapshot?.routeIssues.isEmpty ?? true)
@@ -120,7 +120,7 @@ struct IosDiagnosticsView: View {
                     }
                     .vaultCard(padding: 0)
                     if DiagnosticsPresentation.visibleChecks(result).contains(where: DiagnosticsPresentation.pingCheckIDs.contains) {
-                        DisclosureGroup(tr("Additional checks")) {
+                        DisclosureGroup(tr("additional_checks")) {
                             ForEach(DiagnosticsPresentation.visibleChecks(result).filter {
                                 DiagnosticsPresentation.pingCheckIDs.contains($0)
                             }, id: \.self) { id in
@@ -132,7 +132,7 @@ struct IosDiagnosticsView: View {
                 }
                 if let result = model.result, !model.running {
                     if let domains = result.domains, !domains.isEmpty {
-                        DisclosureGroup(tr("Target Details")) {
+                        DisclosureGroup(tr("target_details")) {
                             ForEach(domains, id: \.self) { domain in
                                 NavigationLink {
                                     IosDiagnosticsDetailView(result: result, domain: domain)
@@ -160,7 +160,7 @@ struct IosDiagnosticsView: View {
                 }
 
                 if model.result?.snapshot != nil {
-                    Text(tr("Request durations include failures and retries; Ping RTT includes replies only."))
+                    Text(tr("duration_help"))
                         .font(.caption)
                         .foregroundStyle(VaultTheme.textSecondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -202,9 +202,9 @@ struct IosDiagnosticsView: View {
     }
 
     private var runTitle: String {
-        if model.running { return tr(model.cancelRequested ? "Cancelling…" : "Cancel checks") }
-        if model.result != nil { return tr("Run Again") }
-        return tr(appData.vpnStatus == .connected ? "Start" : "Start Direct Checks")
+        if model.running { return tr(model.cancelRequested ? "checks_cancelling" : "cancel_checks") }
+        if model.result != nil { return tr("run_again") }
+        return tr(appData.vpnStatus == .connected ? "run_diagnostics" : "diagnostic_start_direct")
     }
 
     private var resultHeader: some View {
@@ -237,23 +237,23 @@ struct IosDiagnosticsView: View {
                     .accessibilityHidden(true)
             }
             VStack(alignment: .leading, spacing: 4) {
-                Text(idle ? tr("Check your connection")
+                Text(idle ? tr("connection_check_title")
                     : model.heading(languageManager))
                     .font(.title3.bold())
                     .foregroundStyle(VaultTheme.textPrimary)
                 if idle {
-                    Text(tr(connected ? "Test VPN DNS, TCP and HTTPS, plus application access."
-                        : "Connect to run the full tunnel checks."))
+                    Text(tr(connected ? "checks_intro"
+                        : "diagnostic_offline_detail"))
                         .font(.caption)
                         .foregroundStyle(VaultTheme.textSecondary)
                 } else if model.wasCancelled {
-                    Text(tr("Completed results are still available."))
+                    Text(tr("checks_cancelled_detail"))
                         .font(.caption)
                         .foregroundStyle(VaultTheme.textSecondary)
                 } else if model.running, !model.cancelRequested, let startedAt = model.startedAt {
                     TimelineView(.periodic(from: .now, by: 0.1)) { _ in
                         let elapsed = max(0, Int((ProcessInfo.processInfo.systemUptime - startedAt) * 1000))
-                        Text(tr("Elapsed") + "  \(elapsed) ms")
+                        Text(languageManager.tr("elapsed", Int64(elapsed)))
                             .font(.caption).monospacedDigit().foregroundStyle(VaultTheme.primary)
                     }
                     let planned = model.result?.snapshot?.plannedChecks.count ?? 0
@@ -266,14 +266,14 @@ struct IosDiagnosticsView: View {
                     let count = required.count
                     let passed = snapshot.checks.filter { required.contains($0.id) && $0.state == .passed }.count
                     let failed = snapshot.checks.filter { required.contains($0.id) && $0.state == .failed }.count
-                    let seconds = (Double(snapshot.durationMs) / 1_000).formatted(.number.precision(.fractionLength(1)))
+                    let seconds = Double(snapshot.durationMs) / 1_000
                     Text(hasIssue && failed > 0
-                        ? languageManager.tr("%lld/%lld checks passed · %lld failed", Int64(passed), Int64(count), Int64(failed))
-                        : languageManager.tr(count == 1 ? "%lld check · %@ s" : "%lld checks · %@ s", Int64(count), seconds))
+                        ? languageManager.tr("diagnostic_summary_partial", Int64(passed), Int64(count), Int64(failed))
+                        : languageManager.tr("diagnostic_summary_success", Int64(count), seconds))
                         .font(.caption).monospacedDigit()
                         .foregroundStyle(VaultTheme.textSecondary)
                     if model.incomplete, let failure = DiagnosticsPresentation.firstFailure(result) {
-                        Text(tr(DiagnosticsPresentation.label(for: failure)) + " · " + tr("Failed"))
+                        Text(tr(DiagnosticsPresentation.label(for: failure)) + " · " + tr("diagnostic_row_failed"))
                             .font(.subheadline.weight(.medium))
                     }
                 }
@@ -298,7 +298,7 @@ struct IosDiagnosticsView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityValue(expanded ? tr("Expanded") : tr("Collapsed"))
+                .accessibilityValue(expanded ? tr("diagnostic_expanded") : tr("diagnostic_collapsed"))
             }
 
             if expanded {
@@ -326,7 +326,9 @@ struct IosDiagnosticsView: View {
         let passed = row.state == .passed
         let tint = passed ? VaultTheme.primary : (row.state == .failed ? VaultTheme.danger : VaultTheme.textSecondary)
         let duration = row.durationMs.map { "\($0) ms" }
-        let result = row.hasMeasurements ? languageManager.tr("%@ passed", row.resultText) : tr(row.resultText)
+        let result = row.measurement.map {
+            languageManager.tr("probe_detail", Int64($0.passed), Int64($0.attempted), duration ?? "—")
+        } ?? tr(row.resultText)
         return HStack(spacing: 10) {
             Group {
                 if row.active {
@@ -343,7 +345,7 @@ struct IosDiagnosticsView: View {
                 Text(tr(DiagnosticsPresentation.label(for: id)))
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(VaultTheme.textPrimary)
-                Text([result, duration].compactMap { $0 }.joined(separator: " · "))
+                Text(result)
                     .font(.caption).monospacedDigit()
                     .foregroundStyle(tint)
             }
@@ -365,7 +367,7 @@ struct IosDiagnosticsView: View {
         VStack(alignment: .leading, spacing: 4) {
             probeLine("\(probe.domain) · \(probe.displayDetail)", duration: probe.durationMs)
             if let tls = probe.tlsDurationMs {
-                probeLine(tr("TLS handshake"), duration: tls)
+                probeLine(tr("diagnostic_tls_handshake"), duration: tls)
             }
         }
     }
@@ -391,18 +393,18 @@ private extension IosDiagnosticsView {
             if tab == 1 {
                 LogSearchField(text: $model.logSearch)
             }
-            Picker(tr("Runtime Logs"), selection: $model.logFilter) {
-                Text(tr("All")).tag("all")
-                Text(tr("Application")).tag("app")
-                Text(tr("Tunnel")).tag("ne")
+            Picker(tr("runtime_logs"), selection: $model.logFilter) {
+                Text(tr("log_source_all")).tag("all")
+                Text(tr("log_source_app")).tag("app")
+                Text(tr("log_source_tunnel")).tag("ne")
             }
             .pickerStyle(.segmented)
             Group {
                 if model.loadingLogs || model.clearingLogs {
-                    ProgressView(tr(model.clearingLogs ? "Clearing…" : "Loading logs..."))
+                    ProgressView(tr(model.clearingLogs ? "diagnostic_logs_clearing" : "diagnostic_logs_loading"))
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else if model.filteredLogText.isEmpty {
-                    Text(tr(model.logText.isEmpty ? "No log content found." : "No matching logs."))
+                    Text(tr(model.logText.isEmpty ? "no_logs" : "no_matching_logs"))
                         .font(.subheadline)
                         .foregroundStyle(VaultTheme.textSecondary)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -422,9 +424,9 @@ private extension IosDiagnosticsView {
                 if lastCopy != nil {
                     VaultStatusIcon(kind: .passed, size: 16)
                 }
-                let hint = model.logsFiltered ? "Only matching entries will be copied."
-                    : "Select log text to copy details for troubleshooting."
-                Text(tr(lastCopy != nil ? "Copied to clipboard." : hint))
+                let hint = model.logsFiltered ? "filtered_log_hint"
+                    : "log_selection_hint"
+                Text(tr(lastCopy != nil ? "diagnostic_logs_copied" : hint))
                     .font(.caption)
             }
             .foregroundStyle(lastCopy != nil ? VaultTheme.primary : VaultTheme.textSecondary)
@@ -439,7 +441,7 @@ private extension IosDiagnosticsView {
                 Button(role: .destructive) {
                     confirmsLogClear = true
                 } label: {
-                    Text(tr("Clear all"))
+                    Text(tr("clear_all_logs"))
                 }
                 .buttonStyle(DiagnosticButtonStyle(kind: .destructive))
                 .disabled(model.clearingLogs || model.loadingLogs || model.logText.isEmpty)
@@ -447,7 +449,7 @@ private extension IosDiagnosticsView {
                     UIPasteboard.general.string = model.filteredLogText
                     lastCopy = .now
                 } label: {
-                    Text(tr(model.logsFiltered ? "Copy results" : "Copy all"))
+                    Text(tr(model.logsFiltered ? "copy_results" : "copy_all_logs"))
                 }
                 .buttonStyle(DiagnosticButtonStyle(kind: .tonal))
                 .disabled(model.clearingLogs || model.loadingLogs || model.filteredLogText.isEmpty)

@@ -34,7 +34,7 @@ struct IosStatusView: View {
     private var stacked: Bool { dynamicTypeSize.isAccessibilitySize || availableWidth <= 360 }
     @State private var availableWidth: CGFloat = .infinity
     private func statusTitle(for state: VaultConnectionPhase) -> String {
-        languageManager.tr(state == .connected ? "Connected" : state.statusTitle(hasProfiles: !config.profiles.isEmpty))
+        languageManager.tr(state.statusTitle(hasProfiles: !config.profiles.isEmpty))
     }
 
     private var statusBadge: some View {
@@ -48,13 +48,13 @@ struct IosStatusView: View {
             VStack(spacing: compact ? 12 : 16) {
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 12) {
-                        VaultPageHeader(title: "Vault", subtitle: "")
+                        VaultPageHeader(title: languageManager.tr("app_name"), subtitle: "")
                             .fixedSize(horizontal: true, vertical: false)
                         Spacer(minLength: 0)
                         statusBadge.fixedSize(horizontal: true, vertical: false)
                     }
                     VStack(alignment: .leading, spacing: 8) {
-                        VaultPageHeader(title: "Vault", subtitle: "")
+                        VaultPageHeader(title: languageManager.tr("app_name"), subtitle: "")
                         statusBadge
                     }
                 }
@@ -70,10 +70,10 @@ struct IosStatusView: View {
 
                 if phase == .disconnected && !noProfile {
                     VaultInfoCallout(
-                        title: languageManager.tr("Ready to connect"),
+                        title: languageManager.tr("ready_to_connect"),
                         detail: languageManager
                             .tr(
-                                "Review the server configuration, then tap the power button. Network details and live traffic appear after connecting."
+                                "ready_to_connect_detail"
                             )
                     )
                 } else if appData.vpnStatus == .connected {
@@ -97,7 +97,7 @@ struct IosStatusView: View {
             if busy { pendingProfileSwitch = nil }
         }
         .confirmationDialog(
-            languageManager.tr("Switch Profile?"),
+            languageManager.tr("switch_profile_title"),
             isPresented: Binding(
                 get: { pendingProfileSwitch != nil },
                 set: { if !$0 { pendingProfileSwitch = nil } }
@@ -105,16 +105,16 @@ struct IosStatusView: View {
             titleVisibility: .visible
         ) {
             if let name = pendingProfileSwitch {
-                Button(languageManager.tr("Disconnect and Connect")) {
+                Button(languageManager.tr("disconnect_and_connect")) {
                     pendingProfileSwitch = nil
                     guard !phase.isBusy else { return }
                     vpnManager.requestProfileSelection(name)
                 }
             }
-            Button(languageManager.tr("Cancel"), role: .cancel) { pendingProfileSwitch = nil }
+            Button(languageManager.tr("cancel_description"), role: .cancel) { pendingProfileSwitch = nil }
         } message: {
             if let name = pendingProfileSwitch {
-                Text(languageManager.tr("The current tunnel will disconnect before connecting to") + " \(name).")
+                Text(languageManager.tr("switch_profile_confirmation", name))
             }
         }
     }
@@ -122,11 +122,11 @@ struct IosStatusView: View {
     private var connectionDetail: String? {
         switch phase {
         case .disconnected:
-            noProfile ? languageManager.tr("No server configuration has been added.")
-                : config.selectedProfileName.map { languageManager.tr("Using profile: %@", $0) }
-        case .connecting: languageManager.tr("Establishing a secure tunnel")
-        case .reconnecting: languageManager.tr("Restoring the secure tunnel")
-        case .disconnecting: languageManager.tr("Closing the secure tunnel")
+            noProfile ? languageManager.tr("status_no_profile_detail")
+                : config.selectedProfileName.map { languageManager.tr("status_using_profile", $0) }
+        case .connecting: languageManager.tr("status_connecting_detail")
+        case .reconnecting: languageManager.tr("status_reconnecting_detail")
+        case .disconnecting: languageManager.tr("status_disconnecting_detail")
         case .connected: nil
         case .disconnectFailed: languageManager.tr(appData.disconnectFailureDetail)
         case .failed, .permissionRequired:
@@ -193,7 +193,7 @@ struct IosStatusView: View {
     private var networkDetails: some View {
         let ips = parsedIPs
         if !appData.publicIp.isEmpty || ips.ipv4 != nil || ips.ipv6 != nil {
-            VaultSection(languageManager.tr("Network details"), padding: 14, spacing: 10) {
+            VaultSection(languageManager.tr("network_details"), padding: 14, spacing: 10) {
                 VStack(spacing: 8) {
                     if !appData.publicIp.isEmpty {
                         VaultAddressRow(title: "WAN", address: appData.publicIp, symbol: "globe", truncatesMiddle: true)
@@ -213,11 +213,11 @@ struct IosStatusView: View {
     }
 
     private var traffic: some View {
-        VaultSection(languageManager.tr("Live traffic"), padding: 14, spacing: 10) {
+        VaultSection(languageManager.tr("live_traffic"), padding: 14, spacing: 10) {
             let layout = stacked ? AnyLayout(VStackLayout(spacing: 12)) : AnyLayout(HStackLayout(spacing: 0))
             layout {
                 VaultTrafficColumn(
-                    title: "Uplink", symbol: "arrow.up",
+                    title: "uplink", symbol: "arrow.up",
                     packets: appData.packetsSent, bytes: appData.bytesSent,
                     rate: appData.bytesSentPerSecond, spacing: 4
                 )
@@ -225,7 +225,7 @@ struct IosStatusView: View {
                     .fill(VaultTheme.outline)
                     .frame(width: stacked ? nil : 1, height: stacked ? 1 : 80)
                 VaultTrafficColumn(
-                    title: "Downlink", symbol: "arrow.down",
+                    title: "downlink", symbol: "arrow.down",
                     packets: appData.packetsReceived, bytes: appData.bytesReceived,
                     rate: appData.bytesReceivedPerSecond, spacing: 4
                 )
@@ -258,7 +258,7 @@ struct IosStatusView: View {
             Button { appData.showConfigureGuide = true } label: {
                 HStack(spacing: 12) {
                     VaultIconTile(systemName: "plus")
-                    Text(languageManager.tr("Add Profile"))
+                    Text(languageManager.tr("add_profile"))
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(VaultTheme.textPrimary)
                     Spacer()
@@ -269,7 +269,7 @@ struct IosStatusView: View {
             .buttonStyle(.plain)
         } else {
             Menu {
-                Picker(languageManager.tr("Switch Profile"), selection: profileSelection) {
+                Picker(languageManager.tr("switch_profile"), selection: profileSelection) {
                     ForEach(config.profiles, id: \.name) { profile in
                         Text(profile.name).tag(Optional(profile.name))
                     }
@@ -277,7 +277,7 @@ struct IosStatusView: View {
                 .pickerStyle(.inline)
                 .labelsHidden()
             } label: {
-                profileLabel(displayedProfileName ?? languageManager.tr("Add Profile"), allowsSwitching: true)
+                profileLabel(displayedProfileName ?? languageManager.tr("add_profile"), allowsSwitching: true)
             }
             .buttonStyle(.plain)
             .disabled(appData.switchingProfileName != nil)
@@ -296,7 +296,7 @@ struct IosStatusView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if allowsSwitching {
-                Text(languageManager.tr("Switch Profile"))
+                Text(languageManager.tr("switch_profile"))
                     .font(.caption)
                     .foregroundStyle(VaultTheme.textSecondary)
                 Image(systemName: "chevron.right")

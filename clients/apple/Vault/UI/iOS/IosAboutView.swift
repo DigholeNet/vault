@@ -13,7 +13,7 @@ struct IosAboutView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            VaultPageHeader(title: languageManager.tr("About"), subtitle: "")
+            VaultPageHeader(title: languageManager.tr("nav_about"), subtitle: "")
                 .padding(.horizontal, 20)
             GeometryReader { bounds in
                 ScrollView {

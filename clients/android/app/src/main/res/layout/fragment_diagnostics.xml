@@ -77,7 +77,7 @@
                         android:textAppearance="@style/TextAppearance.Vault.Supporting"/>
                     <com.google.android.material.button.MaterialButton android:id="@+id/btnRunChecks"
                         style="@style/Widget.Vault.Diagnostics.Primary" android:layout_width="match_parent"
-                        android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="@string/run_checks"
+                        android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="@string/run_diagnostics"
                         app:icon="@drawable/ic_diagnostics" app:iconTint="@color/vault_on_primary"
                         app:iconGravity="textStart" app:iconSize="18dp"/>
                 </LinearLayout>

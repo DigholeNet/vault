@@ -64,7 +64,7 @@ class ConfigureFragment : Fragment() {
                     setSpan(LineBreakConfigSpan.createNoBreakSpan(), middle, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 }
             } catch (_: IllegalStateException) {
-                setText(R.string.config_load_failed)
+                setText(R.string.error_config_load_reopen)
             }
         }
         view.findViewById<View>(R.id.advancedToggle).setOnClickListener {
@@ -127,8 +127,8 @@ class ConfigureFragment : Fragment() {
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
-                view?.findViewById<TextView>(R.id.profileEmpty)?.setText(R.string.config_load_failed)
-                view?.findViewById<TextView>(R.id.tvSaveStatus)?.setText(R.string.config_load_failed)
+                view?.findViewById<TextView>(R.id.profileEmpty)?.setText(R.string.error_config_load_reopen)
+                view?.findViewById<TextView>(R.id.tvSaveStatus)?.setText(R.string.error_config_load_reopen)
             } finally {
                 loading = false
                 updateValidation()
@@ -203,7 +203,7 @@ class ConfigureFragment : Fragment() {
         val running = app.activeProfileName ?: app.requestedProfileName
         if (running != null && running != name) {
             profileSwitchDialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
-                .setTitle(R.string.switch_profile)
+                .setTitle(R.string.switch_profile_title)
                 .setMessage(getString(R.string.switch_profile_confirmation, name))
                 .setPositiveButton(R.string.disconnect_and_connect) { _, _ -> selectProfileForConnection(name, true) }
                 .setNegativeButton(R.string.cancel_description, null)
@@ -222,7 +222,7 @@ class ConfigureFragment : Fragment() {
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
-                showMessage(getString(R.string.config_save_failed))
+                showMessage(getString(R.string.error_config_save))
                 return@launch
             }
             // observeProfileList refreshes the selection after the save.
@@ -375,16 +375,16 @@ class ConfigureFragment : Fragment() {
                 if (config.name in profiles.plaintextProfiles) {
                     com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
                         .setTitle(R.string.password_unencrypted)
-                        .setMessage(R.string.password_fallback_info)
-                        .setPositiveButton(android.R.string.ok, null)
+                        .setMessage(R.string.android_password_fallback_info)
+                        .setPositiveButton(R.string.ok, null)
                         .show()
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: IllegalArgumentException) {
-                showMessage(error.message ?: getString(R.string.config_save_failed))
+                showMessage(error.message ?: getString(R.string.error_config_save))
             } catch (_: Exception) {
-                showMessage(getString(R.string.config_save_failed))
+                showMessage(getString(R.string.error_config_save))
             } finally {
                 saving = false
                 updateValidation()
@@ -400,9 +400,9 @@ class ConfigureFragment : Fragment() {
             return
         }
         com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
-            .setTitle(R.string.delete_profile)
+            .setTitle(R.string.delete_profile_title)
             .setMessage(getString(R.string.delete_profile_confirmation, name))
-            .setPositiveButton(R.string.delete_profile) { _, _ -> deleteProfile(name) }
+            .setPositiveButton(R.string.delete_action) { _, _ -> deleteProfile(name) }
             .setNegativeButton(R.string.cancel_description, null).show()
     }
 
@@ -422,7 +422,7 @@ class ConfigureFragment : Fragment() {
                 originalName = profiles.selectedProfileName
                 setEditing(false)
             } catch (_: Exception) {
-                showMessage(getString(R.string.config_save_failed))
+                showMessage(getString(R.string.error_config_save))
             }
         }
     }

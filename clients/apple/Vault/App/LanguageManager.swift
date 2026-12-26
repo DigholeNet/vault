@@ -1,89 +1,83 @@
-//
-//  LanguageManager.swift
-//  Vault
-//
-//
-//  Runtime language override with instant switching.
-//
-//  Apple platforms resolve Bundle.main's localization once per process, so
-//  the standard `AppleLanguages` override requires a restart. To switch
-//  instantly we bypass it: user-facing strings are looked up via `tr(_:)`
-//  in the selected language's .lproj bundle, and SwiftUI views observe
-//  `language` (via @EnvironmentObject) to re-render.
-//
-
-import Foundation
+// SPDX-License-Identifier: MIT
+import SwiftUI
 
 enum AppLanguage: String, CaseIterable, Identifiable {
-    case system
-    case en
+    case system, en
     case zhHans = "zh-Hans"
+    case zhHant = "zh-Hant"
+    case japanese = "ja"
+    case spanish = "es"
 
     var id: String { rawValue }
 
-    /// Language names are intentionally NOT localized: each is shown in
-    /// its own tongue (same convention as the Android client).
     var displayName: String {
-        switch self {
-        case .system: return LanguageManager.shared.tr("System Default")
-        case .en: return "English"
-        case .zhHans: return "中文 (简体)"
-        }
+        if self == .system { return LanguageManager.shared.tr("language_system") }
+        return makeBundle()?.localizedString(forKey: "language_native", value: rawValue, table: nil) ?? rawValue
     }
 
-    /// The .lproj bundle holding this language's string tables, or nil for
-    /// `system` (Bundle.main follows the OS language) and `en` (the
-    /// development language — the lookup keys ARE the English text).
+    static func matching(_ preferences: [String]) -> Self {
+        for tag in preferences {
+            let language = Locale.Language(identifier: tag)
+            switch language.languageCode?.identifier {
+            case "zh": return language.script?.identifier == "Hant" ? .zhHant : .zhHans
+            case "en": return .en
+            case "es": return .spanish
+            case "ja": return .japanese
+            default: continue
+            }
+        }
+        return .en
+    }
+
     fileprivate func makeBundle() -> Bundle? {
-        guard self == .zhHans,
-              let path = Bundle.main.path(forResource: rawValue, ofType: "lproj")
-        else { return nil }
+        guard let path = Bundle.main.path(forResource: rawValue, ofType: "lproj") else { return nil }
         return Bundle(path: path)
     }
 }
 
 final class LanguageManager: ObservableObject {
     static let shared = LanguageManager()
-
     private static let defaultsKey = "appLanguage"
+    private let defaults: UserDefaults
+    private let english = AppLanguage.en.makeBundle()
+    private var bundle: Bundle?
+    private(set) var locale: Locale
 
-    /// The current override; `system` follows the OS language.
     @Published var language: AppLanguage {
         didSet {
-            UserDefaults.standard.set(language.rawValue, forKey: Self.defaultsKey)
-            overrideBundle = language.makeBundle()
+            defaults.set(language.rawValue, forKey: Self.defaultsKey)
+            let resolved = language == .system ? AppLanguage.matching(Locale.preferredLanguages) : language
+            bundle = resolved.makeBundle()
+            locale = Locale(identifier: resolved.rawValue)
         }
     }
 
-    private var overrideBundle: Bundle?
-
-    private init() {
-        // Legacy cleanup: the restart-based switcher stored an
-        // AppleLanguages override; it no longer applies.
-        UserDefaults.standard.removeObject(forKey: "AppleLanguages")
-
-        let stored = UserDefaults.standard.string(forKey: Self.defaultsKey) ?? ""
-        let lang = AppLanguage(rawValue: stored) ?? .system
-        self.language = lang
-        self.overrideBundle = lang.makeBundle()
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        // Remove the legacy restart-based override before reading system preferences.
+        defaults.removeObject(forKey: "AppleLanguages")
+        let saved = defaults.string(forKey: Self.defaultsKey) ?? ""
+        let selected = AppLanguage(rawValue: saved) ?? (["zh", "zh_TW"].contains(saved) ? .matching([saved]) : .system)
+        let resolved = selected == .system ? AppLanguage.matching(Locale.preferredLanguages) : selected
+        language = selected
+        bundle = resolved.makeBundle()
+        locale = Locale(identifier: resolved.rawValue)
     }
 
-    /// Look up a catalog key in the selected language. The key is the
-    /// English source text, so English and unknown keys fall through
-    /// naturally.
     func tr(_ key: String) -> String {
-        switch language {
-        case .system:
-            return Bundle.main.localizedString(forKey: key, value: nil, table: nil)
-        case .en:
-            return key
-        case .zhHans:
-            return overrideBundle?.localizedString(forKey: key, value: key, table: nil) ?? key
-        }
+        let fallback = english?.localizedString(forKey: key, value: key, table: nil) ?? key
+        return bundle?.localizedString(forKey: key, value: fallback, table: nil) ?? fallback
     }
 
-    /// Format variant for keys containing %@ placeholders.
     func tr(_ key: String, _ args: CVarArg...) -> String {
-        String(format: tr(key), arguments: args)
+        String(format: tr(key), locale: locale, arguments: args)
+    }
+}
+
+struct AppLocalization: ViewModifier {
+    @ObservedObject private var manager = LanguageManager.shared
+
+    func body(content: Content) -> some View {
+        content.environmentObject(manager).environment(\.locale, manager.locale)
     }
 }

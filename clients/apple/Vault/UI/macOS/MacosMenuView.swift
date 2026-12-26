@@ -34,13 +34,7 @@ struct MacosMenuView: View {
     private var phase: VaultConnectionPhase { appData.connectionPhase }
     private var noProfile: Bool { phase == .disconnected && config.profiles.isEmpty }
     private var statusTitle: String {
-        let key = switch appData.tunnelPhase {
-        case .connected: "Connected"
-        case .connecting: "Connecting"
-        case .disconnecting: "Disconnecting"
-        default: appData.tunnelPhase.statusTitle(hasProfiles: !config.profiles.isEmpty)
-        }
-        return languageManager.tr(key)
+        languageManager.tr(appData.tunnelPhase.statusTitle(hasProfiles: !config.profiles.isEmpty))
     }
     private var emphasizesBadge: Bool { appData.vpnStatus == .connecting }
     private var connectionControlEnabled: Bool {
@@ -51,7 +45,7 @@ struct MacosMenuView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 10) {
                 MacosAppIcon(size: 24)
-                Text("Vault")
+                Text(languageManager.tr("app_name"))
                     .font(.title2.weight(.semibold))
                     .foregroundStyle(VaultTheme.textPrimary)
                 Spacer()
@@ -77,13 +71,13 @@ struct MacosMenuView: View {
             Divider().overlay(VaultTheme.outline)
             HStack(spacing: 0) {
                 Button { open("configure") } label: {
-                    footerLabel("Settings", symbol: "gearshape")
+                    footerLabel("settings", symbol: "gearshape")
                 }
                 .keyboardShortcut(",")
                 .macosKeyboardAction(focus: $focusedAction, id: .settings) { open("configure") }
                 Divider().frame(height: 22)
                 Button { open("status") } label: {
-                    footerLabel("Diagnostics", symbol: "waveform.path.ecg")
+                    footerLabel("nav_diagnostics", symbol: "waveform.path.ecg")
                 }
                 .macosKeyboardAction(focus: $focusedAction, id: .diagnostics) { open("status") }
                 Divider().frame(height: 22)
@@ -91,7 +85,7 @@ struct MacosMenuView: View {
                     dismiss()
                     NSApp.terminate(nil)
                 } label: {
-                    footerLabel("Quit", symbol: "power")
+                    footerLabel("quit", symbol: "power")
                 }
                 .keyboardShortcut("q")
                 .macosKeyboardAction(focus: $focusedAction, id: .quit) {
@@ -154,7 +148,7 @@ struct MacosMenuView: View {
             if busy { pendingProfileSwitch = nil }
         }
         .confirmationDialog(
-            languageManager.tr("Switch Profile?"),
+            languageManager.tr("switch_profile_title"),
             isPresented: Binding(
                 get: { pendingProfileSwitch != nil },
                 set: { if !$0 { pendingProfileSwitch = nil } }
@@ -162,16 +156,16 @@ struct MacosMenuView: View {
             titleVisibility: .visible
         ) {
             if let name = pendingProfileSwitch {
-                Button(languageManager.tr("Disconnect and Connect")) {
+                Button(languageManager.tr("disconnect_and_connect")) {
                     pendingProfileSwitch = nil
                     guard !phase.isBusy else { return }
                     vpnManager.requestProfileSelection(name)
                 }
             }
-            Button(languageManager.tr("Cancel"), role: .cancel) { pendingProfileSwitch = nil }
+            Button(languageManager.tr("cancel_description"), role: .cancel) { pendingProfileSwitch = nil }
         } message: {
             if let name = pendingProfileSwitch {
-                Text(languageManager.tr("The current tunnel will disconnect before connecting to") + " \(name).")
+                Text(languageManager.tr("switch_profile_confirmation", name))
             }
         }
     }
@@ -217,7 +211,7 @@ struct MacosMenuView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if allowsSwitching {
-                Text(languageManager.tr("Switch Profile"))
+                Text(languageManager.tr("switch_profile"))
                     .font(.callout)
                     .foregroundStyle(VaultTheme.textSecondary)
                 Image(systemName: "chevron.right")
@@ -272,15 +266,15 @@ struct MacosMenuView: View {
     private var connectionDetail: String {
         switch phase {
         case .disconnected:
-            return languageManager.tr(noProfile ? "No server configuration has been added." : "Start an encrypted tunnel")
-        case .connecting: return languageManager.tr("Establishing a secure tunnel")
-        case .reconnecting: return languageManager.tr("Restoring the secure tunnel")
+            return languageManager.tr(noProfile ? "status_no_profile_detail" : "tunnel_start")
+        case .connecting: return languageManager.tr("status_connecting_detail")
+        case .reconnecting: return languageManager.tr("status_reconnecting_detail")
         case .connected: return ""
         case .disconnecting:
-            return languageManager.tr("Closing the secure tunnel")
+            return languageManager.tr("status_disconnecting_detail")
         case .disconnectFailed: return languageManager.tr(appData.disconnectFailureDetail)
         case .failed:
-            return languageManager.tr(appData.connectionError ?? "Connection failed")
+            return languageManager.tr(appData.connectionError ?? "status_failed")
         case .permissionRequired:
             return languageManager.tr(AppData.vpnPermissionError)
         }
@@ -337,12 +331,12 @@ struct MacosMenuView: View {
     private var traffic: some View {
         HStack(spacing: 0) {
             VaultTrafficColumn(
-                title: "Uplink", symbol: "arrow.up",
+                title: "uplink", symbol: "arrow.up",
                 packets: appData.packetsSent, bytes: appData.bytesSent, rate: appData.bytesSentPerSecond
             )
             Divider().frame(height: 88).overlay(VaultTheme.outline)
             VaultTrafficColumn(
-                title: "Downlink", symbol: "arrow.down",
+                title: "downlink", symbol: "arrow.down",
                 packets: appData.packetsReceived, bytes: appData.bytesReceived, rate: appData.bytesReceivedPerSecond
             )
         }

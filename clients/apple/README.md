@@ -5,7 +5,8 @@
 SwiftUI clients using NetworkExtension and the shared [Rust VPN core](../../core/).
 The app requires iOS 18.5+ or macOS 15.5+; the Swift package supports iOS 18+
 and macOS 15+. Build with full Xcode, a Swift 6 toolchain (Swift 5 language mode),
-Rust and `protoc`.
+Rust and `protoc`. Xcode uses `/usr/bin/python3` (3.9+) to generate
+[translations](../../docs/releasing.md#app-translations) during the build.
 
 Running the iOS VPN on a physical device requires Apple Developer Program
 membership and signing profiles with Network Extension and App Group

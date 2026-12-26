@@ -33,6 +33,9 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
+      - name: Check localized resources
+        run: python3 "$GITHUB_WORKSPACE/scripts/localize.py" check
+
       - name: Export version for downstream jobs
         id: version
         run: |

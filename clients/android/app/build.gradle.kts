@@ -31,6 +31,27 @@ abstract class RemoveKeystore : FlowAction<RemoveKeystore.Params> {
     }
 }
 
+abstract class GenerateLocalization : Exec() {
+    @get:OutputDirectory abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    override fun exec() {
+        args("--output", outputDir.get().asFile)
+        super.exec()
+    }
+}
+
+androidComponents.onVariants { variant ->
+    val generate = tasks.register<GenerateLocalization>("generate${variant.name.replaceFirstChar { it.uppercase() }}Localization") {
+        val root = rootProject.file("../..")
+        inputs.file(root.resolve("scripts/localize.py"))
+        inputs.dir(root.resolve("localization"))
+        inputs.files(fileTree("src") { include("**/*.kt", "**/*.java", "**/*.xml") })
+        commandLine("python3", root.resolve("scripts/localize.py"), "generate", "--target", "android")
+    }
+    variant.sources.res?.addGeneratedSourceDirectory(generate, GenerateLocalization::outputDir)
+}
+
 val licenseAssets = tasks.register<Sync>("copyLicenseNotices") {
     from(rootProject.file("../..")) { include("LICENSE", "NOTICE") }
     into(layout.buildDirectory.dir("generated/licenseAssets"))

@@ -20,11 +20,11 @@ struct AboutContent: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Text("Vault")
+            Text(languageManager.tr("app_name"))
                 .font(brandFont)
                 .foregroundStyle(VaultTheme.textPrimary)
             Text(languageManager.tr(
-                "Version %@ · Build %@",
+                "version_about_format",
                 Bundle.main.appVersionShort,
                 Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "0"
             ))
@@ -32,7 +32,7 @@ struct AboutContent: View {
             .foregroundStyle(VaultTheme.textSecondary)
             .padding(.top, 12)
 
-            Text(languageManager.tr("An open-source, self-hosted VPN for all your devices"))
+            Text(languageManager.tr("about_description"))
                 .font(descriptionFont)
                 .foregroundStyle(VaultTheme.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -59,7 +59,7 @@ struct AboutContent: View {
                 }
             }
 
-            Text(verbatim: "© 2026 Dighole Team")
+            Text(languageManager.tr("copyright"))
                 .foregroundStyle(VaultTheme.textSecondary)
                 .padding(.top, 6)
         }
@@ -70,12 +70,12 @@ struct AboutContent: View {
     }
 
     private var license: some View {
-        Link(languageManager.tr("License"), destination: Self.repository.appendingPathComponent("blob/main/LICENSE"))
+        Link(languageManager.tr("license_link"), destination: Self.repository.appendingPathComponent("blob/main/LICENSE"))
             .frame(minHeight: VaultTheme.controlHeight)
     }
 
     private var privacy: some View {
-        Link(languageManager.tr("Privacy policy"), destination: Self.repository.appendingPathComponent("blob/main/PRIVACY.md"))
+        Link(languageManager.tr("privacy_link"), destination: Self.repository.appendingPathComponent("blob/main/PRIVACY.md"))
             .frame(minHeight: VaultTheme.controlHeight)
     }
 }

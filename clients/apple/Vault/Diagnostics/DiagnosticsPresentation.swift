@@ -65,7 +65,7 @@ enum DiagnosticsPresentation {
     struct CheckRow {
         let state: DiagnosticState?
         let active: Bool
-        let hasMeasurements: Bool
+        let measurement: DiagnosticCheck?
         /// Localization key or a numeric passed/attempted count.
         let resultText: String
         let durationMs: UInt64?
@@ -74,17 +74,17 @@ enum DiagnosticsPresentation {
     static func checkRow(_ id: String, result: DiagnosticsResult?, running: Bool) -> CheckRow {
         let check = result?.checks?.first { $0.id == id }
         let active = running && (result?.activeCheck ?? "dns") == id && check == nil
-        let text = check.map { $0.attempted == 0 ? "Not measured" : "\($0.passed)/\($0.attempted)" }
-            ?? (active ? "Checking" : (running ? "Waiting" : "Not measured"))
+        let text = check.map { $0.attempted == 0 ? "not_measured" : "\($0.passed)/\($0.attempted)" }
+            ?? (active ? "checking_stage" : (running ? "diagnostic_waiting" : "not_measured"))
         let duration = check.flatMap { $0.attempted > 0 && $0.sampleCount != 0 ? $0.durationMs : nil }
-        return CheckRow(state: check?.state, active: active, hasMeasurements: (check?.attempted ?? 0) > 0,
+        return CheckRow(state: check?.state, active: active, measurement: check.flatMap { $0.attempted > 0 ? $0 : nil },
             resultText: text, durationMs: duration)
     }
 
     static func resultTitle(_ result: DiagnosticsResult?, running: Bool) -> String {
-        if running { return "Checking connection…" }
-        if passed(result) { return "Connectivity checks passed" }
-        return incomplete(result) ? "Diagnostics incomplete" : "Connectivity issues found"
+        if running { return "checking" }
+        if passed(result) { return "checks_passed" }
+        return incomplete(result) ? "checks_incomplete" : "checks_failed"
     }
 
     static let checkIDs = [
@@ -118,8 +118,8 @@ enum DiagnosticsPresentation {
 
     static func failureReason(_ result: DiagnosticsResult?, stage: String) -> String {
         let probes = result?.probes?.filter { $0.stage == stage && !$0.succeeded } ?? []
-        guard !probes.isEmpty, probes.allSatisfy({ $0.errorKind == .timeout }) else { return "Failed" }
-        return "Timed out"
+        guard !probes.isEmpty, probes.allSatisfy({ $0.errorKind == .timeout }) else { return "diagnostic_row_failed" }
+        return "check_timeout"
     }
 
     static func visibleChecks(_ result: DiagnosticsResult?) -> [String] {
@@ -128,14 +128,14 @@ enum DiagnosticsPresentation {
 
     static let pingCheckIDs = ["ping", "ping6"]
     static let pingNote =
-        "Ping is informational. ICMP may be filtered; no reply alone does not mean the VPN is broken. RTT averages replies only."
+        "ping_note"
 
     static func label(for id: String) -> String {
         [
-            "dns": "Tunnel DNS · IPv4", "tcp": "Tunnel TCP · IPv4",
-            "https": "Tunnel HTTPS · IPv4", "dns6": "Tunnel DNS · AAAA", "tcp6": "Tunnel TCP · IPv6",
-            "https6": "Tunnel HTTPS · IPv6", "application": "Application access",
-            "ping": "Ping · IPv4", "ping6": "Ping · IPv6"
+            "dns": "check_dns", "tcp": "check_tcp",
+            "https": "check_https", "dns6": "check_dns6", "tcp6": "check_tcp6",
+            "https6": "check_https6", "application": "check_app",
+            "ping": "check_ping", "ping6": "check_ping6"
         ][id] ?? id
     }
 
@@ -177,9 +177,9 @@ struct DiagnosticRouteRow: View {
             Image(systemName: failed ? "xmark.circle" : "info.circle")
                 .foregroundStyle(failed ? VaultTheme.danger : VaultTheme.diagnosticWarning)
                 .accessibilityHidden(true)
-            Text(language.tr("Tunnel route")).fontWeight(.semibold)
+            Text(language.tr("tunnel_route")).fontWeight(.semibold)
             Spacer()
-            Text(language.tr(failed ? "Mismatch" : "Not verified"))
+            Text(language.tr(failed ? "route_differs" : "route_unverified"))
                 .foregroundStyle(failed ? VaultTheme.danger : VaultTheme.textSecondary)
                 .multilineTextAlignment(.trailing)
                 #if os(macOS)
@@ -209,7 +209,7 @@ struct DiagnosticTargets: View {
             presented = true
         } label: {
             HStack {
-                Text(language.tr("Test targets"))
+                Text(language.tr("test_targets"))
                 if let domains = model.result?.domains {
                     Text("· \(domains.count)").monospacedDigit()
                 } else if !config.diagnosticDomains.isEmpty {
@@ -245,7 +245,7 @@ private struct ProbeDomainsEditor: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text(languageManager.tr("Test targets")).font(.headline)
+            Text(languageManager.tr("test_targets")).font(.headline)
                 .accessibilityIdentifier("diagnostics.targets.title")
                 .onTapGesture {
                     #if os(iOS)
@@ -255,12 +255,12 @@ private struct ProbeDomainsEditor: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     if !domains.isEmpty {
-                        Text(languageManager.tr("This run")).font(VaultTheme.sectionFont)
+                        Text(languageManager.tr("this_run")).font(VaultTheme.sectionFont)
                         Text(domains.joined(separator: ", ")).textSelection(.enabled)
                     }
                     if !readOnly {
-                        Text(languageManager.tr("Next run")).font(VaultTheme.sectionFont)
-                        TextField(languageManager.tr("Probe Domains"), text: $draft, axis: .vertical)
+                        Text(languageManager.tr("next_run")).font(VaultTheme.sectionFont)
+                        TextField(languageManager.tr("probe_domains"), text: $draft, axis: .vertical)
                             .textFieldStyle(.plain)
                             .lineLimit(1...5)
                             .autocorrectionDisabled()
@@ -281,11 +281,11 @@ private struct ProbeDomainsEditor: View {
                                     .strokeBorder(valid ? VaultTheme.fieldOutline : VaultTheme.danger)
                             }
                         Text(languageManager.tr(valid
-                            ? "Diagnostic probe domains, separated by commas. Leave empty to use defaults."
-                            : "Enter up to 32 domain names, separated by commas, without URLs."))
+                            ? "probe_help"
+                            : "error_probe"))
                             .font(.callout)
                             .foregroundStyle(valid ? VaultTheme.textSecondary : VaultTheme.danger)
-                        Button(languageManager.tr("Restore defaults")) { draft = "" }
+                        Button(languageManager.tr("restore_defaults")) { draft = "" }
                             .buttonStyle(.plain)
                             .foregroundStyle(VaultTheme.primary)
                             .frame(minHeight: VaultTheme.controlHeight)
@@ -297,12 +297,12 @@ private struct ProbeDomainsEditor: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             HStack {
-                Button(languageManager.tr("Cancel")) {
+                Button(languageManager.tr("cancel_description")) {
                     if changed { discard = true } else { dismiss() }
                 }
                 .buttonStyle(VaultSecondaryButtonStyle())
                 if !readOnly {
-                    Button(languageManager.tr("Save")) {
+                    Button(languageManager.tr("save_description")) {
                         feedback = config.saveProbeDomains(draft)
                         if feedback == nil { dismiss() }
                     }
@@ -314,9 +314,9 @@ private struct ProbeDomainsEditor: View {
         .padding(20)
         .onAppear { draft = config.probeDomains }
         .interactiveDismissDisabled(changed)
-        .confirmationDialog(languageManager.tr("Discard unsaved changes?"), isPresented: $discard) {
-            Button(languageManager.tr("Discard"), role: .destructive) { dismiss() }
-            Button(languageManager.tr("Cancel"), role: .cancel) {}
+        .confirmationDialog(languageManager.tr("dismiss_draft"), isPresented: $discard) {
+            Button(languageManager.tr("discard_edit"), role: .destructive) { dismiss() }
+            Button(languageManager.tr("cancel_description"), role: .cancel) {}
         }
         #if os(iOS)
         .presentationDetents([.medium, .large])
@@ -343,7 +343,7 @@ struct LogSearchField: View {
                 .font(.body)
                 .foregroundStyle(VaultTheme.textSecondary)
                 .accessibilityHidden(true)
-            let title = languageManager.tr("Search logs")
+            let title = languageManager.tr("search_logs")
             TextField(title, text: $text, prompt: Text(title).foregroundColor(VaultTheme.textSecondary))
                 .textFieldStyle(.plain)
                 .focused($focused)
@@ -364,7 +364,7 @@ struct LogSearchField: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(languageManager.tr("Clear search"))
+                .accessibilityLabel(languageManager.tr("clear_log_search"))
                 .accessibilityIdentifier("diagnostics.clearSearch")
             }
         }

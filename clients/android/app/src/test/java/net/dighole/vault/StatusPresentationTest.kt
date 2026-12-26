@@ -5,8 +5,17 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.Locale
 
 class StatusPresentationTest {
+    @Test fun supportedLanguageTags() {
+        assertEquals("zh-Hant", LocaleHelper.supportedTag(Locale.forLanguageTag("zh-HK")))
+        assertEquals("zh-Hans", LocaleHelper.supportedTag(Locale.forLanguageTag("zh-Hans-TW")))
+        assertEquals("zh-Hant", LocaleHelper.supportedTag(Locale.forLanguageTag("zh-Hant-CN")))
+        assertEquals("es", LocaleHelper.supportedTag(Locale.forLanguageTag("es-MX")))
+        assertNull(LocaleHelper.supportedTag(Locale.FRENCH))
+    }
+
     @Test fun durationPastOneDay() {
         assertEquals("00:00:00", StatusPresentation.duration(-1))
         assertEquals("00:00:09", StatusPresentation.duration(9999))

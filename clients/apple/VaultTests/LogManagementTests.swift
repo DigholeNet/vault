@@ -57,10 +57,10 @@ extension VaultTests {
         let model = DiagnosticsViewModel()
         controller.clearComplete = false
         await model.clearLogs(using: controller)
-        XCTAssertEqual(model.logMessage, "Local logs cleared. Provider logs will be cleared on the next connection.")
+        XCTAssertEqual(model.logMessage, "macos_provider_logs_pending")
         controller.clearError = CocoaError(.fileWriteNoPermission)
         await model.clearLogs(using: controller)
-        XCTAssertEqual(model.logMessage, "Unable to clear all log files. Please try again.")
+        XCTAssertEqual(model.logMessage, "error_clear_logs")
         XCTAssertFalse(model.clearingLogs)
     }
 

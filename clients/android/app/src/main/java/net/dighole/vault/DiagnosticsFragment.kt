@@ -281,7 +281,7 @@ class DiagnosticsFragment : Fragment() {
                 state.cancelling -> R.string.checks_cancelling
                 state.running -> R.string.cancel_checks
                 !idle -> R.string.run_again
-                connected -> R.string.run_checks
+                connected -> R.string.run_diagnostics
                 else -> R.string.diagnostic_start_direct
             })
         }
@@ -630,7 +630,7 @@ class DiagnosticsFragment : Fragment() {
         } catch (_: Exception) {
             renderedQuery = null
             view?.let {
-                showLogState(it, R.string.logs_failed)
+                showLogState(it, R.string.error_logs)
                 it.findViewById<MaterialButton>(R.id.btnCopyLogs).isEnabled = false
                 it.findViewById<MaterialButton>(R.id.btnClearLogs).isEnabled = false
             }

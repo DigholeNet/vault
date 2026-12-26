@@ -3,7 +3,7 @@ import Foundation
 import VaultCore
 
 class AppData: ObservableObject {
-    static let vpnPermissionError = "System permission is required to connect."
+    static let vpnPermissionError = "status_permission_detail"
 
     var needsVPNPermission: Bool {
         vpnStatus == .disconnected && connectionError == Self.vpnPermissionError
@@ -33,7 +33,7 @@ class AppData: ObservableObject {
         get {
             switch failure {
             case .connection(let message): message
-            case .disconnect: "Unable to disconnect. Please try again."
+            case .disconnect: "error_disconnect"
             case nil: nil
             }
         }

@@ -95,7 +95,7 @@ class DiagnosticTargetsDialog : DialogFragment() {
                 reset.isEnabled = true
                 validate()
             } catch (cancelled: CancellationException) { throw cancelled
-            } catch (_: Exception) { help.setText(R.string.config_load_failed) }
+            } catch (_: Exception) { help.setText(R.string.error_config_load_reopen) }
         }
         save.setOnClickListener {
             val value = field.text.toString().trim()
@@ -114,7 +114,7 @@ class DiagnosticTargetsDialog : DialogFragment() {
                     field.isEnabled = true
                     reset.isEnabled = true
                     validate()
-                    help.setText(R.string.config_save_failed)
+                    help.setText(R.string.error_config_save)
                 }
             }
         }

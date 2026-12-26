@@ -6,7 +6,7 @@ import VaultCore
 
 struct MacosConfigureView: View {
     enum Page: String, CaseIterable, Identifiable {
-        case general = "General", profiles = "Profiles", status = "Status", about = "About"
+        case general = "general", profiles = "profiles", status = "nav_status", about = "nav_about"
         var id: String { rawValue }
         var symbol: String {
             switch self {
@@ -117,7 +117,7 @@ struct MacosConfigureView: View {
                 if page == .profiles {
                     HStack {
                         Spacer()
-                        Button(languageManager.tr("Save"), action: save)
+                        Button(languageManager.tr("save_description"), action: save)
                             .buttonStyle(VaultPrimaryButtonStyle())
                             .keyboardShortcut("s")
                             .frame(width: 120)
@@ -148,24 +148,32 @@ struct MacosConfigureView: View {
             }
         }
         .onChange(of: languageManager.language) { _, _ in WindowManager.shared.refreshTitles() }
-        .alert(languageManager.tr("Login item could not be updated"), isPresented: Binding(
+        .alert(languageManager.tr("macos_login_failed"), isPresented: Binding(
             get: { preferences.launchError != nil }, set: { if !$0 { preferences.launchError = nil } }
         )) {
-            Button(languageManager.tr("Open System Settings")) { SMAppService.openSystemSettingsLoginItems() }
-            Button(languageManager.tr("OK"), role: .cancel) {}
+            Button(languageManager.tr("open_system_settings")) { SMAppService.openSystemSettingsLoginItems() }
+            Button(languageManager.tr("ok"), role: .cancel) {}
         } message: {
             Text(languageManager.tr(preferences.launchError ?? ""))
         }
-        .confirmationDialog(languageManager.tr("Delete this profile?"), isPresented: $confirmDelete) {
-            Button(languageManager.tr("Delete"), role: .destructive, action: deleteProfile)
-            Button(languageManager.tr("Cancel"), role: .cancel) {}
+        .confirmationDialog(
+            languageManager.tr("delete_profile_title"),
+            isPresented: $confirmDelete,
+            titleVisibility: .visible
+        ) {
+            Button(languageManager.tr("delete_action"), role: .destructive, action: deleteProfile)
+            Button(languageManager.tr("cancel_description"), role: .cancel) {}
+        } message: {
+            if let originalName {
+                Text(languageManager.tr("delete_profile_confirmation", originalName))
+            }
         }
-        .confirmationDialog(languageManager.tr("Discard unsaved changes?"), isPresented: $confirmDiscard) {
-            Button(languageManager.tr("Discard"), role: .destructive) {
+        .confirmationDialog(languageManager.tr("dismiss_draft"), isPresented: $confirmDiscard) {
+            Button(languageManager.tr("discard_edit"), role: .destructive) {
                 if let pendingTarget { load(pendingTarget) }
                 pendingTarget = nil
             }
-            Button(languageManager.tr("Cancel"), role: .cancel) { pendingTarget = nil }
+            Button(languageManager.tr("cancel_description"), role: .cancel) { pendingTarget = nil }
         }
     }
 
@@ -173,7 +181,7 @@ struct MacosConfigureView: View {
         Group {
             Section {
                 HStack {
-                    Picker(languageManager.tr("Profile"), selection: Binding(
+                    Picker(languageManager.tr("profile"), selection: Binding(
                         get: { originalName ?? "" },
                         set: { requestEdit(.profile($0)) }
                     )) {
@@ -185,13 +193,13 @@ struct MacosConfigureView: View {
                     Button { requestEdit(.new) } label: {
                         Image(systemName: "plus")
                     }
-                    .help(languageManager.tr("Add Profile"))
-                    .accessibilityLabel(languageManager.tr("Add Profile"))
+                    .help(languageManager.tr("add_profile"))
+                    .accessibilityLabel(languageManager.tr("add_profile"))
                     Button(role: .destructive) { confirmDelete = true } label: {
                         Image(systemName: "trash")
                     }
-                    .help(languageManager.tr("Delete Profile"))
-                    .accessibilityLabel(languageManager.tr("Delete Profile"))
+                    .help(languageManager.tr("delete_profile"))
+                    .accessibilityLabel(languageManager.tr("delete_profile"))
                     .disabled(originalName == nil || isActiveProfile)
                 }
                 if let profile = config.profiles.first(where: { $0.name == originalName }) {
@@ -203,38 +211,38 @@ struct MacosConfigureView: View {
                         if profile.name == config.selectedProfileName {
                             HStack(spacing: 4) {
                                 VaultStatusIcon(kind: .passed, size: 20)
-                                Text(languageManager.tr("In use"))
+                                Text(languageManager.tr("profile_active"))
                                     .font(.callout.weight(.semibold))
                             }
                             .foregroundStyle(VaultTheme.primary)
                             .accessibilityElement(children: .combine)
-                            .accessibilityLabel(languageManager.tr("Used for connection"))
+                            .accessibilityLabel(languageManager.tr("used_for_connection"))
                         }
                     }
                 }
             }
-            Section(languageManager.tr("Connection")) {
-                profileField("Profile Name", readOnly: isActiveProfile) {
-                    TextField(languageManager.tr("Profile Name"), text: $draft.name)
+            Section(languageManager.tr("connection")) {
+                profileField("profile_name", readOnly: isActiveProfile) {
+                    TextField(languageManager.tr("profile_name"), text: $draft.name)
                         .disabled(isActiveProfile)
                 }
-                profileField("Server") {
-                    TextField(languageManager.tr("Server"), text: $draft.host, prompt: Text("vpn.example.com"))
+                profileField("server_section") {
+                    TextField(languageManager.tr("server_section"), text: $draft.host, prompt: Text("vpn.example.com"))
                         .autocorrectionDisabled()
                 }
-                profileField("Port") {
-                    TextField(languageManager.tr("Port"), text: $draft.port)
+                profileField("port") {
+                    TextField(languageManager.tr("port"), text: $draft.port)
                 }
-                profileField("Password") {
+                profileField("password") {
                     Group {
                         if revealsPassword {
-                            TextField(languageManager.tr("Password"), text: $draft.password)
+                            TextField(languageManager.tr("password"), text: $draft.password)
                         } else {
-                            SecureField(languageManager.tr("Password"), text: $draft.password)
+                            SecureField(languageManager.tr("password"), text: $draft.password)
                         }
                     }
                     .focused($passwordFocused)
-                    let title = languageManager.tr(revealsPassword ? "Hide password" : "Show password")
+                    let title = languageManager.tr(revealsPassword ? "hide_password" : "show_password")
                     Button {
                         revealsPassword.toggle()
                         passwordFocused = true
@@ -248,27 +256,27 @@ struct MacosConfigureView: View {
                     .help(title)
                     .accessibilityLabel(title)
                 }
-                profileField("MTU") {
-                    TextField(languageManager.tr("MTU"), text: $draft.mtu, prompt: Text("1280–1427"))
+                profileField("mtu") {
+                    TextField(languageManager.tr("mtu"), text: $draft.mtu, prompt: Text("1280–1427"))
                 }
             }
-            Section(languageManager.tr("DNS Servers")) {
-                profileField("IPv4 DNS") {
-                    TextField("IPv4 DNS", text: $draft.dnsIpv4, prompt: Text("1.1.1.1, 8.8.8.8"))
+            Section(languageManager.tr("dns_servers")) {
+                profileField("dns_ipv4_servers") {
+                    TextField(languageManager.tr("dns_ipv4_servers"), text: $draft.dnsIpv4, prompt: Text("1.1.1.1, 8.8.8.8"))
                         .autocorrectionDisabled()
                 }
-                profileField("IPv6 DNS") {
-                    TextField("IPv6 DNS", text: $draft.dnsIpv6, prompt: Text("2001:4860:4860::8888, 2001:4860:4860::8844"))
+                profileField("dns_ipv6_servers") {
+                    TextField(languageManager.tr("dns_ipv6_servers"), text: $draft.dnsIpv6, prompt: Text("2001:4860:4860::8888, 2001:4860:4860::8844"))
                         .autocorrectionDisabled()
                 }
-                Text(languageManager.tr("Leave empty for defaults. Only assigned tunnel families are used."))
+                Text(languageManager.tr("dns_defaults_help"))
                     .font(.callout).foregroundStyle(VaultTheme.textSecondary)
             }
             if config.canRetryPassword(for: originalName) {
                 let error = config.passwordStorageError
                 Section {
                     if let error { Text(languageManager.tr(error)).foregroundStyle(.red) }
-                    Button(languageManager.tr("Retry")) {
+                    Button(languageManager.tr("retry")) {
                         let password = config.retryPasswordStorage(for: originalName)
                         if let error, config.passwordStorageError == nil, feedback == error { feedback = nil }
                         if let password {
@@ -289,19 +297,19 @@ struct MacosConfigureView: View {
                     if let ipv4 = addresses.ipv4 { addressRow("IPv4", ipv4) }
                     if let ipv6 = addresses.ipv6 { addressRow("IPv6", ipv6) }
                     if addresses.ipv4 == nil && addresses.ipv6 == nil {
-                        Text(languageManager.tr("Waiting for server-assigned addresses…"))
+                        Text(languageManager.tr("waiting_addresses"))
                             .foregroundStyle(.secondary)
                     }
                 } else {
-                    Text(languageManager.tr("Addresses are assigned by the server after connecting."))
+                    Text(languageManager.tr("addresses_after"))
                         .foregroundStyle(.secondary)
                 }
             } header: {
-                Text(languageManager.tr("Tunnel Addresses"))
+                Text(languageManager.tr("tunnel_addresses"))
             } footer: {
-                Text(languageManager.tr("Assigned by the server. Addresses may change after reconnecting."))
+                Text(languageManager.tr("addresses_change"))
             }
-            Section(languageManager.tr("Client Identifier")) {
+            Section(languageManager.tr("device_id")) {
                 HStack {
                     Text(config.id).font(.system(.callout, design: .monospaced))
                         .textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
@@ -314,23 +322,23 @@ struct MacosConfigureView: View {
 
     private var general: some View {
         Group {
-            Section(languageManager.tr("Startup")) {
-                Toggle(languageManager.tr("Launch at Login"), isOn: Binding(
+            Section(languageManager.tr("startup")) {
+                Toggle(languageManager.tr("macos_launch_login"), isOn: Binding(
                     get: { preferences.launchAtLogin }, set: { preferences.setLaunchAtLogin($0) }
                 ))
-                Toggle(languageManager.tr("Connect when Vault opens"), isOn: $preferences.autoConnect)
+                Toggle(languageManager.tr("auto_connect"), isOn: $preferences.autoConnect)
             }
             Section {
-                Toggle(languageManager.tr("Show in Dock"), isOn: $preferences.showInDock)
-                Picker(languageManager.tr("Language"), selection: $languageManager.language) {
+                Toggle(languageManager.tr("macos_show_dock"), isOn: $preferences.showInDock)
+                Picker(languageManager.tr("language"), selection: $languageManager.language) {
                     ForEach(AppLanguage.allCases) { language in
                         Text(language.displayName).tag(language)
                     }
                 }
             } header: {
-                Text(languageManager.tr("Appearance"))
+                Text(languageManager.tr("appearance"))
             } footer: {
-                Text(languageManager.tr("Closing a window keeps the VPN running. Quit ends the connection."))
+                Text(languageManager.tr("macos_window_close_hint"))
                     .font(.callout)
                     .foregroundStyle(VaultTheme.textSecondary)
             }
@@ -339,7 +347,7 @@ struct MacosConfigureView: View {
     }
 
     private func copyButton(_ value: String) -> some View {
-        Button(languageManager.tr("Copy")) { copy(value) }
+        Button(languageManager.tr("copy")) { copy(value) }
             .buttonStyle(VaultSecondaryButtonStyle())
             .frame(width: 72)
     }
@@ -381,7 +389,7 @@ struct MacosConfigureView: View {
         feedback = nil
         isError = true
         if let originalName, draft.normalized.name != originalName, isActiveProfile {
-            feedback = "Disconnect before renaming or deleting the running profile."
+            feedback = "error_profile_in_use"
             return
         }
         if let error = config.saveProfile(draft, originalName: originalName) {
@@ -393,13 +401,13 @@ struct MacosConfigureView: View {
         draft = config.draft(for: name)
         savedDraft = draft
         isError = false
-        feedback = "Saved. Changes apply the next time you connect."
+        feedback = "saved_changes"
     }
 
     private func deleteProfile() {
         guard let originalName else { return }
         if isActiveProfile {
-            feedback = "Disconnect before renaming or deleting the running profile."
+            feedback = "error_profile_in_use"
             isError = true
             return
         }
@@ -444,17 +452,17 @@ struct MacosWelcomeView: View {
         VStack(alignment: .leading, spacing: 22) {
             HStack(spacing: 12) {
                 MacosAppIcon(size: 40)
-                Text("Vault").font(.title2.weight(.semibold))
+                Text(languageManager.tr("app_name")).font(.title2.weight(.semibold))
             }
-            Text(languageManager.tr("Get started with Vault")).font(.headline)
+            Text(languageManager.tr("get_started")).font(.headline)
             VStack(alignment: .leading, spacing: 14) {
-                step("1", "Configure your server", "Enter the server address, port, and password.")
-                step("2", "Approve the VPN", "macOS will ask permission to add a VPN configuration.")
-                step("3", "Connect", "Connect from the menu bar. Closing this window keeps Vault available.")
+                step("1", "configure_server_title", "configure_server_detail")
+                step("2", "status_authorize", "macos_approve_vpn_detail")
+                step("3", "status_connect", "macos_menu_guide")
             }
             HStack {
                 Spacer()
-                Button(languageManager.tr("Configure Server")) {
+                Button(languageManager.tr("configure_server_title")) {
                     WindowManager.shared.showWindow(withIdentifier: "configure")
                 }.buttonStyle(.borderedProminent)
             }

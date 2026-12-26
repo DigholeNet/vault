@@ -922,14 +922,14 @@ mod tests {
     #[test]
     fn labels_are_bounded_without_breaking_unicode() {
         assert_eq!(client_label(""), "-");
-        assert_eq!(client_label("手机"), "\"手机\"");
+        assert_eq!(client_label("☎☎"), "\"☎☎\"");
         assert_eq!(
-            client_label(&"机".repeat(128)),
-            format!("\"{}\"", "机".repeat(128))
+            client_label(&"☎".repeat(128)),
+            format!("\"{}\"", "☎".repeat(128))
         );
         assert_eq!(
-            client_label(&"机".repeat(10000)),
-            format!("\"{}\"…", "机".repeat(128))
+            client_label(&"☎".repeat(10000)),
+            format!("\"{}\"…", "☎".repeat(128))
         );
     }
 }

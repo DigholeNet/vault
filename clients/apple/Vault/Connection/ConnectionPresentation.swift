@@ -34,14 +34,14 @@ extension VpnManager {
 #if os(macOS)
 extension AppData {
     var connectionActionTitle: String {
-        if disconnectFailed { return "Retry Disconnect" }
+        if disconnectFailed { return "retry_disconnect" }
         switch vpnStatus {
-        case .connected: return "Disconnect"
-        case .connecting: return isRecovering ? "Disconnect" : "Cancel Connection"
-        case .disconnecting: return "Disconnecting…"
+        case .connected: return "status_disconnect"
+        case .connecting: return isRecovering ? "status_disconnect" : "status_cancel_connection"
+        case .disconnecting: return "status_disconnecting"
         case .disconnected:
-            if needsVPNPermission { return "Authorize VPN" }
-            return connectionError == nil ? "Connect" : "Retry"
+            if needsVPNPermission { return "status_authorize" }
+            return connectionError == nil ? "status_connect" : "retry"
         }
     }
 }

@@ -64,6 +64,10 @@ class VaultVpnService : VpnService() {
         @Volatile
         private var serviceInstance: VaultVpnService? = null
 
+        fun refreshNotificationLanguage() {
+            serviceInstance?.notificationManager?.refreshLanguage()
+        }
+
         val isRunning: Boolean
             get() {
                 val instance = serviceInstance ?: return false
@@ -104,6 +108,13 @@ class VaultVpnService : VpnService() {
         VaultFileLogger.event(TAG, "service=${System.identityHashCode(this)} " +
             "running=${serviceRunning.get()} " +
             "tunValid=${vpnIoHandler?.hasValidInterface} $event")
+    }
+
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (LocaleHelper.getSavedLanguage(this) == LocaleHelper.LANGUAGE_SYSTEM) {
+            notificationManager.refreshLanguage()
+        }
     }
 
     override fun onCreate() {
@@ -204,7 +215,7 @@ class VaultVpnService : VpnService() {
         // If EXTRA_ID is missing we stopSelf immediately after.
         startForeground(
             VpnNotificationManager.NOTIFICATION_ID,
-            notificationManager.createNotification(getString(R.string.notification_connecting)),
+            notificationManager.createNotification(),
             ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
         )
 
@@ -597,7 +608,7 @@ class VaultVpnService : VpnService() {
 
     private fun showConnected(event: VpnStatusEvent.Connected) {
         trace("SHOW_CONNECTED")
-        notificationManager.updateNotification(getString(R.string.notification_connected, event.ipv4.ifBlank { event.ipv6 }))
+        notificationManager.updateNotification(event.ipv4.ifBlank { event.ipv6 })
         emitVpnEvent(event)
     }
 
@@ -632,7 +643,7 @@ class VaultVpnService : VpnService() {
             val builder = Builder()
                 .setMtu(mtu)
                 .setUnderlyingNetworks(arrayOf(network))
-                .setSession(getString(R.string.vpn_service_name))
+                .setSession(LocaleHelper.applySavedLocale(this).getString(R.string.vpn_service_name))
                 .setConfigureIntent(
                     PendingIntent.getActivity(
                         this,
@@ -725,7 +736,7 @@ class VaultVpnService : VpnService() {
                                         showConnected(event)
                                     }
                                 } else {
-                                    notificationManager.updateNotification(getString(R.string.notification_connecting))
+                                    notificationManager.updateNotification()
                                     emitVpnEvent(VpnStatusEvent.Reconnecting)
                                 }
                             }

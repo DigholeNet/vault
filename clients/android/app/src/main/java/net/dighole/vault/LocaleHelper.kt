@@ -13,8 +13,8 @@ object LocaleHelper {
 
     const val LANGUAGE_SYSTEM = "system"
     const val LANGUAGE_ENGLISH = "en"
-    const val LANGUAGE_CHINESE = "zh"
-    const val LANGUAGE_CHINESE_TW = "zh_TW"
+    const val LANGUAGE_CHINESE = "zh-Hans"
+    const val LANGUAGE_CHINESE_TW = "zh-Hant"
     const val LANGUAGE_JAPANESE = "ja"
     const val LANGUAGE_SPANISH = "es"
 
@@ -32,7 +32,12 @@ object LocaleHelper {
      */
     fun getSavedLanguage(context: Context): String {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        return prefs.getString(LANGUAGE_KEY, LANGUAGE_SYSTEM) ?: LANGUAGE_SYSTEM
+        return when (val saved = prefs.getString(LANGUAGE_KEY, LANGUAGE_SYSTEM)) {
+            "zh" -> LANGUAGE_CHINESE
+            "zh_TW" -> LANGUAGE_CHINESE_TW
+            LANGUAGE_ENGLISH, LANGUAGE_CHINESE, LANGUAGE_CHINESE_TW, LANGUAGE_JAPANESE, LANGUAGE_SPANISH -> saved
+            else -> LANGUAGE_SYSTEM
+        }
     }
 
     private fun saveLanguage(context: Context, languageCode: String) {
@@ -43,11 +48,13 @@ object LocaleHelper {
     }
 
     private fun updateResources(context: Context, languageCode: String): Context {
-        val locale = when (languageCode) {
-            LANGUAGE_SYSTEM -> getSystemLocale(context)
-            LANGUAGE_CHINESE_TW -> Locale.of("zh", "TW")
-            else -> Locale.of(languageCode)
+        val tag = if (languageCode == LANGUAGE_SYSTEM) {
+            val system = LocaleManagerCompat.getSystemLocales(context)
+            (0 until system.size()).firstNotNullOfOrNull { system[it]?.let(::supportedTag) } ?: LANGUAGE_ENGLISH
+        } else {
+            languageCode
         }
+        val locale = Locale.forLanguageTag(tag)
 
         // Do NOT call Locale.setDefault(locale) — it mutates global JVM state,
         // is not thread-safe, and can interfere with third-party libraries.
@@ -58,24 +65,14 @@ object LocaleHelper {
         return context.createConfigurationContext(config)
     }
 
-    /**
-     * Get system locale, falling back to English if not supported.
-     */
-    private fun getSystemLocale(context: Context): Locale {
-        val systemLocale = LocaleManagerCompat.getSystemLocales(context).get(0)
-
-        return when (systemLocale?.language) {
-            "zh" -> {
-                when (systemLocale.country) {
-                    "TW", "HK", "MO" -> Locale.of(LANGUAGE_CHINESE, "TW")
-                    else -> Locale.of(LANGUAGE_CHINESE)
-                }
-            }
-
-            "ja" -> Locale.of(LANGUAGE_JAPANESE)
-            "es" -> Locale.of(LANGUAGE_SPANISH)
-            else -> Locale.of(LANGUAGE_ENGLISH)
+    internal fun supportedTag(locale: Locale): String? = when (locale.language) {
+        "zh" -> when {
+            locale.script == "Hans" -> LANGUAGE_CHINESE
+            locale.script == "Hant" || locale.country in setOf("TW", "HK", "MO") -> LANGUAGE_CHINESE_TW
+            else -> LANGUAGE_CHINESE
         }
+        LANGUAGE_ENGLISH, LANGUAGE_JAPANESE, LANGUAGE_SPANISH -> locale.language
+        else -> null
     }
 
     /**
@@ -87,14 +84,11 @@ object LocaleHelper {
         return updateResources(context, language)
     }
 
-    fun getLanguageDisplayName(languageCode: String): String {
+    fun getLanguageDisplayName(context: Context, languageCode: String): String {
         return when (languageCode) {
-            LANGUAGE_SYSTEM -> "System"
-            LANGUAGE_ENGLISH -> "English"
-            LANGUAGE_CHINESE -> "中文 (简体)"
-            LANGUAGE_CHINESE_TW -> "中文 (繁體)"
-            LANGUAGE_JAPANESE -> "日本語"
-            LANGUAGE_SPANISH -> "Español"
+            LANGUAGE_SYSTEM -> context.getString(R.string.language_system)
+            LANGUAGE_ENGLISH, LANGUAGE_CHINESE, LANGUAGE_CHINESE_TW, LANGUAGE_JAPANESE, LANGUAGE_SPANISH ->
+                updateResources(context, languageCode).getString(R.string.language_native)
             else -> languageCode
         }
     }

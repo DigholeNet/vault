@@ -236,7 +236,7 @@ extension VaultTests {
         controller.updateVPNStatus(profile)
 
         XCTAssertEqual(controller.vpnStatus, .disconnected)
-        XCTAssertEqual(controller.appData.connectionError, "Could not reach the server.")
+        XCTAssertEqual(controller.appData.connectionError, "error_connection_timeout")
     }
 
     @MainActor
@@ -249,7 +249,7 @@ extension VaultTests {
 
         XCTAssertEqual(controller.vpnStatus, .disconnected)
         XCTAssertTrue(controller.appData.needsVPNPermission)
-        XCTAssertEqual(controller.appData.connectionActionTitle, "Authorize VPN")
+        XCTAssertEqual(controller.appData.connectionActionTitle, "status_authorize")
 
         controller.connect()
         XCTAssertFalse(controller.appData.needsVPNPermission)

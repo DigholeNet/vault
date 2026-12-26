@@ -145,7 +145,7 @@
                 app:backgroundTint="@color/vault_surface_muted" android:text="@string/delete_profile" android:textColor="@color/vault_danger"/>
             <TextView android:id="@+id/tvSaveStatus" android:layout_width="match_parent"
                 android:layout_height="wrap_content" android:accessibilityLiveRegion="polite"
-                android:gravity="center" android:paddingVertical="12dp" android:text="@string/save_hint"
+                android:gravity="center" android:paddingVertical="12dp" android:text="@string/save_before_connecting"
                 android:textAppearance="@style/TextAppearance.Vault.Supporting"/>
         </LinearLayout>
     </ScrollView>

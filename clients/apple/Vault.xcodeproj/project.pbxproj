@@ -248,6 +248,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = F4870FD62E73C2AD0038D7CC /* Build configuration list for PBXNativeTarget "Vault" */;
 			buildPhases = (
+				2E8DC66194DA4A5BBAF94761 /* Generate translations */,
 				F4870FB02E73C2AC0038D7CC /* Sources */,
 				F4870FB12E73C2AC0038D7CC /* Frameworks */,
 				F4870FB22E73C2AC0038D7CC /* Resources */,
@@ -345,6 +346,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = F487104C2E73C39D0038D7CC /* Build configuration list for PBXNativeTarget "VaultSystemExtension" */;
 			buildPhases = (
+				8A4DD653070F4D32A92F085A /* Generate translations */,
 				F487104D2E73C39D0038D7CC /* Sources */,
 				F487104E2E73C39D0038D7CC /* Frameworks */,
 				F487104F2E73C39D0038D7CC /* Resources */,
@@ -401,6 +403,9 @@
 				en,
 				Base,
 				"zh-Hans",
+				"zh-Hant",
+				ja,
+				es,
 			);
 			mainGroup = F4870FAB2E73C2AC0038D7CC;
 			minimizedProjectReferenceProxies = 1;
@@ -460,6 +465,59 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		2E8DC66194DA4A5BBAF94761 /* Generate translations */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			inputPaths = (
+				"$(SRCROOT)/../../scripts/localize.py",
+				"$(SRCROOT)/../../localization/en.json",
+				"$(SRCROOT)/../../localization/es.json",
+				"$(SRCROOT)/../../localization/ja.json",
+				"$(SRCROOT)/../../localization/zh-Hans.json",
+				"$(SRCROOT)/../../localization/zh-Hant.json",
+			);
+			name = "Generate translations";
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/Translations",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/en.lproj",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/es.lproj",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/ja.lproj",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/zh-Hans.lproj",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/zh-Hant.lproj",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "set -eu\n/usr/bin/python3 \"$SCRIPT_INPUT_FILE_0\" generate --target \"$TARGET_NAME\" --output \"$SCRIPT_OUTPUT_FILE_0\"\nfor catalog in \"$SCRIPT_OUTPUT_FILE_0\"/*.xcstrings; do\n    \"$DEVELOPER_DIR/usr/bin/xcstringstool\" compile --output-directory \"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH\" \"$catalog\"\ndone\n";
+		};
+		8A4DD653070F4D32A92F085A /* Generate translations */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			inputPaths = (
+				"$(SRCROOT)/../../scripts/localize.py",
+				"$(SRCROOT)/../../localization/en.json",
+				"$(SRCROOT)/../../localization/es.json",
+				"$(SRCROOT)/../../localization/ja.json",
+				"$(SRCROOT)/../../localization/zh-Hans.json",
+				"$(SRCROOT)/../../localization/zh-Hant.json",
+			);
+			name = "Generate translations";
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/Translations",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/en.lproj",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/es.lproj",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/ja.lproj",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/zh-Hans.lproj",
+				"$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/zh-Hant.lproj",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "set -eu\n/usr/bin/python3 \"$SCRIPT_INPUT_FILE_0\" generate --target \"$TARGET_NAME\" --output \"$SCRIPT_OUTPUT_FILE_0\"\nfor catalog in \"$SCRIPT_OUTPUT_FILE_0\"/*.xcstrings; do\n    \"$DEVELOPER_DIR/usr/bin/xcstringstool\" compile --output-directory \"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH\" \"$catalog\"\ndone\n";
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		F4870FB02E73C2AC0038D7CC /* Sources */ = {

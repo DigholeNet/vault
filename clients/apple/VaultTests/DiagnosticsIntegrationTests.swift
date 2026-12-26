@@ -79,7 +79,7 @@ extension VaultTests {
         model.cancel(using: controller)
         XCTAssertFalse(model.running)
         XCTAssertTrue(model.wasCancelled)
-        XCTAssertEqual(model.statusTitle, "Checks cancelled")
+        XCTAssertEqual(model.statusTitle, "checks_cancelled")
         XCTAssertNil(controller.diagnosticState.cancellation)
         XCTAssertEqual(controller.cancellationRequests, 1)
 
@@ -97,6 +97,6 @@ extension VaultTests {
         XCTAssertTrue(controller.diagnosticState.cancellation === nextRun)
         await fulfillment(of: [nextRunCompleted], timeout: 3)
         XCTAssertNil(controller.diagnosticState.cancellation)
-        XCTAssertEqual(model.statusTitle, "Checks cancelled")
+        XCTAssertEqual(model.statusTitle, "checks_cancelled")
     }
 }

@@ -43,7 +43,7 @@
                     android:id="@+id/tvHeaderStatus"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/status_off"
+                    android:text="@string/status_disconnected"
                     android:textColor="@color/vault_text_secondary"
                     android:textSize="@dimen/vault_caption_text"
                     android:textFontWeight="600"/>
@@ -85,7 +85,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/switch_profile_short"
+                    android:text="@string/switch_profile"
                     android:textColor="@color/vault_text_secondary"
                     android:textAppearance="@style/TextAppearance.Vault.Supporting"/>
                 <ImageView
@@ -113,7 +113,7 @@
                 android:id="@+id/tvStatus"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/status_off"
+                android:text="@string/status_disconnected"
                 android:textColor="@color/vault_text_secondary"
                 android:minHeight="24dp"
                 android:gravity="center"

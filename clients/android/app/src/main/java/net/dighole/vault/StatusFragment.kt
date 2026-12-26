@@ -229,7 +229,7 @@ class StatusFragment : Fragment() {
 
                 if (config.name.isEmpty() || config.host.isEmpty() || config.password.isEmpty()) {
                     com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
-                        .setMessage(R.string.status_configure_first)
+                        .setMessage(R.string.configure_hint)
                         .setPositiveButton(R.string.nav_configure) { _, _ ->
                             (activity as? MainActivity)?.navigateTo(R.id.nav_configure)
                         }.setNegativeButton(R.string.cancel_description, null).show()
@@ -335,7 +335,7 @@ class StatusFragment : Fragment() {
         val running = app.activeProfileName ?: app.requestedProfileName
         if ((vpnState.isConnected || vpnState.isConnecting || running != null) && running != name) {
             profileDialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
-                .setTitle(R.string.switch_profile)
+                .setTitle(R.string.switch_profile_title)
                 .setMessage(getString(R.string.switch_profile_confirmation, name))
                 .setPositiveButton(R.string.disconnect_and_connect) { _, _ -> selectProfile(name, true) }
                 .setNegativeButton(R.string.cancel_description, null)
@@ -357,7 +357,7 @@ class StatusFragment : Fragment() {
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
-                Snackbar.make(requireView(), R.string.config_save_failed, Snackbar.LENGTH_LONG).show()
+                Snackbar.make(requireView(), R.string.error_config_save, Snackbar.LENGTH_LONG).show()
             }
         }
     }
@@ -392,12 +392,12 @@ class StatusFragment : Fragment() {
 
     private enum class CardState(val title: Int, val action: Int) {
         NoProfile(R.string.status_no_profile, R.string.add_profile),
-        Disconnected(R.string.status_off, R.string.status_connect),
+        Disconnected(R.string.status_disconnected, R.string.status_connect),
         Connecting(R.string.status_connecting, R.string.status_cancel_connection),
-        Connected(R.string.status_on, R.string.status_disconnect),
+        Connected(R.string.status_connected, R.string.status_disconnect),
         Reconnecting(R.string.status_reconnecting, R.string.status_disconnect),
         Disconnecting(R.string.status_disconnecting, R.string.status_wait),
-        DisconnectFailed(R.string.status_disconnect_failed, android.R.string.ok),
+        DisconnectFailed(R.string.status_disconnect_failed, R.string.ok),
         Failure(R.string.status_failed, R.string.retry),
         Permission(R.string.status_permission_required, R.string.status_authorize);
 
@@ -424,7 +424,7 @@ class StatusFragment : Fragment() {
         CardState.Disconnecting -> getString(R.string.status_disconnecting_detail)
         CardState.Permission -> getString(R.string.status_permission_detail)
         CardState.Connected -> null
-        CardState.DisconnectFailed -> getString(R.string.error_disconnect)
+        CardState.DisconnectFailed -> getString(R.string.error_disconnect_settings)
         CardState.Failure -> (app.currentVpnStatus as? VpnStatusEvent.Error)?.let { error ->
             error.messageResId?.let(::getString)
                 ?: error.message?.lineSequence()?.firstOrNull()?.takeIf { it.isNotBlank() }
@@ -462,7 +462,7 @@ class StatusFragment : Fragment() {
         profile.isFocusable = canSwitch
         root.findViewById<View>(R.id.profileSwitchAction).visibility = if (canSwitch) View.VISIBLE else View.GONE
         root.findViewById<TextView>(R.id.btnProfileText).text = when {
-            canSwitch && profileLoadFailed -> getString(R.string.config_load_failed)
+            canSwitch && profileLoadFailed -> getString(R.string.error_config_load_reopen)
             else -> profileName ?: getString(R.string.add_profile)
         }
         tvStatus.setText(state.title)
