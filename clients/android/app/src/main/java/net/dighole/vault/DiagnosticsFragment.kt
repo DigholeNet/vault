@@ -496,7 +496,7 @@ class DiagnosticsFragment : Fragment() {
         logCopyFeedback?.cancel()
         logCopyFeedback = viewLifecycleOwner.lifecycleScope.launch {
             delay(2000)
-            hint.setText(R.string.log_selection_hint)
+            hint.setText(logQuery(root).hint)
             hint.setTextColor(root.context.getColor(R.color.vault_text_secondary))
             hint.setCompoundDrawablesRelative(null, null, null, null)
         }
@@ -541,7 +541,10 @@ class DiagnosticsFragment : Fragment() {
         }
     }
 
-    private data class LogQuery(val text: String, val source: LogSource)
+    private data class LogQuery(val text: String, val source: LogSource) {
+        val filtered get() = text.isNotEmpty() || source != LogSource.ALL
+        val hint get() = if (filtered) R.string.filtered_log_hint else R.string.log_selection_hint
+    }
 
     private fun logQuery(root: View): LogQuery {
         val source = when (root.findViewById<RadioGroup>(R.id.logSources).checkedRadioButtonId) {
@@ -584,6 +587,9 @@ class DiagnosticsFragment : Fragment() {
             val followTail = renderedQuery != query || !list.canScrollVertically(1)
             logText = content
             filteredLogs = filtered
+            if (renderedQuery?.hint != query.hint && logCopyFeedback?.isActive != true) {
+                root.findViewById<TextView>(R.id.tvLogHint).setText(query.hint)
+            }
             renderedQuery = query
             (list.adapter as DiagnosticLogAdapter).submit(blocks, query.text)
             if (followTail && blocks.isNotEmpty()) {
@@ -595,8 +601,7 @@ class DiagnosticsFragment : Fragment() {
                 }
             }
             root.findViewById<MaterialButton>(R.id.btnCopyLogs).apply {
-                val copyAll = query.text.isEmpty() && query.source == LogSource.ALL
-                setText(if (copyAll) R.string.copy_all_logs else R.string.copy_results)
+                setText(if (query.filtered) R.string.copy_results else R.string.copy_all_logs)
                 isEnabled = filtered.isNotEmpty()
             }
             root.findViewById<View>(R.id.btnClearLogs).isEnabled = content.isNotEmpty()
@@ -637,7 +642,7 @@ class DiagnosticsFragment : Fragment() {
             .setTitle(R.string.clear_runtime_logs_title)
             .setMessage(R.string.clear_runtime_logs_message)
             .setNegativeButton(R.string.cancel_description, null)
-            .setPositiveButton(R.string.clear) { _, _ -> clearLogs() }
+            .setPositiveButton(R.string.clear_all_logs) { _, _ -> clearLogs() }
             .show()
     }
 

@@ -2,9 +2,7 @@
 <resources>
     <!-- App -->
     <string name="app_name">Vault</string>
-    <string name="status_page_subtitle">Private networking, made simple.</string>
     <string name="configure_page_subtitle">Choose the server for your next connection.</string>
-    <string name="diagnostics_page_subtitle">Check your connection and troubleshoot network issues.</string>
     <string name="ready_to_connect">Ready to connect</string>
     <string name="ready_to_connect_detail">Review the server configuration, then tap the power button. Network details and live traffic appear after connecting.</string>
     <string name="network_details">Network details</string>
@@ -41,7 +39,6 @@
     <!-- Status Fragment -->
     <string name="status_off">Disconnected</string>
     <string name="status_on">Connected</string>
-    <string name="status_running">Running</string>
     <string name="status_connecting">Connecting…</string>
     <string name="status_connect">Connect</string>
     <string name="status_disconnect">Disconnect</string>
@@ -112,7 +109,7 @@
     <string name="check_app">Application HTTPS</string>
     <string name="not_measured">Not measured</string>
     <string name="copy">Copy</string>
-    <string name="clear">Clear</string>
+    <string name="clear_all_logs">Clear all</string>
     <string name="clear_runtime_logs_title">Clear runtime logs?</string>
     <string name="clear_runtime_logs_message">This clears all runtime logs.</string>
     <string name="no_logs">No log content found.</string>
@@ -143,8 +140,6 @@
     <string name="add_profile_empty">Add a profile to configure a Supernode.</string>
     <string name="back_description">Back</string>
     <string name="error_profile_in_use">Disconnect before renaming or deleting the running profile.</string>
-    <string name="probe_saved">Probe domains saved.</string>
-    <string name="diagnostic_offline_title">Direct checks and runtime logs are available</string>
     <string name="diagnostic_offline_detail">Connect to run the full tunnel checks.</string>
     <string name="diagnostic_start_direct">Start direct checks</string>
     <plurals name="diagnostic_summary_success">
@@ -202,4 +197,5 @@
     <string name="dismiss_draft">Discard unsaved changes?</string>
     <string name="discard_edit">Discard</string>
     <string name="about_link_separator" translatable="false">·</string>
+    <string name="filtered_log_hint">Only matching entries will be copied.</string>
 </resources>

@@ -113,7 +113,7 @@ private struct VaultLogClearConfirmation: ViewModifier {
 
     func body(content: Content) -> some View {
         content.alert(languageManager.tr("Clear runtime logs?"), isPresented: $isPresented) {
-            Button(languageManager.tr("Clear"), role: .destructive, action: onClear)
+            Button(languageManager.tr("Clear all"), role: .destructive, action: onClear)
             Button(languageManager.tr("Cancel"), role: .cancel) {}
         } message: {
             Text(languageManager.tr("This clears all runtime logs."))

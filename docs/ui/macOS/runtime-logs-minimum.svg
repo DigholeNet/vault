@@ -22,10 +22,11 @@
   <text x="85.1" y="112.1" font-size="13" font-weight="400" fill="#53627A">App</text>
   <rect x="126.5" y="96.5" width="72.5" height="23" rx="7" fill="#514BC8"/>
   <text x="141.5" y="112.1" font-size="13" font-weight="600" fill="#FFFFFF">Tunnel</text>
-  <rect x="212" y="91" width="728" height="34" rx="8" fill="#F8FAFD"/>
-  <rect x="212" y="91" width="728" height="34" rx="8" fill="none" stroke="#DFE5EF"/>
-  <path transform="translate(223 98) scale(0.83333)" d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6" fill="none" stroke="#151F37" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="212" y="92" width="728" height="32" rx="12" fill="#F8FAFD"/>
+  <rect x="212" y="92" width="728" height="32" rx="12" fill="none" stroke="#748199"/>
+  <path transform="translate(223 98) scale(0.83333)" d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6" fill="none" stroke="#53627A" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
   <text x="253" y="111.8" font-size="13" font-weight="400" fill="#151F37">HTTPS</text>
+  <path transform="translate(921 108)" d="M8 0a8 8 0 1 1-16 0 8 8 0 1 1 16 0M-3-3l6 6m0-6-6 6" fill="none" stroke="#53627A" stroke-width="1.5" stroke-linecap="round"/>
   <clipPath id="clip40">
   <rect x="20" y="139" width="920" height="519" rx="14"/>
   </clipPath>
@@ -50,9 +51,9 @@
   <text x="205.7" y="232.6" font-size="12" font-weight="400" fill="#C5C8FF" font-family="monospace">HTTPS</text>
   <text x="249.1" y="232.6" font-size="12" font-weight="400" fill="#EEF1FF" font-family="monospace">example.org timeout</text>
   </g>
-  <text x="20" y="691.8" font-size="13" font-weight="400" fill="#53627A">Auto-scroll ● Last 500 entries</text>
-  <rect x="765.1" y="672" width="59.4" height="32" rx="8" fill="#E8EDF5"/>
-  <text x="778.1" y="691.8" font-size="13" font-weight="600" fill="#A73551">Clear</text>
+  <text x="20" y="691.8" font-size="13" font-weight="400" fill="#53627A">Auto-scroll ●   Only matching entries will be copied.</text>
+  <rect x="742.1" y="672" width="82.4" height="32" rx="8" fill="#E8EDF5"/>
+  <text x="755.1" y="691.8" font-size="13" font-weight="600" fill="#A73551">Clear all</text>
   <rect x="834.5" y="672" width="105.5" height="32" rx="8" fill="#EEEFFB"/>
   <text x="847.5" y="691.8" font-size="13" font-weight="600" fill="#4842BF">Copy results</text>
   </g>

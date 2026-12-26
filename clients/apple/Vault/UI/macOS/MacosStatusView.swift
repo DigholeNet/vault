@@ -53,18 +53,22 @@ struct MacosStatusView: View {
                         Text(languageManager.tr(message))
                             .font(.callout)
                             .foregroundStyle(VaultTheme.textSecondary)
+                    } else if model.logsFiltered {
+                        Text(languageManager.tr("Only matching entries will be copied."))
+                            .font(.callout)
+                            .foregroundStyle(VaultTheme.textSecondary)
                     }
                     Button {
                         confirmsLogClear = true
                     } label: {
-                        Label(languageManager.tr(model.clearingLogs ? "Clearing…" : "Clear"), systemImage: "trash")
+                        Label(languageManager.tr(model.clearingLogs ? "Clearing…" : "Clear all"), systemImage: "trash")
                     }
                     .buttonStyle(VaultSecondaryButtonStyle(isDestructive: true))
                     .frame(width: 130)
                     .disabled(model.clearingLogs || model.logText.isEmpty)
                 }
                 Button { copy(tab == 0 ? model.diagnosticText : model.filteredLogText) } label: {
-                    let copyAll = model.logFilter == "all" && model.logSearch.isEmpty
+                    let copyAll = !model.logsFiltered
                     let title = tab == 0 ? "Copy report" : (copyAll ? "Copy all" : "Copy results")
                     Label(languageManager.tr(title), systemImage: "doc.on.doc")
                 }
@@ -112,18 +116,7 @@ struct MacosStatusView: View {
                 .pickerStyle(.segmented)
                 .labelsHidden()
                 .frame(width: 260)
-                HStack(spacing: 8) {
-                    Image(systemName: "magnifyingglass")
-                        .foregroundStyle(VaultTheme.textSecondary)
-                    TextField(languageManager.tr("Search logs"), text: $model.logSearch)
-                        .textFieldStyle(.plain)
-                }
-                .padding(.horizontal, 12)
-                .frame(minHeight: VaultTheme.controlHeight)
-                .background(VaultTheme.fieldSurface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                .overlay {
-                    RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(VaultTheme.fieldOutline)
-                }
+                LogSearchField(text: $model.logSearch)
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 8)
@@ -133,7 +126,7 @@ struct MacosStatusView: View {
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .background(VaultTheme.surfaceMuted)
                 } else if model.filteredLogText.isEmpty {
-                    Text(languageManager.tr("No matching logs."))
+                    Text(languageManager.tr(model.logText.isEmpty ? "No log content found." : "No matching logs."))
                         .foregroundStyle(VaultTheme.textSecondary)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .background(VaultTheme.surfaceMuted)

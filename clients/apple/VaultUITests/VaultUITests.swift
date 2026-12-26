@@ -80,6 +80,9 @@ final class VaultUITests: XCTestCase {
             "Connection control is outside the app window: \(connection.frame)"
         )
         XCTAssertTrue(app.staticTexts["No configuration"].exists || app.staticTexts["Disconnected"].exists)
+        let badge = app.descendants(matching: .any)["vpn.statusBadge"]
+        XCTAssertTrue(badge.exists)
+        XCTAssertEqual(badge.label, connection.label == "Add Profile" ? "No configuration" : "Disconnected")
         attachScreenshot("iOS Status", app: app)
         if app.staticTexts["No configuration"].exists {
             connection.tap()
@@ -129,7 +132,7 @@ final class VaultUITests: XCTestCase {
         XCTAssertTrue(logs.wait(for: \.isSelected, toEqual: true, timeout: 10), app.debugDescription)
         let copy = app.buttons["Copy all"]
         XCTAssertTrue(copy.waitForExistence(timeout: 10), app.debugDescription)
-        let clear = app.buttons["Clear"]
+        let clear = app.buttons["Clear all"]
         XCTAssertTrue(clear.exists)
         let tabBar = app.tabBars.firstMatch
         XCTAssertLessThanOrEqual(copy.frame.maxY, tabBar.frame.minY, app.debugDescription)
@@ -146,7 +149,7 @@ final class VaultUITests: XCTestCase {
             clear.tap()
             let confirmation = app.alerts["Clear runtime logs?"]
             XCTAssertTrue(confirmation.waitForExistence(timeout: 10))
-            XCTAssertTrue(confirmation.buttons["Clear"].exists)
+            XCTAssertTrue(confirmation.buttons["Clear all"].exists)
             confirmation.buttons["Cancel"].tap()
             XCTAssertFalse(confirmation.exists)
             XCTAssertTrue(clear.isEnabled)
@@ -154,6 +157,18 @@ final class VaultUITests: XCTestCase {
             XCTAssertFalse(copy.isEnabled)
         }
         attachScreenshot("iOS Diagnostics Logs", app: app)
+        let search = app.textFields["diagnostics.search"]
+        let reset = app.buttons["diagnostics.clearSearch"]
+        XCTAssertFalse(reset.exists)
+        search.tap()
+        search.typeText("HTTPS")
+        XCTAssertTrue(reset.waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Copy results"].exists)
+        XCTAssertTrue(app.staticTexts["Only matching entries will be copied."].exists)
+        attachScreenshot("iOS Filtered Logs", app: app)
+        reset.tap()
+        XCTAssertTrue(reset.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(copy.waitForExistence(timeout: 5))
         app.buttons["Connection Checks"].tap()
         XCTAssertTrue(start.waitForExistence(timeout: 5))
         XCTAssertFalse(app.textFields["diagnostics.search"].exists)
@@ -181,7 +196,7 @@ final class VaultUITests: XCTestCase {
         XCTAssertTrue(keyboard.waitForExistence(timeout: 5), app.debugDescription)
         app.buttons["Cancel"].tap()
         app.buttons["Runtime Logs"].tap()
-        XCTAssertTrue(app.buttons["Clear"].waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertTrue(app.buttons["Clear all"].waitForExistence(timeout: 5), app.debugDescription)
         XCTAssertTrue(keyboard.waitForNonExistence(timeout: 5), app.debugDescription)
     }
 

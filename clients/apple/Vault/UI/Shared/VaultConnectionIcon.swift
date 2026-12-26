@@ -19,6 +19,10 @@ enum VaultConnectionPhase: Hashable {
         self == .connecting || self == .disconnecting || self == .reconnecting
     }
 
+    func displayedDuringDisconnect(feedbackActive: Bool) -> Self {
+        feedbackActive && self == .disconnected ? .disconnecting : self
+    }
+
     func statusTitle(hasProfiles: Bool) -> String {
         switch self {
         case .disconnected: hasProfiles ? "Disconnected" : "No configuration"

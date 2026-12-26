@@ -19,8 +19,10 @@
             </FrameLayout>
             <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
                 android:layout_marginStart="10dp" android:layout_weight="1" android:orientation="vertical">
-                <TextView android:id="@+id/profileName" android:layout_width="match_parent"
-                    android:layout_height="wrap_content" android:textAppearance="@style/TextAppearance.Vault.RowTitle" android:includeFontPadding="false"/>
+                <TextView android:id="@+id/profileName" android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" android:textAppearance="@style/TextAppearance.Vault.RowTitle"
+                    android:includeFontPadding="false" android:drawablePadding="2dp"
+                    app:drawableEndCompat="@drawable/ic_chevron" app:drawableTint="@color/vault_text_secondary"/>
                 <TextView android:id="@+id/profileServer" android:layout_width="match_parent"
                     android:layout_height="wrap_content" android:layout_marginTop="4dp" android:includeFontPadding="false"
                     android:textAppearance="@style/TextAppearance.Vault.Supporting"/>

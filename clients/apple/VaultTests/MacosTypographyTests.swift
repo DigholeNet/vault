@@ -36,6 +36,9 @@ extension VaultTests {
             let about = MacosAboutView().frame(minHeight: CGFloat(height)).vaultScreenBackground()
             try check(about, "About-\(width)", width: CGFloat(width), height: CGFloat(height))
         }
+        try check(LogSearchField(text: .constant("")), "Log search", width: 440, height: 32)
+        try check(LogSearchField(text: .constant("HTTPS")).colorScheme(.dark),
+                  "Filtered log search", width: 440, height: 32)
         for height in [720, 688] {
             try check(MacosStatusView(vpnManager: manager), "Checks-\(height)", width: 960, height: CGFloat(height))
         }

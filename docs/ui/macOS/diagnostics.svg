@@ -26,7 +26,7 @@
   <rect x="20" y="94" width="920" height="121.3" rx="14" fill="#FFFFFF"/>
   <rect x="20" y="94" width="920" height="121.3" rx="14" fill="none" stroke="#DFE5EF"/>
   <rect x="37" y="111.6" width="42" height="42" rx="13" fill="#FCF2F5"/>
-  <path transform="translate(46 120.6) scale(1.0)" d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M9 9l6 6m0-6-6 6" fill="none" stroke="#A73551" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+  <path transform="translate(46 120.6) scale(1.0)" d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7.5v5m0 3.5v.15" fill="none" stroke="#A73551" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
   <text x="89" y="128" font-size="17" font-weight="650" fill="#151F37">HTTPS timeout</text>
   <text x="89" y="149.6" font-size="12" font-weight="400" fill="#53627A">example.org timed out. Retry or change targets.</text>
   <rect x="804.7" y="116.6" width="118.3" height="32" rx="8" fill="#514BC8"/>
@@ -63,7 +63,7 @@
   <path transform="translate(910 329.7) scale(0.625)" d="M9 5l7 7-7 7" fill="none" stroke="#53627A" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
   <rect x="20" y="352.9" width="920" height="34" rx="0" fill="#FCF2F5"/>
   <path d="M20 352.9h920" stroke="#DFE5EF"/>
-  <path transform="translate(35 361.6) scale(0.75)" d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M9 9l6 6m0-6-6 6" fill="none" stroke="#A73551" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+  <path transform="translate(35 361.6) scale(0.75)" d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7.5v5m0 3.5v.15" fill="none" stroke="#A73551" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
   <text x="63" y="374.1" font-size="13" font-weight="600" fill="#151F37">HTTPS · IPv4</text>
   <text x="701" y="374.1" font-size="13" font-weight="400" fill="#A73551">1 / 2 failed</text>
   <text x="877.8" y="374" font-size="12" font-weight="400" fill="#A73551" font-family="monospace">—</text>

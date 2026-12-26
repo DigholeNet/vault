@@ -326,6 +326,60 @@ private struct ProbeDomainsEditor: View {
     }
 }
 
+struct LogSearchField: View {
+    @EnvironmentObject private var languageManager: LanguageManager
+    @Binding var text: String
+    @FocusState private var focused: Bool
+
+    #if os(iOS)
+    private let height: CGFloat = 44
+    #else
+    private let height: CGFloat = 32
+    #endif
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "magnifyingglass")
+                .font(.body)
+                .foregroundStyle(VaultTheme.textSecondary)
+                .accessibilityHidden(true)
+            let title = languageManager.tr("Search logs")
+            TextField(title, text: $text, prompt: Text(title).foregroundColor(VaultTheme.textSecondary))
+                .textFieldStyle(.plain)
+                .focused($focused)
+                .autocorrectionDisabled()
+                #if os(iOS)
+                .textInputAutocapitalization(.never)
+                .submitLabel(.search)
+                #endif
+                .accessibilityIdentifier("diagnostics.search")
+            if !text.isEmpty {
+                Button {
+                    text = ""
+                    focused = true
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .foregroundStyle(VaultTheme.textSecondary)
+                        .frame(width: height, height: height)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(languageManager.tr("Clear search"))
+                .accessibilityIdentifier("diagnostics.clearSearch")
+            }
+        }
+        .padding(.leading, 12)
+        .padding(.trailing, text.isEmpty ? 12 : 0)
+        .frame(minHeight: height)
+        .background(VaultTheme.fieldSurface, in: RoundedRectangle(cornerRadius: 12))
+        .overlay {
+            RoundedRectangle(cornerRadius: 12)
+                .strokeBorder(focused ? VaultTheme.primary : VaultTheme.fieldOutline, lineWidth: focused ? 2 : 1)
+                .allowsHitTesting(false)
+        }
+    }
+}
+
 /// Retain the native console and its scroll position between visits. The
 /// diagnostics view observes traffic, so unmount it while reading logs.
 struct DiagnosticsPanes<Checks: View, Logs: View>: View {

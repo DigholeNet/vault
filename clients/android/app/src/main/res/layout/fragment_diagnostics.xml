@@ -106,6 +106,7 @@
         android:visibility="gone" android:paddingHorizontal="@dimen/vault_page_inset" android:paddingTop="10dp"
         android:paddingBottom="0dp">
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:addStatesFromChildren="true"
             android:background="@drawable/vault_bg_log_search" android:orientation="horizontal"
             android:gravity="center_vertical" android:paddingStart="12dp" android:paddingEnd="0dp">
             <ImageView android:layout_width="20dp" android:layout_height="20dp"
@@ -152,7 +153,7 @@
             <com.google.android.material.button.MaterialButton android:id="@+id/btnClearLogs"
                 style="@style/Widget.Vault.Diagnostics.Action" android:layout_width="0dp"
                 android:layout_height="wrap_content" android:layout_weight="1" android:enabled="false"
-                android:text="@string/clear" android:textColor="@color/vault_diagnostic_clear_action_text"
+                android:text="@string/clear_all_logs" android:textColor="@color/vault_diagnostic_clear_action_text"
                 app:backgroundTint="@color/vault_surface_subtle"/>
             <com.google.android.material.button.MaterialButton android:id="@+id/btnCopyLogs"
                 style="@style/Widget.Vault.Diagnostics.Action" android:layout_width="0dp"

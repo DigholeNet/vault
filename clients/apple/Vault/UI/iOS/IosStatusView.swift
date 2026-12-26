@@ -18,39 +18,48 @@ struct IosStatusView: View {
         appData.assignedIp.parsedIPv4AndIPv6()
     }
 
-    private var phase: VaultConnectionPhase { appData.connectionPhase }
+    @State private var disconnectFeedback = false
+
+    private var phase: VaultConnectionPhase {
+        appData.connectionPhase.displayedDuringDisconnect(feedbackActive: disconnectFeedback)
+    }
+
+    private var badgePhase: VaultConnectionPhase {
+        phase == .disconnectFailed ? appData.tunnelPhase : phase
+    }
+
     private var noProfile: Bool { phase == .disconnected && config.profiles.isEmpty }
-    private var showsStatusBadge: Bool { isConnected || phase == .disconnectFailed }
     private var isConnected: Bool { phase == .connected }
-    private var emphasizesBadge: Bool { appData.vpnStatus == .connecting }
     private var compact: Bool { availableWidth < 390 }
     private var stacked: Bool { dynamicTypeSize.isAccessibilitySize || availableWidth <= 360 }
     @State private var availableWidth: CGFloat = .infinity
-    private var statusTitle: String {
-        languageManager.tr(isConnected ? "Connected" : phase.statusTitle(hasProfiles: !config.profiles.isEmpty))
+    private func statusTitle(for state: VaultConnectionPhase) -> String {
+        languageManager.tr(state == .connected ? "Connected" : state.statusTitle(hasProfiles: !config.profiles.isEmpty))
+    }
+
+    private var statusBadge: some View {
+        let tunnel = badgePhase
+        return VaultStatusBadge(title: statusTitle(for: tunnel), active: tunnel == .connected)
+            .accessibilityIdentifier("vpn.statusBadge")
     }
 
     var body: some View {
         ScrollView {
             VStack(spacing: compact ? 12 : 16) {
-                let headerLayout = stacked
-                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
-                    : AnyLayout(HStackLayout(spacing: 12))
-                headerLayout {
-                    VaultPageHeader(
-                        title: "Vault",
-                        subtitle: ""
-                    )
-                    if showsStatusBadge {
-                        VaultStatusBadge(
-                            title: appData.vpnStatus == .connected ? languageManager.tr("Running")
-                                : languageManager.tr(appData.tunnelPhase.statusTitle(hasProfiles: !config.profiles.isEmpty)),
-                            active: emphasizesBadge
-                        )
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 12) {
+                        VaultPageHeader(title: "Vault", subtitle: "")
+                            .fixedSize(horizontal: true, vertical: false)
+                        Spacer(minLength: 0)
+                        statusBadge.fixedSize(horizontal: true, vertical: false)
+                    }
+                    VStack(alignment: .leading, spacing: 8) {
+                        VaultPageHeader(title: "Vault", subtitle: "")
+                        statusBadge
                     }
                 }
 
-                if appData.tunnelPhase.isBusy {
+                if badgePhase.isBusy {
                     if let name = vpnManager.activeProfileName ?? config.selectedProfileName {
                         profileLabel(name, allowsSwitching: false)
                     }
@@ -68,9 +77,8 @@ struct IosStatusView: View {
                             )
                     )
                 } else if appData.vpnStatus == .connected {
-                    if compact { traffic }
                     networkDetails
-                    if !compact { traffic }
+                    traffic
                 }
             }
             .padding(.horizontal, availableWidth <= 360 ? 16 : 20)
@@ -79,6 +87,12 @@ struct IosStatusView: View {
         .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { availableWidth = $0 }
         .vaultScreenBackground()
         .navigationBarHidden(true)
+        .task(id: disconnectFeedback) {
+            guard disconnectFeedback else { return }
+            try? await Task.sleep(for: .milliseconds(500))
+            if !Task.isCancelled { disconnectFeedback = false }
+        }
+        .onDisappear { disconnectFeedback = false }
         .onChange(of: phase.isBusy) { _, busy in
             if busy { pendingProfileSwitch = nil }
         }
@@ -122,7 +136,7 @@ struct IosStatusView: View {
 
     private var connectionHero: some View {
         VStack(spacing: 0) {
-            Text(statusTitle)
+            Text(statusTitle(for: phase))
                 .font(.system(size: statusTitleSize, weight: .bold))
                 .foregroundStyle(isConnected ? VaultTheme.heroText : VaultTheme.textPrimary)
 
@@ -130,7 +144,7 @@ struct IosStatusView: View {
                 VaultConnectionActionLabel(phase: phase, noProfile: noProfile)
             }
             .buttonStyle(VaultConnectionPressStyle(showsDisabledAppearance: false))
-            .disabled(!appData.canToggleConnection)
+            .disabled(phase == .disconnecting || !appData.canToggleConnection)
             .accessibilityLabel(languageManager.tr(phase.actionTitle(noProfile: noProfile)))
             .accessibilityIdentifier("vpn.connection")
             .padding(.top, 6)
@@ -168,6 +182,10 @@ struct IosStatusView: View {
     }
 
     private func toggleConnection() {
+        // Keep a quick stop visible without delaying teardown or changing the system state.
+        if phase == .connected || phase == .connecting || phase == .reconnecting {
+            disconnectFeedback = true
+        }
         vpnManager.toggleConnection { openNewProfile() }
     }
 
@@ -219,6 +237,21 @@ struct IosStatusView: View {
         (appData.vpnStatus == .connected ? vpnManager.activeProfileName : nil) ?? config.selectedProfileName
     }
 
+    private var profileSelection: Binding<String?> {
+        Binding(
+            get: { displayedProfileName },
+            set: { name in
+                guard let name, name != displayedProfileName, !phase.isBusy,
+                      appData.switchingProfileName == nil else { return }
+                if appData.vpnStatus == .disconnected {
+                    vpnManager.requestProfileSelection(name)
+                } else {
+                    pendingProfileSwitch = name
+                }
+            }
+        )
+    }
+
     @ViewBuilder
     private var profileSelector: some View {
         if config.profiles.isEmpty {
@@ -236,22 +269,13 @@ struct IosStatusView: View {
             .buttonStyle(.plain)
         } else {
             Menu {
-                ForEach(config.profiles, id: \.name) { profile in
-                    Button {
-                        guard !phase.isBusy else { return }
-                        if appData.vpnStatus == .disconnected {
-                            vpnManager.requestProfileSelection(profile.name)
-                        } else if profile.name != vpnManager.activeProfileName {
-                            pendingProfileSwitch = profile.name
-                        }
-                    } label: {
-                        if displayedProfileName == profile.name {
-                            Label(profile.name, systemImage: "checkmark")
-                        } else {
-                            Text(profile.name)
-                        }
+                Picker(languageManager.tr("Switch Profile"), selection: profileSelection) {
+                    ForEach(config.profiles, id: \.name) { profile in
+                        Text(profile.name).tag(Optional(profile.name))
                     }
                 }
+                .pickerStyle(.inline)
+                .labelsHidden()
             } label: {
                 profileLabel(displayedProfileName ?? languageManager.tr("Add Profile"), allowsSwitching: true)
             }

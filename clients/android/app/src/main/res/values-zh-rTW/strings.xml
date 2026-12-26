@@ -2,9 +2,7 @@
 <resources>
     <!-- App -->
     <string name="app_name">Vault</string>
-    <string name="status_page_subtitle">私密網路，簡單連線。</string>
     <string name="configure_page_subtitle">選擇下次連線使用的伺服器。</string>
-    <string name="diagnostics_page_subtitle">診斷連線並排查網路問題。</string>
     <string name="ready_to_connect">準備連線</string>
     <string name="ready_to_connect_detail">確認伺服器設定後，點擊連線按鈕。連線後可查看網路詳情與即時流量。</string>
     <string name="network_details">網路詳情</string>
@@ -41,7 +39,6 @@
     <!-- Status Fragment -->
     <string name="status_off">未連線</string>
     <string name="status_on">已連線</string>
-    <string name="status_running">運行中</string>
     <string name="status_connecting">連線中…</string>
     <string name="status_connect">連線</string>
     <string name="status_disconnect">中斷連線</string>
@@ -110,7 +107,7 @@
     <string name="check_app">應用程式 HTTPS</string>
     <string name="not_measured">尚未檢測</string>
     <string name="copy">複製</string>
-    <string name="clear">清除</string>
+    <string name="clear_all_logs">全部清除</string>
     <string name="clear_runtime_logs_title">清除執行記錄？</string>
     <string name="clear_runtime_logs_message">此操作會清除所有執行記錄。</string>
     <string name="no_logs">暫無記錄。</string>
@@ -141,8 +138,6 @@
     <string name="add_profile_empty">新增設定以配置 Supernode。</string>
     <string name="back_description">返回</string>
     <string name="error_profile_in_use">請先中斷連線，再重新命名或刪除正在使用的設定。</string>
-    <string name="probe_saved">探測網域已儲存。</string>
-    <string name="diagnostic_offline_title">應用程式直連檢查與執行記錄一律可用</string>
     <string name="diagnostic_offline_detail">連線後可檢查完整隧道。</string>
     <string name="diagnostic_start_direct">開始直連檢查</string>
     <plurals name="diagnostic_summary_success">
@@ -198,4 +193,5 @@
     <string name="check_timeout">連線逾時</string>
     <string name="dismiss_draft">捨棄未儲存的變更？</string>
     <string name="discard_edit">捨棄</string>
+    <string name="filtered_log_hint">僅複製篩選結果。</string>
 </resources>

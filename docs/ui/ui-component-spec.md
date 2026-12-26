@@ -28,6 +28,12 @@ Use SwiftUI text styles. At the default system size, window content headings and
 
 Keep sidebar rows and custom controls at least 32 pt high. Allow at least 34 pt for check rows and 36 pt for grouped form rows. Use regular native controls in forms. Let rows grow for longer translations. Compare the mockups using Actual size at 100% browser zoom.
 
+### Search and profile controls
+
+Use a leading magnifying glass and a trailing clear-search button when a query is present. Clearing the query preserves the source filter. Use the editable field outline at rest and a 2-unit accent outline on focus. Minimum search heights are 48dp on Android, 44pt on iOS and 32pt on macOS. Show “Copy results” and explain the copy scope for either a query or a source filter. “Clear all” always confirms deletion of all logs. Distinguish an empty log from no matches.
+
+On mobile, place a small disclosure chevron beside the editable profile name. Keep selection separate. Align the password field with adjacent inputs and preserve the full action area for the visibility button.
+
 ### Appearance
 
 Use the 0.2.1 state viewer for the current layouts. Keep titles and descriptions on neutral surfaces. Limit amber to warning icons and log markers. Use rose for failure icons, inline error text and destructive labels. Tint only failed check rows. Keep cancelled and unmeasured states neutral.
@@ -40,7 +46,7 @@ In compact mobile previews, show live traffic above the address list. Keep the e
 
 ## Design review
 
-- The original mobile concept used 10-unit navigation labels, field labels as small as 8.5 units, and 36-unit inputs. The revised concept raises navigation and field labels to 12 units, shows 52-unit configuration inputs, and hides the bottom navigation in the editor to give the form more room.
+- The original mobile concept used 10-unit navigation labels, field labels as small as 8.5 units, and 36-unit inputs. The revised concept uses platform navigation sizes and 12-unit field labels, shows 52-unit configuration inputs, and hides the bottom navigation in the editor to give the form more room.
 - On a white surface, the original `#8A96A8` label gray had a contrast ratio of approximately 3.00:1. The original `#64748B` secondary text had a ratio of approximately 4.45:1 on the page background. The revised concept uses `#53627A` for functional secondary text on light surfaces and strengthens field outlines.
 - Regular and failure screens now share server, navigation, and brand assets. Diagnostic icons retain the same outline when a row expands. Traffic direction uses arrows and labels, while failure and permission states use distinct semantic colors.
 - The configuration feedback section has enough height to show its full card outlines and bottom spacing.
@@ -53,14 +59,18 @@ The values below are baselines at the default system text size. Android uses dp 
 
 | Component | Android | iOS | macOS |
 | --- | --- | --- | --- |
-| Minimum action area | 48 × 48dp | 44 × 44pt | 28 × 28pt for custom controls. Use standard sizes for native controls. |
-| Typography | Page title 25–26sp (24sp on compact Status), editor title 17sp, card title 15sp, body 13sp, actions 12–14sp, labels and technical details 11.5sp, navigation 10.5sp | Page title 28pt, card title 16pt, body 17pt, actions 15pt, labels and technical details 12–13pt | Content title 22pt, card title 15pt, body and actions 13pt, technical details 12pt |
+| Minimum action area | 48 × 48dp | 44 × 44pt | 32 × 32pt for custom controls. Use standard sizes for native controls. |
+| Typography | Page title 25–26sp (24sp on compact Status), editor title 17sp, card title 15sp, body 13sp, actions 12–14sp, labels and technical details 11.5sp, navigation 10.5sp | Page title 28pt, card title 16pt, body 17pt, actions 15pt, labels and technical details 12–13pt | Content title 17pt, group title 13pt, body and actions 13pt, technical details 12pt |
 | Pages and cards | 16dp page inset below 390dp, 20dp at 390dp and above, 16dp group spacing and card padding, 20dp radius. Compact Status uses the dimensions below. | 20pt page inset, 16pt at widths of 360pt or less, 16pt group spacing and card padding, 20pt radius | 20pt window content inset, 16pt popover inset, 12–16pt group spacing and card padding, 14pt radius |
 | Buttons and fields | Buttons at least 48dp high and inputs at least 52dp high | Buttons at least 44pt high and inputs at least 48pt high | Custom buttons and fields at least 32pt high, with 36pt recommended for form rows |
 | Navigation and switching | Four bottom destinations with 10.5sp labels and 24dp icons. Each target is at least 52dp high. Use 6dp above and below the bar, plus the system bottom inset. Use 6dp of top and bottom padding inside each destination. Leave 2dp between the active indicator and the label. The bar grows with its labels. Diagnostic segments are at least 48dp high. | Native `TabView` and `NavigationStack`. Diagnostic segments have a minimum 44pt action area. System navigation uses system text sizes. | A 340pt menu bar popover. Settings and Diagnostics use native windows, with sidebar rows at least 32pt high. |
 | Connection card | Below 390dp, use a 20dp radius and a 64dp button with a 32dp icon. At 390dp and above, use a 24dp radius and a 76dp button with a 38dp icon. | 24pt radius, 76pt power button, 38pt icon | 20pt popover card radius, 64pt power button, 32pt icon |
 
 Icons may be smaller than their action areas. Make the full row interactive for profile selectors, expandable diagnostics, and toggles. Size secondary icons according to the table. Use system fonts for body and status text, with system font fallback for languages such as Chinese and Japanese. Use tabular numerals for durations and traffic metrics, and the system monospaced font for addresses and logs. On macOS, use the system control font and verify the minimum window sizes and display scaling.
+
+### Connected status on iOS and Android
+
+Follow the iOS order at every width. Place **Network details** immediately below the connection card, followed by **Live traffic**. Omit the network card when no addresses are available. Use a globe for WAN, server icons for IPv4 and IPv6, and up and down arrows for Uplink and Downlink. Keep WAN inline. At 360pt or 360dp and below, stack the tunnel address labels and values and place Downlink below Uplink. Preserve the card order when scrolling or increasing text size.
 
 ### Android Status below 390dp
 
@@ -111,7 +121,8 @@ Body text, functional labels, and errors must reach 4.5:1 against their actual b
 
 | Component | Behavior |
 | --- | --- |
-| Connection card | Show “Add Profile” when empty and “Connect” when disconnected. Use a navy card with “Disconnect” when connected. Show a neutral surface, status text, and progress while connecting, reconnecting, or disconnecting. Prevent duplicate requests. For connection failures, show a readable reason and offer “Retry,” or “Authorize VPN” when permission is required. On mobile, the icon and action text form one control. On macOS, use the circular icon as the single popover action. Give it a tooltip and an accessible name that match the current action. Show press, disabled, and keyboard focus states, and respect Reduce Motion. |
+| Mobile status badge | Keep the current state visible beside the title. Move it below the title when space is limited. Highlight Connected with an indigo dot, dark indigo text and a soft indigo background. Use neutral colors for every other state. For a quick manual stop, keep Disconnecting visible for 500ms from the tap. Show failures and new connections immediately. On iOS, a failed disconnect leaves the actual system tunnel state in the badge. |
+| Connection card | Show “Add Profile” when empty and “Connect” when disconnected. Use a navy card with “Disconnect” when connected. Show a neutral surface, status text, and progress while connecting, reconnecting, or disconnecting. Prevent duplicate requests. For connection failures, show a readable reason and offer “Retry,” or “Authorize VPN” when permission is required. On mobile, the icon and action text form one control. On macOS, group the circular icon and its label into a single popover action. Give it a tooltip and an accessible name that match the current action. Show press, disabled, and keyboard focus states, and respect Reduce Motion. |
 | Android disconnect failure | Show the failure with an “OK” action. Dismissing it clears the warning without reconnecting or resuming a queued profile switch. |
 | iOS and macOS disconnect failure | Keep the system tunnel state in the badge. On iOS, show “Disconnect failed” above the action. In the macOS popover, show the failure message below the action. Both platforms offer “Retry Disconnect” even if the tunnel is down and settings still need cleanup. Retry only the stop operation. Disable the control while cleanup runs. |
 | macOS connection feedback | Use indigo progress for connecting and reconnecting and a neutral badge while disconnecting. Keep Disconnect available during reconnection. Show elapsed time, addresses, and traffic when the tunnel is connected. Use the iOS status titles for the macOS menu bar label. |

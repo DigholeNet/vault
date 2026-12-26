@@ -207,9 +207,15 @@ struct IosConfigureView: View {
                         .frame(width: 36)
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 5) {
-                        Text(profile.name)
-                            .font(.system(size: 16, weight: .bold))
-                            .foregroundStyle(VaultTheme.textPrimary)
+                        HStack(spacing: 4) {
+                            Text(profile.name)
+                                .font(.headline)
+                                .foregroundStyle(VaultTheme.textPrimary)
+                            Image(systemName: "chevron.right")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(VaultTheme.textSecondary)
+                                .accessibilityHidden(true)
+                        }
                         ProfileServerLabel(
                             host: profile.host, port: profile.port, milliseconds: profile.hostLatencyMs
                         )
@@ -290,28 +296,30 @@ struct IosConfigureView: View {
                             .keyboardType(.numberPad).autocorrectionDisabled()
                         }
                         field(languageManager.tr("Password")) {
-                            HStack {
-                                Group {
-                                    if isSecured {
-                                        SecureField(languageManager.tr("Password"), text: $draft.password)
-                                    } else {
-                                        TextField(languageManager.tr("Password"), text: $draft.password)
-                                            .autocorrectionDisabled()
-                                    }
+                            Group {
+                                if isSecured {
+                                    SecureField(languageManager.tr("Password"), text: $draft.password)
+                                } else {
+                                    TextField(languageManager.tr("Password"), text: $draft.password)
+                                        .autocorrectionDisabled()
                                 }
-                                .textInputAutocapitalization(.never)
-                                .focused($passwordFocused)
-                                Button {
-                                    isSecured.toggle()
-                                    passwordFocused = true
-                                } label: {
-                                    Image(systemName: isSecured ? "eye.slash" : "eye")
-                                        .frame(width: 44, height: 44)
-                                        .contentShape(Rectangle())
-                                }
-                                .foregroundStyle(VaultTheme.textSecondary)
-                                .accessibilityLabel(languageManager.tr(isSecured ? "Show password" : "Hide password"))
                             }
+                            .textInputAutocapitalization(.never)
+                            .focused($passwordFocused)
+                            .padding(.trailing, 40)
+                        }
+                        .overlay(alignment: .trailing) {
+                            Button {
+                                isSecured.toggle()
+                                passwordFocused = true
+                            } label: {
+                                Image(systemName: isSecured ? "eye.slash" : "eye")
+                                    .frame(width: 44, height: 44)
+                                    .contentShape(Rectangle())
+                            }
+                            .padding(.trailing, 4)
+                            .foregroundStyle(VaultTheme.textSecondary)
+                            .accessibilityLabel(languageManager.tr(isSecured ? "Show password" : "Hide password"))
                         }
                     }
 

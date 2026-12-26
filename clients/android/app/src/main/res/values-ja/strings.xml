@@ -2,9 +2,7 @@
 <resources>
     <!-- App -->
     <string name="app_name">Vault</string>
-    <string name="status_page_subtitle">プライベートネットワークを簡単に接続。</string>
     <string name="configure_page_subtitle">次の接続に使用するサーバーを選択。</string>
-    <string name="diagnostics_page_subtitle">接続を診断してネットワーク問題を解決。</string>
     <string name="ready_to_connect">接続の準備完了</string>
     <string name="ready_to_connect_detail">サーバー設定を確認して接続ボタンをタップ。接続後にネットワーク詳細と流量を表示します。</string>
     <string name="network_details">ネットワーク詳細</string>
@@ -41,7 +39,6 @@
     <!-- Status Fragment -->
     <string name="status_off">未接続</string>
     <string name="status_on">接続済み</string>
-    <string name="status_running">稼働中</string>
     <string name="status_connecting">接続中…</string>
     <string name="status_connect">接続</string>
     <string name="status_disconnect">切断</string>
@@ -110,7 +107,7 @@
 <string name="check_app">アプリ HTTPS</string>
 <string name="not_measured">未測定</string>
 <string name="copy">コピー</string>
-<string name="clear">消去</string>
+    <string name="clear_all_logs">すべて消去</string>
     <string name="clear_runtime_logs_title">実行ログを消去しますか？</string>
     <string name="clear_runtime_logs_message">すべての実行ログが消去されます。</string>
 <string name="no_logs">ログはありません。</string>
@@ -141,8 +138,6 @@
     <string name="add_profile_empty">プロファイルを追加して Supernode を設定してください。</string>
     <string name="back_description">戻る</string>
     <string name="error_profile_in_use">使用中のプロファイル名を変更または削除する前に切断してください。</string>
-    <string name="probe_saved">診断ドメインを保存しました。</string>
-    <string name="diagnostic_offline_title">直接接続チェックと実行ログは常に利用できます</string>
     <string name="diagnostic_offline_detail">接続するとトンネル全体を確認できます。</string>
     <string name="diagnostic_start_direct">直接接続チェックを開始</string>
     <plurals name="diagnostic_summary_success">
@@ -198,4 +193,5 @@
     <string name="check_timeout">タイムアウト</string>
     <string name="dismiss_draft">未保存の変更を破棄しますか？</string>
     <string name="discard_edit">破棄</string>
+    <string name="filtered_log_hint">一致するログだけをコピーします。</string>
 </resources>

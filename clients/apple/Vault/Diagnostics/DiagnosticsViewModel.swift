@@ -26,6 +26,8 @@ final class DiagnosticsViewModel: ObservableObject {
     @Published private(set) var completedAt: Date?
     @Published private(set) var logText = ""
     @Published private(set) var filteredLogText = ""
+    var logsFiltered: Bool { logFilter != "all" || !logSearch.isEmpty }
+
     @Published var logFilter = "all" {
         didSet { if logFilter != oldValue { filterLogs() } }
     }

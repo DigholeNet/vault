@@ -2,9 +2,7 @@
 <resources>
     <!-- App -->
     <string name="app_name">Vault</string>
-    <string name="status_page_subtitle">私密网络，简单连接。</string>
     <string name="configure_page_subtitle">选择下次连接使用的服务器。</string>
-    <string name="diagnostics_page_subtitle">诊断连接并排查网络问题。</string>
     <string name="ready_to_connect">准备连接</string>
     <string name="ready_to_connect_detail">确认服务器配置后，点击连接按钮。连接后可查看网络详情与实时流量。</string>
     <string name="network_details">网络详情</string>
@@ -40,8 +38,7 @@
 
     <!-- Status Fragment -->
     <string name="status_off">未连接</string>
-    <string name="status_on">已链接</string>
-    <string name="status_running">运行中</string>
+    <string name="status_on">已连接</string>
     <string name="status_connecting">连接中…</string>
     <string name="status_connect">连接</string>
     <string name="status_disconnect">断开连接</string>
@@ -110,7 +107,7 @@
     <string name="check_app">应用 HTTPS</string>
     <string name="not_measured">尚未检测</string>
     <string name="copy">复制</string>
-    <string name="clear">清空</string>
+    <string name="clear_all_logs">全部清空</string>
     <string name="clear_runtime_logs_title">清空运行日志？</string>
     <string name="clear_runtime_logs_message">此操作会清空所有运行日志。</string>
     <string name="no_logs">暂无日志。</string>
@@ -141,8 +138,6 @@
     <string name="add_profile_empty">新增配置以设置 Supernode。</string>
     <string name="back_description">返回</string>
     <string name="error_profile_in_use">请先断开连接，再重命名或删除正在使用的配置。</string>
-    <string name="probe_saved">探测域名已保存。</string>
-    <string name="diagnostic_offline_title">应用直连检查与运行日志始终可用</string>
     <string name="diagnostic_offline_detail">连接后可检查完整隧道。</string>
     <string name="diagnostic_start_direct">开始直连检查</string>
     <plurals name="diagnostic_summary_success">
@@ -198,4 +193,5 @@
     <string name="check_timeout">连接超时</string>
     <string name="dismiss_draft">放弃未保存的更改？</string>
     <string name="discard_edit">放弃</string>
+    <string name="filtered_log_hint">仅复制筛选结果。</string>
 </resources>

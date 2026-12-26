@@ -34,11 +34,11 @@
   <text x="49" y="262.4" font-size="14" font-weight="400" fill="#151F37" font-family="monospace">9f2c7a1e08924b93b85eb56e807584bd</text>
   </g>
   <clipPath id="clip2">
-  <rect x="20" y="310.1" width="350" height="296.9" rx="19"/>
+  <rect x="20" y="310.1" width="350" height="272.1" rx="19"/>
   </clipPath>
   <g clip-path="url(#clip2)">
-  <rect x="20" y="310.1" width="350" height="296.9" rx="19" fill="#FFFFFF"/>
-  <rect x="20" y="310.1" width="350" height="296.9" rx="19" fill="none" stroke="#DFE5EF"/>
+  <rect x="20" y="310.1" width="350" height="272.1" rx="19" fill="#FFFFFF"/>
+  <rect x="20" y="310.1" width="350" height="272.1" rx="19" fill="none" stroke="#DFE5EF"/>
   <text x="36" y="341.4" font-size="15" font-weight="600" fill="#151F37">Server</text>
   <rect x="36" y="359.9" width="318" height="60.8" rx="12" fill="#F8FAFD"/>
   <rect x="36" y="359.9" width="318" height="60.8" rx="12" fill="none" stroke="#748199"/>
@@ -48,44 +48,44 @@
   <rect x="36" y="432.6" width="318" height="60.8" rx="12" fill="none" stroke="#748199"/>
   <text x="49" y="454.3" font-size="12" font-weight="400" fill="#53627A">Port</text>
   <text x="49" y="478.8" font-size="16" font-weight="400" fill="#151F37">9527</text>
-  <rect x="36" y="505.4" width="318" height="85.6" rx="12" fill="#F8FAFD"/>
-  <rect x="36" y="505.4" width="318" height="85.6" rx="12" fill="none" stroke="#748199"/>
+  <rect x="36" y="505.4" width="318" height="60.8" rx="12" fill="#F8FAFD"/>
+  <rect x="36" y="505.4" width="318" height="60.8" rx="12" fill="none" stroke="#748199"/>
   <text x="49" y="527.1" font-size="12" font-weight="400" fill="#53627A">Password</text>
-  <text x="49" y="564" font-size="16" font-weight="400" fill="#151F37">••••••••</text>
-  <path transform="translate(321 549) scale(0.83333)" d="M2 12Q12-3 22 12Q12 27 2 12M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0" fill="none" stroke="#151F37" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="49" y="551.6" font-size="16" font-weight="400" fill="#151F37">••••••••</text>
+  <path transform="translate(321 536.6) scale(0.83333)" d="M2 12Q12-3 22 12Q12 27 2 12M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0" fill="none" stroke="#151F37" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
   <clipPath id="clip3">
-  <rect x="20" y="623" width="350" height="242.5" rx="19"/>
+  <rect x="20" y="598.2" width="350" height="242.5" rx="19"/>
   </clipPath>
   <g clip-path="url(#clip3)">
-  <rect x="20" y="623" width="350" height="242.5" rx="19" fill="#FFFFFF"/>
-  <rect x="20" y="623" width="350" height="242.5" rx="19" fill="none" stroke="#DFE5EF"/>
-  <text x="36" y="654.3" font-size="15" font-weight="600" fill="#151F37">DNS</text>
-  <rect x="36" y="672.8" width="318" height="60.8" rx="12" fill="#F8FAFD"/>
-  <rect x="36" y="672.8" width="318" height="60.8" rx="12" fill="none" stroke="#748199"/>
-  <text x="49" y="694.5" font-size="12" font-weight="400" fill="#53627A">IPv4 DNS</text>
-  <text x="49" y="719" font-size="16" font-weight="400" fill="#151F37">1.1.1.1</text>
-  <rect x="36" y="745.5" width="318" height="60.8" rx="12" fill="#F8FAFD"/>
-  <rect x="36" y="745.5" width="318" height="60.8" rx="12" fill="none" stroke="#748199"/>
-  <text x="49" y="767.2" font-size="12" font-weight="400" fill="#53627A">IPv6 DNS</text>
-  <text x="49" y="791.7" font-size="16" font-weight="400" fill="#151F37">2606:4700:4700::1111</text>
-  <text x="36" y="830" font-size="12" font-weight="400" fill="#53627A">Leave empty for defaults. Only assigned tunnel</text>
-  <text x="36" y="845.6" font-size="12" font-weight="400" fill="#53627A">families are used.</text>
+  <rect x="20" y="598.2" width="350" height="242.5" rx="19" fill="#FFFFFF"/>
+  <rect x="20" y="598.2" width="350" height="242.5" rx="19" fill="none" stroke="#DFE5EF"/>
+  <text x="36" y="629.5" font-size="15" font-weight="600" fill="#151F37">DNS</text>
+  <rect x="36" y="648.0" width="318" height="60.8" rx="12" fill="#F8FAFD"/>
+  <rect x="36" y="648.0" width="318" height="60.8" rx="12" fill="none" stroke="#748199"/>
+  <text x="49" y="669.7" font-size="12" font-weight="400" fill="#53627A">IPv4 DNS</text>
+  <text x="49" y="694.2" font-size="16" font-weight="400" fill="#151F37">1.1.1.1</text>
+  <rect x="36" y="720.7" width="318" height="60.8" rx="12" fill="#F8FAFD"/>
+  <rect x="36" y="720.7" width="318" height="60.8" rx="12" fill="none" stroke="#748199"/>
+  <text x="49" y="742.4" font-size="12" font-weight="400" fill="#53627A">IPv6 DNS</text>
+  <text x="49" y="766.9" font-size="16" font-weight="400" fill="#151F37">2606:4700:4700::1111</text>
+  <text x="36" y="805.2" font-size="12" font-weight="400" fill="#53627A">Leave empty for defaults. Only assigned tunnel</text>
+  <text x="36" y="820.8" font-size="12" font-weight="400" fill="#53627A">families are used.</text>
   </g>
   <clipPath id="clip4">
-  <rect x="20" y="881.5" width="350" height="76" rx="19"/>
+  <rect x="20" y="856.7" width="350" height="76" rx="19"/>
   </clipPath>
   <g clip-path="url(#clip4)">
-  <rect x="20" y="881.5" width="350" height="76" rx="19" fill="#FFFFFF"/>
-  <rect x="20" y="881.5" width="350" height="76" rx="19" fill="none" stroke="#DFE5EF"/>
-  <rect x="36" y="897.5" width="318" height="44" rx="0" fill="#FFFFFF"/>
-  <text x="36" y="923.9" font-size="15" font-weight="600" fill="#151F37">Advanced settings</text>
-  <text x="267.3" y="923.4" font-size="12" font-weight="400" fill="#53627A">MTU 1420</text>
-  <path transform="translate(339 913.2) scale(0.625)" d="M9 5l7 7-7 7" fill="none" stroke="#53627A" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="20" y="856.7" width="350" height="76" rx="19" fill="#FFFFFF"/>
+  <rect x="20" y="856.7" width="350" height="76" rx="19" fill="none" stroke="#DFE5EF"/>
+  <rect x="36" y="872.7" width="318" height="44" rx="0" fill="#FFFFFF"/>
+  <text x="36" y="899.1" font-size="15" font-weight="600" fill="#151F37">Advanced settings</text>
+  <text x="267.3" y="898.6" font-size="12" font-weight="400" fill="#53627A">MTU 1420</text>
+  <path transform="translate(339 888.4) scale(0.625)" d="M9 5l7 7-7 7" fill="none" stroke="#53627A" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
-  <rect x="20" y="973.5" width="350" height="48" rx="14" fill="#E8EDF5"/>
-  <text x="145.7" y="1001.9" font-size="15" font-weight="600" fill="#A73551">Delete Profile</text>
-  <text x="98.6" y="1049.2" font-size="12" font-weight="400" fill="#53627A">Save changes before connecting.</text>
+  <rect x="20" y="948.7" width="350" height="48" rx="14" fill="#E8EDF5"/>
+  <text x="145.7" y="977.1" font-size="15" font-weight="600" fill="#A73551">Delete Profile</text>
+  <text x="98.6" y="1024.4" font-size="12" font-weight="400" fill="#53627A">Save changes before connecting.</text>
   </g>
   </g>
 </svg>

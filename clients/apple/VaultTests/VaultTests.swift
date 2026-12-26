@@ -60,6 +60,17 @@ final class VaultTests: XCTestCase {
         XCTAssertEqual(VaultConnectionPhase.disconnecting.statusTitle(hasProfiles: true), "Disconnecting…")
     }
 
+    func testQuickDisconnectFeedback() {
+        XCTAssertEqual(VaultConnectionPhase.disconnected.displayedDuringDisconnect(feedbackActive: true), .disconnecting)
+        XCTAssertEqual(VaultConnectionPhase.disconnected.displayedDuringDisconnect(feedbackActive: false), .disconnected)
+        let states: [VaultConnectionPhase] = [
+            .connecting, .connected, .reconnecting, .disconnecting, .failed, .disconnectFailed, .permissionRequired
+        ]
+        for state in states {
+            XCTAssertEqual(state.displayedDuringDisconnect(feedbackActive: true), state)
+        }
+    }
+
     func testConnectionActionLabels() {
         XCTAssertEqual(VaultConnectionPhase.disconnected.actionTitle(noProfile: true), "Add Profile")
         let actions: [(VaultConnectionPhase, String)] = [

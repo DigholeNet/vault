@@ -25,7 +25,7 @@
   <rect x="20" y="166.1" width="350" height="194.3" rx="19" fill="#FFFFFF"/>
   <rect x="20" y="166.1" width="350" height="194.3" rx="19" fill="none" stroke="#DFE5EF"/>
   <rect x="37" y="183.6" width="38" height="38" rx="13" fill="#FCF2F5"/>
-  <path transform="translate(44 190.6) scale(1.0)" d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M9 9l6 6m0-6-6 6" fill="none" stroke="#A73551" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+  <path transform="translate(44 190.6) scale(1.0)" d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7.5v5m0 3.5v.15" fill="none" stroke="#A73551" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
   <text x="85" y="197.5" font-size="14" font-weight="600" fill="#151F37">Work</text>
   <text x="85" y="216.9" font-size="13" font-weight="400" fill="#53627A">VPN tunnel · IPv4</text>
   <text x="273.7" y="206.8" font-size="13" font-weight="400" fill="#53627A">14:32 · 3.6 s</text>
@@ -59,7 +59,7 @@
   <path transform="translate(340 551.7) scale(0.625)" d="M9 5l7 7-7 7" fill="none" stroke="#53627A" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
   <rect x="20" y="584.5" width="350" height="54" rx="0" fill="#FCF2F5"/>
   <path d="M20 584.5h350" stroke="#DFE5EF"/>
-  <path transform="translate(35 604.2) scale(0.75)" d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M9 9l6 6m0-6-6 6" fill="none" stroke="#A73551" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+  <path transform="translate(35 604.2) scale(0.75)" d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7.5v5m0 3.5v.15" fill="none" stroke="#A73551" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
   <text x="63" y="616.3" font-size="14" font-weight="600" fill="#151F37">HTTPS · IPv4</text>
   <text x="257.7" y="616.3" font-size="14" font-weight="600" fill="#151F37">1 / 2 failed</text>
   <path transform="translate(337 603) scale(0.75)" d="M5 9l7 7 7-7" fill="none" stroke="#A73551" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>

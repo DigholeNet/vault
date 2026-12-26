@@ -350,7 +350,8 @@ struct IosDiagnosticsView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
 
             if expandable {
-                Image(systemName: expanded ? "chevron.down" : "chevron.right")
+                Image(systemName: "chevron.right")
+                    .rotationEffect(.degrees(expanded ? 90 : 0))
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(VaultTheme.textSecondary)
                     .accessibilityHidden(true)
@@ -388,11 +389,7 @@ private extension IosDiagnosticsView {
         VStack(spacing: 8) {
             // UIKit can expose a transparent text field to accessibility and keyboard focus.
             if tab == 1 {
-                TextField(tr("Search logs"), text: $model.logSearch)
-                    .autocorrectionDisabled()
-                    .textInputAutocapitalization(.never)
-                    .textFieldStyle(.roundedBorder)
-                    .accessibilityIdentifier("diagnostics.search")
+                LogSearchField(text: $model.logSearch)
             }
             Picker(tr("Runtime Logs"), selection: $model.logFilter) {
                 Text(tr("All")).tag("all")
@@ -404,13 +401,11 @@ private extension IosDiagnosticsView {
                 if model.loadingLogs || model.clearingLogs {
                     ProgressView(tr(model.clearingLogs ? "Clearing…" : "Loading logs..."))
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
-                } else if model.filteredLogText.isEmpty && !model.logText.isEmpty {
-                    Text(tr("No matching logs.")).frame(maxWidth: .infinity, maxHeight: .infinity)
-                } else if model.logText.isEmpty {
-                    Text(tr("No log content found."))
+                } else if model.filteredLogText.isEmpty {
+                    Text(tr(model.logText.isEmpty ? "No log content found." : "No matching logs."))
+                        .font(.subheadline)
                         .foregroundStyle(VaultTheme.textSecondary)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .background(VaultTheme.background)
                 } else {
                     LogTextView(text: model.filteredLogText, search: model.logSearch).padding(.vertical, 8)
                 }
@@ -427,7 +422,9 @@ private extension IosDiagnosticsView {
                 if lastCopy != nil {
                     VaultStatusIcon(kind: .passed, size: 16)
                 }
-                Text(tr(lastCopy != nil ? "Copied to clipboard." : "Select log text to copy details for troubleshooting."))
+                let hint = model.logsFiltered ? "Only matching entries will be copied."
+                    : "Select log text to copy details for troubleshooting."
+                Text(tr(lastCopy != nil ? "Copied to clipboard." : hint))
                     .font(.caption)
             }
             .foregroundStyle(lastCopy != nil ? VaultTheme.primary : VaultTheme.textSecondary)
@@ -442,7 +439,7 @@ private extension IosDiagnosticsView {
                 Button(role: .destructive) {
                     confirmsLogClear = true
                 } label: {
-                    Text(tr("Clear"))
+                    Text(tr("Clear all"))
                 }
                 .buttonStyle(DiagnosticButtonStyle(kind: .destructive))
                 .disabled(model.clearingLogs || model.loadingLogs || model.logText.isEmpty)
@@ -450,7 +447,7 @@ private extension IosDiagnosticsView {
                     UIPasteboard.general.string = model.filteredLogText
                     lastCopy = .now
                 } label: {
-                    Text(tr(model.logFilter == "all" && model.logSearch.isEmpty ? "Copy all" : "Copy results"))
+                    Text(tr(model.logsFiltered ? "Copy results" : "Copy all"))
                 }
                 .buttonStyle(DiagnosticButtonStyle(kind: .tonal))
                 .disabled(model.clearingLogs || model.loadingLogs || model.filteredLogText.isEmpty)

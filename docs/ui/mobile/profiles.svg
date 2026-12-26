@@ -26,6 +26,7 @@
   <rect x="20" y="108.4" width="350" height="54" rx="19" fill="none" stroke="#A6ABE3"/>
   <path transform="translate(35 126.4) scale(0.75)" d="M3 4h18v6H3zM3 14h18v6H3zM7 7h.1M7 17h.1" fill="none" stroke="#151F37" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
   <text x="63" y="130.2" font-size="14" font-weight="600" fill="#151F37">Work</text>
+  <path transform="translate(107 119) scale(.6)" d="M9 5l7 7-7 7" fill="none" stroke="#53627A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
   <text x="63" y="149.7" font-size="13" font-weight="400" fill="#53627A">vpn.example.org:9527</text>
   <path transform="translate(287.7 126.4) scale(0.75)" d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M8 12l3 3 5-6" fill="none" stroke="#4842BF" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
   <text x="315.7" y="139.6" font-size="14" font-weight="400" fill="#4842BF">In use</text>
@@ -39,6 +40,7 @@
   <rect x="20" y="176.4" width="350" height="54" rx="0" fill="#FFFFFF"/>
   <path transform="translate(35 194.4) scale(0.75)" d="M3 4h18v6H3zM3 14h18v6H3zM7 7h.1M7 17h.1" fill="none" stroke="#151F37" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
   <text x="63" y="198.2" font-size="14" font-weight="600" fill="#151F37">Home</text>
+  <path transform="translate(107 187) scale(.6)" d="M9 5l7 7-7 7" fill="none" stroke="#53627A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
   <text x="63" y="217.7" font-size="13" font-weight="400" fill="#53627A">home.example.org:9527</text>
   <rect x="300.8" y="179.4" width="54.2" height="48" rx="14" fill="#EEEFFB"/>
   <text x="313.8" y="207.8" font-size="15" font-weight="600" fill="#4842BF">Use</text>

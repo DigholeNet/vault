@@ -33,6 +33,5 @@
     <color name="vault_diagnostic_field_outline">#838FA9</color>
     <color name="vault_diagnostic_warning_surface">#3B3531</color>
     <color name="vault_diagnostic_warning">#EAC087</color>
-    <color name="vault_diagnostic_expanded_outline">#505779</color>
     <color name="connection_permission">#EAC087</color>
 </resources>

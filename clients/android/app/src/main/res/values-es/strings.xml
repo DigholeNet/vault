@@ -2,9 +2,7 @@
 <resources>
     <!-- App -->
     <string name="app_name">Vault</string>
-    <string name="status_page_subtitle">Red privada, conexión sencilla.</string>
     <string name="configure_page_subtitle">Elige el servidor para tu próxima conexión.</string>
-    <string name="diagnostics_page_subtitle">Comprueba la conexión y resuelve problemas de red.</string>
     <string name="ready_to_connect">Listo para conectar</string>
     <string name="ready_to_connect_detail">Revisa el servidor y pulsa el botón de encendido. Los detalles y el tráfico aparecen al conectar.</string>
     <string name="network_details">Detalles de red</string>
@@ -41,7 +39,6 @@
     <!-- Status Fragment -->
     <string name="status_off">Desconectado</string>
     <string name="status_on">Conectado</string>
-    <string name="status_running">En ejecución</string>
     <string name="status_connecting">Conectando…</string>
     <string name="status_connect">Conectar</string>
     <string name="status_disconnect">Desconectar</string>
@@ -110,7 +107,7 @@
 <string name="check_app">HTTPS de la aplicación</string>
 <string name="not_measured">Sin medir</string>
 <string name="copy">Copiar</string>
-<string name="clear">Borrar</string>
+    <string name="clear_all_logs">Borrar todo</string>
     <string name="clear_runtime_logs_title">¿Borrar los registros de ejecución?</string>
     <string name="clear_runtime_logs_message">Se borrarán todos los registros de ejecución.</string>
 <string name="no_logs">No hay registros.</string>
@@ -141,8 +138,6 @@
     <string name="add_profile_empty">Añade un perfil para configurar un Supernode.</string>
     <string name="back_description">Atrás</string>
     <string name="error_profile_in_use">Desconecta antes de renombrar o eliminar el perfil en uso.</string>
-    <string name="probe_saved">Dominios de prueba guardados.</string>
-    <string name="diagnostic_offline_title">Las comprobaciones directas y los registros siempre están disponibles</string>
     <string name="diagnostic_offline_detail">Conéctate para comprobar todo el túnel.</string>
     <string name="diagnostic_start_direct">Iniciar comprobaciones directas</string>
     <plurals name="diagnostic_summary_success">
@@ -199,4 +194,5 @@
     <string name="check_timeout">Tiempo agotado</string>
     <string name="dismiss_draft">¿Descartar los cambios sin guardar?</string>
     <string name="discard_edit">Descartar</string>
+    <string name="filtered_log_hint">Solo se copiarán los resultados.</string>
 </resources>

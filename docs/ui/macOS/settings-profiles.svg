@@ -48,24 +48,24 @@
   <rect x="170" y="170.5" width="610" height="210" rx="14" fill="none" stroke="#DFE5EF"/>
   <text x="186" y="200.3" font-size="13" font-weight="400" fill="#151F37">Profile name</text>
   <rect x="359.4" y="180.5" width="404.6" height="32" rx="8" fill="#F8FAFD"/>
-  <rect x="359.4" y="180.5" width="404.6" height="32" rx="8" fill="none" stroke="#DFE5EF"/>
+  <rect x="359.4" y="180.5" width="404.6" height="32" rx="8" fill="none" stroke="#748199"/>
   <text x="370.4" y="200" font-size="13" font-weight="400" fill="#151F37">Work</text>
   <text x="186" y="239.3" font-size="13" font-weight="400" fill="#151F37">Server</text>
   <rect x="359.4" y="219.5" width="404.6" height="32" rx="8" fill="#F8FAFD"/>
-  <rect x="359.4" y="219.5" width="404.6" height="32" rx="8" fill="none" stroke="#DFE5EF"/>
+  <rect x="359.4" y="219.5" width="404.6" height="32" rx="8" fill="none" stroke="#748199"/>
   <text x="370.4" y="239" font-size="13" font-weight="400" fill="#151F37">vpn.example.org</text>
   <text x="186" y="278.3" font-size="13" font-weight="400" fill="#151F37">Port</text>
   <rect x="359.4" y="258.5" width="404.6" height="32" rx="8" fill="#F8FAFD"/>
-  <rect x="359.4" y="258.5" width="404.6" height="32" rx="8" fill="none" stroke="#DFE5EF"/>
+  <rect x="359.4" y="258.5" width="404.6" height="32" rx="8" fill="none" stroke="#748199"/>
   <text x="370.4" y="278" font-size="13" font-weight="400" fill="#151F37">9527</text>
   <text x="186" y="318.3" font-size="13" font-weight="400" fill="#151F37">Password</text>
   <rect x="359.4" y="297.5" width="404.6" height="34" rx="8" fill="#F8FAFD"/>
-  <rect x="359.4" y="297.5" width="404.6" height="34" rx="8" fill="none" stroke="#DFE5EF"/>
+  <rect x="359.4" y="297.5" width="404.6" height="34" rx="8" fill="none" stroke="#748199"/>
   <text x="370.4" y="318.3" font-size="13" font-weight="400" fill="#151F37">••••••••</text>
   <path transform="translate(733 304.5) scale(0.83333)" d="M2 12Q12-3 22 12Q12 27 2 12M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0" fill="none" stroke="#151F37" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
   <text x="186" y="358.3" font-size="13" font-weight="400" fill="#151F37">MTU</text>
   <rect x="359.4" y="338.5" width="404.6" height="32" rx="8" fill="#F8FAFD"/>
-  <rect x="359.4" y="338.5" width="404.6" height="32" rx="8" fill="none" stroke="#DFE5EF"/>
+  <rect x="359.4" y="338.5" width="404.6" height="32" rx="8" fill="none" stroke="#748199"/>
   <text x="370.4" y="358" font-size="13" font-weight="400" fill="#151F37">Auto</text>
   </g>
   <text x="170" y="405" font-size="13" font-weight="600" fill="#151F37">DNS servers</text>
@@ -77,11 +77,11 @@
   <rect x="170" y="416" width="610" height="91" rx="14" fill="none" stroke="#DFE5EF"/>
   <text x="186" y="445.8" font-size="13" font-weight="400" fill="#151F37">IPv4 DNS</text>
   <rect x="359.4" y="426" width="404.6" height="32" rx="8" fill="#F8FAFD"/>
-  <rect x="359.4" y="426" width="404.6" height="32" rx="8" fill="none" stroke="#DFE5EF"/>
+  <rect x="359.4" y="426" width="404.6" height="32" rx="8" fill="none" stroke="#748199"/>
   <text x="370.4" y="445.6" font-size="13" font-weight="400" fill="#151F37">1.1.1.1</text>
   <text x="186" y="484.8" font-size="13" font-weight="400" fill="#151F37">IPv6 DNS</text>
   <rect x="359.4" y="465" width="404.6" height="32" rx="8" fill="#F8FAFD"/>
-  <rect x="359.4" y="465" width="404.6" height="32" rx="8" fill="none" stroke="#DFE5EF"/>
+  <rect x="359.4" y="465" width="404.6" height="32" rx="8" fill="none" stroke="#748199"/>
   <text x="370.4" y="484.6" font-size="13" font-weight="400" fill="#151F37">2606:4700:4700::1111</text>
   </g>
   </g>
