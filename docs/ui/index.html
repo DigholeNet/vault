@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vault · Design gallery 0.2.1</title>
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vault Interactive Prototype · 0.2.1</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;height:100dvh;display:flex;flex-direction:column;background:#fff;color:#19233c;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--rail:248px;--accent:#4842bf;--border:#e0e5ee}
@@ -84,7 +84,7 @@ iframe{border:none;background:white;display:block}
 .frame.night{--paper:#101625;--card:#1d263a;--ink:#f3f5ff;--hint:#bbc6dd;--line:#35425a;--tint:#313657;--primary:#bcbfff;--bad:#f3a7b7;--blush:#392b3c;--amber:#eac087;--sand:#3b3531;--muted:#28334a;--field:#151e30;color-scheme:dark}
 .frame *{flex-shrink:0}.frame .grow{flex:1;min-width:0}.frame svg{width:20px;height:20px;vertical-align:middle;flex:none}.row,.between,.pair,.btn,.tabs,.nav,.stack,.sys,.titlebar,.traffic,.center{display:flex;align-items:center;gap:10px}.between,.sys,.titlebar,.nav{justify-content:space-between}.stack{flex-direction:column;align-items:stretch;gap:14px}.center,.btn,.tabs{justify-content:center}.sys{padding:13px 24px 9px;font-size:12px;font-weight:650}.sys svg{height:15px;width:16px}.titlebar{font-size:26px;font-weight:700;letter-spacing:-.6px;padding:6px 0 15px}.frame small,.hint{color:var(--hint);font-size:13px;font-weight:400}.frame small{display:block}.frame b{font-weight:600}.link,.good{color:var(--primary)}.bad{color:var(--bad)}.warn{color:var(--amber)}.mono{font:12px/1.6 ui-monospace,Menlo,monospace;letter-spacing:0}.body{padding:0 20px 10px;flex:1;min-height:0;overflow:auto;scrollbar-width:none}.tabs{background:var(--muted);padding:4px;border-radius:16px;gap:2px;margin-bottom:16px}.tabs span{flex:1;text-align:center;line-height:44px;border-radius:12px;color:var(--hint);white-space:nowrap}.tabs .active{background:var(--card);color:var(--primary);font-weight:600;box-shadow:0 1px 4px #10183310}
 .card{background:var(--card);border-radius:19px;overflow:hidden;box-shadow:0 1px 3px #20325708,inset 0 0 0 1px var(--line)}.pad{padding:17px}.btn{background:#514bc8;color:white;border-radius:14px;min-height:48px;font-weight:600;font-size:15px;padding:0 13px}.soft{background:var(--tint);color:var(--primary)}.danger{background:var(--blush);color:var(--bad)}.label{font-weight:600;font-size:14px;margin:18px 3px 9px}.nav{margin:5px 12px 12px;padding:8px 14px;border-radius:25px;background:var(--card);box-shadow:0 1px 8px #1624450c}.nav>div{flex:1;width:auto;color:var(--hint);font-size:11.5px;text-align:center}.nav span{display:block;width:48px;padding:3px 0;margin:0 auto 2px;border-radius:20px}.nav .here{color:var(--primary);font-weight:600}.here span{background:var(--tint)}.ios:after{content:"";flex:none;width:112px;height:4px;border-radius:4px;margin:0 auto 6px;background:var(--ink)}.android{border-radius:24px}.android .nav{margin:0;border-radius:0;padding-bottom:16px}.android .tabs span{line-height:48px}.android .sys{padding:10px 19px}.android .body,.compact .body{padding-inline:16px}.compact .pad{padding:14px}.compact .titlebar{font-size:24px}.compact small,.compact .hint{font-size:12px}.compact{font-size:13px}
-.cell{padding:0 15px;min-height:54px;background:var(--card)}.cell+.cell,.rule{border-top:1px solid var(--line)}.cell svg{width:18px;height:18px}.arrow svg{width:15px;height:15px;color:var(--hint)}.chip{padding:4px 9px;background:var(--tint);color:var(--primary);font-size:12px;border-radius:15px;font-weight:550}.headline{font-size:21px;line-height:1.35;font-weight:650;letter-spacing:-.4px;margin:14px 0 6px}.compact .headline{font-size:18px}.signal{width:38px;height:38px;display:grid;place-items:center;border-radius:13px;background:var(--tint);color:var(--primary)}.signal svg{width:24px;height:24px}.fail .signal,.focusrow{background:var(--blush);color:var(--bad)}.partial .signal{background:var(--sand);color:var(--amber)}.summary .btn{margin-top:16px}.progress{height:5px;border-radius:10px;background:var(--muted);margin:13px 0 10px}.progress div{height:100%;border-radius:10px;background:var(--primary);width:33.333%}.detail{padding:1px 16px 14px 43px}.detail>div{line-height:24px}.target{padding:0 4px;min-height:54px}.sheet{position:absolute;inset:0;background:#080e255c;display:flex;align-items:flex-end;z-index:2}.sheet>.pad{width:100%;background:var(--card);border-radius:25px 25px 0 0;padding:22px 20px 34px}.field{padding:10px 12px;background:var(--field);border:1px solid var(--line);border-radius:12px;min-height:52px;overflow-wrap:anywhere}.field.invalid{border-color:var(--bad)}.field small{font-size:12px;margin-bottom:2px}.field+.field{margin-top:10px}.frame h3{font-size:18px;margin:0}.frame p{margin:8px 0}.frame .brand{width:80px;height:80px;border-radius:21px}.frame .logo{width:24px;height:24px;border-radius:6px}.power{width:74px;height:74px;border-radius:50%;background:white;color:#4842bf;display:grid;place-items:center;margin:12px auto 8px;box-shadow:0 2px 6px #02083915}.power svg{width:36px;height:36px}.connection{text-align:center;background:var(--muted);padding:20px;border-radius:23px}.connected{background:#182654;color:#fff}.time{font-size:25px;letter-spacing:1px;font-weight:550;margin-top:7px;font-family:ui-monospace,Menlo,monospace}.traffic>div{flex:1;text-align:center}.traffic>div+div{border-left:1px solid var(--line)}.traffic strong{font-size:18px}.log{padding:14px;overflow-wrap:anywhere;overflow:auto;min-height:0;scrollbar-width:none}.log>div{margin:0 0 12px}.log time{color:var(--hint);margin-right:9px}.log mark{background:var(--tint);color:var(--primary);border-radius:3px}.logs{height:100%;display:flex;flex-direction:column;gap:10px}.logs .tabs{margin:0}.tight{gap:7px}.note{padding:12px 4px}.mac{border-radius:14px;background:var(--card);font-size:13px}.mac .body{padding:16px 20px}.mac .tabs{width:fit-content;margin:0;border-radius:9px;padding:3px;background:var(--muted)}.mac .tabs span{line-height:23px;border-radius:7px;padding:0 15px}.mac .tabs .active{color:white;background:#514bc8}.mac .btn{font-size:13px;min-height:32px;border-radius:8px}.mac .card{border-radius:14px}.mac .cell{min-height:36px}.mac .cell.rowcell{min-height:34px}.mac .field{min-height:32px;padding:6px 10px;border-radius:8px}.mac .sheet{align-items:center;justify-content:center}.mac .sheet>.pad{width:430px;border-radius:16px;padding:22px;box-shadow:0 18px 70px #11142d40}.mac .headline{margin:0 0 4px;font-size:17px;font-weight:600}.mac .summary .btn{margin:0}.mac .signal{height:42px;width:42px}.mac .logs{gap:14px}.mac .log{background:#101728;color:#eef1ff;--hint:#adbad3;--bad:#f3a7b7;--amber:#eac087;--sand:#504028}.chrome{padding:6px 16px;min-height:32px;display:flex;align-items:center;gap:7px;border-bottom:1px solid var(--line);font-weight:600}.chrome i{width:12px;height:12px;border-radius:50%;background:#ff6058}.chrome i+i{background:#ffbd45}.chrome i+i+i{background:#29c840;margin-right:13px}.mac .label{margin:12px 0 6px;font-size:13px;font-weight:600}.mac .footer{padding:10px 20px;border-top:1px solid var(--line)}.mac .rowcell{display:grid;grid-template-columns:1fr 144px 102px 22px;align-items:center;text-align:right;gap:18px}.mac .rowcell>:first-child{text-align:left}.mac .detail{max-width:100%;padding-left:44px;padding-right:55px}.popover .body{padding:14px 16px}.popover .titlebar{font-size:17px;font-weight:600}.popover .connection{padding:15px}.popover .power{width:64px;height:64px}.popover .cell{min-height:39px}.popover .pad{padding:12px}.popover .time{font-size:21px}.settings{display:flex;flex:1;min-height:0;background:var(--paper)}.sidebar{width:150px;background:var(--muted);padding:16px 10px}.sidebar>div{padding:6px 10px;min-height:32px;border-radius:9px;margin-bottom:4px}.toggle{background:#514bc8;width:34px;border-radius:12px;padding:2px;display:flex;justify-content:flex-end}.toggle:before{content:"";border-radius:50%;width:16px;height:16px;background:white}.toggle.off{background:#8996ac;justify-content:start}
+.cell{padding:0 15px;min-height:54px;background:var(--card)}.cell+.cell,.rule{border-top:1px solid var(--line)}.cell svg{width:18px;height:18px}.arrow svg{width:15px;height:15px;color:var(--hint)}.chip{padding:4px 9px;background:var(--tint);color:var(--primary);font-size:12px;border-radius:15px;font-weight:550}.headline{font-size:21px;line-height:1.35;font-weight:650;letter-spacing:-.4px;margin:14px 0 6px}.compact .headline{font-size:18px}.signal{width:38px;height:38px;display:grid;place-items:center;border-radius:13px;background:var(--tint);color:var(--primary)}.signal svg{width:24px;height:24px}.fail .signal,.focusrow{background:var(--blush);color:var(--bad)}.partial .signal{background:var(--sand);color:var(--amber)}.summary .btn{margin-top:16px}.progress{height:5px;border-radius:10px;background:var(--muted);margin:13px 0 10px}.progress div{height:100%;border-radius:10px;background:var(--primary);width:33.333%}.detail{padding:1px 16px 14px 43px}.detail>div{line-height:24px}.target{padding:0 4px;min-height:54px}.sheet{position:absolute;inset:0;background:#080e255c;display:flex;align-items:flex-end;z-index:2}.sheet>.pad{width:100%;background:var(--card);border-radius:25px 25px 0 0;padding:22px 20px 34px}.field{padding:10px 12px;background:var(--field);border:1px solid var(--line);border-radius:12px;min-height:52px;overflow-wrap:anywhere}.field.invalid{border-color:var(--bad)}.field small{font-size:12px;margin-bottom:2px}.field+.field{margin-top:10px}.frame h3{font-size:18px;margin:0}.frame p{margin:8px 0}.frame .brand{width:80px;height:80px;border-radius:21px}.frame .logo{width:24px;height:24px;border-radius:6px}.power{width:74px;height:74px;border-radius:50%;background:white;color:#4842bf;display:grid;place-items:center;margin:12px auto 8px;box-shadow:0 2px 6px #02083915}.power svg{width:36px;height:36px}.connection{text-align:center;background:var(--muted);padding:20px;border-radius:23px}.connected{background:#182654;color:#fff}.time{font-size:25px;letter-spacing:1px;font-weight:550;margin-top:7px;font-family:ui-monospace,Menlo,monospace}.traffic>div{flex:1;text-align:center}.traffic>div+div{border-left:1px solid var(--line)}.traffic strong{font-size:18px}.log{padding:14px;overflow-wrap:anywhere;overflow:auto;min-height:0;scrollbar-width:none}.log>div{margin:0 0 12px}.log time{color:var(--hint);margin-right:9px}.log mark{background:var(--tint);color:var(--primary);border-radius:3px}.logs{height:100%;display:flex;flex-direction:column;gap:10px}.logs .tabs{margin:0}.tight{gap:7px}.note{padding:12px 4px}.mac{border-radius:14px;background:var(--card);font-size:13px}.mac .body{padding:16px 20px}.mac .tabs{width:fit-content;margin:0;border-radius:9px;padding:3px;background:var(--muted)}.mac .tabs span{line-height:23px;border-radius:7px;padding:0 15px}.mac .tabs .active{color:white;background:#514bc8}.mac .btn{font-size:13px;min-height:32px;border-radius:8px}.mac .card{border-radius:14px}.mac .cell{min-height:36px}.mac .cell.rowcell{min-height:34px}.mac .field{min-height:32px;padding:6px 10px;border-radius:8px}.mac .sheet{align-items:center;justify-content:center}.mac .sheet>.pad{width:430px;border-radius:16px;padding:22px;box-shadow:0 18px 70px #11142d40}.mac .headline{margin:0 0 4px;font-size:17px;font-weight:600}.mac .summary .btn{margin:0}.mac .signal{height:42px;width:42px}.mac .logs{gap:14px}.mac .log{background:#101728;color:#eef1ff;--hint:#adbad3;--bad:#f3a7b7;--amber:#eac087;--sand:#504028}.chrome{padding:6px 16px;min-height:32px;display:flex;align-items:center;gap:7px;border-bottom:1px solid var(--line);font-weight:600}.chrome i{width:12px;height:12px;border-radius:50%;background:#ff6058}.chrome i+i{background:#ffbd45}.chrome i+i+i{background:#29c840;margin-right:13px}.mac .label{margin:12px 0 6px;font-size:13px;font-weight:600}.mac .footer{padding:10px 20px;border-top:1px solid var(--line)}.mac .rowcell{display:grid;grid-template-columns:1fr 120px 126px 22px;align-items:center;text-align:right;gap:18px}.mac .rowcell>:first-child{text-align:left}.mac .detail{max-width:100%;padding-left:44px;padding-right:55px}.popover .body{padding:14px 16px}.popover .titlebar{font-size:17px;font-weight:600}.popover .connection{padding:15px}.popover .power{width:64px;height:64px}.popover .cell{min-height:39px}.popover .pad{padding:12px}.popover .time{font-size:21px}.settings{display:flex;flex:1;min-height:0;background:var(--paper)}.sidebar{width:150px;background:var(--muted);padding:16px 10px}.sidebar>div{padding:6px 10px;min-height:32px;border-radius:9px;margin-bottom:4px}.toggle{background:#514bc8;width:34px;border-radius:12px;padding:2px;display:flex;justify-content:flex-end}.toggle:before{content:"";border-radius:50%;width:16px;height:16px;background:white}.toggle.off{background:#8996ac;justify-content:start}
 .mac{letter-spacing:normal;line-height:1.35}
 .mac h3{font-size:17px;font-weight:600}
 .mac .settings .sidebar svg{width:16px;height:16px}
@@ -157,7 +157,7 @@ iframe{border:none;background:white;display:block}
 .profile-form .btn.danger{border-radius:14px}
 </style>
 <header>
-  <div class="identity"><img id="brand" alt=""><b>Vault Gallery</b><span>0.2.1</span></div>
+  <div class="identity"><img id="brand" alt=""><b>Vault Prototype</b><span>0.2.1</span></div>
   <div id="devices" role="group" aria-label="Platform"></div>
   <div id="tools" role="group" aria-label="Preview options"></div>
 </header>
@@ -165,7 +165,7 @@ iframe{border:none;background:white;display:block}
   <aside id="rail">
     <nav id="screens" aria-label="Screens"></nav>
     <footer>
-      <a href="gallery.html" id="snapshots">SVG gallery</a>
+      <a href="gallery.html" id="snapshots">Design Gallery</a>
       <p></p>
     </footer>
   </aside>
@@ -191,12 +191,12 @@ const div=(c,t)=>'<div class="'+c+'">'+t+'</div>',sm=t=>'<small>'+t+'</small>',b
 let device='iOS',page='status',state=4,dark=false,narrow=false,actual=false,mac=false,ios=true
 const devices=['iOS','Android','macOS','Web']
 const labels={
-  status:['Connected','Disconnected','Connecting','Disconnect failed','No profile','VPN permission','Reconnecting','Connection failed','Disconnecting'],
+  status:['Connected','Disconnected','Connecting…','Disconnect failed','No configuration','VPN permission required','Reconnecting…','Connection failed','Disconnecting…'],
   profiles:['Selected','Empty list','Switch unavailable'],
-  edit:['Edit','Validation error','Confirm deletion','New profile'],
+  edit:['Edit','Validation error','Confirm deletion','Add Profile'],
   diag:['Offline','Ready','Running','Passed','HTTPS timeout','Incomplete','Cancelled','Edit targets','Invalid input','By domain','Route mismatch','Direct checks passed','No results','Profile changed','Current targets','Additional checks'],
   logs:['All','Filtered','Confirm clear','No matches','Read error','Empty log'],
-  general:['General'],addresses:['Tunnel addresses','No addresses'],about:['About'],welcome:['Welcome'],
+  general:['General'],addresses:['Tunnel Addresses','No addresses'],about:['About'],welcome:['Welcome'],
   site:['Home','Client previews','Architecture','Downloads','Get started','Developers','FAQ','Footer']
 }
 Object.assign(paths,{
@@ -229,10 +229,10 @@ function screens(){
     }))
   }
   return [
-    {id:'start',section:'First connection',step:1,title:mac?'Welcome':'First launch',view:mac?'welcome':'status',states:[mac?0:4],
+    {id:'start',section:'First connection',step:1,title:mac?'Welcome to Vault':'First launch',view:mac?'welcome':'status',states:[mac?0:4],
       help:mac?'Vault opens a welcome window on first launch. Choose Configure your server to create a profile.':
       'Vault opens on Status. With no server configured, tap Add Profile to enter your connection details.'},
-    {id:'edit',section:'First connection',step:2,title:'Add a profile',states:[3,0,1,2],
+    {id:'edit',section:'First connection',step:2,title:'Add Profile',states:[3,0,1,2],
       help:'Name the profile, enter the server address, port and password, then save. DNS and MTU can use their defaults.'},
     {id:'connect',section:'First connection',step:3,title:'Connect to VPN',view:'status',states:[1,5,2],
       help:mac?'Open Vault in the menu bar and choose Connect. Allow macOS to add the VPN configuration.':
@@ -240,14 +240,14 @@ function screens(){
     {id:'status',section:'Daily use',icon:'status',title:mac?'Menu bar':'Connection status',states:[0,6,8,7,3,...(mac?[4]:[])],
       help:'Once connected, check the tunnel addresses, live traffic and connection time. Use the power button to disconnect.'},
     ...(mac?[
-      {id:'addresses',section:'Daily use',icon:'server',title:'Tunnel addresses',states:[0,1],help:'Open Settings → Status to copy the client ID or the addresses assigned to the tunnel.'},
+      {id:'addresses',section:'Daily use',icon:'server',title:'Tunnel Addresses',states:[0,1],help:'Open Settings → Status to copy the client ID or the addresses assigned to the tunnel.'},
       {id:'general',section:'Daily use',icon:'config',title:'General settings',states:[0],help:'Choose how Vault starts, change the language or show the app in the Dock.'}
     ]:[
       {id:'profiles',section:'Daily use',icon:'server',title:'Profiles',states:[0,1,2],help:'Open Configure to switch between saved servers or add another profile. The checkmark shows the selected profile.'}
     ]),
-    {id:'diag',section:'Troubleshooting',icon:'pulse',title:'Connection checks',states:[1,2,3,4,5,6,0,11,7,8,14,9,15,10,12,13],
+    {id:'diag',section:'Troubleshooting',icon:'pulse',title:'Connection Checks',states:[1,2,3,4,5,6,0,11,7,8,14,9,15,10,12,13],
       help:'Run diagnostics to check DNS, TCP and HTTPS through the tunnel. Inspect a failed check to see which target failed.'},
-    {id:'logs',section:'Troubleshooting',icon:'logs',title:'Runtime logs',states:[0,1,3,2,5,4],
+    {id:'logs',section:'Troubleshooting',icon:'logs',title:'Runtime Logs',states:[0,1,3,2,5,4],
       help:'Search the app and tunnel logs. Copy the visible entries for troubleshooting, or clear all entries.'},
     {id:'about',section:'Reference',icon:'info',title:'About',states:[0],help:'Find the version, build number, repository, license and privacy policy.'}
   ]
@@ -279,7 +279,7 @@ const stateHelp={
 let current,screenId
 function welcome(){
   const steps=[
-    ['Configure your server','Enter the server address, port and password.'],
+    ['Configure your server','Enter the server address, port, and password.'],
     ['Authorize VPN','macOS will ask permission to add a VPN configuration.'],
     ['Connect','Connect from the menu bar. Closing this window keeps Vault available.']
   ]
@@ -288,57 +288,60 @@ function welcome(){
       steps.map(([title,detail],i)=>div('row',div('step',b(i+1))+div('grow',b(title)+sm(detail)))).join('')+
       btn('Configure your server'))
 }
-$('snapshots').innerHTML=I('grid')+'SVG gallery'+I('right')
-function modal(title,body,action,style=''){return div('sheet',div('pad stack','<h3>'+title+'</h3>'+body+div('row',(action==='Done'?'':btn(action==='Edit next run'?'Close':'Cancel','soft grow'))+btn(action,'grow '+style))))}
+$('snapshots').innerHTML=I('grid')+'Design Gallery'+I('right')
+function modal(title,body,action,style=''){return div('sheet',div('pad stack','<h3>'+title+'</h3>'+body+div('row',(action==='Close'?'':btn(action==='Next run'?'Close':'Cancel','soft grow'))+btn(action,'grow '+style))))}
 function diagnostic(){
 let s=state>13?3:state,edit=s===7||s===8,domain=s===9,run=s===2,idle=s<2||edit,failed=s===4||domain,partial=s===5||s===12,route=s===10,direct=s===0||s===11,cancel=s===6,changed=s===13,pass=s===3||s===11||changed
-let title=['Check your network','Check your VPN','Checking HTTPS','All required checks passed','HTTPS timeout','Diagnostics incomplete','Checks cancelled','Check your VPN','Check your VPN','HTTPS timeout','Route mismatch','Direct checks passed','No results available','Last check passed'][s]
-let note=['Checks application access only. Connect to test the tunnel.','Test DNS, TCP, HTTPS and application access through the tunnel.','2 of 6 complete, including 2 optional checks.','4 / 4 required checks passed. Routes match.','example.org timed out. Retry or change targets.','Couldn’t verify the tunnel route. Try again.','2 results saved. Remaining checks were not run.','','','','Review the tunnel routes and try again.','Application access passed. The VPN tunnel was not tested.','No diagnostic data received. Retry or view the logs.','The profile changed. These results are from the previous connection.'][s]||'Test DNS, TCP, HTTPS and application access through the tunnel.'
-if(failed&&narrow&&!mac)note='example.org timed out. Try again.'
+let title=idle?'Check your connection':run?'Checking connection…':cancel?'Checks cancelled':route?'Route mismatch':
+  partial?'Diagnostics incomplete':failed?'Connectivity issues found':'Connectivity checks passed'
+let note=idle?(direct?'Connect to run the full tunnel checks.':'Test VPN DNS, TCP and HTTPS, plus application access.'):
+  run?'Elapsed: 1200 ms':cancel?'Completed results are still available.':
+  changed?'Connection changed. Run again for current results.':route||s===5?'Route data unavailable':
+  s===12?'Not measured':failed?'example.org · Timed out':direct?'1 check · 3.6 s':'4 checks · 3.6 s'
 let kind=failed||route?'fail':partial?'partial':cancel?'cancel':'',ic=failed||route?'fail':pass?'check':partial?'fail':cancel?'dash':run?'clock':'pulse'
-let action=idle?(direct?'Start direct checks':'Start checks'):run?'Cancel checks':direct?'Run direct checks again':'Run again'
-let top=row(div('row',div('signal',I(ic))+div('',b(direct?'Direct checks':'Work')+sm(direct?'VPN disconnected':'VPN tunnel · IPv4'))),sm(idle?(direct?'Direct':'Connected'):run?'1.2 s elapsed':cancel?'14:32':s===12?'14:32':'14:32 · 3.6 s'))
+let action=idle?(direct?'Start Direct Checks':'Start Diagnostics'):run?'Cancel checks':'Run Again'
+let top=row(div('row',div('signal',I(ic))+div('',b(direct?'Direct checks':'Work')+sm(direct?'Disconnected':'VPN tunnel · IPv4'))),sm(idle?(direct?'':'Connected'):run||cancel||s===12?'14:32':'14:32 · 3.6 s'))
 let copy=div('headline',title)+(run?div('progress','<div></div>'):'')+sm(note)
 let act=btn((run?'':I(idle?'pulse':'refresh'))+action,run?'soft':'')
-let target=row(sm(idle?'Test targets · 2 domains':'This run · 2 domains'),go(link(idle?'Edit':'View')),'target')
-let summary=card(mac?row(div('row grow',div('signal',I(ic))+div('grow',copy)),act)+div('rule between hint','<span>'+(direct?'Direct': 'Work · VPN tunnel')+(idle?'':run?' · 1.2 s elapsed':' · 14:32 · 3.6 s')+'</span><span>'+(!direct&&!idle&&s!==12?'WAN 192.0.2.8   IPv4 10.8.0.4':'Test targets · 2 domains')+'</span>'):top+copy+act,'pad summary '+kind)
-let rows=['DNS · IPv4','TCP · IPv4','HTTPS · IPv4','App access'].map((name,j)=>{
-let bad=failed&&j===2,waiting=(run||cancel)&&j>1,active=run&&j===2,ico=bad?'fail':active?'pulse':waiting?(cancel?'dash':'circle'):'check',text=bad?'1 / 2 failed':active?'Running':waiting?(cancel?'Not measured':'Waiting'):'Passed',ms=bad||waiting?'—':[24,56,89,138][j]+' ms'
+let target=row(sm(idle?'Test targets':'This run'),arrow,'target')
+let summary=card(mac?row(div('row grow',div('signal',I(ic))+div('grow',copy)),act)+div('rule between hint','<span>'+(direct?'Direct checks': 'Work · VPN tunnel')+(idle?'':run?' · 14:32':' · 14:32 · 3.6 s')+'</span><span>'+(!direct&&!idle&&s!==12?'WAN 192.0.2.8   IPv4 10.8.0.4':'Test targets')+'</span>'):top+copy+act,'pad summary '+kind)
+let rows=['Tunnel DNS · IPv4','Tunnel TCP · IPv4','Tunnel HTTPS · IPv4','Application access'].map((name,j)=>{
+let bad=failed&&j===2,waiting=(run||cancel)&&j>1,active=run&&j===2,ico=bad?'fail':active?'pulse':waiting?(cancel?'dash':'circle'):'check',text=bad?'Failed':active?'Checking':waiting?(cancel?'Not measured':'Waiting'):'Passed',ms=bad||waiting?'—':[24,56,89,138][j]+' ms'
 let key=div('row',div(bad?'bad':waiting&&!active?'hint':'good',I(ico))+b(name)),suffix=bad?I('down'):waiting?'':arrow
-return (direct&&j!==3?'':mac?div('cell rowcell '+(bad?'focusrow':''),key+div('',bad||waiting?text:'2 / 2 passed')+div('mono',ms)+div('',suffix)):cell(key,div('row tight',(bad?b(text):sm(waiting?text:text+' · '+ms))+suffix),bad?'focusrow':''))+(bad?div('detail focusrow',row('<span>example.org</span>','<span>Timed out</span>')+row('<span>example.com</span>','<span>HTTP 200</span>','hint')):'')
+return (direct&&j!==3?'':mac?div('cell rowcell '+(bad?'focusrow':''),key+div('',text)+div('mono',ms)+div('',suffix)):cell(key,div('row tight',(bad?b(text):sm(waiting?text:text+' · '+ms))+suffix),bad?'focusrow':''))+(bad?div('detail focusrow',row('<span>example.org</span>','<span>Timed out</span>')+row('<span>example.com</span>','<span>HTTP 200</span>','hint')):'')
 }).join('')
 if(route||s===5){
   const label=div('row',div(route?'bad':'warn',I('fail'))+b('Tunnel route'))
   const result=div(route?'bad':'hint',route?'Mismatch':'Not verified')
   rows=(mac?div('cell rowcell '+(route?'focusrow':''),label+result+div('mono','—')):cell(label,result,route?'focusrow':''))+rows
 }
-let content=idle?head('What we check')+card((direct?'':cell(b('VPN tunnel'),sm('DNS, TCP, HTTPS')))+cell(b('App access'),sm('HTTPS'))+cell(b('Additional checks'),sm('Ping · optional'))):s===12?div('note',link('View runtime logs ›')):head('Check details')+card((mac?div('cell rowcell hint','<span>Check</span><span>Result</span><span>Time</span><span></span>'):'')+rows)+(run?'':row(link('Results by domain'),arrow,'target'))+row(b('Additional checks'),go(sm(run?'Waiting':cancel?'Not measured':'Ping · optional')),'rule target')
-let overlay=edit?modal('Edit targets',sm('Separate domains with commas. Leave blank to use defaults.')+field('Domains',s===8?'https://example.org':'example.org, example.com',s===8)+(s===8?div('bad','Remove https:// and enter the domain only.'):sm('Changes apply to the next run.'))+link('Restore defaults'),'Save',s===8?'disabled':''):domain?modal('Results by domain',sm('This run · 14:32 · Work')+card(cell(b('example.org'),div('bad','HTTPS timeout'))+div('detail',sm('DNS, TCP and app access passed.'))+cell(b('example.com'),link('All passed'))),'Done'):''
-if(state===14)overlay=modal('Targets for this run',sm('Work · 14:32')+card(cell('example.org',I('copy'))+cell('example.com',I('copy')))+sm('Editing targets will not change these results.'),'Edit next run')
-if(state===15)overlay=modal('Additional checks',card(cell('Ping · IPv4',sm('2 / 2 replies · 24 ms'))+cell('Ping · IPv6',sm('No reply')))+sm('The network may block ICMP. A missing reply alone does not indicate a VPN failure.'),'Done')
+let content=idle?head('Check details')+card((direct?'':cell(b('VPN tunnel'),sm('DNS, TCP, HTTPS')))+cell(b('Application access'),sm('HTTPS'))+cell(b('Additional checks'),sm('Ping · IPv4'))):s===12?div('note',link('Runtime Logs')+arrow):head('Check details')+card((mac?div('cell rowcell hint','<span>Check</span><span>Result</span><span>Average duration</span><span></span>'):'')+rows)+(run?'':row(link('Target Details'),arrow,'target'))+row(b('Additional checks'),go(sm(run?'Waiting':cancel?'Not measured':'Ping · IPv4')),'rule target')
+let overlay=edit?modal('Test targets',sm('Domains separated by commas. Leave empty for defaults.')+field('Probe Domains',s===8?'https://example.org':'example.org, example.com',s===8)+(s===8?div('bad','Enter up to 32 valid domains separated by commas, without URLs.'):sm('Next run'))+link('Restore defaults'),'Save',s===8?'disabled':''):domain?modal('Target Details',sm('This run · 14:32 · Work')+card(cell(b('example.org'),div('bad','Timed out'))+div('detail',sm('Tunnel HTTPS · IPv4'))+cell(b('example.com'),link('Passed'))),'Close'):''
+if(state===14)overlay=modal('This run',sm('Work · 14:32')+card(cell('example.org',I('copy'))+cell('example.com',I('copy')))+sm('Domains separated by commas. Leave empty for defaults.'),'Next run')
+if(state===15)overlay=modal('Additional checks',card(cell('Ping · IPv4',sm('Passed 2/2 · 24 ms'))+cell('Ping · IPv6',sm('Timed out')))+sm('Ping is informational. ICMP may be filtered; no reply alone does not mean the VPN is broken. Average RTT includes replies only.'),'Close')
 return summary+(mac?'':target)+content+overlay
 }
 function logs(){
 let filter=state===1||state===3,search=div('field row '+(mac?'grow':''),I('search')+(filter?div('grow',state===1?'HTTPS':'gateway')+I('reset'):sm('Search logs'))),seg=tabs(['All','App','Tunnel'],filter?2:0)
 let data=['App  Connecting · Work','Tunnel  Resolving vpn.example.org','Tunnel  Handshake complete','Tunnel  IPv4  10.8.0.4','Tunnel  Connected','App  Starting checks','Tunnel  DNS  example.org  24 ms','Tunnel  TCP  example.org  56 ms','Tunnel  HTTPS  example.com  HTTP 200','Tunnel  Warning  HTTPS retry','Tunnel  Error  HTTPS  example.org timeout','App  Checks complete · 1 failed']
 let list=data.map((v,j)=>filter&&!v.includes('HTTPS')?'':'<div class="'+(j===10?'bad':j===9?'warn':'')+'"><time>14:32:'+String(j+1).padStart(2,'0')+'</time>'+v.replace('HTTPS',filter?'<mark>HTTPS</mark>':'HTTPS')+'</div>').join('')
-return div('logs',(mac?div('row',seg+search):search+seg)+card(state===5?sm('No logs yet'):state===3?sm('No matching entries'):state===4?div('center stack',I('info')+'Unable to read logs'+link('Reload')):list,'grow log mono '+(state>=3?'center':''))+row(sm((mac?'Auto-scroll ●   ':'')+(filter?'Only matching entries will be copied.':mac?'':'Touch and hold to select text')),mac?div('row',btn('Clear all','danger '+(state>=4?'disabled':''))+btn(filter?'Copy results':'Copy all','soft '+(state>=3?'disabled':''))):'')+(mac?'':div('row',btn('Clear all','danger grow '+(state>=4?'disabled':''))+btn(filter?'Copy results':'Copy all','soft grow '+(state>=3?'disabled':'')))))+(state===2?modal('Clear all logs?',sm('This permanently clears all application and tunnel logs.'),'Clear all','danger'):'')
+return div('logs',(mac?div('row',seg+search):search+seg)+card(state===5?sm('No log content found.'):state===3?sm('No matching logs.'):state===4?div('center stack',I('info')+'Could not read or clear logs. Please retry.'+link('Retry')):list,'grow log mono '+(state>=3?'center':''))+row(sm((mac?'Auto-scroll ●   ':'')+(filter?'Only matching entries will be copied.':mac?'':'Select log text to copy details for troubleshooting.')),mac?div('row',btn('Clear all','danger '+(state>=4?'disabled':''))+btn(filter?'Copy results':'Copy all','soft '+(state>=3?'disabled':''))):'')+(mac?'':div('row',btn('Clear all','danger grow '+(state>=4?'disabled':''))+btn(filter?'Copy results':'Copy all','soft grow '+(state>=3?'disabled':'')))))+(state===2?modal('Clear runtime logs?',sm('This clears all runtime logs.'),'Clear all','danger'):'')
 }
 function status(){
 let s=state,up=s===0,error=s===3,no=s===4,auth=s===5,wait=s===2||s===6||s===8
-const names=['Connected','Disconnected','Connecting…','Disconnect failed','No configuration','VPN permission required','Reconnecting','Connection failed','Disconnecting…']
-const acts=['Disconnect','Connect',mac?'Please wait':'Cancel Connection',mac||ios?'Retry disconnect':'OK','Add profile','Authorize VPN','Disconnect','Retry','Please wait']
+const names=labels.status
+const acts=['Disconnect','Connect','Cancel Connection',mac||ios?'Retry Disconnect':'OK','Add Profile','Authorize VPN','Disconnect','Retry','Please wait…']
 // Apple keeps the tunnel state visible when a disconnect request fails.
 const badgeTitle=error&&(ios||mac)?names[8]:names[s]
 const badge=div('chip status-badge'+(up?'':' quiet'),badgeTitle)
 let title=row(line('','Vault').replace(I(''),pic('logo')),badge,'titlebar')
-let profile=card(cell(line('server',b('Work')),wait||error?sm('Current profile'):go(link('Switch profile'))))
-let control=div('connection '+(up?'connected':''),'<h3>'+names[s]+'</h3>'+div('power '+(error||s===7?'bad':auth?'warn':''),I(error&&!mac&&!ios?'info':error||s===7||wait?'refresh':no?'plus':auth?'shield':'power'))+b(acts[s])+(up?div('time','00:42:18'):div('hint','<p>'+['','Using Work','Establishing a secure connection',mac||ios?'System still reports “Disconnecting”.':'Check VPN status in system settings.','Add a profile to connect','Allow access when prompted','Network changed. Reconnecting…','No server response. Check your network.','Stopping the VPN tunnel'][s]+'</p>')))
+let profile=card(cell(line('server',b('Work')),wait||error?sm('Profile'):go(link('Switch Profile'))))
+let control=div('connection '+(up?'connected':''),'<h3>'+names[s]+'</h3>'+div('power '+(error||s===7?'bad':auth?'warn':''),I(error&&!mac&&!ios?'info':error||s===7||wait?'refresh':no?'plus':auth?'shield':'power'))+b(acts[s])+(up?div('time','00:42:18'):div('hint','<p>'+['',mac?'Start an encrypted tunnel':'Using profile: Work','Establishing a secure tunnel',mac||ios?'The system is still disconnecting the VPN.':'Check VPN status in system settings.','No server configuration has been added.','System permission is required to connect.','Restoring the secure tunnel','Could not reach the server.','Closing the secure tunnel'][s]+'</p>')))
 const addresses=[['WAN','192.0.2.8'],['IPv4','10.8.0.4'],['IPv6','2001:db8::a1']]
 const details=mac?card(addresses.map(([k,v])=>cell(sm(k),div('mono',v))).join('')):
   card(b('Network details')+addresses.map(([k,v])=>row(line(k==='WAN'?'globe':'server',k),div('mono',v),'address')).join(''),'status-section')
 const metric=(title,rate,total,packets)=>div('',line(title.toLowerCase(),title)+'<strong>'+rate+' MB/s</strong>'+sm(total)+sm('Packets '+packets))
-const speeds=mac?card(div('traffic',div('',sm('↑ Upload')+'<strong>1.28</strong> MB/s'+sm('326.8 MB')+sm('94,814 packets'))+div('',sm('↓ Download')+'<strong>8.42</strong> MB/s'+sm('5.24 GB')+sm('1,428,672 packets'))),'pad'):
+const speeds=mac?card(div('traffic',div('',sm('↑ Uplink')+'<strong>1.28</strong> MB/s'+sm('326.8 MB')+sm('Packets 94,814'))+div('',sm('↓ Downlink')+'<strong>8.42</strong> MB/s'+sm('5.24 GB')+sm('Packets 1,428,672'))),'pad'):
   card(b('Live traffic')+div('traffic',metric('Uplink','1.28','326.8 MB','94,814')+metric('Downlink','8.42','5.24 GB','1,428,672')),'status-section')
 return title+div('stack',(no?'':profile)+control+(up?details+speeds:'')+(mac?div('between rule note','<span>Settings</span><span>Diagnostics</span><span>Quit</span>'):''))
 }
@@ -362,37 +365,37 @@ function profiles(){
 }
 function editor(){
 let bad=state===1,del=state===2,creating=state===3
-let vals=[[mac?'Profile name':'Profile Name','Work'],[mac?'Server':'Host','vpn.example.org'],['Port',bad?'70000':'9527'],['Password',row('<span>••••••••</span>',I('eye'))],['IPv4 DNS','1.1.1.1'],['IPv6 DNS','2606:4700:4700::1111'],['MTU','Auto']]
-let f=j=>(mac?row(vals[j][0],div('field '+(bad&&j===2?'invalid':''),vals[j][1]),'form'):field(...vals[j],bad&&j===2))+(bad&&j===2?div('bad','Enter a port from 1 to 65535.'):'')
+let vals=[['Profile Name','Work'],[mac?'Server':'Host','vpn.example.org'],['Port',bad?'70000':'9527'],['Password',row('<span>••••••••</span>',I('eye'))],['IPv4 DNS','1.1.1.1'],['IPv6 DNS','2606:4700:4700::1111'],['MTU','1280–1427']]
+let f=j=>(mac?row(vals[j][0],div('field '+(bad&&j===2?'invalid':''),vals[j][1]),'form'):field(...vals[j],bad&&j===2))+(bad&&j===2?div('bad','Port must be a number between 1 and 65535.'):'')
 const section=(name,body)=>card(b(name)+body,'profile-group')
-const identity=div('field readonly',sm('Device ID')+'<code>9f2c7a1e08924b93<wbr>b85eb56e807584bd</code>')
+const identity=div('field readonly',sm('Client Identifier')+'<code>9f2c7a1e08924b93<wbr>b85eb56e807584bd</code>')
 const mobileEditor=()=>div('stack profile-form',
   section('Basic information',f(0)+identity)+
   section('Server',f(1)+f(2)+f(3))+
-  section('DNS',f(4)+f(5)+sm('Leave empty for defaults. Only assigned tunnel families are used.'))+
+  section('DNS Servers',f(4)+f(5)+sm('Leave empty for defaults. Only assigned tunnel families are used.'))+
   card(cell(b('Advanced settings'),go(sm('MTU 1420'))),'profile-advanced')+
-  (creating?'':btn('Delete Profile','danger'))+div('center',sm('Save changes before connecting.')))
-let body=mac?card(row('Current profile',div('row',btn(creating?'New profile ⌄':'Work ⌄','soft')+btn('New','soft')+btn('Delete',creating?'danger disabled':'danger'))),'pad')+head('Connection')+card([0,1,2,3,6].map(f).join(''),'pad stack tight')+head('DNS servers')+card(f(4)+f(5),'pad stack tight'):mobileEditor()
-return body+(del?modal('Delete“Work”?',sm('This profile cannot be recovered.'),'Delete','danger'):'')
+  (creating?'':btn('Delete Profile','danger'))+div('center',sm('Save changes before connecting')))
+let body=mac?card(row('Profile',div('row',btn(creating?'Add Profile ⌄':'Work ⌄','soft')+btn(I('plus'),'soft')+btn('Delete',creating?'danger disabled':'danger'))),'pad')+head('Connection')+card([0,1,2,3,6].map(f).join(''),'pad stack tight')+head('DNS Servers')+card(f(4)+f(5),'pad stack tight'):mobileEditor()
+return body+(del?modal('Delete this profile?',sm('“Work” will be deleted. This cannot be undone.'),'Delete','danger'):'')
 }
 function about(){return div('center stack about',pic('brand')+'<h3 style="font-size:'+(mac?22:26)+'px">Vault</h3>'+sm('Version 0.2.1 · 128')+'<p>An open-source, self-hosted VPN for all your devices</p>'+link('https://github.com/DigholeNet/vault')+div('center',link('License')+' · '+link('Privacy policy'))+sm('© 2026 Dighole Team'))}
 function settings(){
 let k=['general','edit','addresses','about'].indexOf(page),names=['General','Profiles','Status','About']
 let side=div('sidebar',names.map((v,j)=>div(j===k?'soft':'',line(['config','server','status','info'][j],v))).join(''))
 let copy=(l,v)=>cell(l,div('row',div('mono',v)+btn('Copy','soft')))
-let content=[()=>head('Startup')+card(cell('Open at login',div('toggle off',''))+cell('Connect when Vault opens',div('toggle','')))+head('Appearance')+card(cell('Show in Dock',div('toggle',''))+cell('Language',btn('English ⌄','soft')))+div('hint note','Closing the window keeps the VPN running. Quitting Vault disconnects it.'),editor,()=>head('Tunnel addresses')+card(state?cell('Offline',sm('Connect to view')):copy('IPv4','10.8.0.4')+copy('IPv6','2001:db8::a1'))+head('Client ID')+card(copy('ID','9f2c7a1e84bd9127c20acfee0e8dff52')),about][k]()
-return div('settings',side+div('grow stack',div('body',(k===3?'':'<h3>'+names[k]+'</h3>')+content)+(k===1?row(sm('Changes apply on reconnect'),btn('Save',state===1?'disabled':''),'footer'):'')))
+let content=[()=>head('Startup')+card(cell('Launch at Login',div('toggle off',''))+cell('Connect when Vault opens',div('toggle','')))+head('Appearance')+card(cell('Show in Dock',div('toggle',''))+cell('Language',btn('English ⌄','soft')))+div('hint note','Closing a window keeps the VPN running. Quit ends the connection.'),editor,()=>head('Tunnel Addresses')+card(state?sm('Addresses are assigned by the server after connecting.'):copy('IPv4','10.8.0.4')+copy('IPv6','2001:db8::a1'))+head('Client Identifier')+card(copy('','9f2c7a1e84bd9127c20acfee0e8dff52')),about][k]()
+return div('settings',side+div('grow stack',div('body',(k===3?'':'<h3>'+names[k]+'</h3>')+content)+(k===1?row(sm('Server, DNS and MTU changes apply the next time you connect.'),btn('Save',state===1?'disabled':''),'footer'):'')))
 }
 function frame(){
 if(page==='welcome')return welcome()
 let menu=page==='status',diag=page==='diag',log=page==='logs',edit=page==='edit',isSettings=mac&&!menu&&!diag&&!log
-let chrome=mac&&!menu?div('chrome','<i></i><i></i><i></i>'+(isSettings?'Vault Settings':'Diagnostics and logs')):''
+let chrome=mac&&!menu?div('chrome','<i></i><i></i><i></i>'+(isSettings?'Vault Settings':'Diagnostics & Logs')):''
 let sys=mac?'':row('9:41',div('row tight',I('status')+I('battery')),'sys')
-let heading=menu||page==='profiles'?'':mac?row(tabs(['Checks','Runtime logs'],log?1:0),diag?btn(state<2||[7,8].includes(state)?'Edit targets':'This run · 2 domains','soft'):'','macbar'):edit?div('titlebar editorhead',I('back')+'<h3>Profile Details</h3>'+div('link '+(state===1?'disabled':''),'Save')):div('titlebar',diag||log?'Diagnostics':'About')+((diag||log)?tabs(['Connection checks','Runtime logs'],log?1:0):'')
+let heading=menu||page==='profiles'?'':mac?row(tabs(['Diagnostics','Runtime Logs'],log?1:0),diag?btn(state<2||[7,8].includes(state)?'Test targets':'This run','soft'):'','macbar'):edit?div('titlebar editorhead',I('back')+'<h3>Profile Details</h3>'+div('link '+(state===1?'disabled':''),'Save')):div('titlebar',diag||log?'Diagnostics':'About')+((diag||log)?tabs(['Connection Checks','Runtime Logs'],log?1:0):'')
 let content=isSettings?settings():div('body '+(log?'logbody':''),heading+({diag:diagnostic,logs,status,profiles,edit:editor,about})[page]())
 let ix=menu?0:page==='profiles'?1:page==='about'?3:2
 let nav=mac||edit?'':div('nav',['Status','Configure','Diagnostics','About'].map((v,j)=>div(j===ix?'here':'','<span>'+I(['status','config','pulse','info'][j])+'</span>'+v)).join(''))
-return chrome+sys+content+nav+(mac&&diag?row(sm('Results apply only to the targets tested.'),btn(I('copy')+'Copy report','soft '+(state<3||[7,8,12].includes(state)?'disabled':'')),'footer'):'')
+return chrome+sys+content+nav+(mac&&diag?row(sm(state===2?'Results update as each check completes.':'Mean request time, including failures and retries.'),btn(I('copy')+'Copy report','soft '+(state<3||[7,8,12].includes(state)?'disabled':'')),'footer'):'')
 }
 </script>
 <style>
@@ -426,7 +429,9 @@ return chrome+sys+content+nav+(mac&&diag?row(sm('Results apply only to the targe
 .frame.android .logs .field{min-height:48px}
 .compact .titlebar{padding-bottom:10px}
 .compact .body>.tabs{margin-bottom:10px}
-.compact .summary~.card .cell{min-height:48px}
+.compact .summary~.card .cell{min-height:48px;gap:6px}
+.compact .summary~.card .cell .row{gap:5px}
+.compact .summary~.card .cell .tight{flex-shrink:0}
 .compact .stack:has(.connected){gap:12px}
 .compact .connected{padding:16px;min-height:200px;border-radius:20px}
 .android.compact .connected .power{width:64px;height:64px;margin:8px auto 4px}

@@ -27,7 +27,7 @@
   <rect x="20" y="98.1" width="350" height="54" rx="0" fill="#FFFFFF"/>
   <path transform="translate(35 116.1) scale(0.75)" d="M3 4h18v6H3zM3 14h18v6H3zM7 7h.1M7 17h.1" fill="none" stroke="#151F37" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
   <text x="63" y="129.3" font-size="14" font-weight="600" fill="#151F37">Work</text>
-  <text x="239.9" y="129.3" font-size="14" font-weight="400" fill="#4842BF">Switch profile</text>
+  <text x="332" text-anchor="end" y="129.3" font-size="14" font-weight="400" fill="#4842BF">Switch Profile</text>
   <path transform="translate(340 118.7) scale(0.625)" d="M9 5l7 7-7 7" fill="none" stroke="#53627A" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
   <rect x="20" y="166.1" width="350" height="215.2" rx="23" fill="#E8EDF5"/>
@@ -35,7 +35,7 @@
   <rect x="158" y="224.2" width="74" height="74" rx="37" fill="#FFFFFF"/>
   <path transform="translate(177 243.2) scale(1.5)" d="M12 2v10M6 5a9 9 0 1 0 12 0" fill="none" stroke="#4842BF" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
   <text x="166" y="320.6" font-size="14" font-weight="600" fill="#151F37">Connect</text>
-  <text x="159.5" y="348" font-size="13" font-weight="400" fill="#53627A">Using Work</text>
+  <text x="195" text-anchor="middle" y="348" font-size="13" font-weight="400" fill="#53627A">Using profile: Work</text>
   </g>
   <rect x="12" y="762.1" width="366" height="59.9" rx="25" fill="#FFFFFF"/>
   <rect x="44.3" y="770.1" width="48" height="26" rx="20" fill="#EEEFFB"/>

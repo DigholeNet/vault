@@ -13,7 +13,7 @@
   <rect x="0" y="39.4" width="390" height="717.7" rx="0"/>
   </clipPath>
   <g clip-path="url(#clip27)">
-  <text x="20" y="77.6" font-size="26" font-weight="700" fill="#151F37">Profiles</text>
+  <text x="20" y="77.6" font-size="26" font-weight="700" fill="#151F37">Configure</text>
   <rect x="324" y="45.4" width="46" height="48" rx="14" fill="#EEEFFB"/>
   <path transform="translate(337 59.4) scale(0.83333)" d="M12 4v16M4 12h16" fill="none" stroke="#4842BF" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
   <clipPath id="clip24">
@@ -57,7 +57,7 @@
   <text x="285.3" y="308.8" font-size="13" font-weight="400" fill="#53627A">English</text>
   <path transform="translate(340 298.3) scale(0.625)" d="M9 5l7 7-7 7" fill="none" stroke="#53627A" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
-  <text x="24" y="357.2" font-size="13" font-weight="400" fill="#53627A">DNS and MTU changes apply to your next connection.</text>
+  <text x="24" y="357.2" font-size="13" font-weight="400" fill="#53627A">Server, DNS and MTU changes apply the next</text><text x="24" y="375.2" font-size="13" font-weight="400" fill="#53627A">time you connect.</text>
   </g>
   <rect x="12" y="762.1" width="366" height="59.9" rx="25" fill="#FFFFFF"/>
   <path transform="translate(58.3 773.1) scale(0.83333)" d="M4 18v-6m5 6V6m5 12v-8m5 8V3" fill="none" stroke="#53627A" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>

@@ -31,11 +31,11 @@
   <g clip-path="url(#clip48)">
   <rect x="170" y="50" width="490" height="52" rx="14" fill="#FFFFFF"/>
   <rect x="170" y="50" width="490" height="52" rx="14" fill="none" stroke="#DFE5EF"/>
-  <text x="186" y="79.8" font-size="13" font-weight="400" fill="#151F37">Current profile</text>
+  <text x="186" y="79.8" font-size="13" font-weight="400" fill="#151F37">Profile</text>
   <rect x="433.1" y="60" width="70" height="32" rx="8" fill="#EEEFFB"/>
   <text x="446.1" y="79.8" font-size="13" font-weight="600" fill="#4842BF">Work ⌄</text>
   <rect x="513.1" y="60" width="53.9" height="32" rx="8" fill="#EEEFFB"/>
-  <text x="526.1" y="79.8" font-size="13" font-weight="600" fill="#4842BF">New</text>
+  <text x="540.1" text-anchor="middle" y="79.8" font-size="18" font-weight="600" fill="#4842BF">+</text>
   <rect x="577" y="60" width="67" height="32" rx="8" fill="#E8EDF5"/>
   <text x="590" y="79.8" font-size="13" font-weight="600" fill="#A73551">Delete</text>
   </g>
@@ -46,7 +46,7 @@
   <g clip-path="url(#clip49)">
   <rect x="170" y="112.5" width="490" height="210" rx="14" fill="#FFFFFF"/>
   <rect x="170" y="112.5" width="490" height="210" rx="14" fill="none" stroke="#DFE5EF"/>
-  <text x="186" y="142.3" font-size="13" font-weight="400" fill="#151F37">Profile name</text>
+  <text x="186" y="142.3" font-size="13" font-weight="400" fill="#151F37">Profile Name</text>
   <rect x="323.4" y="122.5" width="320.6" height="32" rx="8" fill="#F8FAFD"/>
   <rect x="323.4" y="122.5" width="320.6" height="32" rx="8" fill="none" stroke="#748199"/>
   <text x="334.4" y="142" font-size="13" font-weight="400" fill="#151F37">Work</text>
@@ -66,9 +66,9 @@
   <text x="186" y="300.3" font-size="13" font-weight="400" fill="#151F37">MTU</text>
   <rect x="323.4" y="280.5" width="320.6" height="32" rx="8" fill="#F8FAFD"/>
   <rect x="323.4" y="280.5" width="320.6" height="32" rx="8" fill="none" stroke="#748199"/>
-  <text x="334.4" y="300" font-size="13" font-weight="400" fill="#151F37">Auto</text>
+  <text x="334.4" y="300" font-size="13" font-weight="400" fill="#151F37">1280–1427</text>
   </g>
-  <text x="170" y="347" font-size="13" font-weight="600" fill="#151F37">DNS servers</text>
+  <text x="170" y="347" font-size="13" font-weight="600" fill="#151F37">DNS Servers</text>
   <clipPath id="clip50">
   <rect x="170" y="358" width="490" height="91" rx="14"/>
   </clipPath>
@@ -86,7 +86,7 @@
   </g>
   </g>
   <path d="M150 467h530" stroke="#DFE5EF"/>
-  <text x="170" y="497.8" font-size="13" font-weight="400" fill="#53627A">Changes apply on reconnect</text>
+  <text x="170" y="497.8" font-size="13" font-weight="400" fill="#53627A">Server, DNS and MTU changes apply the next time you connect.</text>
   <rect x="603.6" y="478" width="56.4" height="32" rx="8" fill="#514BC8"/>
   <text x="616.6" y="497.8" font-size="13" font-weight="600" fill="#FFFFFF">Save</text>
   </g>

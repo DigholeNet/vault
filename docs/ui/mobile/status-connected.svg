@@ -27,7 +27,7 @@
   <rect x="20" y="98.1" width="350" height="54" rx="0" fill="#FFFFFF"/>
   <path transform="translate(35 116.1) scale(0.75)" d="M3 4h18v6H3zM3 14h18v6H3zM7 7h.1M7 17h.1" fill="none" stroke="#151F37" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
   <text x="63" y="129.3" font-size="14" font-weight="600" fill="#151F37">Work</text>
-  <text x="239.9" y="129.3" font-size="14" font-weight="400" fill="#4842BF">Switch profile</text>
+  <text x="332" text-anchor="end" y="129.3" font-size="14" font-weight="400" fill="#4842BF">Switch Profile</text>
   <path transform="translate(340 118.7) scale(0.625)" d="M9 5l7 7-7 7" fill="none" stroke="#53627A" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
   <rect x="20" y="166.1" width="350" height="223.6" rx="23" fill="#182654"/>

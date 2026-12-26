@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Vault · SVG gallery 0.2.1</title>
+<title>Vault Design Gallery · 0.2.1</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f4f6fa;color:#151F37;font:15px/1.5 system-ui,sans-serif}
@@ -76,8 +76,8 @@ code{margin-left:auto}
 main{padding-bottom:60px}
 @media(max-width:620px){nav{gap:0}nav a,button{padding:8px 10px}.stage{padding:12px}.row{margin-top:20px}h1{font-size:24px}}
 </style>
-<header><div><strong>Vault<span>Design gallery</span></strong>
-<nav aria-label="Gallery sections"><a href="index.html">0.2.1 · All states</a><a href="#mobile">Mobile</a><a href="#macos">macOS</a><a href="#colors">Color palette</a></nav></div></header>
+<header><div><strong>Vault<span>Design Gallery</span></strong>
+<nav aria-label="Gallery sections"><a href="index.html">0.2.1 · Prototype</a><a href="#mobile">Mobile</a><a href="#macos">macOS</a><a href="#colors">Color palette</a></nav></div></header>
 <main></main>
 <dialog aria-labelledby="preview-title">
   <div class="toolbar">
@@ -100,11 +100,11 @@ const controls='connection-controls'
 const groups={
   mobile:[
     ['Connection',300,[['status-disconnected','Disconnected'],['status-connected','Connected']]],
-    ['Profiles and app information',285,[['profiles','Profiles'],['profile-detail','Profile details'],['about','About']]],
-    ['Diagnostics and logs',300,[['diagnostics','Connection checks'],['runtime-logs','Runtime logs']]],
+    ['Profiles and app information',285,[['profiles','Profiles'],['profile-detail','Profile Details'],['about','About']]],
+    ['Diagnostics & Logs',300,[['diagnostics','Connection Checks'],['runtime-logs','Runtime Logs']]],
     ['Connection controls',335,[
-      ...['No configuration','Disconnected','Connecting','Connected','Reconnecting',
-        'Disconnecting','Connection failed','VPN permissions'].map((label,i)=>
+      ...['No configuration','Disconnected','Connecting…','Connected','Reconnecting…',
+        'Disconnecting…','Connection failed','VPN permission required'].map((label,i)=>
           [controls,label,[20+(i%4)*400,20+Math.floor(i/4)*256,384,244]])
     ]],
     ['Disconnect failed',335,[
@@ -115,11 +115,11 @@ const groups={
   macos:[
     ['Menu bar',320,[['menu-disconnected','Disconnected'],['menu-connected','Connected'],['menu-disconnect-failed','Disconnect failed']]],
     ['Settings',800,[['settings-general','General'],['settings-profiles','Profiles'],['settings-status','Status'],['settings-about','About']]],
-    ['Diagnostics and logs',800,[['diagnostics','Connection checks'],['runtime-logs','Runtime logs']]]
+    ['Diagnostics & Logs',800,[['diagnostics','Connection Checks'],['runtime-logs','Runtime Logs']]]
   ],
   minimum:[
     ['Settings',800,[['settings-profiles-minimum','Profiles · Scrolled form']]],
-    ['Diagnostics and logs',800,[['diagnostics-minimum','Connection checks'],['runtime-logs-minimum','Runtime logs']]]
+    ['Diagnostics & Logs',800,[['diagnostics-minimum','Connection Checks'],['runtime-logs-minimum','Runtime Logs']]]
   ],
 }
 const roles=[

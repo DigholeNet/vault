@@ -23,7 +23,7 @@
   <rect x="16" y="50.2" width="308" height="36" rx="0" fill="#FFFFFF"/>
   <path transform="translate(31 59.2) scale(0.75)" d="M3 4h18v6H3zM3 14h18v6H3zM7 7h.1M7 17h.1" fill="none" stroke="#151F37" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
   <text x="59" y="72" font-size="13" font-weight="600" fill="#151F37">Work</text>
-  <text x="201.3" y="72" font-size="13" font-weight="400" fill="#4842BF">Switch profile</text>
+  <text x="289" text-anchor="end" y="72" font-size="13" font-weight="400" fill="#4842BF">Switch Profile</text>
   <path transform="translate(294 61.5) scale(0.625)" d="M9 5l7 7-7 7" fill="none" stroke="#53627A" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
   <rect x="16" y="96.2" width="308" height="172.7" rx="23" fill="#E8EDF5"/>
@@ -31,7 +31,7 @@
   <rect x="138" y="139.1" width="64" height="64" rx="32" fill="#FFFFFF"/>
   <path transform="translate(152 153.1) scale(1.5)" d="M12 2v10M6 5a9 9 0 1 0 12 0" fill="none" stroke="#4842BF" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
   <text x="143.3" y="219.7" font-size="13" font-weight="600" fill="#151F37">Connect</text>
-  <text x="137.5" y="244.4" font-size="12" font-weight="400" fill="#53627A">Using Work</text>
+  <text x="170" text-anchor="middle" y="244.4" font-size="12" font-weight="400" fill="#53627A">Start an encrypted tunnel</text>
   <path d="M16 278.9h308" stroke="#DFE5EF"/>
   <text x="16" y="300.6" font-size="12" font-weight="400" fill="#151F37">Settings</text>
   <text x="148.5" y="300.6" font-size="12" font-weight="400" fill="#151F37">Diagnostics</text>

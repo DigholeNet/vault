@@ -23,7 +23,7 @@
   <rect x="16" y="50.2" width="308" height="36" rx="0" fill="#FFFFFF"/>
   <path transform="translate(31 59.2) scale(0.75)" d="M3 4h18v6H3zM3 14h18v6H3zM7 7h.1M7 17h.1" fill="none" stroke="#151F37" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
   <text x="59" y="72" font-size="13" font-weight="600" fill="#151F37">Work</text>
-  <text x="201.3" y="72" font-size="13" font-weight="400" fill="#4842BF">Switch profile</text>
+  <text x="289" text-anchor="end" y="72" font-size="13" font-weight="400" fill="#4842BF">Switch Profile</text>
   <path transform="translate(294 61.5) scale(0.625)" d="M9 5l7 7-7 7" fill="none" stroke="#53627A" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
   <rect x="16" y="96.2" width="308" height="168.8" rx="23" fill="#182654"/>
@@ -56,17 +56,17 @@
   <g clip-path="url(#clip57)">
   <rect x="16" y="393" width="308" height="94.2" rx="14" fill="#FFFFFF"/>
   <rect x="16" y="393" width="308" height="94.2" rx="14" fill="none" stroke="#DFE5EF"/>
-  <text x="66.8" y="415.6" font-size="13" font-weight="400" fill="#53627A">↑ Upload</text>
+  <text x="66.8" y="415.6" font-size="13" font-weight="400" fill="#53627A">↑ Uplink</text>
   <text x="60" y="436.2" font-size="16" font-weight="700" fill="#151F37">1.28</text>
   <text x="100.1" y="436.1" font-size="13" font-weight="400" fill="#151F37">MB/s</text>
   <text x="65.5" y="454.7" font-size="13" font-weight="400" fill="#53627A">326.8 MB</text>
-  <text x="47.6" y="472.3" font-size="13" font-weight="400" fill="#53627A">94,814 packets</text>
+  <text x="47.6" y="472.3" font-size="13" font-weight="400" fill="#53627A">Packets 94,814</text>
   <path d="M174.5 403v74.2" stroke="#DFE5EF"/>
-  <text x="207.9" y="415.6" font-size="13" font-weight="400" fill="#53627A">↓ Download</text>
+  <text x="207.9" y="415.6" font-size="13" font-weight="400" fill="#53627A">↓ Downlink</text>
   <text x="209.5" y="436.2" font-size="16" font-weight="700" fill="#151F37">8.42</text>
   <text x="249.6" y="436.1" font-size="13" font-weight="400" fill="#151F37">MB/s</text>
   <text x="219.8" y="454.7" font-size="13" font-weight="400" fill="#53627A">5.24 GB</text>
-  <text x="187.1" y="472.3" font-size="13" font-weight="400" fill="#53627A">1,428,672 packets</text>
+  <text x="187.1" y="472.3" font-size="13" font-weight="400" fill="#53627A">Packets 1,428,672</text>
   </g>
   <path d="M16 497.3h308" stroke="#DFE5EF"/>
   <text x="16" y="519" font-size="12" font-weight="400" fill="#151F37">Settings</text>

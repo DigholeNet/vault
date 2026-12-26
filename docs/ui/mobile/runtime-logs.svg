@@ -15,9 +15,9 @@
   <g clip-path="url(#clip6)">
   <text x="20" y="72.5" font-size="26" font-weight="700" fill="#151F37">Diagnostics</text>
   <rect x="20" y="98.1" width="350" height="52" rx="16" fill="#E8EDF5"/>
-  <text x="46" y="128.5" font-size="14" font-weight="400" fill="#53627A">Connection checks</text>
+  <text x="108" text-anchor="middle" y="128.5" font-size="14" font-weight="400" fill="#53627A">Connection Checks</text>
   <rect x="196" y="102.1" width="170" height="44" rx="12" fill="#FFFFFF"/>
-  <text x="236.1" y="128.5" font-size="14" font-weight="600" fill="#4842BF">Runtime logs</text>
+  <text x="282" text-anchor="middle" y="128.5" font-size="14" font-weight="600" fill="#4842BF">Runtime Logs</text>
   <rect x="20" y="160.1" width="350" height="44" rx="12" fill="#F8FAFD"/>
   <rect x="20" y="160.1" width="350" height="44" rx="12" fill="none" stroke="#748199"/>
   <path transform="translate(33 172.1) scale(0.83333)" d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6" fill="none" stroke="#53627A" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>

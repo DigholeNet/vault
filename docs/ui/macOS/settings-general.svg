@@ -33,7 +33,7 @@
   <rect x="170" y="106.5" width="610" height="72" rx="14" fill="#FFFFFF"/>
   <rect x="170" y="106.5" width="610" height="72" rx="14" fill="none" stroke="#DFE5EF"/>
   <rect x="170" y="106.5" width="610" height="36" rx="0" fill="#FFFFFF"/>
-  <text x="185" y="128.3" font-size="13" font-weight="400" fill="#151F37">Open at login</text>
+  <text x="185" y="128.3" font-size="13" font-weight="400" fill="#151F37">Launch at Login</text>
   <rect x="731" y="114.5" width="34" height="20" rx="12" fill="#8996AC"/>
   <circle cx="741" cy="124.5" r="8" fill="white"/>
   <rect x="170" y="142.5" width="610" height="36" rx="0" fill="#FFFFFF"/>
@@ -59,7 +59,7 @@
   <rect x="681.7" y="252.5" width="83.3" height="32" rx="8" fill="#EEEFFB"/>
   <text x="694.7" y="272.3" font-size="13" font-weight="600" fill="#4842BF">English ⌄</text>
   </g>
-  <text x="174" y="309.7" font-size="12" font-weight="400" fill="#53627A">Closing the window keeps the VPN running. Quitting Vault disconnects it.</text>
+  <text x="174" y="309.7" font-size="12" font-weight="400" fill="#53627A">Closing a window keeps the VPN running. Quit ends the connection.</text>
   </g>
   </g>
 </svg>

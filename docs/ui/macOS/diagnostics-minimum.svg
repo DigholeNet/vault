@@ -8,17 +8,17 @@
   <rect x="16" y="9.5" width="12" height="12" rx="6" fill="#FF6058"/>
   <rect x="35" y="9.5" width="12" height="12" rx="6" fill="#FFBD45"/>
   <rect x="54" y="9.5" width="12" height="12" rx="6" fill="#29C840"/>
-  <text x="86" y="19.3" font-size="13" font-weight="600" fill="#151F37">Diagnostics and logs</text>
+  <text x="86" y="19.3" font-size="13" font-weight="600" fill="#151F37">Diagnostics &amp; Logs</text>
   <clipPath id="clip35">
   <rect x="0" y="32" width="960" height="635" rx="0"/>
   </clipPath>
   <g clip-path="url(#clip35)">
-  <rect x="20" y="49.5" width="193.6" height="29" rx="9" fill="#E8EDF5"/>
-  <rect x="23" y="52.5" width="76.8" height="23" rx="7" fill="#514BC8"/>
-  <text x="38" y="68.1" font-size="13" font-weight="600" fill="#FFFFFF">Checks</text>
-  <text x="116.8" y="68.1" font-size="13" font-weight="400" fill="#53627A">Runtime logs</text>
+  <rect x="20" y="49.5" width="253" height="29" rx="9" fill="#E8EDF5"/>
+  <rect x="23" y="52.5" width="112" height="23" rx="7" fill="#514BC8"/>
+  <text x="79" text-anchor="middle" y="68.1" font-size="13" font-weight="600" fill="#FFFFFF">Diagnostics</text>
+  <text x="195" text-anchor="middle" y="68.1" font-size="13" font-weight="400" fill="#53627A">Runtime Logs</text>
   <rect x="786" y="48" width="154" height="32" rx="8" fill="#EEEFFB"/>
-  <text x="799" y="67.8" font-size="13" font-weight="600" fill="#4842BF">This run · 2 domains</text>
+  <text x="863" text-anchor="middle" y="67.8" font-size="13" font-weight="600" fill="#4842BF">This run</text>
   <clipPath id="clip33">
   <rect x="20" y="94" width="920" height="121.3" rx="14"/>
   </clipPath>
@@ -27,11 +27,11 @@
   <rect x="20" y="94" width="920" height="121.3" rx="14" fill="none" stroke="#DFE5EF"/>
   <rect x="37" y="111.6" width="42" height="42" rx="13" fill="#FCF2F5"/>
   <path transform="translate(46 120.6) scale(1.0)" d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7.5v5m0 3.5v.15" fill="none" stroke="#A73551" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="89" y="128" font-size="17" font-weight="650" fill="#151F37">HTTPS timeout</text>
-  <text x="89" y="149.6" font-size="12" font-weight="400" fill="#53627A">example.org timed out. Retry or change targets.</text>
+  <text x="89" y="128" font-size="17" font-weight="650" fill="#151F37">Connectivity issues found</text>
+  <text x="89" y="149.6" font-size="12" font-weight="400" fill="#53627A">example.org · Timed out</text>
   <rect x="804.7" y="116.6" width="118.3" height="32" rx="8" fill="#514BC8"/>
   <path transform="translate(817.7 122.6) scale(0.83333)" d="M20 10a8 8 0 1 0-1 7M20 4v6h-6" fill="none" stroke="#FFFFFF" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="847.7" y="136.3" font-size="13" font-weight="600" fill="#FFFFFF">Run again</text>
+  <text x="847.7" y="136.3" font-size="13" font-weight="600" fill="#FFFFFF">Run Again</text>
   <path d="M37 169.1h886" stroke="#DFE5EF"/>
   <text x="37" y="193.8" font-size="12" font-weight="400" fill="#53627A">Work · VPN tunnel · 14:32 · 3.6 s</text>
   <text x="755.3" y="193.8" font-size="12" font-weight="400" fill="#53627A">WAN 192.0.2.8 IPv4 10.8.0.4</text>
@@ -46,26 +46,26 @@
   <rect x="20" y="250.9" width="920" height="34" rx="0" fill="#F8FAFD"/>
   <text x="35" y="271.6" font-size="13" font-weight="600" fill="#53627A">Check</text>
   <text x="725" y="271.6" font-size="13" font-weight="600" fill="#53627A">Result</text>
-  <text x="853.9" y="271.6" font-size="13" font-weight="600" fill="#53627A">Time</text>
+  <text x="887" text-anchor="end" y="271.6" font-size="13" font-weight="600" fill="#53627A">Average duration</text>
   <rect x="20" y="284.9" width="920" height="34" rx="0" fill="#FFFFFF"/>
   <path d="M20 284.9h920" stroke="#DFE5EF"/>
   <path transform="translate(35 293.6) scale(0.75)" d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M8 12l3 3 5-6" fill="none" stroke="#4842BF" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="63" y="306.1" font-size="13" font-weight="600" fill="#151F37">DNS · IPv4</text>
-  <text x="690.6" y="306.1" font-size="13" font-weight="400" fill="#151F37">2 / 2 passed</text>
+  <text x="63" y="306.1" font-size="13" font-weight="600" fill="#151F37">Tunnel DNS · IPv4</text>
+  <text x="763" text-anchor="end" y="306.1" font-size="13" font-weight="400" fill="#151F37">Passed</text>
   <text x="848.9" y="306" font-size="12" font-weight="400" fill="#151F37" font-family="monospace">24 ms</text>
   <path transform="translate(910 295.7) scale(0.625)" d="M9 5l7 7-7 7" fill="none" stroke="#53627A" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
   <rect x="20" y="318.9" width="920" height="34" rx="0" fill="#FFFFFF"/>
   <path d="M20 318.9h920" stroke="#DFE5EF"/>
   <path transform="translate(35 327.6) scale(0.75)" d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M8 12l3 3 5-6" fill="none" stroke="#4842BF" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="63" y="340.1" font-size="13" font-weight="600" fill="#151F37">TCP · IPv4</text>
-  <text x="690.6" y="340.1" font-size="13" font-weight="400" fill="#151F37">2 / 2 passed</text>
+  <text x="63" y="340.1" font-size="13" font-weight="600" fill="#151F37">Tunnel TCP · IPv4</text>
+  <text x="763" text-anchor="end" y="340.1" font-size="13" font-weight="400" fill="#151F37">Passed</text>
   <text x="848.9" y="340" font-size="12" font-weight="400" fill="#151F37" font-family="monospace">56 ms</text>
   <path transform="translate(910 329.7) scale(0.625)" d="M9 5l7 7-7 7" fill="none" stroke="#53627A" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
   <rect x="20" y="352.9" width="920" height="34" rx="0" fill="#FCF2F5"/>
   <path d="M20 352.9h920" stroke="#DFE5EF"/>
   <path transform="translate(35 361.6) scale(0.75)" d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7.5v5m0 3.5v.15" fill="none" stroke="#A73551" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="63" y="374.1" font-size="13" font-weight="600" fill="#151F37">HTTPS · IPv4</text>
-  <text x="701" y="374.1" font-size="13" font-weight="400" fill="#A73551">1 / 2 failed</text>
+  <text x="63" y="374.1" font-size="13" font-weight="600" fill="#151F37">Tunnel HTTPS · IPv4</text>
+  <text x="763" text-anchor="end" y="374.1" font-size="13" font-weight="400" fill="#A73551">Failed</text>
   <text x="877.8" y="374" font-size="12" font-weight="400" fill="#A73551" font-family="monospace">—</text>
   <path transform="translate(907 361.6) scale(0.75)" d="M5 9l7 7 7-7" fill="none" stroke="#A73551" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
   <rect x="20" y="386.9" width="920" height="63" rx="0" fill="#FCF2F5"/>
@@ -75,20 +75,20 @@
   <text x="426.2" y="427.6" font-size="12" font-weight="400" fill="#53627A">HTTP 200</text>
   <rect x="20" y="449.9" width="920" height="34" rx="0" fill="#FFFFFF"/>
   <path transform="translate(35 458.1) scale(0.75)" d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M8 12l3 3 5-6" fill="none" stroke="#4842BF" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
-  <text x="63" y="470.6" font-size="13" font-weight="600" fill="#151F37">App access</text>
-  <text x="690.6" y="470.6" font-size="13" font-weight="400" fill="#151F37">2 / 2 passed</text>
+  <text x="63" y="470.6" font-size="13" font-weight="600" fill="#151F37">Application access</text>
+  <text x="763" text-anchor="end" y="470.6" font-size="13" font-weight="400" fill="#151F37">Passed</text>
   <text x="841.6" y="470.5" font-size="12" font-weight="400" fill="#151F37" font-family="monospace">138 ms</text>
   <path transform="translate(910 460.2) scale(0.625)" d="M9 5l7 7-7 7" fill="none" stroke="#53627A" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
-  <text x="24" y="514.6" font-size="13" font-weight="400" fill="#4842BF">Results by domain</text>
+  <text x="24" y="514.6" font-size="13" font-weight="400" fill="#4842BF">Target Details</text>
   <path transform="translate(921 504.2) scale(0.625)" d="M9 5l7 7-7 7" fill="none" stroke="#53627A" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M20 537.9h920" stroke="#DFE5EF"/>
   <text x="24" y="569.1" font-size="13" font-weight="600" fill="#151F37">Additional checks</text>
-  <text x="824.7" y="569.1" font-size="13" font-weight="400" fill="#53627A">Ping · optional</text>
+  <text x="905" text-anchor="end" y="569.1" font-size="13" font-weight="400" fill="#53627A">Ping · IPv4</text>
   <path transform="translate(921 558.7) scale(0.625)" d="M9 5l7 7-7 7" fill="none" stroke="#53627A" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
   <path d="M0 667h960" stroke="#DFE5EF"/>
-  <text x="20" y="697.8" font-size="13" font-weight="400" fill="#53627A">Results apply only to the targets tested.</text>
+  <text x="20" y="697.8" font-size="13" font-weight="400" fill="#53627A">Mean request time, including failures and retries.</text>
   <rect x="808.6" y="678" width="131.4" height="32" rx="8" fill="#EEEFFB"/>
   <path transform="translate(821.6 684) scale(0.83333)" d="M8 8h12v13H8zM4 16V3h12" fill="none" stroke="#4842BF" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
   <text x="851.6" y="697.8" font-size="13" font-weight="600" fill="#4842BF">Copy report</text>
