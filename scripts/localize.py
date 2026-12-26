@@ -4,9 +4,12 @@
 import argparse
 from collections import Counter
 import json
+import os
 from pathlib import Path
 import re
+import subprocess
 import sys
+from tempfile import TemporaryDirectory
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -163,15 +166,35 @@ def apple_outputs(catalogs):
         yield path, json.dumps(obj, ensure_ascii=False, indent=2) + "\n"
 
 
+def compile_apple(catalogs):
+    target = os.environ["TARGET_NAME"]
+    resources = Path(os.environ["TARGET_BUILD_DIR"]) / os.environ["UNLOCALIZED_RESOURCES_FOLDER_PATH"]
+    compiler = Path(os.environ["DEVELOPER_DIR"]) / "usr/bin/xcstringstool"
+    # Xcode allows scratch files in TEMP_DIR, but only declared outputs in the bundle.
+    with TemporaryDirectory(dir=os.environ["TEMP_DIR"]) as tmp:
+        for path, text in apple_outputs(catalogs):
+            if path.parent.name != target:
+                continue
+            catalog = Path(tmp) / path.name
+            catalog.write_text(text, encoding="utf-8")
+            subprocess.run([compiler, "compile", "--output-directory", tmp, catalog], check=True)
+        for source in Path(tmp).glob("*.lproj/*.strings*"):
+            dest = resources / source.relative_to(tmp)
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(source.read_bytes())
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=["generate", "check"])
+    parser.add_argument("command", choices=["generate", "check", "xcode"])
     parser.add_argument("--target", choices=["android", "Vault", "VaultSystemExtension"])
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     if args.command == "generate" and not (args.target and args.output):
         parser.error("generate requires --target and --output")
     catalogs = load()
+    if args.command == "xcode":
+        return compile_apple(catalogs)
     files = {}
     if args.target in (None, "android"):
         files.update(android_outputs(catalogs))
@@ -194,5 +217,5 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except (ValueError, OSError) as error:
+    except (ValueError, OSError, subprocess.CalledProcessError) as error:
         sys.exit(str(error))
