@@ -239,7 +239,7 @@
   "use_for_connection": "用于连接",
   "use_profile": "使用",
   "used_for_connection": "已选用",
-  "version_about_format": "版本 {0} · 构建 {1}",
+  "version_about_format": "版本 {0} · {1}",
   "version_unknown": "版本未知",
   "vpn_scope": "VPN 隧道",
   "vpn_service_name": "Vault VPN",

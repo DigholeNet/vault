@@ -241,7 +241,7 @@
   "use_for_connection": "Usar para conectar",
   "use_profile": "Usar",
   "used_for_connection": "En uso",
-  "version_about_format": "Versión {0} · Compilación {1}",
+  "version_about_format": "Versión {0} · {1}",
   "version_unknown": "Versión desconocida",
   "vpn_scope": "Túnel VPN",
   "vpn_service_name": "Vault VPN",

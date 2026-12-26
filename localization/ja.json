@@ -239,7 +239,7 @@
   "use_for_connection": "接続に使用",
   "use_profile": "使用",
   "used_for_connection": "接続に使用中",
-  "version_about_format": "バージョン {0} · ビルド {1}",
+  "version_about_format": "バージョン {0} · {1}",
   "version_unknown": "バージョン不明",
   "vpn_scope": "VPN トンネル",
   "vpn_service_name": "Vault VPN",

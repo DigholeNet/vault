@@ -140,7 +140,7 @@ const mobileEditor=()=>div('stack profile-form',
 let body=mac?card(row('Current profile',div('row',btn('Work ⌄','soft')+btn('New','soft')+btn('Delete','danger'))),'pad')+head('Connection')+card([0,1,2,3,6].map(f).join(''),'pad stack tight')+head('DNS servers')+card(f(4)+f(5),'pad stack tight'):mobileEditor()
 return body+(del?modal('Delete“Work”?',sm('This profile cannot be recovered.'),'Delete','danger'):'')
 }
-function about(){return div('center stack about',pic('brand')+'<h3 style="font-size:'+(mac?22:26)+'px">Vault</h3>'+sm('Version 0.2.1 · Build 128')+'<p>An open-source, self-hosted VPN for all your devices</p>'+link('https://github.com/DigholeNet/vault')+div('center',link('License')+' · '+link('Privacy policy'))+sm('© 2026 Dighole Team'))}
+function about(){return div('center stack about',pic('brand')+'<h3 style="font-size:'+(mac?22:26)+'px">Vault</h3>'+sm('Version 0.2.1 · 128')+'<p>An open-source, self-hosted VPN for all your devices</p>'+link('https://github.com/DigholeNet/vault')+div('center',link('License')+' · '+link('Privacy policy'))+sm('© 2026 Dighole Team'))}
 function settings(){
 let k=['general','edit','addresses','about'].indexOf(page),names=['General','Profiles','Status','About']
 let side=div('sidebar',names.map((v,j)=>div(j===k?'soft':'',line(['config','server','status','info'][j],v))).join(''))

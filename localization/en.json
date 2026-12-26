@@ -240,7 +240,7 @@
   "use_for_connection": "Use for connection",
   "use_profile": "Use",
   "used_for_connection": "Used for connection",
-  "version_about_format": "Version {0} · Build {1}",
+  "version_about_format": "Version {0} · {1}",
   "version_unknown": "Version unknown",
   "vpn_scope": "VPN tunnel",
   "vpn_service_name": "Vault VPN",
