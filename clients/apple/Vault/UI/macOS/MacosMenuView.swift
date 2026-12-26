@@ -36,7 +36,7 @@ struct MacosMenuView: View {
     private var statusTitle: String {
         languageManager.tr(appData.tunnelPhase.statusTitle(hasProfiles: !config.profiles.isEmpty))
     }
-    private var emphasizesBadge: Bool { appData.vpnStatus == .connecting }
+    private var emphasizesBadge: Bool { appData.tunnelPhase == .connected }
     private var connectionControlEnabled: Bool {
         appData.canToggleConnection
     }
