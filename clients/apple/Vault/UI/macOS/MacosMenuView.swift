@@ -103,12 +103,26 @@ struct MacosMenuView: View {
         .frame(width: 340)
         .fixedSize(horizontal: false, vertical: true)
         .background(VaultTheme.background)
+        // Keep confirmation in this window so the menu bar extra never loses focus to a dialog.
+        .disabled(pendingProfileSwitch != nil)
+        .accessibilityHidden(pendingProfileSwitch != nil)
+        .overlay {
+            if let name = pendingProfileSwitch {
+                Color.black.opacity(0.2)
+                switchConfirmation(name)
+            }
+        }
         .macosKeyboardNavigation { [focus = $focusedAction] event in
             if event.type == .leftMouseDown {
                 focus.wrappedValue = nil
                 return false
             }
             let modifiers = event.modifierFlags.intersection([.command, .control, .option, .shift])
+            if event.keyCode == 53, modifiers.isEmpty {
+                if !event.isARepeat { handleEscape() }
+                return true
+            }
+            guard pendingProfileSwitch == nil else { return false }
             if event.keyCode == 48, modifiers.subtracting(.shift).isEmpty {
                 let order = Action.allCases.filter { $0 != .connection || connectionControlEnabled }
                 if let current = focus.wrappedValue, let index = order.firstIndex(of: current) {
@@ -117,10 +131,6 @@ struct MacosMenuView: View {
                     focus.wrappedValue = modifiers.contains(.shift) ? order.last : order.first
                 }
                 event.window?.makeFirstResponder(nil)
-                return true
-            }
-            if event.keyCode == 53, modifiers.isEmpty {
-                dismiss()
                 return true
             }
             guard modifiers.isEmpty, !event.isARepeat, [36, 49, 76].contains(event.keyCode),
@@ -136,7 +146,8 @@ struct MacosMenuView: View {
             }
             return true
         }
-        .onExitCommand { dismiss() }
+        .onExitCommand(perform: handleEscape)
+        .onDisappear { pendingProfileSwitch = nil }
         .onAppear { focusedAction = nil }
         .onChange(of: appData.showConfigureGuide) { _, show in
             if show {
@@ -147,27 +158,41 @@ struct MacosMenuView: View {
         .onChange(of: phase.isBusy) { _, busy in
             if busy { pendingProfileSwitch = nil }
         }
-        .confirmationDialog(
-            languageManager.tr("switch_profile_title"),
-            isPresented: Binding(
-                get: { pendingProfileSwitch != nil },
-                set: { if !$0 { pendingProfileSwitch = nil } }
-            ),
-            titleVisibility: .visible
-        ) {
-            if let name = pendingProfileSwitch {
+    }
+
+    private func handleEscape() {
+        if pendingProfileSwitch != nil {
+            pendingProfileSwitch = nil
+        } else {
+            dismiss()
+        }
+    }
+
+    private func switchConfirmation(_ name: String) -> some View {
+        VStack(spacing: 12) {
+            Text(languageManager.tr("switch_profile_title"))
+                .font(.headline)
+            Text(languageManager.tr("switch_profile_confirmation", name))
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+            VStack(spacing: 8) {
                 Button(languageManager.tr("disconnect_and_connect")) {
                     pendingProfileSwitch = nil
                     guard !phase.isBusy else { return }
                     vpnManager.requestProfileSelection(name)
                 }
-            }
-            Button(languageManager.tr("cancel_description"), role: .cancel) { pendingProfileSwitch = nil }
-        } message: {
-            if let name = pendingProfileSwitch {
-                Text(languageManager.tr("switch_profile_confirmation", name))
+                .buttonStyle(VaultPrimaryButtonStyle())
+                Button(languageManager.tr("cancel_description"), role: .cancel) {
+                    pendingProfileSwitch = nil
+                }
+                .buttonStyle(VaultSecondaryButtonStyle())
+                .keyboardShortcut(.cancelAction)
             }
         }
+        .padding(16)
+        .background(VaultTheme.surface, in: RoundedRectangle(cornerRadius: 16))
+        .shadow(color: .black.opacity(0.15), radius: 10, y: 3)
+        .padding(20)
     }
 
     private var displayedProfileName: String? {
@@ -195,7 +220,9 @@ struct MacosMenuView: View {
         } label: {
             profileLabel(displayedProfileName ?? "", allowsSwitching: true)
         }
-        .menuStyle(.borderlessButton)
+        .menuStyle(.button)
+        .buttonStyle(.plain)
+        .menuIndicator(.hidden)
         .disabled(appData.switchingProfileName != nil)
     }
 
