@@ -2,25 +2,25 @@
 
 This specification covers Status, Configure, Diagnostics, Runtime Logs, and About on Android, iOS, and macOS. The clients share an information hierarchy, status messages, action meanings, and icon shapes. Navigation, input, windows, and system feedback follow each platform’s conventions.
 
-[Browse the Mobile and macOS mockups](index.html) · [View the color palette](gallery.html#colors)
+Open the [interactive prototype](index.html) locally to compare platforms, states and themes. On macOS, select **Minimum size** to review the profile editor at 680 × 520 pt or diagnostics and logs at 960 × 720 pt. Use the [color palette](#color-palette) to check both appearances.
 
-Open [the interactive preview](index.html) locally to switch platforms, states and themes. Open the [SVG gallery](gallery.html) to inspect the 0.2.1 SVG snapshots at their native sizes. The [minimum window examples](index.html#minimum) show a scrolled profile editor at 680 × 520pt and Diagnostics and Runtime Logs at 960 × 720pt.
+| Screen | Android | iOS | macOS |
+| --- | --- | --- | --- |
+| Disconnected | [Status](index.html#Android/connect/1) | [Status](index.html#iOS/connect/1) | [Menu bar](index.html#macOS/connect/1) |
+| Connected | [Status](index.html#Android/status/0) | [Status](index.html#iOS/status/0) | [Menu bar](index.html#macOS/status/0) |
+| Disconnect failed | [Status](index.html#Android/status/3) | [Status](index.html#iOS/status/3) | [Menu bar](index.html#macOS/status/3) |
+| Profiles | [Configure](index.html#Android/profiles/0) | [Configure](index.html#iOS/profiles/0) | [Profiles](index.html#macOS/edit/0) |
+| Profile details | [Profile Details](index.html#Android/edit/0) | [Profile Details](index.html#iOS/edit/0) | [Profiles](index.html#macOS/edit/0) |
+| Diagnostics | [Connection Checks](index.html#Android/diag/4) | [Connection Checks](index.html#iOS/diag/4) | [Connection Checks](index.html#macOS/diag/4) |
+| Logs | [Runtime Logs](index.html#Android/logs/1) | [Runtime Logs](index.html#iOS/logs/1) | [Runtime Logs](index.html#macOS/logs/1) |
+| About | [About](index.html#Android/about/0) | [About](index.html#iOS/about/0) | [About](index.html#macOS/about/0) |
 
-| Screen | Android and iOS | macOS |
-| --- | --- | --- |
-| Connection | [Disconnected](mobile/status-disconnected.svg) · [Connected](mobile/status-connected.svg) | [Disconnected popover](macOS/menu-disconnected.svg) · [Connected popover](macOS/menu-connected.svg) |
-| Disconnect failed | [Android and iOS actions](mobile/connection-controls.svg) | [Retry Disconnect](macOS/menu-disconnect-failed.svg) |
-| Profiles | [Profile list](mobile/profiles.svg) · [Profile detail](mobile/profile-detail.svg) | [Profiles settings](macOS/settings-profiles.svg) |
-| Settings | | [General](macOS/settings-general.svg) · [Status](macOS/settings-status.svg) |
-| Diagnostics | [Connection Checks](mobile/diagnostics.svg) · [Runtime Logs](mobile/runtime-logs.svg) | [Connection Checks](macOS/diagnostics.svg) · [Runtime Logs](macOS/runtime-logs.svg) |
-| About | [About](mobile/about.svg) | [About](macOS/settings-about.svg) |
+For macOS settings, see [General](index.html#macOS/general/0) and [Status](index.html#macOS/addresses/0).
 
 Version and build numbers, IP addresses, traffic counters and diagnostic results
 in the design previews are examples. Use the installed app for actual values.
 
 ## Version 0.2.1
-
-[Explore all states](index.html) · [Compare status colors](gallery.html#colors)
 
 ### macOS typography and spacing
 
@@ -97,6 +97,8 @@ Diagnostic and selected-profile status markers use a single outline circle with 
 | Diagnostics | Checkmark for passed, exclamation mark for failed, dash for skipped | Indigo for passed, rose for failed, and secondary content color for skipped. An incomplete result uses a monochrome amber warning icon. The outline and exclamation mark use the same foreground color. |
 | Addresses, traffic, and logs | Globe or server rack, up and down arrows, overlapping documents for copy, trash can for clear | Secondary content color for traffic arrows and the primary text color for rates. Use secondary content color or indigo for copy, and rose for delete and clear. |
 
+### Color palette
+
 | Role | Light | Dark |
 | --- | --- | --- |
 | Page background / card | `#F4F6FA` / `#FFFFFF` | `#101625` / `#1D263A` |
@@ -113,7 +115,7 @@ Diagnostic and selected-profile status markers use a single outline circle with 
 | Decorative divider | `#DFE5EF` | `#35425A` |
 | Disabled or decorative elements | `#8A96A8` | `#8A96A8` |
 
-Use one SVG per layout. Apply the dark colors by role and keep spacing, hierarchy, and action areas unchanged. The [appearance reference](index.html#colors) shows both palettes and sample controls. Use secondary text for hints. Reserve the permission color for the shield on neutral surfaces. Check both appearances in the running clients.
+Apply the dark colors by role and keep spacing, hierarchy, and action areas unchanged. Use **Dark** in the prototype to compare appearances. Use secondary text for hints. Reserve the permission color for the shield on neutral surfaces. Check both appearances in the running clients.
 
 Body text, functional labels, and errors must reach 4.5:1 against their actual background. Icons needed to identify actions, editable field outlines, and focus rings must reach 3:1. Express status through text and an icon. Combine decorative graphics with their parent control for accessibility, and give icon-only buttons an action name and the applicable selected or expanded state. [WCAG text contrast](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) · [WCAG non-text contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)
 

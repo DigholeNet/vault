@@ -26,14 +26,10 @@ The overview shows the macOS menu bar, mobile status and mobile diagnostics.
 Android and iOS share the mobile design. The SVGs contain example data.
 Each preview links to its SVG and opens in a native dialog when JavaScript is available.
 
-Pages copies the designs from `docs/ui/` into the deployment on each build.
-After editing a design, refresh the checked-in copies from the repository root
-so local and deployed previews agree.
-
-```sh
-cp docs/ui/mobile/status-connected.svg docs/ui/mobile/diagnostics.svg website/assets/mobile/
-cp docs/ui/macOS/menu-connected.svg website/assets/macOS/
-```
+The three preview files under `website/assets/` are relative symbolic links to
+the SVGs in `docs/ui/`. Edit the originals there. Local preview requires a
+checkout with symlink support. Pages resolves the links into regular files
+when staging the site for deployment.
 
 Keep the separate brand and browser icon at `assets/app-icon.png` in sync with
 `clients/apple/Vault/Assets.xcassets/AppIcon.appiconset/ios-1024.png`.
