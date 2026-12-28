@@ -100,7 +100,7 @@ class VaultConfig: ObservableObject {
                 do {
                     loaded.password = try passwordStore(profile.name).load()
                 } catch {
-                    passwordStorageError = "Password could not be saved or loaded. Please try again."
+                    passwordStorageError = "error_password_storage"
                     Logger.network.error("Password load failed: \(error.localizedDescription)")
                 }
                 return loaded
@@ -110,7 +110,7 @@ class VaultConfig: ObservableObject {
         } catch {
             profiles = []
             selectedProfileName = nil
-            passwordStorageError = "Configuration could not be loaded. Please try again."
+            passwordStorageError = "error_config_load"
             Logger.network.error("Profile store load failed: \(error.localizedDescription)")
         }
     }
@@ -123,7 +123,7 @@ class VaultConfig: ObservableObject {
             )
             defaults.set(try JSONEncoder().encode(store), forKey: Self.profileStoreKey)
         } catch {
-            passwordStorageError = "Configuration could not be loaded. Please try again."
+            passwordStorageError = "error_config_load"
             Logger.network.error("Profile store save failed: \(error.localizedDescription)")
         }
     }
@@ -196,20 +196,20 @@ class VaultConfig: ObservableObject {
         let draft = source.normalized
         if let error = draft.validationError(in: section) { throw ProfileSaveError(message: error) }
         guard let port = Int(draft.port), (1 ... 65535).contains(port) else {
-            throw ProfileSaveError(message: "Port must be a number between 1 and 65535.")
+            throw ProfileSaveError(message: "error_port_invalid")
         }
         let duplicate = profiles.contains { profile in
             if let originalName, profile.name == originalName { return false }
             return profile.name.caseInsensitiveCompare(draft.name) == .orderedSame
         }
-        if duplicate { throw ProfileSaveError(message: "A profile with this name already exists.") }
+        if duplicate { throw ProfileSaveError(message: "error_duplicate_profile") }
 
         let existingIndex = originalName.flatMap { name in profiles.firstIndex { $0.name == name } }
         if originalName != nil && existingIndex == nil {
-            throw ProfileSaveError(message: "Configuration could not be loaded. Please try again.")
+            throw ProfileSaveError(message: "error_config_load")
         }
         if originalName == nil && (section == .network || section == .advanced) {
-            throw ProfileSaveError(message: "Save the connection settings first.")
+            throw ProfileSaveError(message: "save_first")
         }
         var profile = existingIndex.map { profiles[$0] } ?? VaultProfile()
         if section == .all || section == .connection {
@@ -235,7 +235,7 @@ class VaultConfig: ObservableObject {
             }
             prepared.profile.password = prepared.draft.password
         } catch {
-            let message = "Password could not be saved or loaded. Please try again."
+            let message = "error_password_storage"
             passwordStorageError = message
             Logger.network.error("Password save failed: \(error.localizedDescription)")
             throw ProfileSaveError(message: message)
@@ -294,7 +294,7 @@ class VaultConfig: ObservableObject {
         do {
             try passwordStore(name).save("")
         } catch {
-            passwordStorageError = "Password could not be saved or loaded. Please try again."
+            passwordStorageError = "error_password_storage"
             Logger.network.error("Profile password deletion failed: \(error.localizedDescription)")
         }
     }
@@ -318,14 +318,14 @@ class VaultConfig: ObservableObject {
                 Logger.network.error("Password retry failed: \(error.localizedDescription)")
             }
         }
-        passwordStorageError = failed ? "Password could not be saved or loaded. Please try again." : nil
+        passwordStorageError = failed ? "error_password_storage" : nil
         return recoveredPassword
     }
 
     func saveProbeDomains(_ value: String) -> String? {
         let normalized = value.trimmingCharacters(in: .whitespacesAndNewlines)
         guard SettingsValidation.isValidProbeList(normalized) else {
-            return "Enter up to 32 domain names, separated by commas, without URLs."
+            return "error_probe"
         }
         probeDomains = normalized
         return nil
@@ -363,26 +363,26 @@ struct ConnectionDraft: Equatable, Sendable {
     func validationError(in section: Section = .all) -> String? {
         if section == .all || section == .connection {
             guard !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-                return "Enter a profile name."
+                return "error_profile_name_required"
             }
             guard SettingsValidation.isValidServer(host) else {
-                return "Enter a server IP address or hostname without a URL scheme."
+                return "error_host_invalid"
             }
             guard let number = Int(port), (1 ... 65535).contains(number) else {
-                return "Port must be a number between 1 and 65535."
+                return "error_port_invalid"
             }
-            guard !password.isEmpty else { return "Enter the server password." }
+            guard !password.isEmpty else { return "error_password_required" }
         }
         if section == .all || section == .network {
             guard SettingsValidation.isValidDNSList(dnsIpv4, ipv6: false) else {
-                return "Enter up to 4 IPv4 DNS addresses, separated by commas."
+                return "error_dns_ipv4"
             }
             guard SettingsValidation.isValidDNSList(dnsIpv6, ipv6: true) else {
-                return "Enter up to 4 IPv6 DNS addresses, separated by commas."
+                return "error_dns_ipv6"
             }
         }
         if section == .all || section == .advanced {
-            guard SettingsValidation.isValidMTU(mtu) else { return "MTU must be between 1280 and 1427, or empty for automatic." }
+            guard SettingsValidation.isValidMTU(mtu) else { return "error_mtu" }
         }
         return nil
     }

@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
-"""Release-link selection tests; no network or QR dependencies required."""
+"""Website build tests; no network or QR dependencies required."""
+import hashlib
 import importlib.util
+import tempfile
 import unittest
+from html.parser import HTMLParser
 from pathlib import Path
 from urllib.error import HTTPError
 from unittest.mock import patch
+
+from version_site_assets import ASSETS, version_assets
 
 spec = importlib.util.spec_from_file_location("site_release", Path(__file__).with_name("update-site-release.py"))
 site_release = importlib.util.module_from_spec(spec)
@@ -19,6 +24,87 @@ def release(names=()):
         "published_at": "2026-11-01T00:00:00Z",
         "assets": [{"name": name, "browser_download_url": f"{BASE}/releases/download/v0.2.0/{name}"} for name in names],
     }
+
+
+class PageParser(HTMLParser):
+    """Catch misplaced closing tags before browser error recovery changes the layout."""
+
+    def __init__(self):
+        super().__init__()
+        self.stack = []
+        self.ids = set()
+        self.targets = set()
+        self.assets = set()
+
+    def handle_starttag(self, tag, attrs):
+        attributes = dict(attrs)
+        if "id" in attributes:
+            identifier = attributes["id"]
+            if identifier in self.ids:
+                raise ValueError(f"Duplicate id: {identifier}")
+            self.ids.add(identifier)
+        for key in ("href", "src"):
+            url = attributes.get(key, "")
+            if url.startswith("#") and len(url) > 1:
+                self.targets.add(url[1:])
+            if url.startswith("assets/"):
+                self.assets.add(url)
+        if tag not in {"area", "base", "br", "col", "embed", "hr", "img", "input",
+                       "link", "meta", "param", "source", "track", "wbr"}:
+            self.stack.append(tag)
+
+    def handle_endtag(self, tag):
+        if not self.stack or self.stack.pop() != tag:
+            raise ValueError(f"Unexpected </{tag}> at {self.getpos()}")
+
+
+class PageTests(unittest.TestCase):
+    def test_structure_and_navigation(self):
+        page = PageParser()
+        page.feed((site_release.SITE / "index.html").read_text())
+        page.close()
+        self.assertEqual(page.stack, [])
+        self.assertEqual(page.targets - page.ids, set())
+        self.assertEqual(page.assets - set(ASSETS), set())
+
+
+class AssetVersionTests(unittest.TestCase):
+    def test_only_changed_assets_get_new_urls(self):
+        with tempfile.TemporaryDirectory() as directory:
+            site = Path(directory)
+            index = site / "index.html"
+            source = (site_release.SITE / "index.html").read_text()
+            index.write_text(source)
+            urls = {}
+            expected = source
+            for path in ASSETS:
+                asset = site / path
+                asset.parent.mkdir(parents=True, exist_ok=True)
+                data = (site_release.SITE / path).read_bytes()
+                asset.write_bytes(data)
+                digest = hashlib.sha256(data).hexdigest()[:12]
+                self.assertIn(f'"{path}"', source)
+                urls[path] = f"{path}?v={digest}"
+                expected = expected.replace(f'"{path}"', f'"{urls[path]}"')
+
+            version_assets(site)
+            self.assertEqual(index.read_text(), expected)
+            version_assets(site)
+            self.assertEqual(index.read_text(), expected)
+            (site / "theme.js").write_bytes(b"abc")
+            version_assets(site)
+            updated = expected.replace(urls["theme.js"], "theme.js?v=ba7816bf8f01")
+            self.assertEqual(index.read_text(), updated)
+
+    def test_missing_reference_leaves_html_untouched(self):
+        with tempfile.TemporaryDirectory() as directory:
+            site = Path(directory)
+            (site / "theme.js").write_bytes(b"")
+            index = site / "index.html"
+            index.write_text("<head></head>")
+            with self.assertRaisesRegex(ValueError, "theme.js"):
+                version_assets(site)
+            self.assertEqual(index.read_text(), "<head></head>")
 
 
 class ReleaseSnapshotTests(unittest.TestCase):

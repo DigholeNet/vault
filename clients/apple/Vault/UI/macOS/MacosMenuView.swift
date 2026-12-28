@@ -34,25 +34,19 @@ struct MacosMenuView: View {
     private var phase: VaultConnectionPhase { appData.connectionPhase }
     private var noProfile: Bool { phase == .disconnected && config.profiles.isEmpty }
     private var statusTitle: String {
-        let key = switch appData.tunnelPhase {
-        case .connected: "Connected"
-        case .connecting: "Connecting"
-        case .disconnecting: "Disconnecting"
-        default: appData.tunnelPhase.statusTitle(hasProfiles: !config.profiles.isEmpty)
-        }
-        return languageManager.tr(key)
+        languageManager.tr(appData.tunnelPhase.statusTitle(hasProfiles: !config.profiles.isEmpty))
     }
-    private var emphasizesBadge: Bool { appData.vpnStatus == .connected || appData.vpnStatus == .connecting }
+    private var emphasizesBadge: Bool { appData.tunnelPhase == .connected }
     private var connectionControlEnabled: Bool {
         appData.canToggleConnection
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 10) {
                 MacosAppIcon(size: 24)
-                Text("Vault")
-                    .font(.system(size: 18, weight: .bold))
+                Text(languageManager.tr("app_name"))
+                    .font(.title2.weight(.semibold))
                     .foregroundStyle(VaultTheme.textPrimary)
                 Spacer()
                 VaultStatusBadge(title: statusTitle, active: emphasizesBadge)
@@ -77,13 +71,13 @@ struct MacosMenuView: View {
             Divider().overlay(VaultTheme.outline)
             HStack(spacing: 0) {
                 Button { open("configure") } label: {
-                    footerLabel("Settings", symbol: "gearshape")
+                    footerLabel("settings", symbol: "gearshape")
                 }
                 .keyboardShortcut(",")
                 .macosKeyboardAction(focus: $focusedAction, id: .settings) { open("configure") }
                 Divider().frame(height: 22)
                 Button { open("status") } label: {
-                    footerLabel("Diagnostics", symbol: "waveform.path.ecg")
+                    footerLabel("nav_diagnostics", symbol: "waveform.path.ecg")
                 }
                 .macosKeyboardAction(focus: $focusedAction, id: .diagnostics) { open("status") }
                 Divider().frame(height: 22)
@@ -91,7 +85,7 @@ struct MacosMenuView: View {
                     dismiss()
                     NSApp.terminate(nil)
                 } label: {
-                    footerLabel("Quit", symbol: "power")
+                    footerLabel("quit", symbol: "power")
                 }
                 .keyboardShortcut("q")
                 .macosKeyboardAction(focus: $focusedAction, id: .quit) {
@@ -100,21 +94,35 @@ struct MacosMenuView: View {
                 }
             }
             .buttonStyle(.plain)
-            .font(.system(size: 12))
             .foregroundStyle(VaultTheme.textSecondary)
         }
         .font(.body)
         .padding(.horizontal, 16)
-        .padding(.vertical, 12)
+        .padding(.top, 12)
+        .padding(.bottom, 6)
         .frame(width: 340)
         .fixedSize(horizontal: false, vertical: true)
         .background(VaultTheme.background)
+        // Keep confirmation in this window so the menu bar extra never loses focus to a dialog.
+        .disabled(pendingProfileSwitch != nil)
+        .accessibilityHidden(pendingProfileSwitch != nil)
+        .overlay {
+            if let name = pendingProfileSwitch {
+                Color.black.opacity(0.2)
+                switchConfirmation(name)
+            }
+        }
         .macosKeyboardNavigation { [focus = $focusedAction] event in
             if event.type == .leftMouseDown {
                 focus.wrappedValue = nil
                 return false
             }
             let modifiers = event.modifierFlags.intersection([.command, .control, .option, .shift])
+            if event.keyCode == 53, modifiers.isEmpty {
+                if !event.isARepeat { handleEscape() }
+                return true
+            }
+            guard pendingProfileSwitch == nil else { return false }
             if event.keyCode == 48, modifiers.subtracting(.shift).isEmpty {
                 let order = Action.allCases.filter { $0 != .connection || connectionControlEnabled }
                 if let current = focus.wrappedValue, let index = order.firstIndex(of: current) {
@@ -123,10 +131,6 @@ struct MacosMenuView: View {
                     focus.wrappedValue = modifiers.contains(.shift) ? order.last : order.first
                 }
                 event.window?.makeFirstResponder(nil)
-                return true
-            }
-            if event.keyCode == 53, modifiers.isEmpty {
-                dismiss()
                 return true
             }
             guard modifiers.isEmpty, !event.isARepeat, [36, 49, 76].contains(event.keyCode),
@@ -142,7 +146,8 @@ struct MacosMenuView: View {
             }
             return true
         }
-        .onExitCommand { dismiss() }
+        .onExitCommand(perform: handleEscape)
+        .onDisappear { pendingProfileSwitch = nil }
         .onAppear { focusedAction = nil }
         .onChange(of: appData.showConfigureGuide) { _, show in
             if show {
@@ -153,27 +158,41 @@ struct MacosMenuView: View {
         .onChange(of: phase.isBusy) { _, busy in
             if busy { pendingProfileSwitch = nil }
         }
-        .confirmationDialog(
-            languageManager.tr("Switch Profile?"),
-            isPresented: Binding(
-                get: { pendingProfileSwitch != nil },
-                set: { if !$0 { pendingProfileSwitch = nil } }
-            ),
-            titleVisibility: .visible
-        ) {
-            if let name = pendingProfileSwitch {
-                Button(languageManager.tr("Disconnect and Connect")) {
+    }
+
+    private func handleEscape() {
+        if pendingProfileSwitch != nil {
+            pendingProfileSwitch = nil
+        } else {
+            dismiss()
+        }
+    }
+
+    private func switchConfirmation(_ name: String) -> some View {
+        VStack(spacing: 12) {
+            Text(languageManager.tr("switch_profile_title"))
+                .font(.headline)
+            Text(languageManager.tr("switch_profile_confirmation", name))
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+            VStack(spacing: 8) {
+                Button(languageManager.tr("disconnect_and_connect")) {
                     pendingProfileSwitch = nil
                     guard !phase.isBusy else { return }
                     vpnManager.requestProfileSelection(name)
                 }
-            }
-            Button(languageManager.tr("Cancel"), role: .cancel) { pendingProfileSwitch = nil }
-        } message: {
-            if let name = pendingProfileSwitch {
-                Text(languageManager.tr("The current tunnel will disconnect before connecting to") + " \(name).")
+                .buttonStyle(VaultPrimaryButtonStyle())
+                Button(languageManager.tr("cancel_description"), role: .cancel) {
+                    pendingProfileSwitch = nil
+                }
+                .buttonStyle(VaultSecondaryButtonStyle())
+                .keyboardShortcut(.cancelAction)
             }
         }
+        .padding(16)
+        .background(VaultTheme.surface, in: RoundedRectangle(cornerRadius: 16))
+        .shadow(color: .black.opacity(0.15), radius: 10, y: 3)
+        .padding(20)
     }
 
     private var displayedProfileName: String? {
@@ -201,7 +220,9 @@ struct MacosMenuView: View {
         } label: {
             profileLabel(displayedProfileName ?? "", allowsSwitching: true)
         }
-        .menuStyle(.borderlessButton)
+        .menuStyle(.button)
+        .buttonStyle(.plain)
+        .menuIndicator(.hidden)
         .disabled(appData.switchingProfileName != nil)
     }
 
@@ -212,23 +233,23 @@ struct MacosMenuView: View {
                 .frame(width: 24)
                 .accessibilityHidden(true)
             Text(name)
-                .font(.system(size: 13, weight: .semibold))
+                .font(.headline)
                 .foregroundStyle(VaultTheme.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if allowsSwitching {
-                Text(languageManager.tr("Switch Profile"))
-                    .font(.system(size: 12))
+                Text(languageManager.tr("switch_profile"))
+                    .font(.callout)
                     .foregroundStyle(VaultTheme.textSecondary)
                 Image(systemName: "chevron.right")
-                    .font(.system(size: 11))
+                    .font(.subheadline)
                     .foregroundStyle(VaultTheme.textSecondary)
                     .accessibilityHidden(true)
             }
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 8)
-        .frame(minHeight: 46)
+        .frame(minHeight: 38)
         .contentShape(Rectangle())
         .background(VaultTheme.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         .overlay {
@@ -243,15 +264,15 @@ struct MacosMenuView: View {
             if connected, let since = appData.connectedSince {
                 ConnectionDurationView(
                     since: since,
-                    size: 26,
+                    size: 21,
                     design: .monospaced,
                     color: VaultTheme.heroText,
                     verticalPadding: 0
                 )
-                .padding(.top, 10)
+                .padding(.top, 6)
             } else if !connected {
                 Text(connectionDetail)
-                    .font(.system(size: 12))
+                    .font(.callout)
                     .foregroundStyle(VaultTheme.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 6)
@@ -259,8 +280,7 @@ struct MacosMenuView: View {
         }
         .multilineTextAlignment(.center)
         .padding(.horizontal, 20)
-        .padding(.vertical, 18)
-        .frame(minHeight: connected ? 186 : 162, alignment: .top)
+        .padding(.vertical, 12)
         .frame(maxWidth: .infinity)
         .background(connected ? VaultTheme.heroSurface : VaultTheme.surfaceMuted)
         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
@@ -273,14 +293,15 @@ struct MacosMenuView: View {
     private var connectionDetail: String {
         switch phase {
         case .disconnected:
-            return languageManager.tr(noProfile ? "No server configuration has been added." : "Start an encrypted tunnel")
-        case .connecting: return languageManager.tr("Establishing a secure tunnel")
-        case .reconnecting: return languageManager.tr("Restoring the secure tunnel")
+            return languageManager.tr(noProfile ? "status_no_profile_detail" : "tunnel_start")
+        case .connecting: return languageManager.tr("status_connecting_detail")
+        case .reconnecting: return languageManager.tr("status_reconnecting_detail")
         case .connected: return ""
         case .disconnecting:
-            return languageManager.tr("Closing the secure tunnel")
-        case .failed, .disconnectFailed:
-            return languageManager.tr(appData.connectionError ?? "Connection failed")
+            return languageManager.tr("status_disconnecting_detail")
+        case .disconnectFailed: return languageManager.tr(appData.disconnectFailureDetail)
+        case .failed:
+            return languageManager.tr(appData.connectionError ?? "status_failed")
         case .permissionRequired:
             return languageManager.tr(AppData.vpnPermissionError)
         }
@@ -304,17 +325,19 @@ struct MacosMenuView: View {
     }
 
     private func footerLabel(_ title: String, symbol: String) -> some View {
-        Label(languageManager.tr(title), systemImage: symbol)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 8)
-            .contentShape(Rectangle())
+        ViewThatFits(in: .horizontal) {
+            Label(languageManager.tr(title), systemImage: symbol).fixedSize()
+            Text(languageManager.tr(title))
+        }
+        .frame(maxWidth: .infinity, minHeight: VaultTheme.controlHeight)
+        .contentShape(Rectangle())
     }
 
     @ViewBuilder
     private var sessionAddresses: some View {
         let addresses = appData.assignedIp.parsedIPv4AndIPv6()
         if !appData.publicIp.isEmpty || addresses.ipv4 != nil || addresses.ipv6 != nil {
-            VStack(spacing: 12) {
+            VStack(spacing: 9) {
                 if !appData.publicIp.isEmpty {
                     VaultAddressRow(title: "WAN", address: appData.publicIp, symbol: "globe", truncatesMiddle: true)
                 }
@@ -328,24 +351,24 @@ struct MacosMenuView: View {
                     VaultAddressRow(title: "IPv6", address: ipv6, symbol: "server.rack")
                 }
             }
-            .vaultCard(padding: 14)
+            .vaultCard(padding: 12)
         }
     }
 
     private var traffic: some View {
         HStack(spacing: 0) {
             VaultTrafficColumn(
-                title: "Uplink", symbol: "arrow.up",
+                title: "uplink", symbol: "arrow.up",
                 packets: appData.packetsSent, bytes: appData.bytesSent, rate: appData.bytesSentPerSecond
             )
             Divider().frame(height: 88).overlay(VaultTheme.outline)
             VaultTrafficColumn(
-                title: "Downlink", symbol: "arrow.down",
+                title: "downlink", symbol: "arrow.down",
                 packets: appData.packetsReceived, bytes: appData.bytesReceived, rate: appData.bytesReceivedPerSecond
             )
         }
         .transaction { $0.animation = nil }
-        .vaultCard(padding: 14)
+        .vaultCard(padding: 12)
     }
 
     private func toggleConnection() {

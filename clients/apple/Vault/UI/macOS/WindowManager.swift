@@ -16,33 +16,33 @@ final class WindowManager {
         factories["configure"] = { [unowned self] in
             makeWindow(
                 id: "configure",
-                title: "Vault Settings",
+                title: "settings_title",
                 size: NSSize(width: 800, height: 620),
                 minimum: NSSize(width: 680, height: 520),
                 content:
                 MacosConfigureView(config: config)
-                    .environmentObject(appData).environmentObject(LanguageManager.shared)
+                    .environmentObject(appData).modifier(AppLocalization())
             )
         }
         factories["status"] = { [unowned self] in
             makeWindow(
                 id: "status",
-                title: "Diagnostics & Logs",
+                title: "diagnostics_logs",
                 size: NSSize(width: 960, height: 720),
                 minimum: NSSize(width: 960, height: 720),
                 content:
                 MacosStatusView(vpnManager: vpnManager)
-                    .environmentObject(appData).environmentObject(config).environmentObject(LanguageManager.shared)
+                    .environmentObject(appData).environmentObject(config).modifier(AppLocalization())
             )
         }
         factories["welcome"] = { [unowned self] in
             makeWindow(
                 id: "welcome",
-                title: "Welcome to Vault",
+                title: "welcome",
                 size: NSSize(width: 560, height: 360),
                 minimum: NSSize(width: 560, height: 360),
                 content:
-                MacosWelcomeView().environmentObject(LanguageManager.shared)
+                MacosWelcomeView().modifier(AppLocalization())
             )
         }
     }
@@ -100,7 +100,7 @@ final class WindowManager {
         for (
             id,
             title
-        ) in ["configure": "Vault Settings", "status": "Diagnostics & Logs", "about": "About", "welcome": "Welcome to Vault"] {
+        ) in ["configure": "settings_title", "status": "diagnostics_logs", "about": "nav_about", "welcome": "welcome"] {
             controllers[id]?.window?.title = LanguageManager.shared.tr(title)
         }
     }

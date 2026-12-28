@@ -3,7 +3,7 @@ import SwiftUI
 
 struct MacosAboutView: View {
     var body: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: 10) {
             MacosAppIcon(size: 88).accessibilityHidden(true)
             AboutContent()
         }

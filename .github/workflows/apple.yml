@@ -10,6 +10,8 @@ on:
   push:
     branches: [main, develop]
     paths:
+      - 'localization/**'
+      - 'scripts/localize.py'
       - 'clients/apple/**'
       - 'clients/bridge/**'
       - 'core/**'
@@ -19,6 +21,8 @@ on:
       - '.github/workflows/apple.yml'
   pull_request:
     paths:
+      - 'localization/**'
+      - 'scripts/localize.py'
       - 'clients/apple/**'
       - 'clients/bridge/**'
       - 'core/**'
@@ -36,6 +40,9 @@ jobs:
         working-directory: clients/apple
     steps:
       - uses: actions/checkout@v6
+
+      - name: Check localized resources
+        run: python3 "$GITHUB_WORKSPACE/scripts/localize.py" check
 
       # Not preinstalled on recent macOS runner images; install via Homebrew.
       # Fails on errors; warnings (e.g. file/type length) are reported but allowed.

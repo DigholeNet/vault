@@ -53,6 +53,7 @@ Code style: Kotlin coding conventions, 4-space indentation, max line length
 Requirements:
 
 - Android SDK (API 36+) and an NDK. Point Gradle at the SDK via `ANDROID_HOME` or `sdk.dir` in `local.properties` (Android Studio writes it automatically). Set `ANDROID_NDK_HOME` to use a specific NDK; otherwise the build selects the highest installed version from the SDK's `ndk/` directory or legacy `ndk-bundle`. If no NDK is installed, AGP downloads **NDK 27.3.13750724**
+- Python 3.9+ on PATH as `python3` for [translation generation](../../docs/releasing.md#app-translations)
 - Any JDK 17+ to run Gradle — the compile JDK (24) is auto-provisioned via the foojay resolver
 - Rust 1.98 or newer and `cargo-ndk` for the shared native library
 - `protoc` on PATH (Debian/Ubuntu: `sudo apt-get install protobuf-compiler`;

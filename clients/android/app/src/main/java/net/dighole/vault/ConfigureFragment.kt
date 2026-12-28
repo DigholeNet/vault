@@ -54,12 +54,22 @@ class ConfigureFragment : Fragment() {
             R.id.edtProfileName, R.id.edtHost, R.id.edtPort, R.id.edtPassword,
             R.id.edtMtu, R.id.edtDnsIpv4, R.id.edtDnsIpv6
         ).map { view.findViewById(it) }
-        view.findViewById<EditText>(R.id.edtId).apply {
+        view.findViewById<TextView>(R.id.edtId).apply {
             try {
-                setText(requireContext().deviceId().hex)
+                // Keep both halves together without changing the selectable ID.
+                val id = requireContext().deviceId().hex
+                text = SpannableStringBuilder(id).apply {
+                    val middle = length / 2
+                    setSpan(LineBreakConfigSpan.createNoBreakSpan(), 0, middle, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    setSpan(LineBreakConfigSpan.createNoBreakSpan(), middle, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                }
             } catch (_: IllegalStateException) {
-                setText(R.string.config_load_failed)
+                setText(R.string.error_config_load_reopen)
             }
+        }
+        view.findViewById<View>(R.id.advancedToggle).setOnClickListener {
+            val mtu = view.findViewById<View>(R.id.mtuField)
+            showAdvanced(mtu.visibility != View.VISIBLE)
         }
         LanguageSelector(this, view.findViewById(R.id.languageSpinner)).bind()
         fields.forEach { field ->
@@ -117,8 +127,8 @@ class ConfigureFragment : Fragment() {
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
-                view?.findViewById<TextView>(R.id.profileEmpty)?.setText(R.string.config_load_failed)
-                view?.findViewById<TextView>(R.id.tvSaveStatus)?.setText(R.string.config_load_failed)
+                view?.findViewById<TextView>(R.id.profileEmpty)?.setText(R.string.error_config_load_reopen)
+                view?.findViewById<TextView>(R.id.tvSaveStatus)?.setText(R.string.error_config_load_reopen)
             } finally {
                 loading = false
                 updateValidation()
@@ -163,6 +173,7 @@ class ConfigureFragment : Fragment() {
                     requireContext(),
                     if (selected) R.color.vault_profile_selected_outline else R.color.vault_outline
                 )
+            row.setCardBackgroundColor(requireContext().getColor(if (selected) R.color.vault_indigo_soft else R.color.vault_surface))
             row.findViewById<View>(R.id.profileUse).visibility =
                 if (canSwitch && !selected) View.VISIBLE else View.GONE
             row.findViewById<View>(R.id.profileEdit).setOnClickListener { openProfile(profile.name) }
@@ -192,7 +203,7 @@ class ConfigureFragment : Fragment() {
         val running = app.activeProfileName ?: app.requestedProfileName
         if (running != null && running != name) {
             profileSwitchDialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
-                .setTitle(R.string.switch_profile)
+                .setTitle(R.string.switch_profile_title)
                 .setMessage(getString(R.string.switch_profile_confirmation, name))
                 .setPositiveButton(R.string.disconnect_and_connect) { _, _ -> selectProfileForConnection(name, true) }
                 .setNegativeButton(R.string.cancel_description, null)
@@ -211,7 +222,7 @@ class ConfigureFragment : Fragment() {
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
-                showMessage(getString(R.string.config_save_failed))
+                showMessage(getString(R.string.error_config_save))
                 return@launch
             }
             // observeProfileList refreshes the selection after the save.
@@ -275,6 +286,19 @@ class ConfigureFragment : Fragment() {
         return true
     }
 
+    private fun showAdvanced(show: Boolean) {
+        val root = view ?: return
+        val value = fields[4].text.toString()
+        root.findViewById<View>(R.id.mtuField).visibility = if (show) View.VISIBLE else View.GONE
+        root.findViewById<View>(R.id.advancedToggle).stateDescription =
+            getString(if (show) R.string.diagnostic_expanded else R.string.diagnostic_collapsed)
+        root.findViewById<View>(R.id.advancedChevron).rotation = if (show) 90f else 0f
+        root.findViewById<TextView>(R.id.mtuSummary).apply {
+            visibility = if (!show && value.isNotBlank()) View.VISIBLE else View.GONE
+            text = getString(R.string.mtu_summary, value)
+        }
+    }
+
     private fun setFields(config: VaultConfig) {
         editedFields.clear()
         loading = true
@@ -283,6 +307,7 @@ class ConfigureFragment : Fragment() {
             config.dnsIpv4, config.dnsIpv6
         )
         fields.zip(values).forEach { (field, value) -> field.setText(value) }
+        showAdvanced(!SettingsValidation.mtu(config.mtu))
         loading = false
     }
 
@@ -298,6 +323,7 @@ class ConfigureFragment : Fragment() {
         fields.forEach { it.isEnabled = !saving && loaded && editing }
         fields[0].isEnabled = !saving && loaded && editing && !active
         val errors = validationErrors(fields.map { it.text.toString() })
+        if (errors[4] != null) showAdvanced(true)
         fields.zip(errors).forEach { (field, error) ->
             val showError = loaded && editing && (originalName != null || field.id in editedFields)
             (field.parent.parent as? com.google.android.material.textfield.TextInputLayout)?.error =
@@ -305,7 +331,10 @@ class ConfigureFragment : Fragment() {
         }
         view?.findViewById<View>(R.id.action_save)?.isEnabled =
             loaded && editing && !saving && errors.all { it == null }
-        view?.findViewById<View>(R.id.action_delete_profile)?.isEnabled = originalName != null && !active && !saving
+        view?.findViewById<View>(R.id.action_delete_profile)?.apply {
+            visibility = if (originalName == null) View.GONE else View.VISIBLE
+            isEnabled = originalName != null && !active && !saving
+        }
         return loaded && errors.all { it == null }
     }
 
@@ -346,16 +375,16 @@ class ConfigureFragment : Fragment() {
                 if (config.name in profiles.plaintextProfiles) {
                     com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
                         .setTitle(R.string.password_unencrypted)
-                        .setMessage(R.string.password_fallback_info)
-                        .setPositiveButton(android.R.string.ok, null)
+                        .setMessage(R.string.android_password_fallback_info)
+                        .setPositiveButton(R.string.ok, null)
                         .show()
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: IllegalArgumentException) {
-                showMessage(error.message ?: getString(R.string.config_save_failed))
+                showMessage(error.message ?: getString(R.string.error_config_save))
             } catch (_: Exception) {
-                showMessage(getString(R.string.config_save_failed))
+                showMessage(getString(R.string.error_config_save))
             } finally {
                 saving = false
                 updateValidation()
@@ -371,8 +400,9 @@ class ConfigureFragment : Fragment() {
             return
         }
         com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.delete_profile_title)
             .setMessage(getString(R.string.delete_profile_confirmation, name))
-            .setPositiveButton(R.string.delete_profile) { _, _ -> deleteProfile(name) }
+            .setPositiveButton(R.string.delete_action) { _, _ -> deleteProfile(name) }
             .setNegativeButton(R.string.cancel_description, null).show()
     }
 
@@ -392,7 +422,7 @@ class ConfigureFragment : Fragment() {
                 originalName = profiles.selectedProfileName
                 setEditing(false)
             } catch (_: Exception) {
-                showMessage(getString(R.string.config_save_failed))
+                showMessage(getString(R.string.error_config_save))
             }
         }
     }

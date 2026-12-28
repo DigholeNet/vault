@@ -44,6 +44,7 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+python3 "$ROOT/scripts/localize.py" check
 APPLE_DIR="$ROOT/clients/apple"
 DIST_DIR="$ROOT/dist"
 BUILD_DIR="$APPLE_DIR/build"

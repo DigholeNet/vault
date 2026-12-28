@@ -5,10 +5,16 @@ import SwiftUI
 /// AppKit renders large logs lazily and keeps text selection responsive.
 struct LogTextView: NSViewRepresentable {
     let text: String
+    let search: String
+
+    func makeCoordinator() -> LogAppearance { LogAppearance() }
+
     var followsTail = true
     func makeNSView(context: Context) -> NSScrollView {
         let scroll = NSTextView.scrollableTextView()
         if let view = scroll.documentView as? NSTextView {
+            // Only lay out the visible range, even when jumping to the tail.
+            view.layoutManager?.allowsNonContiguousLayout = true
             view.isEditable = false
             view.isSelectable = true
             view.font = .monospacedSystemFont(ofSize: 12, weight: .regular)
@@ -21,10 +27,12 @@ struct LogTextView: NSViewRepresentable {
     }
 
     func updateNSView(_ scroll: NSScrollView, context: Context) {
-        guard let view = scroll.documentView as? NSTextView, view.string != text else { return }
+        guard let view = scroll.documentView as? NSTextView,
+              view.string != text || context.coordinator.search != search else { return }
         let origin = scroll.contentView.bounds.origin
         let selection = view.selectedRange()
-        view.string = text
+        let font = NSFont.monospacedSystemFont(ofSize: 12, weight: .regular)
+        view.textStorage?.setAttributedString(context.coordinator.render(text, search: search, font: font))
         let location = min(selection.location, view.string.utf16.count)
         view.setSelectedRange(NSRange(location: location, length: min(selection.length, view.string.utf16.count - location)))
         if followsTail {
@@ -33,10 +41,7 @@ struct LogTextView: NSViewRepresentable {
                 guard let scroll, let view, view.string == text,
                       view.window?.occlusionState.contains(.visible) == true else { return }
                 scroll.layoutSubtreeIfNeeded()
-                if let container = view.textContainer {
-                    view.layoutManager?.ensureLayout(for: container)
-                }
-                view.scrollToEndOfDocument(nil)
+                view.scrollRangeToVisible(NSRange(location: text.utf16.count, length: 0))
             }
         } else { scroll.contentView.scroll(to: origin)
             scroll.reflectScrolledClipView(scroll.contentView)

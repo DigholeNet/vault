@@ -1,37 +1,48 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <dimen name="vault_caption_text">12sp</dimen>
+    <dimen name="vault_action_text">14sp</dimen>
+    <dimen name="vault_field_text">15sp</dimen>
+    <dimen name="vault_small_text">13sp</dimen>
+
     <style name="TextAppearance.Vault.PageTitle" parent="TextAppearance.Material3.HeadlineMedium">
-        <item name="android:textSize">26sp</item>
+        <item name="android:textSize">@dimen/vault_page_title</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textColor">@color/vault_text</item>
         <item name="android:includeFontPadding">false</item>
-    </style>
-    <style name="TextAppearance.Vault.PageTitle.Compact" parent="TextAppearance.Vault.PageTitle">
-        <item name="android:textSize">25sp</item>
     </style>
     <style name="TextAppearance.Vault.EditorTitle" parent="TextAppearance.Vault.PageTitle">
         <item name="android:textSize">17sp</item>
     </style>
     <style name="TextAppearance.Vault.Body" parent="TextAppearance.Material3.BodyMedium">
-        <item name="android:textSize">13sp</item>
+        <item name="android:textSize">@dimen/vault_body_text</item>
         <item name="android:fontFamily">sans-serif</item>
+        <item name="android:letterSpacing">0</item>
         <item name="android:textColor">@color/vault_text</item>
     </style>
-    <style name="TextAppearance.Vault.CardTitle" parent="TextAppearance.Vault.Body">
+    <style name="TextAppearance.Vault.RowTitle" parent="TextAppearance.Vault.Body">
+        <item name="android:textFontWeight">600</item>
+    </style>
+    <style name="TextAppearance.Vault.CardTitle" parent="TextAppearance.Vault.RowTitle">
         <item name="android:textSize">15sp</item>
-        <item name="android:textStyle">bold</item>
     </style>
-    <style name="TextAppearance.Vault.InfoCalloutTitle" parent="TextAppearance.Vault.CardTitle">
+    <style name="TextAppearance.Vault.Field" parent="TextAppearance.Vault.Body">
+        <item name="android:textSize">@dimen/vault_field_text</item>
+    </style>
+    <style name="TextAppearance.Vault.Brand" parent="TextAppearance.Vault.PageTitle">
+        <item name="android:textSize">26sp</item>
+    </style>
+    <style name="TextAppearance.Vault.SectionTitle" parent="TextAppearance.Vault.CardTitle">
         <item name="android:textSize">14sp</item>
-        <item name="android:textColor">@color/vault_text</item>
     </style>
     <style name="TextAppearance.Vault.Supporting" parent="TextAppearance.Material3.BodySmall">
-        <item name="android:textSize">11.5sp</item>
+        <item name="android:textSize">@dimen/vault_supporting_text</item>
         <item name="android:fontFamily">sans-serif</item>
+        <item name="android:letterSpacing">0</item>
         <item name="android:textColor">@color/vault_text_secondary</item>
     </style>
     <style name="TextAppearance.Vault.Navigation" parent="TextAppearance.Material3.LabelSmall">
-        <item name="android:textSize">10.5sp</item>
+        <item name="android:textSize">11sp</item>
     </style>
     <style name="TextAppearance.Vault.Navigation.Active" parent="TextAppearance.Vault.Navigation">
         <item name="android:textStyle">bold</item>

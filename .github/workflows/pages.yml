@@ -10,6 +10,7 @@ on:
       - '.github/workflows/pages.yml'
       - 'scripts/update-site-release.py'
       - 'scripts/test-site-release.py'
+      - 'scripts/version_site_assets.py'
   workflow_dispatch:
   release:
     types: [published, edited, deleted]
@@ -46,11 +47,7 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.13'
-      - name: Sync interface previews
-        run: |
-          cp docs/ui/mobile/status-connected.svg docs/ui/mobile/diagnostics.svg website/assets/mobile/
-          cp docs/ui/macOS/menu-connected.svg website/assets/macOS/
-      - name: Check release-link selection
+      - name: Check release links and asset versioning
         run: python -B scripts/test-site-release.py
       - name: Install QR generator
         run: python -m pip install qrcode==8.2
@@ -58,11 +55,15 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: python scripts/update-site-release.py
+      - name: Version website assets by content
+        run: python scripts/version_site_assets.py
+      - name: Stage website with standalone interface previews
+        run: cp -RL website "$RUNNER_TEMP/site"
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           name: github-pages
-          path: website
+          path: ${{ runner.temp }}/site
 
   deploy:
     needs: build

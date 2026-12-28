@@ -407,7 +407,7 @@ fn config_validation() {
         "a..com",
         "-a.com",
         "a\r\nHost: x",
-        "中文.com",
+        "café.com",
     ] {
         let mut cfg = config();
         cfg.domains = vec![domain.into()];

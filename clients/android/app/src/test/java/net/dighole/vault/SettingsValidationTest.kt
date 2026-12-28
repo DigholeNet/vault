@@ -58,7 +58,7 @@ class SettingsValidationTest {
         assertTrue(SettingsValidation.domain("a".repeat(63) + ".example"))
         assertFalse(SettingsValidation.domain("a".repeat(64) + ".example"))
         assertFalse(SettingsValidation.domain("example.com.."))
-        assertFalse(SettingsValidation.domain("例子.example"))
+        assertFalse(SettingsValidation.domain("café.example"))
         val longest = listOf("a".repeat(63), "b".repeat(63), "c".repeat(63), "d".repeat(61)).joinToString(".")
         assertTrue(SettingsValidation.domain(longest))
         assertFalse(SettingsValidation.domain("$longest."))

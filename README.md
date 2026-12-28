@@ -17,9 +17,8 @@ other VPN peers over encrypted UDP when a verified path is available.
 |:---:|:---:|:---:|
 | <img src="docs/ui/mobile/status-connected.svg" alt="Active profile, tunnel addresses and traffic" width="180"> | <img src="docs/ui/mobile/diagnostics.svg" alt="DNS and HTTPS checks" width="180"> | <img src="docs/ui/macOS/menu-connected.svg" alt="Connection controls in the macOS menu bar" width="226"> |
 
-Browse the [mobile designs](docs/ui/mobile) and [macOS designs](docs/ui/macOS)
-for profiles, settings and runtime logs. Open [the design gallery](docs/ui/index.html)
-locally to compare screens.
+Open the [interactive prototype](docs/ui/index.html) locally to compare
+connection states, profiles, settings and logs across platforms.
 
 ## Quick start
 

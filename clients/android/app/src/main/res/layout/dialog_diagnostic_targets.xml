@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:paddingHorizontal="24dp" android:paddingTop="12dp">
+        <TextView android:id="@+id/runTargetsHeading" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:text="@string/this_run"
+            android:layout_marginBottom="6dp" android:textAppearance="@style/TextAppearance.Vault.SectionTitle"/>
+        <TextView android:id="@+id/runTargets" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:textIsSelectable="true"
+            android:textAppearance="@style/TextAppearance.Vault.Body" android:paddingBottom="12dp"/>
+        <LinearLayout android:id="@+id/nextTargets" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:orientation="vertical">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="@string/next_run" android:labelFor="@+id/edtDiagnosticDomains"
+                android:textAppearance="@style/TextAppearance.Vault.SectionTitle"/>
+            <EditText android:id="@id/edtDiagnosticDomains" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="8dp" android:minHeight="52dp"
+                android:background="@drawable/vault_bg_diagnostic_field" android:padding="12dp"
+                android:inputType="textNoSuggestions|textMultiLine" android:maxLines="5"
+                android:importantForAutofill="no" android:hint="@string/probe_domains" android:textSize="@dimen/vault_body_text" android:textColor="@color/vault_text"/>
+            <TextView android:id="@+id/tvProbeHelp" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="8dp"
+                android:accessibilityLiveRegion="polite" android:text="@string/probe_help"
+                android:textAppearance="@style/TextAppearance.Vault.Supporting"/>
+            <com.google.android.material.button.MaterialButton android:id="@+id/resetTargets"
+                style="@style/Widget.Material3.Button.TextButton" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:textSize="@dimen/vault_body_text" android:text="@string/restore_defaults"/>
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

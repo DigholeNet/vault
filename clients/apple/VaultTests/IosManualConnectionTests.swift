@@ -18,7 +18,7 @@ extension VaultTests {
         await drainIosMainQueue()
 
         XCTAssertEqual(controller.vpnStatus, .disconnected)
-        XCTAssertEqual(controller.appData.connectionError, "Could not reach the server.")
+        XCTAssertEqual(controller.appData.connectionError, "error_connection_timeout")
         XCTAssertNil(controller.appData.requestedProfileName)
         XCTAssertFalse(controller.isProfileActive("Test"))
         controller.requestProfileSelection("Second")

@@ -63,7 +63,7 @@ final class DiagnosticsPresentationTests: XCTestCase {
         XCTAssertEqual(runner.cancelCalls, 1)
         XCTAssertEqual(runner.runCalls, 1)
         XCTAssertTrue(model.running)
-        XCTAssertEqual(model.statusTitle, "Cancelling…")
+        XCTAssertEqual(model.statusTitle, "checks_cancelling")
 
         runner.progress?(DiagnosticsResult(message: "late progress"))
         XCTAssertEqual(model.result?.checks, native.checks)
@@ -71,7 +71,7 @@ final class DiagnosticsPresentationTests: XCTestCase {
         XCTAssertFalse(model.running)
         XCTAssertFalse(model.cancelRequested)
         XCTAssertTrue(model.wasCancelled)
-        XCTAssertEqual(model.statusTitle, "Checks cancelled")
+        XCTAssertEqual(model.statusTitle, "checks_cancelled")
         XCTAssertEqual(model.result?.checks, native.checks)
 
         model.run(using: runner)
@@ -136,10 +136,10 @@ final class DiagnosticsPresentationTests: XCTestCase {
     func testCheckRows() {
         let idle = DiagnosticsPresentation.checkRow("dns", result: nil, running: false)
         XCTAssertFalse(idle.active)
-        XCTAssertEqual(idle.resultText, "Not measured")
+        XCTAssertEqual(idle.resultText, "not_measured")
         XCTAssertNil(idle.durationMs)
-        XCTAssertEqual(DiagnosticsPresentation.checkRow("dns", result: nil, running: true).resultText, "Checking")
-        XCTAssertEqual(DiagnosticsPresentation.checkRow("https", result: nil, running: true).resultText, "Waiting")
+        XCTAssertEqual(DiagnosticsPresentation.checkRow("dns", result: nil, running: true).resultText, "checking_stage")
+        XCTAssertEqual(DiagnosticsPresentation.checkRow("https", result: nil, running: true).resultText, "diagnostic_waiting")
 
         var native = snapshot()
         native.activeStage = .https
@@ -157,21 +157,59 @@ final class DiagnosticsPresentationTests: XCTestCase {
         XCTAssertNil(row.durationMs)
         native.checks[0].attempted = 0
         row = DiagnosticsPresentation.checkRow("https", result: DiagnosticsResult(snapshot: native), running: false)
-        XCTAssertEqual(row.resultText, "Not measured")
+        XCTAssertEqual(row.resultText, "not_measured")
         XCTAssertNil(row.durationMs)
+    }
+
+    func testRequiredChecksExcludeInformationalPingAndRespectPlanOrder() {
+        var native = snapshot()
+        native.plannedChecks = [.dns, .https, .application, .ping, .ping6]
+        native.checks[0].state = .failed
+        native.probes[0].succeeded = false
+        native.probes[0].errorKind = .timeout
+        let result = DiagnosticsResult(snapshot: native)
+        XCTAssertEqual(DiagnosticsPresentation.requiredChecks(result), ["dns", "https", "application"])
+        XCTAssertEqual(DiagnosticsPresentation.firstFailure(result), "https")
+        XCTAssertEqual(DiagnosticsPresentation.failureReason(result, stage: "https"), "check_timeout")
+        native.checks[0].stage = .ping
+        XCTAssertNil(DiagnosticsPresentation.firstFailure(DiagnosticsResult(snapshot: native)))
+    }
+
+    func testRouteProblem() {
+        var native = snapshot()
+        XCTAssertNil(DiagnosticsPresentation.routeProblem(DiagnosticsResult(snapshot: native)))
+        native.routeUnavailable = ["No live route"]
+        XCTAssertEqual(DiagnosticsPresentation.routeProblem(DiagnosticsResult(snapshot: native)), .unavailable)
+        native.routeIssues = ["Unexpected interface"]
+        XCTAssertEqual(DiagnosticsPresentation.routeProblem(DiagnosticsResult(snapshot: native)), .mismatch)
+        native.cancelled = true
+        XCTAssertNil(DiagnosticsPresentation.routeProblem(DiagnosticsResult(snapshot: native)))
+    }
+
+    func testFailedDomain() {
+        var native = snapshot()
+        func domain() -> String? {
+            DiagnosticsPresentation.failedDomain(DiagnosticsResult(snapshot: native), stage: "https")
+        }
+        XCTAssertNil(domain())
+        native.probes[0].succeeded = false
+        native.probes.append(native.probes[0])
+        XCTAssertEqual(domain(), "example.com")
+        native.probes[1].request.domain = "example.org"
+        XCTAssertNil(domain())
     }
 
     func testResultTitles() {
         var result = DiagnosticsResult(snapshot: snapshot())
-        XCTAssertEqual(DiagnosticsPresentation.resultTitle(result, running: false), "Connectivity checks passed")
+        XCTAssertEqual(DiagnosticsPresentation.resultTitle(result, running: false), "checks_passed")
         result.message = "session changed"
-        XCTAssertEqual(DiagnosticsPresentation.resultTitle(result, running: false), "Diagnostics incomplete")
-        XCTAssertEqual(DiagnosticsPresentation.resultTitle(result, running: true), "Checking connection…")
+        XCTAssertEqual(DiagnosticsPresentation.resultTitle(result, running: false), "checks_incomplete")
+        XCTAssertEqual(DiagnosticsPresentation.resultTitle(result, running: true), "checking")
         var failed = snapshot()
         failed.state = .failed
         XCTAssertEqual(
             DiagnosticsPresentation.resultTitle(DiagnosticsResult(snapshot: failed), running: false),
-            "Connectivity issues found"
+            "checks_failed"
         )
     }
 

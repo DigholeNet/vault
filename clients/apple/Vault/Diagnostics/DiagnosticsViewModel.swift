@@ -26,6 +26,8 @@ final class DiagnosticsViewModel: ObservableObject {
     @Published private(set) var completedAt: Date?
     @Published private(set) var logText = ""
     @Published private(set) var filteredLogText = ""
+    var logsFiltered: Bool { logFilter != "all" || !logSearch.isEmpty }
+
     @Published var logFilter = "all" {
         didSet { if logFilter != oldValue { filterLogs() } }
     }
@@ -45,10 +47,46 @@ final class DiagnosticsViewModel: ObservableObject {
     var passed: Bool { DiagnosticsPresentation.passed(result) }
     var incomplete: Bool { DiagnosticsPresentation.incomplete(result) }
     var statusTitle: String {
-        if cancelRequested { return "Cancelling…" }
-        if wasCancelled { return "Checks cancelled" }
+        if cancelRequested { return "checks_cancelling" }
+        if wasCancelled { return "checks_cancelled" }
         return DiagnosticsPresentation.resultTitle(result, running: running)
     }
+    private var originalConnection: Date?
+    private var originalProfile: String?
+    private var originalTunnel = false
+
+    func runFromUI(using manager: VpnManager) {
+        guard !running else { return }
+        originalConnection = manager.appData.connectedSince
+        originalProfile = manager.appData.runningProfileName
+        originalTunnel = manager.appData.vpnStatus == .connected
+        run(using: manager)
+    }
+
+    func scope(for app: AppData) -> String {
+        let tunnel = result == nil ? app.vpnStatus == .connected : originalTunnel
+        return tunnel ? "vpn_scope" : "direct_scope"
+    }
+
+    func connectionChanged(_ app: AppData) -> Bool {
+        result != nil && !running && (originalConnection != app.connectedSince ||
+            originalProfile != app.runningProfileName || originalTunnel != (app.vpnStatus == .connected))
+    }
+
+    func heading(_ language: LanguageManager) -> String {
+        if running, !cancelRequested, let stage = result?.activeCheck {
+            return language.tr("checking_stage") + " · " + language.tr(DiagnosticsPresentation.label(for: stage))
+        }
+        guard !running, !wasCancelled, !passed, let snapshot = result?.snapshot else { return language.tr(statusTitle) }
+        if !snapshot.routeIssues.isEmpty { return language.tr("route_mismatch") }
+        if incomplete { return language.tr(snapshot.routeUnavailable.isEmpty ? statusTitle : "route_missing") }
+        guard let stage = DiagnosticsPresentation.firstFailure(result) else { return language.tr(statusTitle) }
+        let label = language.tr(DiagnosticsPresentation.label(for: stage))
+        let reason = language.tr(DiagnosticsPresentation.failureReason(result, stage: stage))
+        let domain = DiagnosticsPresentation.failedDomain(result, stage: stage)
+        return [label, reason, domain].compactMap { $0 }.joined(separator: " · ")
+    }
+
     var diagnosticText: String { ([result?.summary ?? ""] + (result?.lines ?? [])).joined(separator: "\n") }
 
     func run(using manager: any DiagnosticsRunner) {
@@ -102,27 +140,22 @@ final class DiagnosticsViewModel: ObservableObject {
         defer { clearingLogs = false }
         do {
             let complete = try await manager.clearLogs()
-            if !complete { logMessage = "Local logs cleared. Provider logs will be cleared on the next connection." }
+            if !complete { logMessage = "macos_provider_logs_pending" }
         } catch {
-            logMessage = "Unable to clear all log files. Please try again."
+            logMessage = "error_clear_logs"
         }
     }
 
     func refreshLogs(using manager: any RuntimeLogStore) async {
         refreshGeneration &+= 1
         let refreshToken = refreshGeneration
-        let refreshID = String(UUID().uuidString.prefix(8))
-        var polls = 0
-        FileLogger.shared.log("[logRefresh:\(refreshID)] started appPID=\(ProcessInfo.processInfo.processIdentifier)", level: "NOTICE")
         setLoadingLogs(logText.isEmpty)
         defer {
             if refreshToken == refreshGeneration { setLoadingLogs(false) }
-            FileLogger.shared.log("[logRefresh:\(refreshID)] ended cancelled=\(Task.isCancelled) polls=\(polls)", level: "NOTICE")
         }
         while !Task.isCancelled, refreshToken == refreshGeneration {
             let token = logGeneration
             if !clearingLogs {
-                polls += 1
                 let text = await manager.collectLogs()
                 guard !Task.isCancelled, refreshToken == refreshGeneration else { return }
                 if token == logGeneration, !clearingLogs {

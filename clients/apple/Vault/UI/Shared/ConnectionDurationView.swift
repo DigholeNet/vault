@@ -26,7 +26,7 @@ struct ConnectionDurationView: View {
 #endif
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, verticalPadding)
-                .accessibilityLabel(languageManager.tr("Connected for") + " " + elapsed)
+                .accessibilityLabel(languageManager.tr("connected_duration", elapsed))
         }
     }
 }

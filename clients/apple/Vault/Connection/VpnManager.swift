@@ -200,7 +200,7 @@ class VpnManager {
         )
         #if os(iOS)
         if awaitingFirstConnection && unexpectedDisconnect {
-            stopFailedInitialConnection("Could not reach the server.")
+            stopFailedInitialConnection("error_connection_timeout")
             return
         }
         #endif
@@ -218,8 +218,8 @@ class VpnManager {
         } else if self.vpnStatus == .disconnected && unexpectedDisconnect {
             cancelConnectionStartTimeout()
             self.appData.connectionError = awaitingFirstConnection
-                ? "Could not reach the server."
-                : "Connection ended unexpectedly. Check your network and server configuration."
+                ? "error_connection_timeout"
+                : "unexpected_disconnect"
         }
         if let stopResult { finishDisconnect(succeeded: stopResult) }
     }
@@ -443,7 +443,7 @@ extension VpnManager {
         } catch {
             Logger.network.errorAndFile("Invalid tunnel launch configuration: \(error)")
             appData.switchingProfileName = nil
-            appData.connectionError = "Unable to connect. Check your network and server configuration."
+            appData.connectionError = "error_connect"
             return nil
         }
     }
@@ -632,10 +632,10 @@ extension VpnManager {
         tunnelStartIssuedAt = nil
         publishIdle()
         appData.switchingProfileName = nil
-        appData.connectionError = message ?? "Unable to connect. Check your network and server configuration."
+        appData.connectionError = message ?? "error_connect"
     }
 
-    private func stopFailedInitialConnection(_ message: String = "Unable to connect. Check your network and server configuration.") {
+    private func stopFailedInitialConnection(_ message: String = "error_connect") {
         pendingConnectionFailure = message
         disconnect()
     }

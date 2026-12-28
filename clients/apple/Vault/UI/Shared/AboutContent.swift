@@ -4,59 +4,78 @@ import SwiftUI
 
 struct AboutContent: View {
     @EnvironmentObject private var languageManager: LanguageManager
-    @ScaledMetric(relativeTo: .largeTitle) private var titleSize = 30.0
-
     #if os(macOS)
-    private let versionFont = Font.system(size: 13)
-    private let copyrightFont = Font.system(size: 12)
+    private let brandFont = Font.title.weight(.semibold)
+    private let descriptionFont = Font.body
+    private let detailFont = Font.body
     #else
-    private let versionFont = Font.footnote
-    private let copyrightFont = Font.caption
+    @ScaledMetric(relativeTo: .title) private var titleSize = 26.0
+    private var brandFont: Font { .system(size: titleSize, weight: .bold) }
+    @ScaledMetric(relativeTo: .body) private var descriptionSize = 14.0
+    private var descriptionFont: Font { .system(size: descriptionSize) }
+    private let detailFont = Font.footnote
     #endif
 
     private static let repository = URL(string: "https://github.com/DigholeNet/vault")!
 
     var body: some View {
         VStack(spacing: 0) {
-            Text("Vault")
-                .font(.system(size: titleSize, weight: .bold))
+            Text(languageManager.tr("app_name"))
+                .font(brandFont)
                 .foregroundStyle(VaultTheme.textPrimary)
             Text(languageManager.tr(
-                "Version %@ · BUILD %@",
+                "version_about_format",
                 Bundle.main.appVersionShort,
                 Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "0"
             ))
-            .font(versionFont)
+            .font(detailFont)
             .foregroundStyle(VaultTheme.textSecondary)
-            .padding(.top, 6)
+            .padding(.top, 12)
 
-            Text(languageManager.tr("A secure VPN client for cross-regional connectivity."))
-                .font(.body)
+            Text(languageManager.tr("about_description"))
+                .font(descriptionFont)
                 .foregroundStyle(VaultTheme.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 24)
+                .padding(.top, 22)
 
             Link(destination: Self.repository) {
-                Label {
-                    Text(verbatim: Self.repository.absoluteString)
-                        .multilineTextAlignment(.center)
-                } icon: {
-                    Image(systemName: "globe")
-                }
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(VaultTheme.primary)
-                .padding(.horizontal, 4)
-                .frame(minHeight: VaultTheme.controlHeight)
-                .contentShape(Rectangle())
+                Text(verbatim: Self.repository.absoluteString)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(minHeight: VaultTheme.controlHeight)
+                    .contentShape(Rectangle())
             }
-            .padding(.top, 8)
+            .padding(.top, 12)
 
-            Text(verbatim: "© 2026 Dighole Team")
-                .font(copyrightFont)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 12) {
+                    license
+                    Text(verbatim: "·").foregroundStyle(VaultTheme.textPrimary).accessibilityHidden(true)
+                    privacy
+                }
+                .fixedSize(horizontal: true, vertical: false)
+                VStack(spacing: 0) {
+                    license
+                    privacy
+                }
+            }
+
+            Text(languageManager.tr("copyright"))
                 .foregroundStyle(VaultTheme.textSecondary)
-                .padding(.top, 16)
+                .padding(.top, 6)
         }
+        .font(detailFont)
+        .tint(VaultTheme.primary)
         .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity)
+    }
+
+    private var license: some View {
+        Link(languageManager.tr("license_link"), destination: Self.repository.appendingPathComponent("blob/main/LICENSE"))
+            .frame(minHeight: VaultTheme.controlHeight)
+    }
+
+    private var privacy: some View {
+        Link(languageManager.tr("privacy_link"), destination: Self.repository.appendingPathComponent("blob/main/PRIVACY.md"))
+            .frame(minHeight: VaultTheme.controlHeight)
     }
 }

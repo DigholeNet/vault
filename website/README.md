@@ -10,7 +10,7 @@ From the repository root:
 python3 -m http.server 8080 --directory website
 ```
 
-Open http://localhost:8080. Language follows browser preferences on first visit; the language button saves the selection locally. Without JavaScript, Chinese content and navigation remain usable.
+Open http://localhost:8080. Language follows browser preferences on first visit; the language button saves the selection locally. Without JavaScript or if the translation file cannot load, English content and navigation remain usable.
 
 ## Deploy
 
@@ -18,7 +18,7 @@ In the GitHub repository, select **Settings → Pages → Build and deployment �
 
 Expected project URL: https://digholenet.github.io/vault/ (available after successful deployment).
 
-Edit text in paired `data-zh` / `data-en` attributes in `index.html`, keeping the default Chinese text in sync. Product claims reflect the repository README. The homepage reads `window.vaultRelease` to show the latest stable version and publication date; without a stable release it shows DEV / development status. This status updates with the download links and needs no manual release-time text change.
+Keep English fallback text in sync with `data-en` in `index.html`. The `data-zh` attributes hold keys into `zh-CN.json`, which also supplies dynamic labels for `app.js`. Product claims reflect the repository README. The homepage reads `window.vaultRelease` to show the latest stable version and publication date; without a stable release it shows DEV / development status. This status updates with the download links and needs no manual release-time text change.
 
 ## Interface previews
 
@@ -26,14 +26,10 @@ The overview shows the macOS menu bar, mobile status and mobile diagnostics.
 Android and iOS share the mobile design. The SVGs contain example data.
 Each preview links to its SVG and opens in a native dialog when JavaScript is available.
 
-Pages copies the designs from `docs/ui/` into the deployment on each build.
-After editing a design, refresh the checked-in copies from the repository root
-so local and deployed previews agree.
-
-```sh
-cp docs/ui/mobile/status-connected.svg docs/ui/mobile/diagnostics.svg website/assets/mobile/
-cp docs/ui/macOS/menu-connected.svg website/assets/macOS/
-```
+The three preview files under `website/assets/` are relative symbolic links to
+the SVGs in `docs/ui/`. Edit the originals there. Local preview requires a
+checkout with symlink support. Pages resolves the links into regular files
+when staging the site for deployment.
 
 Keep the separate brand and browser icon at `assets/app-icon.png` in sync with
 `clients/apple/Vault/Assets.xcassets/AppIcon.appiconset/ios-1024.png`.
@@ -87,6 +83,8 @@ python3 -m venv /tmp/vault-site-tools
 /tmp/vault-site-tools/bin/pip install qrcode==8.2
 /tmp/vault-site-tools/bin/python scripts/update-site-release.py
 ```
+
+Keep asset URLs in the source HTML unversioned. After generating the release snapshot and QR code, Pages runs `python scripts/version_site_assets.py` to append `?v=` and the first 12 hexadecimal digits of each file’s SHA-256 digest to the scripts, stylesheet, translation catalog, app icon, Android QR code and both links and images for the interface previews in the deployed HTML. Only changed files receive new URLs.
 
 For a release-driven deployment, the upload uses a freshly generated snapshot; the workflow does not commit generated files back to the repository. If release asset names change, update the expected filenames and test fixtures at the same time.
 

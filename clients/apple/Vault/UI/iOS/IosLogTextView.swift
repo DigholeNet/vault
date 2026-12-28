@@ -5,6 +5,9 @@ import UIKit
 /// Native text selection and lazy layout keep large logs responsive.
 struct LogTextView: UIViewRepresentable {
     let text: String
+    let search: String
+
+    func makeCoordinator() -> LogAppearance { LogAppearance() }
 
     func makeUIView(context: Context) -> UITextView {
         let view = UITextView()
@@ -21,12 +24,13 @@ struct LogTextView: UIViewRepresentable {
     }
 
     func updateUIView(_ view: UITextView, context: Context) {
-        guard view.text != text else { return }
+        guard view.text != text || context.coordinator.search != search else { return }
         let selection = view.selectedRange
         let offset = view.contentOffset
         let bottom = view.contentSize.height + view.adjustedContentInset.bottom - view.bounds.height
         let followsTail = view.text.isEmpty || (selection.length == 0 && offset.y >= bottom - 1)
-        view.text = text
+        let font = view.font ?? UIFont.preferredFont(forTextStyle: .caption1)
+        view.attributedText = context.coordinator.render(text, search: search, font: font)
         let location = min(selection.location, text.utf16.count)
         view.selectedRange = NSRange(location: location, length: min(selection.length, text.utf16.count - location))
         // SwiftUI may not have assigned the viewport when the text first arrives.

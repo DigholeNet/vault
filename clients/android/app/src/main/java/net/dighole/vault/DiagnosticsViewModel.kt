@@ -32,15 +32,28 @@ import net.dighole.vaultcore.uniffi.DiagnosticState
 import net.dighole.vaultcore.uniffi.DiagnosticTransport
 import java.net.InetAddress
 
+internal enum class RouteProblem { MISMATCH, UNAVAILABLE }
+
 internal data class DiagnosticsState(
     val running: Boolean = false,
     val cancellationRequested: Boolean = false,
     val startedAt: Long = 0,
     val elapsedMs: Long = 0,
+    val generation: Long = 0,
+    val tunnel: Boolean = false,
+    val profileName: String? = null,
+    val completedAt: Long? = null,
     val header: Int = R.string.checks_intro,
     val snapshot: DiagnosticSnapshot? = null,
     val error: String? = null
 ) {
+    val routeProblem: RouteProblem?
+        get() = when {
+            running || cancellationRequested || snapshot == null || snapshot.cancelled -> null
+            snapshot.routeIssues.isNotEmpty() -> RouteProblem.MISMATCH
+            snapshot.routeUnavailable.isNotEmpty() -> RouteProblem.UNAVAILABLE
+            else -> null
+        }
     val cancelling: Boolean get() = running && cancellationRequested
     val cancelled: Boolean get() = !running && cancellationRequested
 }
@@ -76,7 +89,11 @@ internal class DiagnosticsViewModel : ViewModel() {
     fun run(context: Context) {
         if (mutableState.value.running) return
         val app = context.applicationContext as VaultApplication
-        mutableState.value = DiagnosticsState(running = true, startedAt = SystemClock.elapsedRealtime(), header = R.string.checking)
+        mutableState.value = DiagnosticsState(
+            running = true, startedAt = SystemClock.elapsedRealtime(), header = R.string.checking,
+            profileName = app.activeProfileName,
+            generation = app.vpnGeneration, tunnel = app.currentVpnStatus is VpnStatusEvent.Connected
+        )
         job = scope.launch(start = CoroutineStart.LAZY) {
             val manager = app.getSystemService(ConnectivityManager::class.java)
             var callback: ConnectivityManager.NetworkCallback? = null
@@ -111,7 +128,7 @@ internal class DiagnosticsViewModel : ViewModel() {
                 callback?.let { manager.unregisterNetworkCallback(it) }
                 mutableState.update {
                     it.copy(
-                        running = false,
+                        running = false, completedAt = System.currentTimeMillis(),
                         header = if (it.cancellationRequested) R.string.checks_cancelled else it.header,
                         elapsedMs = it.snapshot?.durationMs?.toLong() ?: (SystemClock.elapsedRealtime() - it.startedAt),
                         error = if (it.cancellationRequested) null else it.error

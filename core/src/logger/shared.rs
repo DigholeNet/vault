@@ -540,8 +540,8 @@ mod tests {
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("vault.log");
         set_path(path.to_str().unwrap());
-        let previous = "[2026-10-24 11:07:49.001Z] [INFO] [app] previous 旧日志";
-        let current = "[2026-10-24 11:07:50.001Z] [INFO] [app] current 当前日志";
+        let previous = "[2026-10-24 11:07:49.001Z] [INFO] [app] previous café";
+        let current = "[2026-10-24 11:07:50.001Z] [INFO] [app] current €100";
         for damage_previous in [true, false] {
             let mut old = previous.as_bytes().to_vec();
             let mut new = current.as_bytes().to_vec();

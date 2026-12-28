@@ -13,23 +13,28 @@ import androidx.core.app.NotificationCompat
  * Manages foreground service notifications for the VPN.
  * Encapsulates notification channel creation, notification building, and updates.
  */
-class VpnNotificationManager(private val context: Context) {
+class VpnNotificationManager(private val service: Context) {
 
+    private var context = LocaleHelper.applySavedLocale(service)
+    private var address: String? = null
     private val notificationManager: NotificationManager =
         context.getSystemService(NotificationManager::class.java)
 
     fun createNotificationChannel() {
         val channel = NotificationChannel(
             NOTIFICATION_CHANNEL_ID,
-            context.getString(R.string.notification_channel_name),
+            context.getString(R.string.vpn_service_name),
             NotificationManager.IMPORTANCE_LOW
         ).apply {
-            description = context.getString(R.string.notification_channel_description)
+            description = context.getString(R.string.android_notification_channel_description)
         }
         notificationManager.createNotificationChannel(channel)
     }
 
-    fun createNotification(content: String): Notification {
+    fun createNotification(ip: String? = null): Notification {
+        address = ip
+        val content = if (ip == null) context.getString(R.string.status_connecting)
+        else context.getString(R.string.status_connected_address, ip)
         val pendingIntent = PendingIntent.getActivity(
             context,
             0,
@@ -46,8 +51,16 @@ class VpnNotificationManager(private val context: Context) {
             .build()
     }
 
-    fun updateNotification(content: String) {
-        notificationManager.notify(NOTIFICATION_ID, createNotification(content))
+    fun refreshLanguage() {
+        context = LocaleHelper.applySavedLocale(service)
+        createNotificationChannel()
+        if (notificationManager.activeNotifications.any { it.id == NOTIFICATION_ID }) {
+            updateNotification(address)
+        }
+    }
+
+    fun updateNotification(ip: String? = null) {
+        notificationManager.notify(NOTIFICATION_ID, createNotification(ip))
     }
 
     companion object {

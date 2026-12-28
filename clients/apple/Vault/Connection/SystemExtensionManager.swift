@@ -24,11 +24,11 @@ enum SystemExtensionError: LocalizedError {
         switch self {
         case .needsUserApproval:
             return LanguageManager.shared.tr(
-                "System extension approval required: System Settings → General → Login Items & Extensions"
+                "macos_extension_approval"
             )
         case .requiresReboot:
             return LanguageManager.shared.tr(
-                "The system extension will take effect after a restart."
+                "macos_extension_restart"
             )
         }
     }

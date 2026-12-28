@@ -19,12 +19,13 @@
             </FrameLayout>
             <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
                 android:layout_marginStart="10dp" android:layout_weight="1" android:orientation="vertical">
-                <TextView android:id="@+id/profileName" android:layout_width="match_parent"
-                    android:layout_height="wrap_content" android:textAppearance="@style/TextAppearance.Vault.CardTitle"
-                    android:textSize="13sp" android:textStyle="normal" android:textFontWeight="600" android:includeFontPadding="false"/>
+                <TextView android:id="@+id/profileName" android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" android:textAppearance="@style/TextAppearance.Vault.RowTitle"
+                    android:includeFontPadding="false" android:drawablePadding="2dp"
+                    app:drawableEndCompat="@drawable/ic_chevron" app:drawableTint="@color/vault_text_secondary"/>
                 <TextView android:id="@+id/profileServer" android:layout_width="match_parent"
                     android:layout_height="wrap_content" android:layout_marginTop="4dp" android:includeFontPadding="false"
-                    android:fontFamily="monospace" android:textAppearance="@style/TextAppearance.Vault.Supporting"/>
+                    android:textAppearance="@style/TextAppearance.Vault.Supporting"/>
                 <TextView android:id="@+id/passwordWarning" android:layout_width="match_parent"
                     android:layout_height="wrap_content" android:layout_marginTop="4dp"
                     android:text="@string/password_unencrypted" android:visibility="gone"
@@ -40,11 +41,11 @@
                 app:srcCompat="@drawable/ic_check" app:tint="@color/vault_blue"/>
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:layout_marginTop="4dp" android:text="@string/profile_active"
-                android:textColor="@color/vault_blue" android:textSize="9sp" android:textStyle="bold"/>
+                android:textColor="@color/vault_blue" android:textSize="@dimen/vault_caption_text" android:textFontWeight="600"/>
         </LinearLayout>
         <com.google.android.material.button.MaterialButton android:id="@+id/profileUse"
             style="@style/Widget.Vault.Configure.Action" android:layout_width="wrap_content"
-            android:layout_height="wrap_content" android:contentDescription="@string/used_for_connection"
+            android:layout_height="wrap_content" android:contentDescription="@string/use_for_connection"
             android:text="@string/use_profile"/>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
