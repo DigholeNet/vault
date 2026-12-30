@@ -20,28 +20,67 @@ private func configuration(_ ip: String, mtu: Int = 1427, dns: [String] = []) ->
     #expect(state.enqueue(initial) == nil)
 }
 
-@Test func settingsForcedReapply() throws {
+@Test func settingsPathChangeRequiresSuccess() throws {
     var state = TunnelSettingsState()
-    let initial = configuration("10.0.0.2")
-    let firstRequest = state.enqueue(initial)
+    let config = configuration("10.0.0.2", dns: ["10.0.0.1"])
+    let firstRequest = state.enqueue(config, pathGeneration: 1)
     let first = try #require(firstRequest)
     #expect(state.complete(first, succeeded: true) == true)
-    #expect(state.enqueue(initial) == nil)
-    // An interface switch reapplies the identical configuration so the OS
-    // re-registers DNS and routes, and the tunnel stays ready throughout.
-    let forcedRequest = state.enqueue(initial, force: true)
-    let forced = try #require(forcedRequest)
-    #expect(forced.revision > first.revision)
-    #expect(state.readyNetwork == initial)
-    #expect(state.complete(forced, succeeded: true) == true)
-    #expect(state.applied == initial)
-    #expect(state.generation == forced.revision)
-    // An identical in-flight update already covers a forced request.
-    let thirdRequest = state.enqueue(initial, force: true)
-    let third = try #require(thirdRequest)
-    #expect(state.enqueue(initial, force: true) == nil)
+    #expect(state.enqueue(config, pathGeneration: 1) == nil)
+
+    // An unchanged address after switching networks or waking is insufficient.
+    let changeRequest = state.enqueue(config, pathGeneration: 2)
+    let change = try #require(changeRequest)
+    #expect(state.readyNetwork(for: 2) == nil)
+    #expect(state.complete(change, succeeded: false) == true)
+    #expect(state.readyNetwork(for: 2) == nil)
+    #expect(state.generation == first.revision)
+
+    let retryRequest = state.enqueue(config, pathGeneration: 2)
+    let retry = try #require(retryRequest)
+    #expect(state.enqueue(config, pathGeneration: 2) == nil)
+    #expect(state.complete(retry, succeeded: true) == true)
+    #expect(state.readyNetwork(for: 2) == config)
     #expect(state.next() == nil)
-    #expect(state.complete(third, succeeded: true) == true)
+}
+
+@Test func settingsPathChangeDuringApply() throws {
+    for succeeded in [true, false] {
+        var state = TunnelSettingsState()
+        let config = configuration("10.0.0.2")
+        let request = state.enqueue(config, pathGeneration: 1)
+        let old = try #require(request)
+        #expect(state.enqueue(config, pathGeneration: 2) == nil)
+        #expect(state.enqueue(config, pathGeneration: 3) == nil)
+        #expect(state.complete(old, succeeded: succeeded) == true)
+        #expect(state.readyNetwork(for: 3) == nil)
+        let queued = state.next()
+        let latest = try #require(queued)
+        #expect(latest.pathGeneration == 3)
+        #expect(state.readyNetwork(for: 3) == nil)
+        #expect(state.complete(latest, succeeded: true) == true)
+        #expect(state.readyNetwork(for: 3) == config)
+        #expect(!state.isApplying)
+    }
+}
+
+@Test func mtuRefreshPreservesQueuedPath() throws {
+    var state = TunnelSettingsState()
+    let config = configuration("10.0.0.2")
+    let initialRequest = state.enqueue(config, pathGeneration: 1)
+    let initial = try #require(initialRequest)
+    #expect(state.complete(initial, succeeded: true) == true)
+    let mtuRequest = state.updateMTU(1280)
+    let mtu = try #require(mtuRequest)
+    #expect(state.readyNetwork(for: 1) == config)
+    #expect(state.enqueue(config, pathGeneration: 2) == nil)
+    #expect(state.updateMTU(1280) == nil)
+    #expect(state.complete(mtu, succeeded: true) == true)
+    #expect(state.readyNetwork(for: 2) == nil)
+    let queued = state.next()
+    let latest = try #require(queued)
+    #expect(latest.pathGeneration == 2)
+    #expect(latest.configuration.mtu == 1280)
 }
 
 @Test func settingsFailure() throws {
@@ -52,7 +91,7 @@ private func configuration(_ ip: String, mtu: Int = 1427, dns: [String] = []) ->
     #expect(state.complete(first, succeeded: true) == true)
     let changedRequest = state.enqueue(configuration("10.0.0.3"))
     let changed = try #require(changedRequest)
-    #expect(state.readyNetwork == nil)
+    #expect(state.readyNetwork(for: 0) == nil)
     #expect(state.complete(changed, succeeded: false) == true)
     #expect(state.applied == initial)
     #expect(state.generation == first.revision)
@@ -205,7 +244,7 @@ private func configuration(_ ip: String, mtu: Int = 1427, dns: [String] = []) ->
     let updateRequest = state.updateMTU(1280)
     let update = try #require(updateRequest)
     #expect(state.applied?.mtu == 1427)
-    #expect(state.readyNetwork == initial.configuration)
+    #expect(state.readyNetwork(for: 0) == initial.configuration)
     #expect(update.configuration == configuration("10.0.0.2", mtu: 1280))
     #expect(state.complete(update, succeeded: true) == true)
     #expect(state.applied?.mtu == 1280)
@@ -264,13 +303,41 @@ private func configuration(_ ip: String, mtu: Int = 1427, dns: [String] = []) ->
     #expect(firstApplied)
     let queued = state.enqueue(replacement)
     let change = try #require(queued)
-    #expect(state.readyNetwork == nil)
+    #expect(state.readyNetwork(for: 0) == nil)
     let replacementApplied = state.complete(change, succeeded: true)
     #expect(replacementApplied)
-    #expect(state.readyNetwork == replacement)
+    #expect(state.readyNetwork(for: 0) == replacement)
     let mtuChange = state.updateMTU(1380)
     let mtu = try #require(mtuChange)
     #expect(mtu.configuration.serverCandidates == replacement.serverCandidates)
+}
+
+@Test func prepareRoutesBeforeHandshake() throws {
+    for mtu in [1427, 1280] {
+        var state = TunnelSettingsState()
+        let servers = ["192.0.2.1"]
+        let initial = TunnelConfiguration(
+            ipv4: "10.0.0.2", mask: "255.255.255.0", ipv6: "", prefix: 0,
+            mtu: 1427, dns: ["10.0.0.1"], serverCandidates: servers
+        )
+        #expect(state.prepareRoutes(servers, pathGeneration: 1, mtu: 1427) == nil)
+        let request = state.enqueue(initial, pathGeneration: 1)
+        let first = try #require(request)
+        #expect(state.complete(first, succeeded: true) == true)
+
+        let preparation = state.prepareRoutes(servers, pathGeneration: 2, mtu: mtu)
+        let update = try #require(preparation)
+        #expect(update.configuration.mtu == mtu)
+        #expect(update.configuration.hasSameNetwork(as: initial))
+        #expect(state.readyNetwork(for: 2) == nil)
+        #expect(state.complete(update, succeeded: false) == true)
+        let retryRequest = state.prepareRoutes(servers, pathGeneration: 2, mtu: mtu)
+        let retry = try #require(retryRequest)
+        #expect(state.complete(retry, succeeded: true) == true)
+        #expect(state.readyNetwork(for: 2) == update.configuration)
+        #expect(state.prepareRoutes(servers, pathGeneration: 2, mtu: mtu) == nil)
+        #expect(state.enqueue(update.configuration, pathGeneration: 2) == nil)
+    }
 }
 
 @Test func routeRetryAfterResolverTimeout() throws {
@@ -294,9 +361,9 @@ private func configuration(_ ip: String, mtu: Int = 1427, dns: [String] = []) ->
     #expect(state.complete(applying, succeeded: true) == true)
     let retry = state.next()
     let latest = try #require(retry)
-    #expect(state.readyNetwork == nil)
+    #expect(state.readyNetwork(for: 0) == nil)
     #expect(state.complete(latest, succeeded: true) == true)
     second.finish(true)
     #expect(second.wait())
-    #expect(state.readyNetwork == newRoute)
+    #expect(state.readyNetwork(for: 0) == newRoute)
 }

@@ -8,58 +8,72 @@ import Foundation
 public struct TunnelSettingsState {
     public struct Update: Equatable, Sendable {
         public let revision: UInt64
+        public let pathGeneration: UInt64
         public let configuration: TunnelConfiguration
     }
 
-    public private(set) var applied: TunnelConfiguration?
-    public private(set) var generation: UInt64 = 0
+    private var committed: Update?
+    public var applied: TunnelConfiguration? { committed?.configuration }
+    public var generation: UInt64 { committed?.revision ?? 0 }
     private var sequence: UInt64 = 0
     private var applying: Update?
     private var invalidatedThrough: UInt64 = 0
-    private var pending: TunnelConfiguration?
+    private var pending: (configuration: TunnelConfiguration, pathGeneration: UInt64)?
     public var isApplying: Bool { applying != nil || pending != nil }
     /// The OS call still in progress, including one invalidated by cleanup.
     public var outstanding: Update? { applying }
-    /// An applied network remains ready while only its MTU is being updated.
-    public var readyNetwork: TunnelConfiguration? {
-        guard let applied,
-              applying?.configuration.hasSameNetwork(as: applied) ?? true else { return nil }
-        return applied
+    /// Only a successful application for this path can confirm transport setup.
+    /// A same-path MTU refresh leaves the existing network usable.
+    public func readyNetwork(for pathGeneration: UInt64) -> TunnelConfiguration? {
+        guard let committed, committed.pathGeneration == pathGeneration else { return nil }
+        if let applying, applying.pathGeneration != pathGeneration ||
+            !applying.configuration.hasSameNetwork(as: committed.configuration) { return nil }
+        return committed.configuration
     }
+
     public var latestMTU: Int? {
-        if let pending { return pending.mtu }
+        if let pending { return pending.configuration.mtu }
         if let applying, applying.revision > invalidatedThrough { return applying.configuration.mtu }
         return applied?.mtu
     }
 
     public init() {}
 
-    /// force reapplies an unchanged configuration after the physical path
-    /// changed: macOS drops the DNS registration and excluded routes on a
-    /// network switch or drop-and-recovery even though the tunnel addresses
-    /// are identical.
-    public mutating func enqueue(_ configuration: TunnelConfiguration, force: Bool = false) -> Update? {
+    /// Identical DNS and routes must be registered again on a new physical path.
+    public mutating func enqueue(_ configuration: TunnelConfiguration, pathGeneration: UInt64 = 0) -> Update? {
         if let applying {
-            // Only the latest request needs to follow the in-flight update.
-            let current = applying.revision > invalidatedThrough
-            pending = current && configuration == applying.configuration ? nil : configuration
+            let covered = applying.revision > invalidatedThrough && applying.pathGeneration == pathGeneration
+                && applying.configuration == configuration
+            pending = covered ? nil : (configuration, pathGeneration)
             return nil
         }
-        guard force || configuration != applied else { return nil }
+        guard committed?.pathGeneration != pathGeneration || configuration != applied else { return nil }
         sequence &+= 1
-        let update = Update(revision: sequence, configuration: configuration)
+        let update = Update(revision: sequence, pathGeneration: pathGeneration, configuration: configuration)
         applying = update
         return update
     }
 
+    /// Restore exclusions before the handshake, even if the server IP did not change.
+    public mutating func prepareRoutes(_ addresses: [String], pathGeneration: UInt64, mtu: Int) -> Update? {
+        guard let applied, committed?.pathGeneration != pathGeneration ||
+            applied.serverCandidates != addresses else { return nil }
+        let configuration = TunnelConfiguration(
+            ipv4: applied.ipv4, mask: applied.mask, ipv6: applied.ipv6,
+            prefix: applied.prefix, mtu: mtu, dns: applied.dns, serverCandidates: addresses
+        )
+        return enqueue(configuration, pathGeneration: pathGeneration)
+    }
+
     /// Refresh a live tunnel without replacing newer addresses or DNS queued for application.
     public mutating func updateMTU(_ mtu: Int) -> Update? {
-        guard let applied else { return nil }
-        let current = pending ?? applying?.configuration ?? applied
+        guard let committed else { return nil }
+        let current = pending?.configuration ?? applying?.configuration ?? committed.configuration
+        let path = pending?.pathGeneration ?? applying?.pathGeneration ?? committed.pathGeneration
         return enqueue(TunnelConfiguration(
             ipv4: current.ipv4, mask: current.mask, ipv6: current.ipv6,
             prefix: current.prefix, mtu: mtu, dns: current.dns, serverCandidates: current.serverCandidates
-        ))
+        ), pathGeneration: path)
     }
 
     /// Always release the OS request slot, even for a discarded session.
@@ -70,16 +84,15 @@ public struct TunnelSettingsState {
         applying = nil
         guard update.revision > invalidatedThrough else { return false }
         if succeeded {
-            applied = update.configuration
-            generation = update.revision
+            committed = update
         }
         return true
     }
 
     public mutating func next() -> Update? {
-        guard applying == nil, let configuration = pending else { return nil }
-        pending = nil
-        return enqueue(configuration)
+        guard applying == nil, let pending else { return nil }
+        self.pending = nil
+        return enqueue(pending.configuration, pathGeneration: pending.pathGeneration)
     }
 
     public mutating func reset() {
@@ -87,8 +100,7 @@ public struct TunnelSettingsState {
         // cancelled. A replacement must wait for its completion before starting.
         invalidatedThrough = sequence
         pending = nil
-        applied = nil
-        generation = 0
+        committed = nil
     }
 }
 
