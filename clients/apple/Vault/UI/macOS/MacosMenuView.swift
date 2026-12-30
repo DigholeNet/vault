@@ -199,24 +199,31 @@ struct MacosMenuView: View {
         (appData.vpnStatus == .connected ? vpnManager.activeProfileName : nil) ?? config.selectedProfileName
     }
 
-    private var profileSelector: some View {
-        Menu {
-            ForEach(config.profiles, id: \.name) { profile in
-                Button {
-                    guard !phase.isBusy else { return }
-                    if appData.vpnStatus == .disconnected {
-                        vpnManager.requestProfileSelection(profile.name)
-                    } else if profile.name != vpnManager.activeProfileName {
-                        pendingProfileSwitch = profile.name
-                    }
-                } label: {
-                    if displayedProfileName == profile.name {
-                        Label(profile.name, systemImage: "checkmark")
-                    } else {
-                        Text(profile.name)
-                    }
+    private var profileSelection: Binding<String?> {
+        Binding(
+            get: { displayedProfileName },
+            set: { name in
+                guard let name, name != displayedProfileName, !phase.isBusy,
+                      appData.switchingProfileName == nil else { return }
+                if appData.vpnStatus == .disconnected {
+                    vpnManager.requestProfileSelection(name)
+                } else {
+                    pendingProfileSwitch = name
                 }
             }
+        )
+    }
+
+    private var profileSelector: some View {
+        Menu {
+            // Keep the checkmark in the native menu state column so all titles align.
+            Picker(languageManager.tr("switch_profile"), selection: profileSelection) {
+                ForEach(config.profiles, id: \.name) { profile in
+                    Text(profile.name).tag(Optional(profile.name))
+                }
+            }
+            .pickerStyle(.inline)
+            .labelsHidden()
         } label: {
             profileLabel(displayedProfileName ?? "", allowsSwitching: true)
         }
