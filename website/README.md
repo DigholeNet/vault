@@ -18,6 +18,8 @@ In the GitHub repository, select **Settings → Pages → Build and deployment �
 
 Expected project URL: https://digholenet.github.io/vault/ (available after successful deployment).
 
+SEO metadata lives in `index.html`: canonical link, Open Graph/Twitter cards and SoftwareApplication JSON-LD, plus `robots.txt` and `sitemap.xml`. Their absolute URLs use the production address https://www.dighole.net/ so the project Pages URL consolidates onto the custom domain; update all of them together if the domain changes. The JSON-LD `operatingSystem` versions follow the app requirements listed under Content sources.
+
 Keep English fallback text in sync with `data-en` in `index.html`. The `data-zh` attributes hold keys into `zh-CN.json`, which also supplies dynamic labels for `app.js`. Product claims reflect the repository README. The homepage reads `window.vaultRelease` to show the latest stable version and publication date; without a stable release it shows DEV / development status. This status updates with the download links and needs no manual release-time text change.
 
 ## Interface previews
