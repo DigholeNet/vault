@@ -55,6 +55,11 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
     private var mtuCap: Int = TunnelConstants.mtuUpperBound
     private var serverCandidates: [String] { tunnelSettings.applied?.serverCandidates ?? [] }
     var tunnelSettings = TunnelSettingsState()
+    /// Physical path generation owning the applied settings. Any path
+    /// change — an interface switch, a drop and recovery on the same
+    /// interface, a different Wi-Fi network, or wake — requires reapplying
+    /// even an unchanged configuration so the OS re-registers DNS/routes.
+    private var appliedPathGeneration: UInt64?
     private struct PendingAssignment {
         let configuration: TunnelConfiguration
         let generation: UInt64
@@ -409,6 +414,7 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
         settingsTimeoutWorkItem?.cancel()
         settingsTimeoutWorkItem = nil
         tunnelSettings.reset()
+        appliedPathGeneration = nil
         pendingSetup = nil
         launchConfiguration = nil
         let completion = pendingStart?.takeCompletion()
@@ -504,7 +510,8 @@ extension PacketTunnelProvider {
             serverCandidates: routes.addresses
         )
         pendingSetup = PendingAssignment(configuration: configuration, generation: routes.generation, setup: setup)
-        let update = tunnelSettings.enqueue(configuration)
+        let pathChanged = appliedPathGeneration != physicalPath.snapshot.generation
+        let update = tunnelSettings.enqueue(configuration, force: pathChanged)
         confirmSetup(applied: tunnelSettings.readyNetwork)
         if let update { applySettings(update) }
     }
@@ -585,6 +592,7 @@ extension PacketTunnelProvider {
         Logger.network.noticeAndFile(
             "[session:\(sessionID)] Tunnel settings applied revision=\(update.revision) mtu=\(update.configuration.mtu)"
         )
+        appliedPathGeneration = physicalPath.snapshot.generation
         edge?.setPeerMTU(update.configuration.mtu)
         confirmSetup(applied: update.configuration)
         advanceRoutePreparation()

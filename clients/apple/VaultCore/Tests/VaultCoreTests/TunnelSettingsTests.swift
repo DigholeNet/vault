@@ -20,6 +20,30 @@ private func configuration(_ ip: String, mtu: Int = 1427, dns: [String] = []) ->
     #expect(state.enqueue(initial) == nil)
 }
 
+@Test func settingsForcedReapply() throws {
+    var state = TunnelSettingsState()
+    let initial = configuration("10.0.0.2")
+    let firstRequest = state.enqueue(initial)
+    let first = try #require(firstRequest)
+    #expect(state.complete(first, succeeded: true) == true)
+    #expect(state.enqueue(initial) == nil)
+    // An interface switch reapplies the identical configuration so the OS
+    // re-registers DNS and routes, and the tunnel stays ready throughout.
+    let forcedRequest = state.enqueue(initial, force: true)
+    let forced = try #require(forcedRequest)
+    #expect(forced.revision > first.revision)
+    #expect(state.readyNetwork == initial)
+    #expect(state.complete(forced, succeeded: true) == true)
+    #expect(state.applied == initial)
+    #expect(state.generation == forced.revision)
+    // An identical in-flight update already covers a forced request.
+    let thirdRequest = state.enqueue(initial, force: true)
+    let third = try #require(thirdRequest)
+    #expect(state.enqueue(initial, force: true) == nil)
+    #expect(state.next() == nil)
+    #expect(state.complete(third, succeeded: true) == true)
+}
+
 @Test func settingsFailure() throws {
     var state = TunnelSettingsState()
     let initial = configuration("10.0.0.2")

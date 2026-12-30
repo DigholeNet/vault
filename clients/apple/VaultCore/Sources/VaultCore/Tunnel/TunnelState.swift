@@ -34,14 +34,18 @@ public struct TunnelSettingsState {
 
     public init() {}
 
-    public mutating func enqueue(_ configuration: TunnelConfiguration) -> Update? {
+    /// force reapplies an unchanged configuration after the physical path
+    /// changed: macOS drops the DNS registration and excluded routes on a
+    /// network switch or drop-and-recovery even though the tunnel addresses
+    /// are identical.
+    public mutating func enqueue(_ configuration: TunnelConfiguration, force: Bool = false) -> Update? {
         if let applying {
             // Only the latest request needs to follow the in-flight update.
             let current = applying.revision > invalidatedThrough
             pending = current && configuration == applying.configuration ? nil : configuration
             return nil
         }
-        guard configuration != applied else { return nil }
+        guard force || configuration != applied else { return nil }
         sequence &+= 1
         let update = Update(revision: sequence, configuration: configuration)
         applying = update
