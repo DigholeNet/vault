@@ -187,8 +187,8 @@ const div=(c,t)=>'<div class="'+c+'">'+t+'</div>',sm=t=>'<small>'+t+'</small>',b
 let device='iOS',page='status',state=4,dark=false,narrow=false,actual=false,mac=false,ios=true
 const devices=['iOS','Android','macOS','Web']
 const labels={
-  status:['Connected','Disconnected','Connecting…','Disconnect failed','No configuration','VPN permission required','Reconnecting…','Connection failed','Disconnecting…'],
-  profiles:['Selected','Empty list','Switch unavailable'],
+  status:['Connected','Disconnected','Connecting…','Disconnect failed','No configuration','VPN permission required','Reconnecting…','Connection failed','Disconnecting…','Switch Profile'],
+  profiles:['Selected','Empty list','Switch unavailable','Switch Profile'],
   edit:['Edit','Validation error','Confirm deletion','Add Profile'],
   diag:['Offline','Ready','Running','Passed','HTTPS timeout','Incomplete','Cancelled','Edit targets','Invalid input','By domain','Route mismatch','Direct checks passed','No results','Profile changed','Current targets','Additional checks'],
   logs:['All','Filtered','Confirm clear','No matches','Read error','Empty log'],
@@ -235,13 +235,13 @@ function screens(){
     {id:'connect',section:'First connection',step:3,title:'Connect to VPN',view:'status',states:[1,5,2],
       help:mac?'Open Vault in the menu bar and choose Connect. Allow macOS to add the VPN configuration.':
       'Return to Status, check the selected profile and tap Connect. Allow the VPN connection when prompted.'},
-    {id:'status',section:'Daily use',icon:'status',title:mac?'Menu bar':'Connection status',states:[0,6,8,7,3,...(mac?[4]:[])],
+    {id:'status',section:'Daily use',icon:'status',title:mac?'Menu bar':'Connection status',states:[0,9,6,8,7,3,...(mac?[4]:[])],
       help:'Once connected, check the tunnel addresses, live traffic and connection time. Use the power button to disconnect.'},
     ...(mac?[
       {id:'addresses',section:'Daily use',icon:'server',title:'Tunnel Addresses',states:[0,1],help:'Open Settings → Status to copy the client ID or the addresses assigned to the tunnel.'},
       {id:'general',section:'Daily use',icon:'config',title:'General settings',states:[0],help:'Choose how Vault starts, change the language or show the app in the Dock.'}
     ]:[
-      {id:'profiles',section:'Daily use',icon:'server',title:'Profiles',states:[0,1,2],help:'Open Configure to switch between saved servers or add another profile. The checkmark shows the selected profile.'}
+      {id:'profiles',section:'Daily use',icon:'server',title:'Profiles',states:[0,3,1,2],help:'Open Configure to switch between saved servers or add another profile. The checkmark shows the selected profile.'}
     ]),
     {id:'diag',section:'Troubleshooting',icon:'pulse',title:'Connection Checks',states:[1,2,3,4,5,6,0,11,7,8,14,9,15,10,12,13],
       help:'Run diagnostics to check DNS, TCP and HTTPS through the tunnel. Inspect a failed check to see which target failed.'},
@@ -252,8 +252,9 @@ function screens(){
 }
 const stateHelp={
   profiles:{
+    3:'Tap Use beside Home while Work is connected. Switch opens Status to show progress. Cancel keeps Work connected and stays on Configure.',
     1:'Use the plus button to add your first server profile.',
-    2:'The selected profile stays marked In use. The Use button is hidden until the connection settles.'
+    2:'The selected profile stays marked In use. Until the connection settles, iOS disables Use and Android hides it.'
   },
   edit:{
     0:'Open a saved profile to update its server or network settings. Save the changes before reconnecting.',
@@ -261,6 +262,7 @@ const stateHelp={
     2:'Confirm the profile name before deleting it. This action cannot be undone.'
   },
   status:{
+    9:'Choose Home from Switch Profile while Work is connected. Cancel keeps Work connected.',
     2:'Wait while Vault establishes the tunnel. When the connection is ready, the assigned addresses and traffic counters appear.',
     3:'Check the VPN status in system settings before trying to disconnect again.',
     5:'Choose Authorize VPN and allow Vault to create the VPN connection in the system prompt.',
@@ -325,7 +327,7 @@ let list=data.map((v,j)=>filter&&!v.includes('HTTPS')?'':'<div class="'+(j===10?
 return div('logs',(mac?div('row',seg+search):search+seg)+card(state===5?sm('No log content found.'):state===3?sm('No matching logs.'):state===4?div('center stack',I('info')+'Could not read or clear logs. Please retry.'+link('Retry')):list,'grow log mono '+(state>=3?'center':''))+row(sm((mac?'Auto-scroll ●   ':'')+(filter?'Only matching entries will be copied.':mac?'':'Select log text to copy details for troubleshooting.')),mac?div('row',btn('Clear all','danger '+(state>=4?'disabled':''))+btn(filter?'Copy results':'Copy all','soft '+(state>=3?'disabled':''))):'')+(mac?'':div('row',btn('Clear all','danger grow '+(state>=4?'disabled':''))+btn(filter?'Copy results':'Copy all','soft grow '+(state>=3?'disabled':'')))))+(state===2?modal('Clear runtime logs?',sm('This clears all runtime logs.'),'Clear all','danger'):'')
 }
 function status(){
-let s=state,up=s===0,error=s===3,no=s===4,auth=s===5,wait=s===2||s===6||s===8
+let s=state===9?0:state,up=s===0,error=s===3,no=s===4,auth=s===5,wait=s===2||s===6||s===8
 const names=labels.status
 const acts=['Disconnect','Connect','Cancel Connection',mac||ios?'Retry Disconnect':'OK','Add Profile','Authorize VPN','Disconnect','Retry','Please wait…']
 // Apple keeps the tunnel state visible when a disconnect request fails.
@@ -355,7 +357,7 @@ function profiles(){
     const address=host+' · '+(latency?'<span class="link latency">'+latency+'&nbsp;ms</span>':'--')
     const details=div('grow',div('row profile-name',b(name)+arrow)+'<small class="host">'+address+'</small>')
     const action=selected?div('center in-use',I('activeProfile')+'<span>In use</span>'):
-      state===2?'':btn('Use','soft')
+      state===2&&!ios?'':btn('Use',state===2?'soft disabled':'soft')
     return card(div('center rack',I('rack'))+details+action,'row profile-row'+(selected?' chosen':''))
   }
   const list=state===1?
@@ -398,7 +400,11 @@ let heading=menu||page==='profiles'?'':mac?row(tabs(['Diagnostics','Runtime Logs
 let content=isSettings?settings():div('body '+(log?'logbody':''),heading+({diag:diagnostic,logs,status,profiles,edit:editor,about})[page]())
 let ix=menu?0:page==='profiles'?1:page==='about'?3:2
 let nav=mac||edit?'':div('nav',['Status','Configure','Diagnostics','About'].map((v,j)=>div(j===ix?'here':'','<span>'+I(['status','config','pulse','info'][j])+'</span>'+v)).join(''))
-return chrome+sys+content+nav+(mac&&diag?row(sm(state===2?'Results update as each check completes.':'Mean request time, including failures and retries.'),btn(I('copy')+'Copy report','soft '+(state<3||[7,8,12].includes(state)?'disabled':'')),'footer'):'')
+const switching=(menu&&state===9)||(page==='profiles'&&state===3)
+const alert=switching?div('switch-overlay',div('switch-alert',
+  '<strong>Switch Profile</strong><p>The current tunnel will disconnect before connecting to Home.</p>'+
+  div('switch-actions',div('switch-cancel','Cancel')+div('switch-confirm','Switch')))):''
+return chrome+sys+content+nav+alert+(mac&&diag?row(sm(state===2?'Results update as each check completes.':'Mean request time, including failures and retries.'),btn(I('copy')+'Copy report','soft '+(state<3||[7,8,12].includes(state)?'disabled':'')),'footer'):'')
 }
 </script>
 <style>
@@ -440,6 +446,24 @@ return chrome+sys+content+nav+(mac&&diag?row(sm(state===2?'Results update as eac
 .popover .power svg{width:32px;height:32px}
 .popover .connection .hint p,.popover .time{margin:12px 0 0}
 .popover .connection .hint{font-size:12px}
+.switch-overlay{position:absolute;inset:0;z-index:10;display:grid;place-items:center;background:rgb(0 0 0 / 18%)}
+.switch-alert{width:min(320px,90%);border-radius:32px;padding:20px 16px 16px;letter-spacing:normal;line-height:22px;background:color-mix(in srgb,var(--card) 74%,transparent);backdrop-filter:blur(24px);box-shadow:0 6px 28px #0002,inset 0 0 0 1px #fff5}
+.switch-alert strong{display:block;padding-inline:14px;font-size:17px}
+.switch-alert p{margin:6px 14px 18px;font-size:15px;line-height:20px}
+.switch-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;color:var(--primary);font-size:17px;text-align:center;font-weight:500}
+.ios .switch-actions>div{border-radius:24px;line-height:48px;background:color-mix(in srgb,var(--ink) 11%,transparent)}
+.android .switch-overlay{background:rgb(0 0 0 / 32%)}
+.android .switch-alert{width:min(360px,calc(100% - 48px));background:var(--card);border-radius:28px;padding:24px 24px 16px;box-shadow:0 4px 12px #0002}
+.android .switch-alert strong{padding:0}
+.android .switch-alert p{margin:16px 0 32px;color:var(--hint);font-size:14px}
+.android .switch-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:0 24px;font-size:14px;line-height:48px}
+.popover .switch-overlay{background:rgb(0 0 0 / 20%)}
+.popover .switch-alert{width:300px;padding:16px;border-radius:16px;text-align:center;background:var(--card);box-shadow:0 3px 10px #0002}
+.popover .switch-alert strong{font-size:13px;line-height:16px}
+.popover .switch-alert p{margin:12px 0;font-size:13px;line-height:16px}
+.popover .switch-actions{font-size:13px;font-weight:600;line-height:32px}
+.popover .switch-actions>div{border-radius:14px;background:var(--tint)}
+.popover .switch-actions .switch-confirm{background:#514bc8;color:white}
 .popover .status-section{padding:12px;gap:9px}
 .popover .traffic>div{gap:7px}
 .menu-actions{display:grid;grid-template-columns:repeat(3,1fr);padding-top:10px;color:var(--hint)}
