@@ -6,6 +6,23 @@
       parallelizeBuildables = "YES"
       buildImplicitDependencies = "YES"
       buildArchitectures = "Automatic">
+      <PreActions>
+         <ExecutionAction ActionType = "Xcode.IDEStandardExecutionActionsCore.ExecutionActionType.ShellScriptAction">
+            <ActionContent
+               title = "Read workspace version"
+               scriptText = "&quot;$SRCROOT/../../scripts/version.sh&quot; --xcconfig">
+               <EnvironmentBuildable>
+                  <BuildableReference
+                     BuildableIdentifier = "primary"
+                     BlueprintIdentifier = "F4870FB32E73C2AC0038D7CC"
+                     BuildableName = "Vault.app"
+                     BlueprintName = "Vault"
+                     ReferencedContainer = "container:Vault.xcodeproj">
+                  </BuildableReference>
+               </EnvironmentBuildable>
+            </ActionContent>
+         </ExecutionAction>
+      </PreActions>
       <BuildActionEntries>
          <BuildActionEntry
             buildForTesting = "YES"

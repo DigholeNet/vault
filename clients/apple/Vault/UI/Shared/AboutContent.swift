@@ -25,7 +25,7 @@ struct AboutContent: View {
                 .foregroundStyle(VaultTheme.textPrimary)
             Text(languageManager.tr(
                 "version_about_format",
-                Bundle.main.appVersionShort,
+                Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "unknown",
                 Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "0"
             ))
             .font(detailFont)

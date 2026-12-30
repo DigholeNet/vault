@@ -21,5 +21,8 @@ APP_BUNDLE_ID_PREFIX = net.dighole.Vault
 // (an xcodebuild argument, which beats any xcconfig value).
 TEAM_ID = 
 
+// Generated from Cargo.toml by the framework build and the Vault scheme.
+#include? "Version.xcconfig"
+
 // Optional per-developer overrides; not committed.
 #include? "Local.xcconfig"

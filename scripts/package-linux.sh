@@ -22,7 +22,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DIST_DIR="${DIST_DIR:-$ROOT/dist}"
-VERSION="$(grep -m1 '^version = ' "$ROOT/Cargo.toml" | cut -d'"' -f2)"
+VERSION="$("$ROOT/scripts/version.sh")"
 TARGETS=(x86_64-unknown-linux-musl aarch64-unknown-linux-musl)
 
 arch_for_target() {

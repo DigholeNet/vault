@@ -103,7 +103,8 @@ adb install app/build/outputs/apk/debug/app-debug.apk
 ./gradlew test
 ```
 
-Direct Gradle builds default to version `0.2.0` / code `1`. For versioned
+Gradle reads the version name from the root `Cargo.toml` and defaults to version
+code `1`. Override these with `-PversionName` and `-PversionCode`. For versioned
 release artifacts, run `scripts/package-android.sh` from the repository root;
 it injects the workspace version and derived Android version code.
 The script writes `dist/vault-android.apk`, retaining all three supported ABIs

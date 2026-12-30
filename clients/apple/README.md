@@ -148,9 +148,10 @@ from the repository root:
 TEAM_ID=ABCDE12345 scripts/package-apple.sh
 ```
 
-Outputs go to `dist/`. Packaging takes the marketing version from the root
-Cargo manifest; direct Xcode builds retain the project development default
-`0.2.0` unless `MARKETING_VERSION` is overridden. Signing profiles, notarization and CI setup are documented
+Outputs go to `dist/`. Packaging and Xcode use the root `Cargo.toml` version.
+The framework build and the Vault scheme generate `Config/Version.xcconfig`
+from its numeric part. You can override `MARKETING_VERSION` in local builds.
+Signing profiles, notarization and CI setup are documented
 in [Releasing](../../docs/releasing.md#apple-packaging-and-signing).
 For a fork, change `APP_BUNDLE_ID_PREFIX` and `APP_GROUP_ID` in
 `Config/Shared.xcconfig` to identifiers registered to your team, and supply your

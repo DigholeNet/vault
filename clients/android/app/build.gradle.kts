@@ -57,6 +57,11 @@ val licenseAssets = tasks.register<Sync>("copyLicenseNotices") {
     into(layout.buildDirectory.dir("generated/licenseAssets"))
 }
 
+val workspaceVersion = providers.exec {
+    workingDir(rootProject.file("../.."))
+    commandLine("bash", "scripts/version.sh")
+}.standardOutput.asText.map { it.trim() }
+
 // Same build identity as Apple: commit count, with a timestamp for tracked local changes.
 val gitBuildId = providers.exec {
     workingDir(rootProject.file("../.."))
@@ -82,7 +87,7 @@ android {
         minSdk = libs.versions.min.sdk.get().toInt()
         targetSdk = libs.versions.target.sdk.get().toInt()
         versionCode = providers.gradleProperty("versionCode").map(String::toInt).orElse(1).get()
-        versionName = providers.gradleProperty("versionName").orElse("0.2.0").get()
+        versionName = providers.gradleProperty("versionName").orElse(workspaceVersion).get()
         buildConfigField("String", "GIT_BUILD_ID", "\"$gitBuildId\"")
     }
 

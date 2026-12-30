@@ -39,7 +39,7 @@ jobs:
       - name: Export version for downstream jobs
         id: version
         run: |
-          VERSION="$(grep -m1 '^version = ' Cargo.toml | cut -d'"' -f2)"
+          VERSION="$(scripts/version.sh)"
           if [[ "$GITHUB_REF" == refs/tags/* && "${GITHUB_REF#refs/tags/v}" != "$VERSION" ]]; then
             echo "Tag ${GITHUB_REF#refs/tags/} does not match workspace version $VERSION" >&2
             exit 1

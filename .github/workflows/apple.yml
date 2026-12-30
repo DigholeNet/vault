@@ -12,6 +12,7 @@ on:
     paths:
       - 'localization/**'
       - 'scripts/localize.py'
+      - 'scripts/version.sh'
       - 'clients/apple/**'
       - 'clients/bridge/**'
       - 'core/**'
@@ -23,6 +24,7 @@ on:
     paths:
       - 'localization/**'
       - 'scripts/localize.py'
+      - 'scripts/version.sh'
       - 'clients/apple/**'
       - 'clients/bridge/**'
       - 'core/**'

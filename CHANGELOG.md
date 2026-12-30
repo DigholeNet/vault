@@ -3,6 +3,19 @@
 Notable changes to Vault are recorded here using the
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) structure.
 
+## [0.2.1] - In development
+
+### Changed
+
+- Updated the status, profile, diagnostics and About screens across Android, iOS and macOS for more consistent layouts and translations.
+- Improved log rendering, search, filtering and tab switching performance.
+- Improved website cache invalidation for release information and Android download QR codes.
+
+### Fixed
+
+- Restored DNS and routes before reconnecting on macOS and iOS after a network change or wake from sleep.
+- Fixed profile menu alignment on macOS.
+
 ## [0.2.0] - 2026-12-19
 
 ### Breaking changes when upgrading from 0.1.0
@@ -58,5 +71,6 @@ Initial public release.
 - Website version, download links and Android QR code synchronized with stable releases
 - Contributor, security, privacy, protocol, diagnostics and release documentation
 
+[0.2.1]: https://github.com/DigholeNet/vault/compare/v0.2.0...dev-1230
 [0.2.0]: https://github.com/DigholeNet/vault/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/DigholeNet/vault/releases/tag/v0.1.0

@@ -53,7 +53,7 @@ MACOS_EXPORT_OPTIONS="${MACOS_EXPORT_OPTIONS-$ROOT/scripts/apple/ExportOptions-d
 NOTARY_PROFILE="${NOTARY_PROFILE-vault-notary}"
 TEAM_ID="${TEAM_ID:-}"
 
-VERSION="$(grep -m1 '^version = ' "$ROOT/Cargo.toml" | cut -d'"' -f2)"
+VERSION="$("$ROOT/scripts/version.sh")"
 if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
     echo "error: Apple packaging requires a numeric major.minor.patch version; prerelease suffixes are not supported." >&2
     exit 1

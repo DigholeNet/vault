@@ -439,7 +439,7 @@ checksum = "92773504d58c093f6de2459af4af33faa518c13451eb8f2b5698ed3d36e7c813"
 
 [[package]]
 name = "edge"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "anyhow",
  "dashmap",
@@ -1382,7 +1382,7 @@ checksum = "13c2bddecc57b384dee18652358fb23172facb8a2c51ccc10d74c157bdea3292"
 
 [[package]]
 name = "supernode"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "anyhow",
  "dashmap",
@@ -1855,7 +1855,7 @@ checksum = "ba73ea9cf16a25df0c8caa16c51acb937d5712a8429db78a3ee29d5dcacd3a65"
 
 [[package]]
 name = "vault-bridge"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "android_log-sys",
  "libc",
@@ -1871,7 +1871,7 @@ dependencies = [
 
 [[package]]
 name = "vault-core"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "anyhow",
  "caps",

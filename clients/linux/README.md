@@ -62,7 +62,7 @@ The binary will be at `target/release/edge`.
 
 ## Configuration
 
-Edge 0.2.0 requires a protocol v2 Supernode. Keep `iface`, `storage` and
+Edge requires a protocol v2 Supernode. Keep `iface`, `storage` and
 `default_profile` at the top level. Put the host, port, password and DNS
 lists in each named profile. See the [upgrade notes](../../CHANGELOG.md).
 
@@ -186,11 +186,12 @@ accounts or service units. Install the runtime commands listed above, then
 extract the matching archive (amd64 shown here):
 
 ```bash
-tar -xzf edge-v0.2.0-amd64.tar.gz
-./edge-v0.2.0-amd64/edge --help
+read -r -p "Release version (without v): " version
+tar -xzf "edge-v${version}-amd64.tar.gz"
+"./edge-v${version}-amd64/edge" --help
 sudo install -d -m 700 /etc/vault
 # Create /etc/vault/edge.toml as described above, then:
-sudo ./edge-v0.2.0-amd64/edge --config /etc/vault/edge.toml
+sudo "./edge-v${version}-amd64/edge" --config /etc/vault/edge.toml
 ```
 
 For a source build, use `./target/release/edge` instead.
@@ -206,10 +207,11 @@ arm64 where appropriate):
 
 ```bash
 # Debian/Ubuntu
-sudo apt install ./dist/edge-v0.2.0-amd64.deb
+version="$(scripts/version.sh)"
+sudo apt install "./dist/edge-v${version}-amd64.deb"
 
 # Fedora and other DNF-based distributions
-sudo dnf install ./dist/edge-v0.2.0-amd64.rpm
+sudo dnf install "./dist/edge-v${version}-amd64.rpm"
 ```
 
 The Debian and RPM packages create a shared `vault` system user/group and start

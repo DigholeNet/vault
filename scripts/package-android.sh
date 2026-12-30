@@ -41,7 +41,7 @@ version_code() {
     echo "$(((major * 10000 + minor * 100 + patch) * 2000 + rank))"
 }
 
-VERSION="$(grep -m1 '^version = ' "$ROOT/Cargo.toml" | cut -d'"' -f2)"
+VERSION="$("$ROOT/scripts/version.sh")"
 if [[ "${1:-}" == --version-code && $# -le 2 ]]; then
     version_code "${2:-$VERSION}"
     exit
