@@ -20,7 +20,7 @@ other VPN peers over encrypted UDP when a verified path is available.
 3. Connect and [verify traffic and DNS](https://www.dighole.net/docs/quick-start.html#connect-and-verify).
    Review [routing and protection](https://www.dighole.net/docs/routing.html) for each device.
 
-Back up settings and read the [upgrade notes](CHANGELOG.md) before upgrading.
+Back up settings and read the [upgrade notes](https://www.dighole.net/docs/installation.html#upgrade-together) before upgrading.
 Upgrade clients and Supernode together.
 
 [Interface previews](https://www.dighole.net/preview.html) · [Troubleshooting](https://www.dighole.net/docs/troubleshooting.html) · [Build from source](https://www.dighole.net/docs/building.html) · [Contributing](CONTRIBUTING.md)

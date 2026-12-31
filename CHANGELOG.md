@@ -71,6 +71,6 @@ Initial public release.
 - Website version, download links and Android QR code synchronized with stable releases
 - Contributor, security, privacy, protocol, diagnostics and release documentation
 
-[0.2.1]: https://github.com/DigholeNet/vault/compare/v0.2.0...dev-1230
+[0.2.1]: https://github.com/DigholeNet/vault/compare/v0.2.0...main
 [0.2.0]: https://github.com/DigholeNet/vault/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/DigholeNet/vault/releases/tag/v0.1.0
