@@ -14,6 +14,7 @@
       ["android", "Android", "APK Keystore"],
       ["ios", "iOS", "Xcode"],
       ["macos", "macOS", "Dock"],
+      ["windows", "Windows", "Windows 11 x64 VaultService Wintun PowerShell WinUI"],
       ["linux", "Linux Edge", "edge.toml systemd DNS P2P rp_filter network recovery"],
     ]],
     ["Server", [

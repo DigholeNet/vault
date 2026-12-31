@@ -8,6 +8,7 @@ use std::{
     time::Duration,
 };
 
+use crate::diagnostics::transport::SocketHandle;
 use ring::rand::{SecureRandom, SystemRandom};
 use tokio::net::UdpSocket;
 use tokio::time::{Instant, timeout};
@@ -18,13 +19,13 @@ const TIMEOUTS: [Duration; 2] = [Duration::from_millis(250), Duration::from_mill
 
 pub struct Gateway {
     address: SocketAddrV4,
-    bind: Arc<dyn Fn(i32) -> io::Result<()> + Send + Sync>,
+    bind: Arc<dyn Fn(SocketHandle) -> io::Result<()> + Send + Sync>,
 }
 
 impl Gateway {
     pub fn new(
         address: Ipv4Addr,
-        bind: impl Fn(i32) -> io::Result<()> + Send + Sync + 'static,
+        bind: impl Fn(SocketHandle) -> io::Result<()> + Send + Sync + 'static,
     ) -> Self {
         Self {
             address: SocketAddrV4::new(address, GATEWAY_PORT),
@@ -32,22 +33,22 @@ impl Gateway {
         }
     }
 
-    #[cfg(unix)]
     fn connect(&self) -> io::Result<(UdpSocket, std::net::UdpSocket, Ipv4Addr)> {
+        #[cfg(unix)]
         use std::os::fd::AsRawFd;
+        #[cfg(windows)]
+        use std::os::windows::io::AsRawSocket;
         let socket = std::net::UdpSocket::bind((Ipv4Addr::UNSPECIFIED, 0))?;
+        #[cfg(unix)]
         (self.bind)(socket.as_raw_fd())?;
+        #[cfg(windows)]
+        (self.bind)(socket.as_raw_socket())?;
         socket.connect(self.address)?;
         let std::net::IpAddr::V4(source) = socket.local_addr()?.ip() else {
             return Err(io::ErrorKind::InvalidInput.into());
         };
         socket.set_nonblocking(true)?;
         Ok((UdpSocket::from_std(socket.try_clone()?)?, socket, source))
-    }
-
-    #[cfg(not(unix))]
-    fn connect(&self) -> io::Result<(UdpSocket, std::net::UdpSocket, Ipv4Addr)> {
-        Err(io::ErrorKind::Unsupported.into())
     }
 
     pub(crate) async fn map(&self, port: u16, public_ip: Ipv4Addr) -> io::Result<Lease> {

@@ -58,7 +58,7 @@ class PageParser(HTMLParser):
                 self.targets.add(url[1:])
             if url and not url.startswith(("#", "https:", "http:", "mailto:")):
                 self.local_links.add(url.split("#")[0])
-            if url.startswith("assets/") or url.endswith(".svg"):
+            if url.startswith("assets/") or url.endswith((".svg", ".png")):
                 self.assets.add(url)
         if tag not in {"area", "base", "br", "col", "embed", "hr", "img", "input",
                        "link", "meta", "param", "source", "track", "wbr"}:
@@ -122,6 +122,63 @@ class PageTests(unittest.TestCase):
                 self.assertEqual(json.loads(metadata)["url"], url)
         self.assertCountEqual(urls, [loc.text for loc in sitemap.findall(".//{*}loc")])
 
+    def test_client_icons_and_windows_preview(self):
+        home = (site_release.SITE / "index.html").read_text()
+        self.assertNotIn("assets/platforms/", home)
+        cards = re.findall(r'<article class="download-card[^"]*">(.*?)</article>', home, re.S)
+        for name in ("Android", "iOS", "macOS", "Linux", "Windows"):
+            with self.subTest(platform=name):
+                card, = [item for item in cards if f'data-platform="{name}"' in item]
+                icon = f"platform-{name.lower()}"
+                self.assertIn(f'<symbol id="{icon}"', home)
+                self.assertIn(f'<use href="#{icon}"', card)
+                if name == "Windows":
+                    self.assertIn('href="preview.html#Windows/status/0"', card)
+                    self.assertIn('href="docs/windows.html"', card)
+                    self.assertNotIn("data-release-asset", card)
+
+        showcase = home.split('<section id="ui"', 1)[1].split("</section>", 1)[0]
+        self.assertIn('href="preview.html#Windows/status/0"', showcase)
+        self.assertIn('class="client-shot-surface" href="ui/windows/status-connected.svg"', showcase)
+
+        self.assertIn('src="ui/windows/status-connected.svg"', showcase)
+        artwork = ET.parse(site_release.SITE / "ui/windows/status-connected.svg").getroot()
+        self.assertEqual(artwork.get("viewBox"), "0 0 984 704")
+        self.assertIsNone(artwork.find(".//{*}image"))
+
+    def test_windows_preview_languages(self):
+        site = site_release.SITE
+        html = (site / "preview.html").read_text()
+        self.assertIn('src="ui/languages.js"', html)
+        self.assertIn("data-win-language", html)
+        script = (site / "ui/languages.js").read_text()
+        labels = json.loads(script.split("window.vaultPreviewLanguages = ", 1)[1].strip().rstrip(";"))
+        resources = site.parent / "clients/windows/ui/Strings"
+        tags = ("en", "zh-Hans", "zh-Hant", "ja", "es")
+        names = [ET.parse(resources / tag / "Resources.resw").findtext(
+            ".//data[@name='language_native']/value") for tag in tags]
+        self.assertEqual(labels.pop("native"), names)
+        preview = html.split("const windowsPreview =", 1)[1].split("function renderFrame", 1)[0]
+        for key in re.findall(r"translate\('([^']+)'", preview):
+            self.assertIn(key, labels)
+        for key, values in labels.items():
+            self.assertEqual(len(values), 3, key)
+            self.assertTrue(all(values), key)
+
+    def test_windows_check_outcomes_and_profile_label(self):
+        site = site_release.SITE
+        html = (site / "preview.html").read_text()
+        windows = html.split("const windowsPreview =", 1)[1]
+        for state in ("passed", "failed", "incomplete", "skipped", "waiting"):
+            self.assertIn(f"{state}:", windows)
+        self.assertIn(".win .w-results details.w-failed", html)
+        self.assertIn("Additional checks", windows)
+        strings = ET.parse(site.parent / "clients/windows/ui/Strings/zh-Hans/Resources.resw")
+        label = strings.findtext(".//data[@name='add_profile']/value")
+        catalog = json.loads((site.parent / "localization/zh-Hans.json").read_text())
+        self.assertEqual(label, catalog["add_profile"])
+        self.assertIn(f'"Add Profile": "{label}"', (site / "zh-CN.js").read_text())
+
     def test_structure_and_navigation(self):
         site = site_release.SITE
         for path in ("index.html", "preview.html", "ui/spec.html", *DOCS):
@@ -138,9 +195,11 @@ class PageTests(unittest.TestCase):
                     target = (source.parent / link).resolve()
                     self.assertTrue(target.is_relative_to(site) and target.is_file(), link)
                 for link in page.links:
-                    if path.startswith("ui/") and link.startswith("../preview.html#"):
+                    if (path == "index.html" and link.startswith("preview.html#")) or (
+                        path.startswith("ui/") and link.startswith("../preview.html#")
+                    ):
                         # The prototype uses screen routes, not fragment IDs.
-                        self.assertRegex(link, r"^\.\./preview\.html#(Android|iOS|macOS)/[a-z-]+(?:/\d+)?$")
+                        self.assertRegex(link, r"^(?:\.\./)?preview\.html#(Android|iOS|macOS|Windows)/[a-z-]+(?:/\d+)?$")
                     elif ".html#" in link and not link.startswith("http"):
                         file, fragment = link.split("#", 1)
                         target_page = PageParser()

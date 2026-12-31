@@ -52,14 +52,12 @@ impl Edge {
             }
         };
 
-        // Pass every resolved server address as an IP literal so the session
-        // races only candidates with a verified physical route.
         let device_name = std::fs::read_to_string("/proc/sys/kernel/hostname")
             .map(|s| s.trim().to_string())
             .unwrap_or_default();
         let client_config = ClientConfig {
             password: config.get_password().to_string(),
-            hosts: hosts.iter().map(|addr| addr.ip().to_string()).collect(),
+            hosts: vec![config.get_host().to_owned()],
             port: config.get_port(),
             id,
             device_name,
@@ -77,7 +75,11 @@ impl Edge {
         device
             .set_nonblocking()
             .context("set nonblocking TUN I/O")?;
-        let session = Arc::new(ClientSession::start(client_config, callbacks)?);
+        let session = Arc::new(ClientSession::start_with_candidates(
+            client_config,
+            callbacks,
+            hosts.to_vec(),
+        )?);
 
         // Wait for readability in the reader thread. The shared TUN must be
         // nonblocking so downlink backpressure cannot stall transport pause.

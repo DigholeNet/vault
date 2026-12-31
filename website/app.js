@@ -16,6 +16,7 @@
   const ua = navigator.userAgent;
   const platform = /Android/i.test(ua) ? 'Android'
     : /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? 'iOS'
+    : /Windows NT/i.test(ua) ? 'Windows'
     : /Macintosh/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : null;
   const heading = document.querySelector(`[data-platform="${platform}"]`);
   if (heading) {

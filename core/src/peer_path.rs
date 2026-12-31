@@ -647,7 +647,19 @@ pub(crate) fn lease_clock() -> Option<u64> {
         let ticks = unsafe { mach_continuous_time() };
         u64::try_from(u128::from(ticks) * u128::from(numer) / u128::from(denom)).ok()
     }
-    #[cfg(not(any(target_os = "linux", target_os = "android", target_vendor = "apple")))]
+    #[cfg(windows)]
+    {
+        // SAFETY: GetTickCount64 has no preconditions and includes suspended time.
+        let milliseconds =
+            unsafe { windows_sys::Win32::System::SystemInformation::GetTickCount64() };
+        milliseconds.checked_mul(1_000_000)
+    }
+    #[cfg(not(any(
+        windows,
+        target_os = "linux",
+        target_os = "android",
+        target_vendor = "apple"
+    )))]
     {
         None
     }

@@ -1,110 +1,7 @@
 // SPDX-License-Identifier: MIT
-//! Candidate resolution, socket preparation and authenticated handshake racing.
+//! Socket preparation and authenticated handshake racing.
 
 use super::*;
-
-/// Resolve and order server candidates before a platform tunnel is enabled.
-/// Uses the blocking OS resolver; platform callers must use a worker thread.
-/// Does not create a runtime, so Linux's synchronous startup callback can also
-/// call this while entered into its application runtime.
-pub fn resolve_server_candidates(host: &str, port: u16) -> Result<Vec<SocketAddr>, ClientError> {
-    use socket2::{SockAddr, SockAddrStorage};
-    use std::ffi::{CStr, CString};
-
-    let host = host.trim_start_matches('[').trim_end_matches(']');
-    let host = CString::new(host).map_err(|error| ClientError::DnsFailed(error.to_string()))?;
-    let service = CString::new(port.to_string()).expect("numeric port has no NUL");
-    // Let the OS handle literals too, including NAT64 synthesis where supported.
-    // Explicit flags also avoid Darwin's implicit AI_ADDRCONFIG for zero flags.
-    let hints = libc::addrinfo {
-        ai_flags: libc::AI_NUMERICSERV,
-        ai_family: libc::AF_UNSPEC,
-        ai_socktype: libc::SOCK_DGRAM,
-        // SAFETY: remaining addrinfo fields accept zero/null for lookup hints.
-        ..unsafe { std::mem::zeroed() }
-    };
-    let mut result = std::ptr::null_mut();
-    // SAFETY: strings and hints stay live; getaddrinfo initializes result on success.
-    let status = unsafe { libc::getaddrinfo(host.as_ptr(), service.as_ptr(), &hints, &mut result) };
-    if status != 0 {
-        // SAFETY: gai_strerror returns a static NUL-terminated error description.
-        let error = unsafe { CStr::from_ptr(libc::gai_strerror(status)) };
-        return Err(ClientError::DnsFailed(error.to_string_lossy().into_owned()));
-    }
-
-    let mut candidates = Vec::new();
-    let mut cursor = result;
-    while !cursor.is_null() {
-        // SAFETY: the list and its sockaddr allocations remain live until freeaddrinfo.
-        let info = unsafe { &*cursor };
-        let mut storage = SockAddrStorage::zeroed();
-        if !info.ai_addr.is_null() && info.ai_addrlen <= storage.size_of() {
-            // SAFETY: getaddrinfo supplies a valid sockaddr and its matching length;
-            // the separate, zeroed destination is large enough for the copy.
-            let address = unsafe {
-                std::ptr::copy_nonoverlapping(
-                    info.ai_addr.cast::<u8>(),
-                    (&raw mut storage).cast::<u8>(),
-                    info.ai_addrlen as usize,
-                );
-                SockAddr::new(storage, info.ai_addrlen)
-            };
-            if let Some(address) = address.as_socket()
-                && !candidates.contains(&address)
-            {
-                candidates.push(address);
-            }
-        }
-        cursor = info.ai_next;
-    }
-    // SAFETY: result is the successful getaddrinfo allocation and is freed once.
-    unsafe { libc::freeaddrinfo(result) };
-    if candidates.is_empty() {
-        return Err(ClientError::DnsFailed("no addresses".to_string()));
-    }
-    candidates.sort_by_key(SocketAddr::is_ipv4);
-    Ok(candidates)
-}
-
-pub(super) async fn resolve_candidates_async(
-    hosts: &[String],
-    port: u16,
-) -> Result<Vec<SocketAddr>, ClientError> {
-    let mut candidates: Vec<SocketAddr> = Vec::new();
-    let mut last_error = ClientError::DnsFailed("no addresses".to_string());
-    for host in hosts {
-        let lookup = tokio::time::timeout(Duration::from_secs(DNS_TIMEOUT_SECS), async {
-            let host = host.clone();
-            tokio::task::spawn_blocking(move || resolve_server_candidates(&host, port))
-                .await
-                .unwrap_or_else(|error| Err(ClientError::InternalError(error.to_string())))
-        })
-        .await;
-        match lookup {
-            Ok(Ok(addrs)) => {
-                for addr in addrs {
-                    if !candidates.contains(&addr) {
-                        candidates.push(addr);
-                    }
-                }
-            }
-            Ok(Err(e)) => {
-                warn!("Resolving {host} failed: {e}");
-                last_error = e;
-            }
-            Err(_) => {
-                warn!("Resolving {host} timed out");
-                last_error = ClientError::DnsFailed("timeout".to_string());
-            }
-        }
-    }
-    if candidates.is_empty() {
-        return Err(last_error);
-    }
-    // Address-family preference belongs to the client, not platform glue.
-    candidates.sort_by_key(SocketAddr::is_ipv4);
-    Ok(candidates)
-}
 
 pub(super) struct HandshakeTransport {
     pub(super) socket: Arc<UdpSocket>,
@@ -119,55 +16,6 @@ pub(super) type HandshakeAttempts =
     JoinSet<(usize, SocketAddr, Result<HandshakeTransport, ClientError>)>;
 
 impl ClientInner {
-    pub(super) async fn resolve_transport(&self) -> Result<Option<TransportPath>, ClientError> {
-        if !self.config.managed_transport {
-            return Ok(None);
-        }
-        let callbacks = self.callbacks.clone();
-        let resolving = self.resolving_transport.clone();
-        let worker = tokio::task::spawn_blocking(move || {
-            if resolving.swap(true, Ordering::AcqRel) {
-                return Err(ClientError::DnsFailed(
-                    "platform resolution still pending".into(),
-                ));
-            }
-            struct Resolution(Arc<AtomicBool>);
-            impl Drop for Resolution {
-                fn drop(&mut self) {
-                    self.0.store(false, Ordering::Release);
-                }
-            }
-            let _resolution = Resolution(resolving);
-            callbacks.resolve_transport().unwrap_or_else(|| {
-                Err(ClientError::DnsFailed(
-                    "physical network unavailable".into(),
-                ))
-            })
-        });
-        tokio::time::timeout(Duration::from_secs(DNS_TIMEOUT_SECS), worker)
-            .await
-            .map_err(|_| ClientError::DnsFailed("platform resolution timed out".into()))?
-            .map_err(|error| ClientError::DnsFailed(error.to_string()))?
-            .map(Some)
-    }
-
-    /// Resolve every configured host and concatenate the addresses in
-    /// preference order, deduplicated. Hosts are usually IP literals (the
-    /// platform resolves before the tunnel comes up); a lookup failure for
-    /// one host does not discard the others.
-    pub(super) async fn resolve_candidates(&self) -> Result<Vec<SocketAddr>, ClientError> {
-        if let Some(addresses) = self
-            .state
-            .lock()
-            .unwrap_or_else(|e| e.into_inner())
-            .routed_candidates
-            .clone()
-        {
-            return Ok(addresses);
-        }
-        resolve_candidates_async(&self.config.hosts, self.config.port).await
-    }
-
     /// Race the candidates Happy-Eyeballs style: each attempt starts
     /// HANDSHAKE_RACE_STAGGER_MS after the previous one and the first
     /// completed handshake wins. Losing attempts are aborted during the
@@ -179,7 +27,7 @@ impl ClientInner {
         self: &Arc<Self>,
         attempts: &mut HandshakeAttempts,
         candidates: Vec<SocketAddr>,
-        prepare_socket: Option<PeerSocketSetup>,
+        prepare_socket: Option<TransportSetup>,
     ) -> Result<HandshakeTransport, ClientError> {
         let mut errors: Vec<Option<ClientError>> = (0..candidates.len()).map(|_| None).collect();
         for (index, addr) in candidates.into_iter().enumerate() {
@@ -233,7 +81,7 @@ impl ClientInner {
     async fn handshake_attempt(
         &self,
         remote_addr: SocketAddr,
-        prepare_socket: Option<&PeerSocketSetup>,
+        prepare_socket: Option<&TransportSetup>,
     ) -> Result<HandshakeTransport, ClientError> {
         info!("Connecting to {remote_addr}");
 
@@ -261,22 +109,25 @@ impl ClientInner {
             }
         }
 
-        #[cfg(unix)]
-        let peer_socket = {
-            use std::os::unix::io::AsRawFd;
-            let setup = prepare_socket.or(self.config.peer_socket_setup.as_ref());
-            let prepared = setup.and_then(|setup| {
-                setup(socket.as_raw_fd(), remote_addr, socket.local_addr().ok()?)
-            });
-            if prepare_socket.is_some() && prepared.is_none() {
-                return Err(ClientError::BindFailed(
-                    "could not bind to the resolved physical network".into(),
-                ));
+        let peer_socket = if let Some(setup) = prepare_socket {
+            let bound = socket
+                .local_addr()
+                .map_err(|e| ClientError::BindFailed(e.to_string()))?;
+            setup(&socket, remote_addr, bound)
+                .map_err(|e| ClientError::BindFailed(e.to_string()))?
+        } else {
+            #[cfg(unix)]
+            {
+                use std::os::fd::AsRawFd;
+                self.config.peer_socket_setup.as_ref().and_then(|setup| {
+                    setup(socket.as_raw_fd(), remote_addr, socket.local_addr().ok()?)
+                })
             }
-            prepared
+            #[cfg(windows)]
+            {
+                None
+            }
         };
-        #[cfg(not(unix))]
-        let peer_socket = None;
 
         let socket = Arc::new(socket);
         let mut recv_buf = vec![0u8; 65535];

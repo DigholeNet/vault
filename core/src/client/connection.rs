@@ -116,18 +116,20 @@ impl ClientInner {
             state.connection_generation = state.connection_generation.saturating_add(1);
             (state.connection_generation, state.network_generation)
         };
-        let transport = self.resolve_transport().await?;
-        let candidates = match transport.as_ref() {
-            Some(path) => resolve_candidates_async(&path.hosts, self.config.port).await?,
-            None => self.resolve_candidates().await?,
+        let (candidates, transport_routes, prepare_socket) = match self.resolve_transport().await? {
+            Some(path) => {
+                let candidates = resolver::normalize(path.candidates, self.config.port)?;
+                let routes = TransportRoutes {
+                    addresses: candidates
+                        .iter()
+                        .map(|addr| addr.ip().to_string())
+                        .collect(),
+                    generation: path.generation,
+                };
+                (candidates, Some(routes), Some(path.prepare_socket))
+            }
+            None => (self.resolve_candidates().await?, None, None),
         };
-        let transport_routes = transport.as_ref().map(|path| TransportRoutes {
-            addresses: candidates
-                .iter()
-                .map(|addr| addr.ip().to_string())
-                .collect(),
-            generation: path.generation,
-        });
         info!(
             "Racing {} supernode candidate(s): {candidates:?}",
             candidates.len()
@@ -140,11 +142,7 @@ impl ClientInner {
             peer_key,
             peer_socket,
         } = self
-            .race_handshakes(
-                attempts,
-                candidates,
-                transport.map(|path| path.prepare_socket),
-            )
+            .race_handshakes(attempts, candidates, prepare_socket)
             .await?;
         info!("Handshake race won by {remote_addr}");
 
@@ -235,6 +233,7 @@ impl ClientInner {
             state.assigned_addresses = Some(addresses);
             state.transport_routes = transport_routes;
             state.public_ip = response.public_ip;
+            state.remote_addr = Some(remote_addr);
         }
 
         info!(

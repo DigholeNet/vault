@@ -1,0 +1,61 @@
+name: Windows preview
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'clients/windows/**'
+      - 'core/**'
+      - 'localization/**'
+      - 'scripts/localize.py'
+      - 'scripts/package-windows.ps1'
+      - 'Cargo.*'
+      - '.github/workflows/windows.yml'
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.x'
+      - name: Install protobuf compiler
+        run: choco install protoc -y --no-progress
+      - name: Check core and Windows adapter
+        run: cargo clippy --locked -p vault-core -p vault-windows --all-targets --features vault-core/test -- -D warnings
+      - name: Test Windows transport and loopback
+        run: cargo test --locked -p vault-core -p vault-windows --features vault-core/test
+      - name: Build WinUI and Rust service
+        shell: pwsh
+        run: ./scripts/package-windows.ps1
+      - name: Verify preview output without modifying the runner network
+        shell: pwsh
+        run: |
+          $dir = "dist/windows-x64/Debug"
+          $required = @(
+            'Vault/Vault.exe', 'Vault/Vault.ico', 'Vault/Vault.png', 'Vault/Vault.pri', 'Vault/App.xbf', 'Vault/MainWindow.xbf',
+            'Vault/vault_diagnostics.dll', 'Vault/service/VaultService.exe', 'Vault/service/wintun.dll',
+            'Vault/service/Wintun-LICENSE.txt', 'install.ps1', 'configure-service.ps1'
+          )
+          foreach ($name in $required) {
+            if (!(Test-Path "$dir/$name")) { throw "Missing $name" }
+          }
+          if (Get-ChildItem "$dir/Vault" -Recurse -Filter vaultctl.exe) { throw 'Unexpected CLI' }
+          & "$dir/install.ps1"
+          try {
+            & "$dir/configure-service.ps1"
+            Stop-Service VaultService
+            dotnet run --project clients/windows/tests/ServiceSmoke.csproj -- --start-service
+            if ($LASTEXITCODE) { throw 'Service activation failed' }
+            dotnet run --project clients/windows/tests/ServiceSmoke.csproj
+            if ($LASTEXITCODE) { throw 'Service IPC smoke test failed' }
+          } finally {
+            Stop-Service VaultService
+            Remove-Service VaultService
+            Remove-Item -LiteralPath (Join-Path ([Environment]::GetFolderPath('CommonPrograms')) 'Vault.lnk')
+            Remove-Item -LiteralPath (Join-Path $env:ProgramFiles 'Vault') -Recurse -Force
+          }

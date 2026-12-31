@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# Packages all platforms into dist/:
+# Packages Android, Linux and Apple into dist/. Run package-windows.ps1 separately on Windows.
 #   - Android signed APK
 #   - Linux client + server .deb/.rpm and static binary tar.gz (amd64 + arm64)
 #   - Apple iOS IPA + macOS app zip

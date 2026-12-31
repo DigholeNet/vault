@@ -1,11 +1,11 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title data-zh="prototype_title">Interactive prototype · Vault</title>
-  <meta name="description" data-description-zh="seo_ui_index" content="Explore the interactive Vault interface for iOS, Android and macOS, including profiles, connection states, logs and diagnostics.">
+  <meta name="description" data-description-zh="seo_ui_index" content="Explore the interactive Vault interface for iOS, Android, macOS and Windows, including profiles, connection states, logs and diagnostics.">
   <link rel="canonical" href="https://www.dighole.net/preview.html">
   <meta property="og:site_name" content="Vault">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://www.dighole.net/preview.html">
   <meta property="og:title" content="Interactive prototype · Vault">
-  <meta property="og:description" content="Explore the interactive Vault interface for iOS, Android and macOS, including profiles, connection states, logs and diagnostics.">
+  <meta property="og:description" content="Explore the interactive Vault interface for iOS, Android, macOS and Windows, including profiles, connection states, logs and diagnostics.">
   <meta property="og:image" content="https://www.dighole.net/assets/app-icon.png">
   <meta property="og:image:alt" content="Vault app icon">
   <meta name="twitter:card" content="summary">
@@ -19,12 +19,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--site-fon
 button,select{font:inherit;color:inherit;border:0;background:transparent;cursor:pointer;border-radius:8px;padding:7px 11px}
 button:hover,select:hover{background:#f0f2f8}
 :focus-visible{outline:3px solid #807be9;outline-offset:2px}
-#devices,#tools,#screens button,#turns,#turns button,#intro{display:flex;align-items:center}
+#tools,#screens button,#turns,#turns button,#intro{display:flex;align-items:center}
 
-#devices{gap:2px;background:#f0f2f7;border-radius:10px;padding:3px}
-#devices button,#tools button{font-size:13px;font-weight:550;white-space:nowrap;color:#475573}
-#devices button{padding:6px 15px}
-#devices button.on{color:var(--accent);background:white;box-shadow:0 1px 4px #19284e22}
+#tools button{font-size:13px;font-weight:550;white-space:nowrap;color:#475573}
 #tools{margin-left:auto;gap:4px}
 #tools button{display:flex;align-items:center;gap:6px}
 #tools button.on,#bar button.on{background:#ececfe;color:var(--accent)}
@@ -68,7 +65,7 @@ figcaption span+span{font:12px ui-monospace,monospace}
 .welcome .step{height:25px;width:25px;color:var(--primary);background:var(--tint);border-radius:50%;display:grid;place-items:center}
 .welcome .btn{align-self:flex-end}
 
-@media(max-width:1050px){body{--rail:222px}#devices button{padding-inline:10px}#tools button{padding-inline:8px}#rail{padding-inline:10px}#screens button{gap:9px}}
+@media(max-width:1050px){body{--rail:222px}#tools button{padding-inline:8px}#rail{padding-inline:10px}#screens button{gap:9px}}
 @media(max-width:870px){
 
   #phonepick{display:block;max-width:100%;min-width:0;background:#f3f4fa;font-weight:600;font-size:14px}
@@ -160,19 +157,183 @@ figcaption span+span{font:12px ui-monospace,monospace}
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="ui/ui.css">
 <script src="zh-CN.js" defer></script>
+<script src="ui/languages.js" defer></script>
 <link rel="stylesheet" href="site.css">
 <script src="site.js" defer></script>
+<style>
+/* Windows 11 desktop mockups. The site's .frame supplies Vault's color roles. */
+.frame.win{
+  border-radius:9px;font:14px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,"PingFang SC",sans-serif;
+  letter-spacing:normal;font-variant-numeric:tabular-nums;background:linear-gradient(130deg,#e7ecfa,#f2f3fb 57%,#ebedf7);
+  --a:#514bc8;--b:#008d95;--dim:#6b7892;--p:30px;--gap:16px;--rail-w:192px;
+}
+.frame.win.night{background:linear-gradient(125deg,#1b243c,#151c2d 60%);--a:#aaaaff;--b:#55d8cd;--dim:#a3aec7}
+.win :is(h2,h3,p,ul){margin:0;padding:0}
+.win h2{font:600 26px/1.3 "Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;letter-spacing:-.6px}
+.win h3{font-size:15px;font-weight:600;letter-spacing:0;line-height:1.4}
+.win :is(b,strong){font-weight:600}
+.win small{display:block;color:var(--hint);font-size:12.5px;line-height:1.5}
+.win button,.win select,.win input{font:inherit;color:inherit;letter-spacing:inherit;border-radius:5px}
+.win button{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:7px 14px;line-height:1.25;min-height:34px}
+.win button:hover{background:var(--muted)}
+.win button:disabled{opacity:.53;cursor:default}
+.win svg{width:18px;height:18px;stroke-width:1.65}
+.win .w-flex,.win .w-heading,.win .w-line,.win .w-title,.win .w-actions{display:flex;align-items:center;gap:12px}
+.win .w-line,.win .w-heading{justify-content:space-between}
+.win .w-title{height:42px;padding:0 0 0 16px;font-size:12.5px;gap:10px}
+.win .w-title img{width:19px;border-radius:5px}
+.win .w-controls{margin-left:auto;display:flex}
+.win .w-controls span{width:46px;display:grid;place-items:center;height:40px}
+.win .w-controls svg{width:12px;height:12px;stroke-width:1.8}
+.win .w-shell{display:grid;grid-template-columns:var(--rail-w) minmax(0,1fr);height:calc(100% - 42px)}
+.win .w-side{display:flex;flex-direction:column;gap:5px;padding:15px 9px 16px}
+.win .w-side button{position:relative;gap:14px;width:100%;padding:0 13px;justify-content:start;height:40px;font-weight:450}
+.win .w-side button[aria-current]{background:#7075ac20;font-weight:600;color:var(--primary)}
+.win .w-side button[aria-current]:before{content:"";position:absolute;left:0;top:11px;width:3px;height:18px;background:currentColor;border-radius:3px}
+.win .w-side button:last-child{margin-top:auto}
+.win .w-side hr{border:0;border-top:1px solid var(--line);margin:8px 10px}
+.win .w-body{overflow:auto;min-height:0;border-radius:10px 0 0 0;border:1px solid var(--line);border-width:1px 0 0 1px;background:var(--paper);padding:22px var(--p) 22px;scrollbar-width:thin}
+.win .w-heading{min-height:37px;margin-bottom:20px}
+.win .w-panel,.win .w-hero{border-radius:9px;background:var(--card);border:1px solid var(--line);box-shadow:0 1px 2px #141c3f06}
+.win .w-panel{padding:17px 20px}
+.win .w-body>*+*{margin-top:var(--gap)}
+.win .w-heading+*{margin-top:0}
+.win .w-choose,.win .w-secondary,.win .w-input{background:var(--card);border:1px solid var(--line);box-shadow:0 1px 1px #11225510}
+.win .w-choose{min-width:150px;padding:7px 11px}
+.win .w-choose svg:last-child{margin-left:auto;width:14px}
+.win .w-primary,.win .w-primary:hover{background:#514bc8;color:#fff;border:1px solid #15155520}
+.win .w-primary:hover{filter:brightness(1.1)}
+.win.night .w-primary{background:var(--primary);color:#191d3c}
+.win .w-link{color:var(--primary);padding:4px 8px}
+.win .w-badge{background:var(--muted);color:var(--hint);font-weight:550;display:inline-flex;align-items:center;gap:7px;font-size:12px;padding:4px 10px;border-radius:30px}
+.win .w-badge:before,.win .w-dot{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor}
+.win .w-active{background:var(--tint);color:var(--primary)}
+.win .w-hero{display:flex;align-items:center;justify-content:space-between;position:relative;overflow:hidden;padding:20px 38px 20px 26px;min-height:158px;isolation:isolate}
+.win .w-online{background:linear-gradient(112deg,#14224c,#1c2d66 61%,#283979);border-color:#182654;color:#f5f7ff}
+.win .w-hero small{font-size:13px}
+.win .w-online small{color:#d4dcf4}
+.win .w-duration{font-size:38px;font-weight:550;line-height:1.2;letter-spacing:1.1px;margin:5px 0 13px}
+.win .w-message{font-size:23px;font-weight:600;margin:0 0 8px}
+.win .w-hero svg.w-wave{position:absolute;inset:0;z-index:-1;width:100%;height:100%;opacity:.95}
+.win .w-power{flex-direction:column;font-weight:550;min-width:103px;gap:8px;padding:0}
+.win .w-power span{display:grid;place-items:center;width:68px;height:68px;background:var(--primary);color:var(--card);border-radius:50%;box-shadow:0 0 0 6px #8585ee22,0 2px 10px #18265420}
+.win .w-power:hover{background:transparent}
+.win .w-power:hover span{outline:4px solid #acafff5c}
+.win .w-online .w-power span{background:#f5f7ff;color:#273673;box-shadow:0 0 0 6px #edf0ff21,0 0 0 13px #edf0ff0c}
+.win .w-power svg{width:32px;height:32px;stroke-width:1.8}
+.win .w-spin{animation:win-spin 1s linear infinite}
+@keyframes win-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.win .w-spin{animation:none}}
+.win .w-metrics{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:14px 0 0}
+.win .w-metrics>div{min-width:0}
+.win .w-metrics>div+div{border-left:1px solid var(--line);padding-left:24px}
+.win .w-metrics .w-flex{gap:7px;font-size:13px}
+.win .w-metrics strong{font-size:21px;letter-spacing:-.45px;margin-left:6px}
+.win .w-metrics small{margin-left:auto}
+.win .w-plot{width:100%;height:76px;display:block;margin:10px 0 3px;overflow:visible}
+.win .w-axis{font-size:11px;color:var(--dim)}
+.win .w-net{display:grid;grid-template-columns:1fr 1fr;gap:12px 26px;margin-top:12px}
+.win .w-net div{min-width:0}
+.win .w-net b{display:block;overflow-wrap:anywhere;font-size:14px;margin-top:2px}
+.win .w-list{padding:0;overflow:hidden}
+.win .w-item{display:flex;align-items:center;gap:14px;min-height:63px;padding:12px 18px}
+.win .w-item+.w-item,.win details+details{border-top:1px solid var(--line)}
+.win .w-item>div:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}
+.win .w-square{width:37px;height:37px;border-radius:8px;background:var(--tint);color:var(--primary);display:grid;place-items:center}
+.win .w-selected{background:color-mix(in srgb,var(--tint) 60%,var(--card))}
+.win .w-actions{justify-content:flex-end;gap:8px}
+.win .w-fields{display:grid;grid-template-columns:2fr 1fr;gap:15px}
+.win .w-fields label{display:grid;gap:6px;font-size:13px}
+.win .w-wide{grid-column:1/-1}
+.win .w-input{min-width:0;width:100%;padding:7px 10px;border-bottom-color:var(--dim)}
+.win select[data-win-language]{width:min(245px,54%);color:var(--ink);border-radius:5px;font:inherit}
+.win .w-input:focus{outline:none;border-bottom:2px solid var(--primary);padding-bottom:6px}
+.win .w-error{color:var(--bad)}
+.win .w-scrim{position:absolute;inset:0;background:#111a3860;display:grid;place-items:center;z-index:3}
+.win .w-modal{width:395px;box-shadow:0 15px 45px #04133630;background:var(--card);border-radius:10px;overflow:hidden}
+.win .w-modal h3{font-size:20px;margin-bottom:10px}
+.win .w-modal>div{padding:24px}
+.win .w-modal .w-actions{background:var(--paper);border-top:1px solid var(--line);padding:19px 24px}
+.win .w-modal button{flex:1}
+.win .w-center{min-height:78%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:13px;text-align:center}
+.win .w-center img{width:80px;height:80px;border-radius:19px}
+.win .w-center a{color:var(--primary)}
+.win .w-center>svg{width:45px;height:45px;color:var(--primary)}
+.win{--pass:#4842bf;--failure:#a73551;--warn:#89591f;--failure-bg:#fcf2f5}
+.win.night{--pass:#bcbfff;--failure:#f3a7b7;--warn:#eac087;--failure-bg:#392b3c}
+.win .w-summary,.win .w-results{display:grid;gap:12px;min-width:0}
+.win .w-summary label{display:grid;gap:6px;font-size:13px}
+.win .w-summary progress{width:100%;height:4px;accent-color:var(--primary)}
+.win .w-result{display:flex;align-items:center;gap:12px;overflow-wrap:anywhere}
+.win .w-result h3{font-size:19px;margin-bottom:4px}
+.win .w-results{gap:8px}
+.win .w-results h3:not(:first-child){margin-top:12px}
+.win .w-results :is(details,div.w-check){border-radius:9px;background:var(--card);border:1px solid var(--line)}
+.win .w-results details.w-failed{background:var(--failure-bg)}
+.win .w-check{display:grid;grid-template-columns:20px minmax(0,1fr) 48px 80px minmax(104px,26%) 16px;align-items:center;gap:10px;min-height:52px;padding:10px 16px}
+.win .w-check b,.win .w-check strong{overflow-wrap:anywhere}
+.win .w-check small,.win .w-check strong{text-align:right}
+.win .w-check strong{color:var(--tone,var(--hint));font-size:13px}
+.win .w-mark{display:grid;place-items:center;flex:none;width:20px;height:20px;box-sizing:border-box;color:var(--tone,var(--hint))}
+.win .w-result .w-mark{width:26px;height:26px}
+.win .w-passed,.win .w-running{--tone:var(--pass)}
+.win .w-failed{--tone:var(--failure)}
+.win .w-incomplete{--tone:var(--warn)}
+.win summary.w-check{cursor:pointer}
+.win summary::-webkit-details-marker{display:none}
+.win details[open] summary>svg{transform:rotate(180deg)}
+.win details p{font-size:13px;color:var(--hint);padding:0 16px 14px 46px;overflow-wrap:anywhere}
+.win.w-mini .w-check{grid-template-columns:20px minmax(0,1fr) 44px 68px minmax(90px,24%) 16px;gap:7px;padding-inline:12px}
+.win .w-log{font:12px/1.6 Consolas,ui-monospace,monospace;display:grid;grid-template-columns:80px 75px minmax(0,1fr);gap:6px;padding:12px 15px;overflow-wrap:anywhere}
+.win .w-log+.w-log{border-top:1px solid var(--line)}
+.win .w-log time{color:var(--hint)}
+.win .w-log b{color:var(--primary)}
+.win .w-log[hidden]{display:none}
+.win.w-mini{--rail-w:58px;--p:20px;--gap:12px}
+.win.w-mini .w-side button{justify-content:center;padding:0}
+.win.w-mini .w-side span,.win.w-mini .w-metrics small{display:none}
+.win.w-mini .w-body{padding-block:15px}
+.win.w-mini .w-heading{margin-bottom:13px}
+.win.w-mini .w-hero{min-height:133px;padding:14px 23px}
+.win.w-mini .w-panel:not(.w-list){padding:13px 16px}
+.win.w-mini .w-plot{height:65px}
+.win.w-mini .w-net{gap:9px}
+.win.w-mini .w-duration{font-size:31px}
+.win .w-no-match{padding:40px;text-align:center;color:var(--hint)}
+.win .w-log:not([hidden])~.w-no-match{display:none}
+.win .w-hero~.w-center{min-height:210px}
+.win .w-body:has(.w-modal){overflow:hidden}
+.win .w-body:has(.w-modal) .w-scrim{margin:0}
+
+.win .w-fields label{position:relative}
+.win .w-reveal{position:absolute;bottom:0;right:0;color:var(--hint)}
+.win .w-desktop{position:absolute;inset:0;background:#10193824;backdrop-filter:blur(2px)}
+.win .w-taskbar,.win .w-flyout{background:color-mix(in srgb,var(--card) 93%,transparent);backdrop-filter:blur(24px);border:1px solid var(--line)}
+.win .w-taskbar{position:absolute;bottom:0;width:100%;height:50px;display:flex;align-items:center;justify-content:flex-end;gap:13px;padding:0 18px;font-size:12px;text-align:right}
+.win .w-taskbar>svg:first-child{transform:rotate(180deg)}
+.win .w-taskbar button{padding:5px;background:var(--tint)}
+.win .w-flyout{position:absolute;right:21px;bottom:61px;width:278px;padding:6px;border-radius:9px;box-shadow:0 8px 30px #0c153336}
+.win .w-flyout img,.win .w-taskbar img{border-radius:5px}
+.win .w-flyout .w-line{padding:8px 12px}
+.win .w-flyout button{width:100%;justify-content:flex-start;gap:13px}
+.win .w-flyout hr{border:0;border-top:1px solid var(--line);margin:5px}
+</style>
 </head>
 <body class="prototype" data-ui>
 <header class="site-header">
   <a class="brand" href="index.html" aria-label="Vault home" data-label-zh="vault_home" data-label-en="Vault home"><img src="assets/app-icon.png" alt="" width="34" height="34"><span>Vault</span></a>
 </header>
 <div class="workspace">
+  <div class="platform-bar">
+    <div id="devices" role="group" aria-label="Platform" data-label-en="Platform" data-label-zh="prototype_platform"></div>
+    <a class="related" href="ui/spec.html" aria-label="UI guidelines" data-label-en="UI guidelines" data-label-zh="ui_guidelines">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.7"><path d="M12 6c-3-2-7-2-10-1v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14"/></svg>
+      <span data-zh="ui_guidelines" data-en="UI guidelines">UI guidelines</span>
+    </a>
+  </div>
 <main>
   <aside id="rail">
-    <div id="devices" role="group" aria-label="Platform" data-label-en="Platform" data-label-zh="prototype_platform"></div>
     <nav id="screens" aria-label="Screens" data-label-en="Screens" data-label-zh="prototype_screens"></nav>
-    <a class="related" href="ui/spec.html"><span data-zh="ui_guidelines" data-en="UI guidelines">UI guidelines</span> →</a>
     <div class="rail-hint">
       <p data-zh="prototype_hint" data-en="Counts show available states. Scroll inside previews to see more. All data is illustrative.">Counts show available states. Scroll inside previews to see more. All data is illustrative.</p>
     </div>
@@ -203,10 +364,10 @@ const $=id=>document.getElementById(id),iconData='assets/app-icon.png';
 const paths={globe:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M3 12h18M12 3C8 7 8 17 12 21C16 17 16 7 12 3',uplink:'M12 19V5M6 11l6-6 6 6',downlink:'M12 5v14M6 13l6 6 6-6',dash:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M8 12h8',reset:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M9 9l6 6m0-6-6 6',shield:'M12 3l8 3v6c0 4-4 8-8 10-4-2-8-6-8-10V6zM12 8v5m0 3v.2',eye:'M2 12Q12-3 22 12Q12 27 2 12M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',check:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M8 12l3 3 5-6',fail:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7.5v5m0 3.5v.15',info:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 11v5m0-9v.4',right:'M9 5l7 7-7 7',down:'M5 9l7 7 7-7',back:'M15 5l-7 7 7 7',pulse:'M2 12h5l2-7 5 14 2-7h6',status:'M4 18v-6m5 6V6m5 12v-8m5 8V3',config:'M4 7h16M4 17h16M15 4v6M8 14v6',power:'M12 2v10M6 5a9 9 0 1 0 12 0',server:'M3 4h18v6H3zM3 14h18v6H3zM7 7h.1M7 17h.1',clock:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 6v6l4 2',search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',copy:'M8 8h12v13H8zM4 16V3h12',plus:'M12 4v16M4 12h16',circle:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0',battery:'M2 7h18v10H2zM22 11v2M5 10h12v4H5z',refresh:'M20 10a8 8 0 1 0-1 7M20 4v6h-6'}
 const I=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
 const div=(c,t)=>'<div class="'+c+'">'+t+'</div>',sm=t=>'<small>'+t+'</small>',b=t=>'<b>'+t+'</b>',link=t=>div('link',t),btn=(t,c='')=>div('btn '+c,t),row=(a,z,c='')=>div('between '+c,a+z),cell=(a,z,c='')=>row(a,z,'cell '+c),card=(s,c='')=>div('card '+c,s),head=t=>div('label',t),arrow=div('arrow',I('right')),tabs=(a,n=0)=>div('tabs',a.map((v,i)=>'<span class="'+(i===n?'active':'')+'">'+v+'</span>').join('')),pic=c=>'<img class="'+c+'" src="'+iconData+'">',go=t=>div('row',t+arrow),field=(l,v,e=false)=>div('field'+(e?' invalid':''),sm(l)+v),line=(k,t)=>div('row',I(k)+t)
-let device='iOS',page='status',state=4,dark=window.vaultTheme.get()==='dark',narrow=false,actual=false,mac=false,ios=true
+let device='iOS',page='status',state=4,dark=window.vaultTheme.get()==='dark',narrow=false,actual=false,mac=false,ios=true,win=false
 // Preview labels may share a text node with sample data or a disclosure glyph.
-function translate(text) {
-  if (window.vaultSite.language !== 'zh') return text;
+function translate(text, language = window.vaultSite.language) {
+  if (language !== 'zh') return text;
   const labels = window.vaultSite.zh.prototype;
   if (Object.hasOwn(labels, text)) return labels[text];
   return text.split(' · ').map(part => {
@@ -215,7 +376,19 @@ function translate(text) {
     return Object.hasOwn(labels, label) ? part.replace(label, () => labels[label]) : part;
   }).join(' · ');
 }
+function profileMessage(action,name,localize=translate){
+  const message=action==='switch'
+    ? 'The current tunnel will disconnect before connecting to {name}.'
+    : '“{name}” will be deleted. This cannot be undone.'
+  return localize(message).replace('{name}',name)
+}
 function description(){
+  if(win){
+    const text=window.vaultSite.language==='zh'?
+      window.vaultSite.zh.windows_preview:
+      'Windows 11 design preview. Navigate inside the window or select a state above. All data is illustrative.'
+    return text
+  }
   const help=stateHelp[page]?.[state]
   const fallback=help||current.help
   if(window.vaultSite.language!=='zh')return fallback
@@ -223,9 +396,10 @@ function description(){
   const messages=window.vaultSite.zh.prototype_help
   return (mac && messages[key+'_mac']) || messages[key] || fallback
 }
-const devices=['iOS','Android','macOS']
+const devices={iOS:'iosDevice',Android:'androidDevice',macOS:'macDevice',Windows:'winDevice'}
 const labels={
   status:['Connected','Disconnected','Connecting…','Disconnect failed','No configuration','VPN permission required','Reconnecting…','Connection failed','Disconnecting…','Switch Profile'],
+  tray:['Connected','Disconnected'],
   profiles:['Selected','Empty list','Switch unavailable','Switch Profile'],
   edit:['Edit','Validation error','Confirm deletion','Add Profile'],
   diag:['Offline','Ready','Running','Passed','HTTPS timeout','Incomplete','Cancelled','Edit targets','Invalid input','By domain','Route mismatch','Direct checks passed','No results','Profile changed','Current targets','Additional checks'],
@@ -240,12 +414,16 @@ Object.assign(paths,{
   logs:'M5 3h14v18H5zM9 8h6M9 12h6M9 16h4',
   contrast:'M12 3a9 9 0 1 1 0 18 9 9 0 1 1 0-18v18M15 5v14M18 7v10',
   size:'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5',
+  iosDevice:'M8 2h8a2.5 2.5 0 0 1 2.5 2.5v15A2.5 2.5 0 0 1 16 22H8a2.5 2.5 0 0 1-2.5-2.5v-15A2.5 2.5 0 0 1 8 2M10 5h4M10 19h4',
+  androidDevice:'M8.5 4.5 7 2m8.5 2.5L17 2M5.5 10a6.5 6 0 0 1 13 0ZM9.5 7.2h.1m4.8 0h.1M5.5 10v7q0 1.5 1.5 1.5h10q1.5 0 1.5-1.5v-7M2 11v5m20-5v5M9 19v3m6-3v3',
+  macDevice:'M4 4h16a1 1 0 0 1 1 1v12H3V5a1 1 0 0 1 1-1M1 19h22',
+  winDevice:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
   phone:'M6 2h12v20H6zM11 19h2',screen:'M3 4h18v13H3zM12 17v4M8 21h8'
 })
 
 // State indices belong to the mockups. The prototype can present them in user order.
 function screens(){
-  return [
+  const list=[
     {id:'start',section:'First connection',step:1,title:mac?'Welcome to Vault':'First launch',view:mac?'welcome':'status',states:[mac?0:4],
       help:mac?'Vault opens a welcome window on first launch. Choose Configure your server to create a profile.':
       'Vault opens on Status. With no server configured, tap Add Profile to enter your connection details.'},
@@ -268,6 +446,12 @@ function screens(){
       help:'Search the app and tunnel logs. Copy the visible entries for troubleshooting, or clear all entries.'},
     {id:'about',section:'Reference',icon:'info',title:'About',states:[0],help:'Find the version, build number, repository, license and privacy policy.'}
   ]
+  if(win)list.splice(5,0,{id:'tray',section:'Daily use',icon:'screen',title:'System tray',states:[0,1]})
+  if(win)for(const screen of list){
+    if(screen.id==='connect')screen.states=[1,2]
+    if(screen.id==='diag')screen.states=[1,2,3,4,5,6,10,0,11]
+  }
+  return list
 }
 const stateHelp={
   profiles:{
@@ -400,7 +584,7 @@ const mobileEditor=()=>div('stack profile-form',
   card(cell(b('Advanced settings'),go(sm('MTU 1420'))),'profile-advanced')+
   (creating?'':btn('Delete Profile','danger'))+div('center',sm('Save changes before connecting')))
 let body=mac?card(row('Profile',div('row',btn(creating?'Add Profile ⌄':'Work ⌄','soft')+btn(I('plus'),'soft')+btn('Delete',creating?'danger disabled':'danger'))),'pad')+head('Connection')+card([0,1,2,3,6].map(f).join(''),'pad stack tight')+head('DNS Servers')+card(f(4)+f(5),'pad stack tight'):mobileEditor()
-return body+(del?modal('Delete this profile?',sm('“Work” will be deleted. This cannot be undone.'),'Delete','danger'):'')
+return body+(del?modal('Delete this profile?',sm(profileMessage('delete','Work')),'Delete','danger'):'')
 }
 function about(){return div('center stack about',pic('brand')+'<h3 style="font-size:'+(mac?22:26)+'px">Vault</h3>'+sm(translate('Version')+' 0.2.1 · 128')+'<p>An open-source, self-hosted VPN for all your devices</p>'+link('https://github.com/DigholeNet/vault')+div('center',link('License')+' · '+link('Privacy policy'))+sm('© 2026 Dighole Team'))}
 function settings(){
@@ -421,7 +605,7 @@ let ix=menu?0:page==='profiles'?1:page==='about'?3:2
 let nav=mac||edit?'':div('nav',['Status','Configure','Diagnostics','About'].map((v,j)=>div(j===ix?'here':'','<span>'+I(['status','config','pulse','info'][j])+'</span>'+v)).join(''))
 const switching=(menu&&state===9)||(page==='profiles'&&state===3)
 const alert=switching?div('switch-overlay',div('switch-alert',
-  '<strong>Switch Profile</strong><p>The current tunnel will disconnect before connecting to Home.</p>'+
+  '<strong>Switch Profile</strong><p>'+profileMessage('switch','Home')+'</p>'+
   div('switch-actions',div('switch-cancel','Cancel')+div('switch-confirm','Switch')))):''
 return chrome+sys+content+nav+alert+(mac&&diag?row(sm(state===2?'Results update as each check completes.':'Mean request time, including failures and retries.'),btn(I('copy')+'Copy report','soft '+(state<3||[7,8,12].includes(state)?'disabled':'')),'footer'):'')
 }
@@ -527,17 +711,272 @@ return chrome+sys+content+nav+alert+(mac&&diag?row(sm(state===2?'Results update 
 .android.compact .status-section .address:nth-child(n+3){flex-direction:column;align-items:flex-start;gap:4px}
 .android.compact .status-section .traffic{flex-direction:column;align-items:stretch;gap:12px}
 .android.compact .status-section .traffic>div+div{border:0;border-top:1px solid var(--line);padding-top:12px}
-</style><script>
+</style>
+<script>
+// SPDX-License-Identifier: MIT
+// Local, illustrative data only. Routes share the platform preview's state indices.
+const windowsPreview = ((localize) => {
+  let language = 'system'
+  const languages = ['en','zh-Hans','zh-Hant','ja','es']
+  const locale = () => language === 'system' ? (window.vaultSite.language === 'zh' ? 'zh-Hans' : 'en') : language
+  const translate = text => {
+    const tag = locale()
+    if(tag === 'zh-Hans')return localize(text,'zh')
+    return window.vaultPreviewLanguages[text]?.[languages.indexOf(tag)-2] ?? text
+  }
+  const names = () => ({
+    status:translate('Status'), profiles:translate('Configure'), diag:translate('Diagnostics'),
+    logs:translate('Runtime Logs'), about:translate('About')
+  })
+  const menu = {status:'status',profiles:'server',diag:'pulse',logs:'logs',about:'info'}
+  const samples = [
+    ['Work','vpn.example.com'], ['Home','home.example.net'], ['Studio','studio.example.org']
+  ]
+  let selected = 0, destination = 1
+  const go = (route, text, style='w-secondary') => `<button class="${style}" data-route="${route}">${text}</button>`
+  const pill = (title,on=false) => `<span class="w-badge ${on?'w-active':''}">${title}</span>`
+  const heading = (title,extra='',badge='') => `<div class="w-heading"><div class="w-flex"><h2>${title}</h2>${badge}</div>${extra}</div>`
+  const group = (content,style='') => `<div class="w-panel ${style}">${content}</div>`
+  const square = icon => `<span class="w-square">${I(icon)}</span>`
+  const empty = (icon,title,detail,button='') => `<div class="w-center">${I(icon)}<h3>${title}</h3><small>${detail}</small>${button}</div>`
+  const add = () => go('edit/3',I('plus')+translate('Add Profile'),'w-primary')
+  const modal = (title,detail,cancel,confirm,action) => `<div class="w-scrim"><div class="w-modal" role="dialog" aria-modal="true" aria-label="${title}">
+    <div><h3>${title}</h3>${detail}</div><div class="w-actions">${go(cancel,translate('Cancel'))}${go(confirm,action,'w-primary')}</div></div></div>`
+  function switchDialog(cancel) {
+    const name = samples[destination][0]
+    return modal(translate('Switch Profile'),profileMessage('switch', name,translate),cancel,'switch',translate('Switch'))
+  }
+  function waves() {
+    const lines = Array.from({length:22},(_,i)=>
+      `<path d="M100 ${148+i*3} C 265 ${122+i*4}, 295 ${-30+i*8}, 433 ${79+i*2} S 613 ${200-i*9}, 787 ${6-i*3}"/>`).join('')
+    return `<svg class="w-wave" viewBox="0 0 730 160" preserveAspectRatio="none" aria-hidden="true">
+      <defs><linearGradient id="ribbon"><stop stop-color="#849cfa" stop-opacity="0"/><stop offset=".52" stop-color="#91a8ff" stop-opacity=".57"/><stop offset="1" stop-color="#82d6ff" stop-opacity=".18"/></linearGradient></defs>
+      <g fill="none" stroke="url(#ribbon)" stroke-width=".9">${lines}</g></svg>`
+  }
+  function traffic() {
+    const series = [
+      ['a', 'downlink',translate('Downlink'),'12.48','1.84 GB',[18,26,20,33,29,34,62,57,75,51,40,49,33,38,57,61,50,41,45,33,52,48,70,77,60,66,40,47,30,34,48,57,42,46,65,55,61,51,43,52,57]],
+      ['b', 'uplink',translate('Uplink'),'2.16','326 MB',[5,7,13,8,10,8,20,14,17,12,9,19,13,16,10,8,11,19,12,6,12,9,14,18,12,21,20,16,12,8,9,11,17,10,9,18,13,10,7,14,11]]
+    ]
+    const totals = series.map(([c,icon,label,value,total])=>`<div class="w-flex"><span style="color:var(--${c})">${I(icon)}</span>${label}<strong>${value}</strong> MB/s <small>${total}</small></div>`).join('')
+    const plot = series.map(([c,,,,,values])=>{
+      const path = values.map((v,i)=>`${i?'L':'M'}${i*17} ${82-v}`).join(' ')
+      return `<linearGradient id="fill-${c}" x2="0" y2="1"><stop stop-color="var(--${c})" stop-opacity=".23"/><stop offset="1" stop-color="var(--${c})" stop-opacity=".015"/></linearGradient>
+      <path d="${path}V82H0Z" fill="url(#fill-${c})"/><path d="${path}" stroke="var(--${c})" fill="none" stroke-width="2" stroke-linejoin="round"/>`
+    }).join('')
+    return group(`<div class="w-line"><h3>${translate('Live traffic')}</h3><small>${translate('Last 60 seconds')}</small></div>
+      <div class="w-metrics">${totals}</div>
+      <svg class="w-plot" viewBox="0 0 680 84" preserveAspectRatio="none" aria-hidden="true"><path d="M0 2H680M0 29H680M0 56H680M0 83H680" stroke="var(--line)" stroke-dasharray="3 4"/>${plot}</svg>
+      <div class="w-line w-axis"><span>−60 s</span><span>−45 s</span><span>−30 s</span><span>−15 s</span><span>${translate('Now')}</span></div>`)
+  }
+  function status(s) {
+    const [name,host] = samples[selected], online=[0,9,3].includes(s), busy=[2,6,8].includes(s)
+    const statusTitle = translate(labels.status[online ? 0 : s])
+    const choose = go('profiles/0',I('server')+name+I('down'),'w-choose')
+    const head = heading(names().status,s===4?'':choose,pill(statusTitle,online))
+    if(s===4) return head+empty('server',translate('Get started with Vault'),translate('Add a profile to configure a Supernode.'),add())
+    const action = s===3?translate('Retry Disconnect'):online?translate('Disconnect'):s===7?translate('Retry'):busy?translate('Cancel'):translate('Connect')
+    const body = online ? `<small>${translate('Connected for')}</small><div class="w-duration">01:24:36</div>` :
+      `<div class="w-message">${s===1?translate('Start an encrypted tunnel'):statusTitle}</div>`
+    const hero = `<div class="w-hero ${online?'w-online':''}">${online?waves():''}<div>${body}
+      <small class="w-flex">${I('globe')}${host}:9527 ${online?' · UDP / IPv6':''}</small></div>
+      <button class="w-power" data-route="${online?'status/8':busy?'connect/1':'connect/2'}" ${s===8?'disabled':''}><span class="${busy?'w-spin':''}">${I(busy?'progress':'power')}</span>${s===8?statusTitle:action}</button></div>`
+    const info = [[translate('Public IP'),'2001:db8:42::18'],[translate('Round trip'),'38 ms'],[translate('Tunnel IPv4'),'10.8.0.4'],[translate('Tunnel IPv6'),'2001:db8::a1']]
+    const network = group(`<div class="w-line"><h3>${translate('Network details')}</h3><small>Wintun · MTU 1427</small></div>
+      <div class="w-net">${info.map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join('')}</div>`)
+    const msg = s===7?translate('Handshake timed out. Check the server address and port.'):s===3?translate('Could not remove tunnel routes. Try disconnecting again.'):''
+    const fallback = group(`<div class="w-line"><div><h3>${name}</h3><small>${host}:9527</small></div>${go('edit/0',translate('Profile Details'))}</div>`)+empty('shield',translate('Tunnel addresses and traffic'),translate('Available when connected.'))
+    return head+hero+(msg?group(msg,'w-error w-failed'):'')+(online?traffic()+network:fallback)+(s===9?switchDialog('status/0'):'')
+  }
+  function preferences() {
+    const options = [['system',translate('System Default')],...languages.map((tag,i)=>[tag,window.vaultPreviewLanguages.native[i]])]
+    return `<h3>${translate('Preferences')}</h3>` + group(`<label class="w-line">
+      <span class="w-flex">${I('globe')}${translate('Language')}</span>
+      <select class="w-input" data-win-language>${options.map(([value,title])=>
+        `<option value="${value}" ${language===value?'selected':''}>${title}</option>`).join('')}</select></label>`)
+  }
+  function profiles(s) {
+    const head=heading(names().profiles,s===1?'':add())
+    if(s===1)return head+empty('server',translate('No configuration'),translate('No server configuration has been added.'),add())+preferences()
+    const list=samples.map(([name,host],i)=>`<div class="w-item ${i===selected?'w-selected':''}">${square('server')}<div><b>${name}</b><small>${host}:9527</small></div>
+      ${i===selected?pill(translate('In use'),true):`<button class="w-secondary" data-use="${i}" ${s===2?'disabled':''}>${translate('Use')}</button>`}
+      <button title="${translate('Edit')}" data-edit="${i}">${I('right')}</button></div>`).join('')
+    return head+`<h3>${translate('Profiles')}</h3>`+group(list,'w-list')+preferences()+
+      (s===2?`<small>${translate('Wait for the connection to finish before switching.')}</small>`:'')+
+      (s===3?switchDialog('profiles/0'):'')
+  }
+  let editing = null
+  function editor(s) {
+    const [name,host]=s===3?['','']:samples[editing??selected]
+    const field=(label,value,wide=false,type='text',suffix='')=>`<label class="${wide?'w-wide':''}">${label}<input class="w-input" type="${type}" value="${value}" readonly>${type==='password'?`<button class="w-reveal" type="button" aria-label="${translate('Show password')}" data-reveal>${I('eye')}</button>`:''}${suffix}</label>`
+    const error=s===1?`<span class="w-error">${translate('Port must be a number between 1 and 65535.')}</span>`:''
+    return heading(translate('Configure')+'　›　'+(s===3?translate('Add Profile'):translate('Profile Details')))+
+      group(`<div class="w-fields">${field(translate('Profile Name'),name,true)}${field(translate('Host'),host)}${field(translate('Port'),s===1?'70000':'9527',false,'text',error)}${field(translate('Password'),s===3?'':'demo-vault-1',true,'password')}</div>`)+
+      group(`<div class="w-fields">${field('IPv4 DNS',s===3?'':'1.1.1.1, 8.8.8.8') }${field('MTU',translate('Automatic'))}${field('IPv6 DNS',s===3?'':'2001:4860:4860::8888, 2001:4860:4860::8844',true)}</div>`)+
+      `<div class="w-actions">${s===3?'':go('edit/2',translate('Delete Profile'),'w-error')}<div class="grow"></div>${go('profiles/0',translate('Cancel'))}<button class="w-primary" data-route="profiles/0" ${s===1?'disabled':''}>${translate('Save')}</button></div>`+
+      (s===2?modal(translate('Delete this profile?'),profileMessage('delete', name,translate),'edit/0','profiles/1',translate('Delete')):'')
+  }
+  let directRun=false
+  function diagnostics(s) {
+    const direct=s===0||s===11||((s===2||s===6)&&directRun), ready=s<2, running=s===2, cancelled=s===6
+    const result=ready?'ready':running?'running':cancelled?'cancelled':s===4||s===10?'failed':s===5?'incomplete':'passed'
+    const title={ready:'Connection Checks',running:'Checking connection…',passed:'Connectivity checks passed',
+      failed:'Connectivity issues found',incomplete:'Diagnostics incomplete',cancelled:'Checks cancelled'}
+    const labels={passed:'Passed',failed:'Failed',incomplete:'Diagnostics incomplete',waiting:'Waiting',
+      skipped:'Not measured',running:'Checking'}
+    const marks={passed:'M5.8 10L8.7 13 14.2 7',failed:'M6.6 6.6L13.4 13.4M13.4 6.6L6.6 13.4',
+      incomplete:'M10 5.6V10.8M10 14.2h.01',running:'M6 10h.01M10 10h.01M14 10h.01',
+      waiting:'',cancelled:'M6 10H14',skipped:'M6 10H14',ready:'M10 5.8h.01M10 9.2V14.4'}
+    const mark=kind=>`<svg class="w-mark" aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><circle cx="10" cy="10" r="9.1"/><path d="${marks[kind]}"/></svg>`
+    const scope=translate(direct?'Direct checks':'VPN tunnel')
+    const hint=ready?translate(direct?'Connect to run the full tunnel checks.':'Test VPN DNS, TCP and HTTPS, plus application access.'):
+      'www.example.com, example.org, example.net · '+(running||cancelled?'1.2 s':'5.6 s')
+    const action=go(running?'diag/6':'diag/2',translate(running?'Cancel checks':ready?(direct?'Start Direct Checks':'Start Diagnostics'):'Run Again'),'w-primary')
+    const copy=ready||running?'':`<button class="w-secondary" data-copy="checks">${translate('Copy report')}</button>`
+    const summary=group(`<div class="w-result w-${result}">${mark(result)}<div><h3>${translate(title[result])}</h3><small>${scope} · ${hint}</small></div></div>
+      <label>${translate('Probe Domains')}<input class="w-input" readonly></label>
+      ${running?'<progress></progress>':''}<div class="w-flex">${action}${copy}</div>`,'w-summary')
+    if(ready)return heading(names().diag)+summary
+    const stages=direct?[]:[['Tunnel route','',''],['Tunnel DNS · IPv4','3/3','12 ms'],['Tunnel TCP · IPv4','3/3','38 ms'],
+      ['Tunnel HTTPS · IPv4','3/3','186 ms'],['Tunnel DNS · AAAA','3/3','15 ms'],['Tunnel TCP · IPv6','1/1','40 ms'],['Tunnel HTTPS · IPv6','1/1','192 ms']]
+    stages.push(['Application access','3/3','225 ms'])
+    function row([name,count,ms],i) {
+      let kind='passed'
+      const activeIndex=direct?0:3
+      if((running||cancelled)&&i>=activeIndex)kind=cancelled?'skipped':i===activeIndex?'running':'waiting'
+      else if(s===4&&i===6){kind='failed';count='0/1';ms='5000 ms'}
+      else if(s===10&&i===0)kind='failed'
+      else if(s===5&&i===0||s===4&&name==='Ping · IPv6'){kind='incomplete';if(count){count='0/2';ms='—'}}
+      const pending=['running','waiting','skipped'].includes(kind)
+      const label=i===0&&!direct&&kind!=='passed'?(s===10?'Route mismatch':'Route data unavailable'):labels[kind]
+      const detail=name==='Tunnel route'?translate(label):'www.example.com · '+translate(kind==='failed'?'No HTTPS response within 5 seconds.':label)
+      const line=`${mark(kind)}<b>${translate(name)}</b><small>${pending?'':count}</small><small>${pending?'—':ms}</small><strong>${translate(label)}</strong>`
+      const cls=`w-check w-${kind}`
+      return pending?`<div class="${cls}">${line}</div>`:`<details class="w-${kind}"><summary class="${cls}">${line}${I('down')}</summary><p>${detail}</p></details>`
+    }
+    const ping=[['Ping · IPv4','2/2','39 ms'],['Ping · IPv6','2/2','44 ms']]
+    return heading(names().diag)+summary+`<div class="w-results"><h3>${translate('Connection Checks')}</h3>${stages.map(row).join('')}
+      <h3>${translate('Additional checks')}</h3>${ping.map((item,i)=>row(item,stages.length+i)).join('')}
+      <small>${translate('Ping is informational. ICMP may be filtered; no reply alone does not mean the VPN is broken. Average RTT includes replies only.')}</small></div>`
+  }
+  function logs(s) {
+    const list = [
+      ['14:32:08','Tunnel','Heartbeat received · RTT 38 ms'],['14:32:06','App','Diagnostics completed · 6/6'],
+      ['14:31:58','Tunnel','Heartbeat received · RTT 41 ms'],['14:31:48','Tunnel','Heartbeat received · RTT 42 ms'],
+      ['14:31:38','Tunnel','Heartbeat received · RTT 39 ms'],['14:31:28','Tunnel','Heartbeat received · RTT 40 ms'],
+      ['13:07:32','App','Connected · Work'],['13:07:32','Tunnel','Transport ready · UDP / IPv6'],
+      ['13:07:32','Tunnel','Wintun adapter configured · MTU 1427'],['13:07:31','App','Connecting · Work']
+    ]
+    const actions = `<div class="w-actions"><button class="w-secondary" data-copy="logs" ${s===3?'disabled':''}>${I('copy')}${translate(s===1?'Copy results':'Copy all')}</button>${go('logs/2',translate('Clear all'))}</div>`
+    const head=heading(names().logs,[4,5].includes(s)?'':actions)
+    if(s===4||s===5)return head+empty('logs',s===4?translate('Could not read or clear logs. Please retry.'):translate('No log content found.'),'',go('logs/0',translate('Retry')))
+    const query=s===1?'Heartbeat':s===3?'Timeout':''
+    const rows=list.map(([time,source,msg])=>`<div class="w-log" ${msg.includes(query)?'':'hidden'}><time>${time}</time><b>${translate(source)}</b><span>${msg}</span></div>`).join('')
+    return head+`<input class="w-input" type="search" aria-label="${translate('Search logs')}" placeholder="${translate('Search logs')}" value="${query}">`+
+      group(rows+`<div class="w-no-match">${translate('No matching logs.')}</div>`,'w-list')+
+      (s===2?modal(translate('Clear runtime logs?'),translate('This clears all runtime logs.'),'logs/0','logs/5',translate('Clear all')):'')
+  }
+  function aboutPage() {
+    return heading(names().about)+`<div class="w-center"><img src="${iconData}" alt=""><h2>Vault</h2><small>Windows · 0.2.1</small>
+      <p>${translate('An open-source, self-hosted VPN for all your devices')}</p>
+      <a href="https://github.com/DigholeNet/vault">https://github.com/DigholeNet/vault</a>
+      <div class="w-flex"><a href="https://github.com/DigholeNet/vault/blob/main/LICENSE">${translate('License')}</a> · <a href="https://github.com/DigholeNet/vault/blob/main/PRIVACY.md">${translate('Privacy policy')}</a></div><small>© 2026 Dighole Team</small></div>`
+  }
+  function tray(s) {
+    const open = go(s?'connect/1':'status/0',I('screen')+translate('Open Vault'),'')
+    const toggle = go(s?'connect/2':'status/8',I('power')+(s?translate('Connect'):translate('Disconnect')),'')
+    return `<div class="w-desktop">
+      <div class="w-flyout">
+        <div class="w-line"><div class="w-flex"><img src="${iconData}" width="24" alt=""><b>Vault</b></div>${pill(s?translate('Disconnected'):translate('Connected'),!s)}</div>
+        <div class="w-line"><b>${samples[selected][0]}</b><small>${s?'UDP':'IPv6 · 01:24:36'}</small></div>
+        ${toggle}${go('profiles/0',I('server')+translate('Switch Profile'),'')}
+        <hr>${open}${go('diag/1',I('pulse')+translate('Diagnostics'),'')}
+        <hr>${go('connect/1',I('fail')+translate('Quit'),'')}
+      </div>
+      <div class="w-taskbar">${I('down')}<button data-route="${s?'connect/1':'status/0'}"><img alt="Vault" width="20" src="${iconData}"></button>
+      ${I('globe')}${I('battery')}<span>14:32<br>2026/12/31</span></div></div>`
+  }
+  function render(el,view,s) {
+    el.lang=locale()
+    const labels=names()
+    const key = view==='edit'?'profiles':view==='tray'?'status':view
+    const nav=Object.entries(menu).map(([id,icon])=>`${id==='diag'?'<hr>':''}<button data-route="${id}/${id==='diag'?1:0}" title="${labels[id]}" aria-label="${labels[id]}" ${id===key?'aria-current="page"':''}>${I(icon)}<span>${labels[id]}</span></button>`).join('')
+    const content={status,profiles,edit:editor,logs,diag:diagnostics,about:aboutPage,tray:status}[view](s)
+    el.innerHTML=`<div class="w-title"><img alt="" src="${iconData}">Vault<div class="w-controls" aria-hidden="true">${['M2 12h20','M3 3h18v18H3z','M3 3l18 18M21 3L3 21'].map(d=>`<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="${d}"/></svg></span>`).join('')}</div></div>
+      <div class="w-shell"><div class="w-side">${nav}</div><div class="w-body">${content}</div></div>`
+    if(view==='tray'){
+      el.querySelector('.w-shell').inert=true
+      el.insertAdjacentHTML('beforeend',tray(s))
+    }
+    const dialog=el.querySelector('.w-modal')
+    if(dialog){
+      el.querySelector('.w-side').inert=true
+      for(const child of el.querySelector('.w-body').children)if(!child.contains(dialog))child.inert=true
+      requestAnimationFrame(()=>dialog.querySelector('button').focus({preventScroll:true}))
+      el.onkeydown=e=>{if(e.key==='Escape')dialog.querySelector('button').click()}
+    }
+    el.onclick=async e=>{
+      const button=e.target.closest('button')
+      if(!button)return
+      const data=button.dataset
+      if(data.reveal!==undefined){
+        const input=button.previousElementSibling
+        input.type=input.type==='password'?'text':'password'
+        button.setAttribute('aria-label',input.type==='password'?translate('Show password'):translate('Hide password'))
+        return
+      }
+      if(data.copy!==undefined){
+        const lines=data.copy==='checks'?el.querySelector('.w-results').innerText:[...el.querySelectorAll('.w-log:not([hidden])')].map(item=>item.innerText).join('\n')
+        try {await navigator.clipboard.writeText(lines);button.textContent=translate('Copied')} catch {button.textContent=translate('Copy failed')}
+      }
+      if(data.use!==undefined){destination=+data.use;visit('profiles',3);return}
+      if(data.edit!==undefined){editing=+data.edit;visit('edit',0);return}
+      if(!data.route)return
+      if(data.route==='switch'){
+        selected=destination
+        destination=selected===0?1:0
+        visit('connect',2)
+        setTimeout(()=>{if(location.hash==='#Windows/connect/2')visit('status',0)},1100)
+        return
+      }
+      const [id,index]=data.route.split('/')
+      if(data.route==='diag/2')directRun=s===0||s===11||(s===6&&directRun)
+      visit(id,+index)
+      const next={'connect/2':['status',0],'status/8':['connect',1],'diag/2':['diag',directRun?11:3]}[data.route]
+      if(next)setTimeout(()=>{if(location.hash==='#Windows/'+data.route)visit(...next)},id==='diag'?1700:900)
+    }
+    el.onchange=e=>{
+      if(!e.target.matches('[data-win-language]'))return
+      language=e.target.value
+      render(el,view,s)
+      el.querySelector('[data-win-language]').focus()
+    }
+    el.oninput=e=>{
+      if(e.target.type!=='search')return
+      const query=e.target.value.trim().toLowerCase()
+      for(const item of el.querySelectorAll('.w-log'))item.hidden=![...item.children].map(cell=>cell.textContent).join('  ').toLowerCase().includes(query)
+      const copy=el.querySelector('[data-copy="logs"]')
+      copy.disabled=!el.querySelector('.w-log:not([hidden])')
+      copy.innerHTML=I('copy')+translate(query?'Copy results':'Copy all')
+    }
+  }
+  return {render}
+})(translate)
+
 function renderFrame(force=false){
 let w=mac?(page==='status'?340:['diag','logs'].includes(page)?960:narrow?680:800):narrow?(ios?375:320):ios?390:412
 let h=mac?(page==='status'?null:['diag','logs'].includes(page)?narrow?720:752:narrow?520:652):narrow?(ios?667:640):ios?844:892
 if(page==='welcome'){w=560;h=360}
+if(win){w=narrow?696:984;h=narrow?620:704}
 const el=document.createElement('div')
 el.lang=document.documentElement.lang
 el.className='frame '+(mac?'mac '+(page==='status'?'popover':''):ios?'ios':'android')+(dark?' night':'')+(narrow&&!mac?' compact':'')
-el.innerHTML=frame()
+if(win){
+  el.className='frame win'+(dark?' night':'')+(narrow?' w-mini':'')
+  windowsPreview.render(el,page,state)
+}else el.innerHTML=frame()
 // Translate text before measuring auto-sized windows. Keep SVG, markup and sample data intact.
-if(el.lang==='zh-CN'){
+if(!win&&el.lang==='zh-CN'){
   const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT)
   while(walker.nextNode()){
     const node=walker.currentNode
@@ -570,6 +1009,7 @@ function visit(id,index,platform=device){
 }
 function platform(next){
   if(next===device)return
+  if(current.id==='tray'||(next==='Windows'&&current.id==='start'))return visit('status',0,next)
   if(current.id==='profiles'&&next==='macOS')return visit('edit',0,next)
   if(['general','addresses'].includes(current.id))return visit('status',0,next)
   visit(current.id,state,next)
@@ -649,8 +1089,9 @@ function draw(){
   const parent=focus.parentElement
   const position=parent?[...parent.children].indexOf(focus):-1
   for(const id of ['tools','devices','turns','stage','bar'])$(id).replaceChildren()
-  for(const d of devices){
-    const tab=button(d,d===device,()=>platform(d))
+  for(const [d,icon] of Object.entries(devices)){
+    const tab=button(d,d===device,()=>platform(d),icon)
+    tab.querySelector('svg').setAttribute('aria-hidden','true')
     tab.setAttribute('aria-pressed',d===device)
     $('devices').append(tab)
   }
@@ -658,7 +1099,7 @@ function draw(){
   $('title').textContent=current.title
   $('desc').textContent=description()
   const tools=[['Dark preview','contrast',dark,()=>dark=!dark],
-    [mac?'Minimum size':'Narrow',mac?'screen':'phone',narrow,()=>narrow=!narrow],
+    [mac||win?'Minimum size':'Narrow',mac||win?'screen':'phone',narrow,()=>narrow=!narrow],
     ['Actual size','size',actual,()=>actual=!actual]]
   for(const [title,icon,on,toggle] of tools){
     const el=button(translate(title),on,()=>{toggle();draw()},icon)
@@ -693,10 +1134,11 @@ function draw(){
 function openSection(){
   const key=location.hash.slice(1)
   const [platform,id,index]=key.split('/')
-  device=devices.includes(platform)?platform:'iOS'
+  device=Object.hasOwn(devices,platform)?platform:'iOS'
+  win=device==='Windows'
   mac=device==='macOS'
   ios=device==='iOS'
-  screenId=id
+  screenId=win&&!id?"status":id
   state=Number(index)
   draw()
 }

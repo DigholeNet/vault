@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-"""Generate native Android and Apple resources, or check them without writing."""
+"""Generate native Android, Apple and Windows resources, or check them without writing."""
 import argparse
 from collections import Counter
 import json
@@ -152,7 +152,7 @@ def android_outputs(catalogs):
 def apple_outputs(catalogs):
     tables = {}
     for key in sorted(catalogs["en"]):
-        if key.startswith("android_"):
+        if key.startswith(("android_", "windows_")):
             continue
         target, name = PERMISSIONS.get(key, ("Vault", key))
         table = "InfoPlist" if key in PERMISSIONS else "Localizable"
@@ -184,10 +184,51 @@ def compile_apple(catalogs):
             dest.write_bytes(source.read_bytes())
 
 
+def windows_outputs(catalogs):
+    keys = ("language", "language_native", "language_system", "preferences",
+            "nav_status", "status_connected", "status_connecting", "status_disconnecting",
+            "status_disconnected", "status_failed", "server_host", "port", "password",
+            "status_connect", "status_disconnect", "configure_server_detail", "error_connect",
+            "error_host_invalid", "error_port_invalid", "error_password_required", "error_config_load",
+            "windows_auth_failed", "windows_clock_failed", "windows_resolve_failed", "windows_route_failed",
+            "windows_tunnel_open_failed", "windows_tunnel_address_failed", "windows_tunnel_mtu_failed",
+            "windows_tunnel_dns_failed", "windows_tunnel_route_failed",
+            "windows_tunnel_failed", "error_connection_timeout", "windows_service_starting", "windows_service_unavailable", "uplink", "downlink", "live_traffic",
+            "nav_configure", "nav_diagnostics", "runtime_logs", "nav_about", "about_description",
+            "get_started", "add_profile_empty", "add_profile", "status_no_profile", "network_details",
+            "profile_details", "ready_to_connect", "ready_to_connect_detail", "tunnel_addresses",
+            "configure_server_title", "status_cancel_connection", "diagnostic_offline_detail",
+            "profile_name", "select_profile", "save_description", "delete_action", "delete_profile_title",
+            "delete_profile_confirmation", "cancel_description", "error_config_save", "error_duplicate_profile",
+            "switch_profile", "license_link", "privacy_link", "copyright",
+            "copy_all_logs", "copy_results", "clear_all_logs", "search_logs", "no_logs", "no_matching_logs",
+            "clear_runtime_logs_title", "clear_runtime_logs_message", "retry", "log_source_app", "log_source_tunnel",
+            "error_logs", "error_clear_logs", "diagnostic_logs_loading", "quit", "windows_open", "windows_connected_for", "windows_last_minute", "windows_now", "windows_public_ip",
+            "windows_round_trip", "windows_tunnel_ipv4", "windows_tunnel_ipv6",
+            "direct_scope", "vpn_scope", "check_app", "check_dns", "check_dns6", "check_tcp", "check_tcp6",
+            "check_https", "check_https6", "check_ping", "check_ping6", "tunnel_route", "checks", "probe_domains",
+            "error_probe", "cancel_checks", "checks_cancelled", "checks_failed", "checks_passed", "checks_incomplete",
+            "checking", "diagnostic_waiting", "run_diagnostics", "diagnostic_start_direct", "run_again", "copy_report",
+            "diagnostic_row_passed", "diagnostic_row_failed", "checks_intro", "ping_note", "route_mismatch",
+            "route_missing", "test_targets", "diagnostic_logs_copied", "checks_cancelling", "not_measured", "checking_stage", "additional_checks",
+            "show_password", "hide_password", "profiles", "profile_active", "use_profile", "delete_profile",
+            "dns_ipv4_servers", "dns_ipv6_servers", "mtu", "mtu_help", "dns_defaults_help", "error_mtu",
+            "error_dns_ipv4", "error_dns_ipv6", "save_before_connecting", "save_before_connecting_detail")
+    for lang, catalog in catalogs.items():
+        root = ET.Element("root")
+        for name, text in (("resmimetype", "text/microsoft-resx"), ("version", "2.0")):
+            ET.SubElement(ET.SubElement(root, "resheader", name=name), "value").text = text
+        for key in keys:
+            item = ET.SubElement(root, "data", name=key)
+            item.set("xml:space", "preserve")
+            ET.SubElement(item, "value").text = catalog[key]
+        yield Path("Strings") / lang / "Resources.resw", ET.tostring(root, encoding="unicode")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=["generate", "check", "xcode"])
-    parser.add_argument("--target", choices=["android", "Vault", "VaultSystemExtension"])
+    parser.add_argument("--target", choices=["android", "windows", "Vault", "VaultSystemExtension"])
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     if args.command == "generate" and not (args.target and args.output):
@@ -198,12 +239,14 @@ def main():
     files = {}
     if args.target in (None, "android"):
         files.update(android_outputs(catalogs))
-    if args.target != "android":
+    if args.target in (None, "windows"):
+        files.update(windows_outputs(catalogs))
+    if args.target not in ("android", "windows"):
         for path, text in apple_outputs(catalogs):
             if args.target is None or path.parent.name == args.target:
                 files[path if args.target is None else Path(path.name)] = text
     for path, text in files.items():
-        if path.suffix == ".xml":
+        if path.suffix in (".xml", ".resw"):
             ET.fromstring(text)
         else:
             json.loads(text)

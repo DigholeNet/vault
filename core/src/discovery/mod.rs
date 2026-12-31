@@ -501,5 +501,5 @@ fn address(packet: &[u8], v4: usize, v6: usize) -> Option<IpAddr> {
 }
 
 #[cfg(test)]
-#[path = "../../tests/unit/discovery.rs"]
+#[path = "../../tests/unit/discovery/mod.rs"]
 mod tests;

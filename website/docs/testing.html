@@ -85,11 +85,11 @@ These checks do not activate a real tunnel; real tunnel tests need signed target
 <ul>
 <li data-rich-zh="doc_testing_3">Keep small unit tests beside their code. For larger suites in <code>vault-core</code>,
 place files under <code>core/tests/unit/</code> and load them from the owning module
-with <code>#[cfg(test)]</code> and <code>#[path]</code>. Examples include <code>unit/discovery.rs</code> and
+with <code>#[cfg(test)]</code> and <code>#[path]</code>. Examples include <code>unit/discovery/mod.rs</code> and
 <code>unit/client/mod.rs</code>. This preserves access to private state.</li>
-<li data-rich-zh="doc_testing_4">Reserve top-level <code>tests/*.rs</code> for integration tests. The
-<code>core/tests/client.rs</code> target uses the mock server
-and requires the <code>vault-core/test</code> feature.</li>
+<li data-rich-zh="doc_testing_4">Group public API tests by component under <code>core/tests/integration/</code>.
+Register each target in <code>core/Cargo.toml</code>. The <code>client</code> target uses the mock server
+and requires the <code>vault-core/test</code> feature. Remote checks in <code>diagnostics_network</code> are ignored by default.</li>
 <li data-rich-zh="doc_testing_5">Check <code>vault_core::PROTOCOL_VERSION</code> for the current wire version.
 Supernodes reject other versions. Preserve compatibility within a wire version.
 Breaking framing, authentication or message-semantics changes must increment

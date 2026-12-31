@@ -7,6 +7,7 @@ ASSETS = (
     "theme.js", "theme.css", "site.css", "site.js", "style.css",
     "release-data.js", "zh-CN.js", "app.js",
     "assets/android-release-qr.svg", "assets/app-icon.png",
+    "ui/windows/status-connected.svg",
     "ui/macOS/menu-connected.svg",
     "ui/mobile/status-connected.svg",
     "ui/mobile/diagnostics.svg",
@@ -31,7 +32,7 @@ def version_page(index, assets):
 
 def version_assets(site):
     version_page(site / "index.html", ASSETS)
-    version_page(site / "preview.html", (*SHARED_ASSETS, "ui/ui.css"))
+    version_page(site / "preview.html", (*SHARED_ASSETS, "ui/ui.css", "ui/languages.js"))
     version_page(site / "docs.html", (*SHARED_ASSETS, "docs/docs.css", "docs/docs.js"))
     nested = tuple("../" + path for path in SHARED_ASSETS)
     version_page(site / "ui" / "spec.html", (*nested, "ui.css"))

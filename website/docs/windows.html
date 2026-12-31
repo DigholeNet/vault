@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>Windows · Vault Docs</title>
+  <meta name="description" data-description-zh="seo_windows" content="Use Vault on Windows 11 x64 to connect to a Supernode, monitor traffic and disconnect. Install the Rust background service once.">
+  <link rel="canonical" href="https://www.dighole.net/docs/windows.html">
+  <meta property="og:site_name" content="Vault">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://www.dighole.net/docs/windows.html">
+  <meta property="og:title" content="Windows · Vault Docs">
+  <meta property="og:description" content="Use Vault on Windows 11 x64 to connect to a Supernode, monitor traffic and disconnect. Install the Rust background service once.">
+  <meta property="og:image" content="https://www.dighole.net/assets/app-icon.png">
+  <meta property="og:image:alt" content="Vault app icon">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Windows · Vault Docs","url":"https://www.dighole.net/docs/windows.html","inLanguage":["en","zh-CN"]}</script>
+  <link rel="icon" href="../assets/app-icon.png">
+  <script src="../theme.js"></script>
+  <link rel="stylesheet" href="../theme.css">
+  <link rel="stylesheet" href="../site.css">
+  <link rel="stylesheet" href="docs.css">
+  <script src="../zh-CN.js" defer></script>
+  <script src="../site.js" defer></script>
+  <script src="docs.js" defer></script>
+</head>
+<body data-docs="windows">
+<header class="site-header">
+  <a class="brand" href="../index.html" aria-label="Vault home" data-label-zh="vault_home" data-label-en="Vault home"><img src="../assets/app-icon.png" alt="" width="34" height="34"><span>Vault</span></a>
+</header>
+<main>
+  <aside>
+    <noscript><a href="../docs.html">Docs</a> · <a href="quick-start.html">First connection</a> · <a href="../index.html">Vault home</a></noscript>
+  </aside>
+  <article>
+    <div class="article-tools">
+      <div id="crumb"></div>
+      <details id="outline" hidden>
+        <summary data-zh="on_page">On this page</summary>
+        <nav id="toc" aria-label="On this page" data-label-en="On this page" data-label-zh="on_page"></nav>
+      </details>
+    </div>
+    <h1 data-zh="doc_windows">Windows</h1>
+<p data-rich-zh="win_intro">Open <code>Vault.exe</code> from the Start menu. The WinUI app controls the background VPN service <code>VaultService.exe</code>. No separate command-line client is needed.</p>
+<p data-zh="win_warning">This Windows 11 x64 preview is unsigned. Test on an isolated machine with local access. The VPN changes system routes and can interrupt remote access.</p>
+<h2 id="prepare" data-zh="win_prepare">One-time installation</h2>
+<p data-rich-zh="win_build">No public installer is available yet. On Windows 11 x64, install MSVC C++ Build Tools, the Windows SDK, WinUI build tools, .NET 10 SDK, Rust stable (MSVC), CMake, NASM, protoc, Python 3.10+ and PowerShell 7.4+. Run this command from the repository root to build into <code>dist/windows-x64/Debug</code>.</p>
+<pre><code class="language-powershell">pwsh -File scripts/package-windows.ps1</code></pre>
+<p data-rich-zh="win_files">Have an administrator install the trusted build using PowerShell 7.4 or later. By default the installing account controls the VPN. To authorize another user, append <code>-Account 'PC_NAME\USER_NAME'</code> with the actual account name.</p>
+<pre><code class="language-powershell">pwsh -File dist/windows-x64/Debug/install.ps1</code></pre>
+<h2 id="configuration" data-zh="win_connect">Configure and connect</h2>
+<p data-rich-zh="win_host">Open Vault as the authorized user. Under Configure, add a profile with the Supernode hostname or IP address, UDP port and password. Save it, return to Status and select <b>Connect</b>. Enter an IPv6 address separately from the port.</p>
+<p data-zh="win_id">Vault generates a device ID for each server address and port and reuses it on this account. Saved profiles are encrypted using Windows DPAPI for the current user.</p>
+<h2 id="verify" data-zh="win_verify">Check status and disconnect</h2>
+<p data-rich-zh="win_status">After the status changes to <b>Connected</b>, check the transport address family, round-trip time and traffic. Closing the window leaves the VPN running. Reopen Vault to check it.</p>
+<p data-zh="win_service">Opening Vault starts a stopped service without connecting the VPN. Windows also restarts the service after a crash. To reopen a hidden window, select the Vault icon in the notification area.</p>
+<p data-zh="win_logs">Runtime Logs combines application and tunnel events, including handshakes, routing, DNS and diagnostic results. Each source keeps the current log and one previous file. Review addresses before sharing logs. Clear all removes both sources.</p>
+<p data-zh="win_limits">This preview uses Supernode relay only. It does not reconnect automatically or block traffic after a disconnect. Traffic for an unassigned address family and some DNS requests may bypass the tunnel.</p>
+<p data-rich-zh="win_stop">Select <b>Disconnect</b> and wait for <b>Disconnected</b>. For testing, compare these results before connecting and after disconnecting to verify adapter, route and DNS cleanup.</p>
+<pre><code class="language-powershell">Get-NetAdapter -IncludeHidden
+Get-NetRoute
+Get-DnsClientServerAddress</code></pre>
+<h2 id="uninstall" data-zh="win_remove">Uninstall the preview</h2>
+<p data-rich-zh="win_remove_steps">Disconnect and choose Quit from the Vault tray menu. Run these commands in PowerShell 7.4+ as administrator. Then remove this preview’s <code>%ProgramFiles%\Vault</code> folder and Start menu shortcut. Keep the shared Wintun driver.</p>
+<pre><code class="language-powershell">Stop-Service VaultService
+Remove-Service VaultService</code></pre>
+    <nav id="next"></nav>
+  </article>
+</main>
+<footer class="site-footer"></footer>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 984 704" width="984" height="704" role="img" aria-labelledby="title desc" font-family="'Segoe UI',system-ui,sans-serif" font-size="14" fill="#14213e">
+  <title id="title">Vault for Windows · Connected</title>
+  <desc id="desc">Work profile connected over IPv6. Download 12.48 MB/s, upload 2.16 MB/s, round trip 38 ms.</desc>
+  <defs>
+    <linearGradient id="window" x2="1" y2=".5">
+      <stop stop-color="#e7ecfa"/><stop offset="1" stop-color="#f2f3fb"/>
+    </linearGradient>
+    <linearGradient id="hero" x2="1" y2=".18">
+      <stop stop-color="#14224c"/><stop offset=".61" stop-color="#1c2d66"/><stop offset="1" stop-color="#283979"/>
+    </linearGradient>
+    <linearGradient id="ribbon">
+      <stop stop-color="#849cfa" stop-opacity="0"/><stop offset=".52" stop-color="#91a8ff" stop-opacity=".57"/><stop offset="1" stop-color="#82d6ff" stop-opacity=".18"/>
+    </linearGradient>
+    <linearGradient id="down" x2="0" y2="1">
+      <stop stop-color="#514bc8" stop-opacity=".23"/><stop offset="1" stop-color="#514bc8" stop-opacity=".015"/>
+    </linearGradient>
+    <linearGradient id="up" x2="0" y2="1">
+      <stop stop-color="#008d95" stop-opacity=".23"/><stop offset="1" stop-color="#008d95" stop-opacity=".015"/>
+    </linearGradient>
+    <clipPath id="banner"><rect width="730" height="158" rx="9"/></clipPath>
+    <style>
+      .icon{fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+      .sub{font-size:12.5px;fill:#566987}
+      .heading{font-size:15px;font-weight:600}
+      .panel{fill:#fff;stroke:#d9e1ef}
+    </style>
+  </defs>
+  <rect width="984" height="704" rx="9" fill="url(#window)"/>
+  <path d="M192.5 704V53Q192.5 42.5 203 42.5H984V704" fill="#f4f6fa" stroke="#dce3f0"/>
+  <!-- Title bar and navigation -->
+  <rect x="16" y="12" width="19" height="19" rx="5" fill="#6054fa"/>
+  <path d="M24 17h-1a2 2 0 0 0-2 2v5a2 2 0 0 0 4 0v-5a2 2 0 0 1 4 0v5q0 2-2 2" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+  <text x="46" y="26" font-size="12.5">Vault</text>
+  <path d="M864 21h10m36-4.5h9v9h-9zM956 17l9 9m0-9-9 9" stroke="#14213e" fill="none"/>
+  <rect x="9" y="57" width="174" height="40" rx="5" fill="#7075ac" opacity=".125"/>
+  <rect x="9" y="68" width="3" height="18" rx="1.5" fill="#514bc8"/>
+  <path d="M19 155.5H173" stroke="#dce3f0"/>
+  <g class="icon" color="#14213e">
+    <path transform="translate(22 68) scale(.75)" color="#514bc8" d="M4 18v-6m5 6V6m5 12v-8m5 8V3"/>
+    <path transform="translate(22 113) scale(.75)" d="M3 4h18v6H3zM3 14h18v6H3zM7 7h.1M7 17h.1"/>
+    <path transform="translate(22 180) scale(.75)" d="M2 12h5l2-7 5 14 2-7h6"/>
+    <path transform="translate(22 225) scale(.75)" d="M5 3h14v18H5zM9 8h6M9 12h6M9 16h4"/>
+    <path transform="translate(22 659) scale(.75)" d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 11v5m0-9v.4"/>
+  </g>
+  <text x="54" y="82" fill="#514bc8" font-weight="600">Status</text>
+  <text x="54" y="127">Configure</text>
+  <text x="54" y="194">Diagnostics</text>
+  <text x="54" y="239">Runtime logs</text>
+  <text x="54" y="673">About</text>
+  <text x="223" y="93" font-size="26" font-weight="600" letter-spacing="-.6">Status</text>
+  <rect x="309" y="71" width="97" height="25" rx="13" fill="#ebeffc"/>
+  <circle cx="322" cy="83.5" r="3.5" fill="#514bc8"/>
+  <text x="333" y="88" fill="#514bc8" font-size="12" font-weight="550">Connected</text>
+  <rect class="panel" x="804" y="67" width="149" height="34" rx="5"/>
+  <path class="icon" color="#14213e" transform="translate(816 75) scale(.75)" d="M3 4h18v6H3zM3 14h18v6H3zM7 7h.1M7 17h.1"/>
+  <text x="842" y="89">Work</text>
+  <path d="M930 82l5 4 5-4" stroke="#14213e" fill="none"/>
+  <!-- Connected session -->
+  <g transform="translate(223 122)" clip-path="url(#banner)" fill="#f5f7ff">
+    <rect width="730" height="158" fill="url(#hero)"/>
+    <g fill="none" stroke="url(#ribbon)" stroke-width=".9" transform="scale(1 .9875)">
+      <path d="M100 148C265 122 295 -30 433 79S613 200 787 6"/>
+      <path d="M100 151C265 126 295 -22 433 81S613 191 787 3"/>
+      <path d="M100 154C265 130 295 -14 433 83S613 182 787 0"/>
+      <path d="M100 157C265 134 295 -6 433 85S613 173 787 -3"/>
+      <path d="M100 160C265 138 295 2 433 87S613 164 787 -6"/>
+      <path d="M100 163C265 142 295 10 433 89S613 155 787 -9"/>
+      <path d="M100 166C265 146 295 18 433 91S613 146 787 -12"/>
+      <path d="M100 169C265 150 295 26 433 93S613 137 787 -15"/>
+      <path d="M100 172C265 154 295 34 433 95S613 128 787 -18"/>
+      <path d="M100 175C265 158 295 42 433 97S613 119 787 -21"/>
+      <path d="M100 178C265 162 295 50 433 99S613 110 787 -24"/>
+      <path d="M100 181C265 166 295 58 433 101S613 101 787 -27"/>
+      <path d="M100 184C265 170 295 66 433 103S613 92 787 -30"/>
+      <path d="M100 187C265 174 295 74 433 105S613 83 787 -33"/>
+      <path d="M100 190C265 178 295 82 433 107S613 74 787 -36"/>
+      <path d="M100 193C265 182 295 90 433 109S613 65 787 -39"/>
+      <path d="M100 196C265 186 295 98 433 111S613 56 787 -42"/>
+      <path d="M100 199C265 190 295 106 433 113S613 47 787 -45"/>
+      <path d="M100 202C265 194 295 114 433 115S613 38 787 -48"/>
+      <path d="M100 205C265 198 295 122 433 117S613 29 787 -51"/>
+      <path d="M100 208C265 202 295 130 433 119S613 20 787 -54"/>
+      <path d="M100 211C265 206 295 138 433 121S613 11 787 -57"/>
+    </g>
+    <text x="27" y="42" fill="#d4dcf4" font-size="13">Connected for</text>
+    <text x="27" y="89" font-size="38" font-weight="550" letter-spacing="1.1">01:24:36</text>
+    <path class="icon" color="#d4dcf4" transform="translate(27 112) scale(.75)" d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M3 12h18M12 3C8 7 8 17 12 21C16 17 16 7 12 3"/>
+    <text x="57" y="126" font-size="13" fill="#d4dcf4">vpn.example.com:9527 · UDP / IPv6</text>
+    <circle cx="640" cy="67" r="47" opacity=".05"/>
+    <circle cx="640" cy="67" r="40" opacity=".13"/>
+    <circle cx="640" cy="67" r="34"/>
+    <path class="icon" color="#273673" transform="translate(624 51) scale(1.3333)" d="M12 2v10M6 5a9 9 0 1 0 12 0"/>
+    <text x="640" y="123" font-weight="600" text-anchor="middle">Disconnect</text>
+  </g>
+  <!-- Live traffic -->
+  <rect class="panel" x="223.5" y="296.5" width="730" height="206" rx="9"/>
+  <text class="heading" x="244" y="330">Live traffic</text>
+  <text class="sub" x="933" y="329" text-anchor="end">Last 60 seconds</text>
+  <path d="M597 349v30" stroke="#d9e1ef"/>
+  <path class="icon" color="#514bc8" transform="translate(244 356) scale(.75)" d="M12 5v14M6 13l6 6 6-6"/>
+  <path class="icon" color="#008d95" transform="translate(621 356) scale(.75)" d="M12 19V5M6 11l6-6 6 6"/>
+  <g font-size="13">
+    <text x="269" y="369">Downlink</text><text x="406" y="369">MB/s</text>
+    <text x="646" y="369">Uplink</text><text x="754" y="369">MB/s</text>
+  </g>
+  <g font-size="21" font-weight="600" letter-spacing="-.45">
+    <text x="343" y="372">12.48</text><text x="703" y="372">2.16</text>
+  </g>
+  <g class="sub" text-anchor="end">
+    <text x="581" y="369">1.84 GB</text><text x="933" y="369">326 MB</text>
+  </g>
+  <g transform="translate(244 389.5) scale(1.0132 .90476)">
+    <path d="M0 2H680M0 29H680M0 56H680M0 83H680" stroke="#d9e1ef" stroke-dasharray="3 4"/>
+    <path d="M0,64 17,56 34,62 51,49 68,53 85,48 102,20 119,25 136,7 153,31 170,42 187,33 204,49 221,44 238,25 255,21 272,32 289,41 306,37 323,49 340,30 357,34 374,12 391,5 408,22 425,16 442,42 459,35 476,52 493,48 510,34 527,25 544,40 561,36 578,17 595,27 612,21 629,31 646,39 663,30 680,25V82H0Z" fill="url(#down)"/>
+    <polyline points="0,64 17,56 34,62 51,49 68,53 85,48 102,20 119,25 136,7 153,31 170,42 187,33 204,49 221,44 238,25 255,21 272,32 289,41 306,37 323,49 340,30 357,34 374,12 391,5 408,22 425,16 442,42 459,35 476,52 493,48 510,34 527,25 544,40 561,36 578,17 595,27 612,21 629,31 646,39 663,30 680,25" fill="none" stroke="#514bc8" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M0,77 17,75 34,69 51,74 68,72 85,74 102,62 119,68 136,65 153,70 170,73 187,63 204,69 221,66 238,72 255,74 272,71 289,63 306,70 323,76 340,70 357,73 374,68 391,64 408,70 425,61 442,62 459,66 476,70 493,74 510,73 527,71 544,65 561,72 578,73 595,64 612,69 629,72 646,75 663,68 680,71V82H0Z" fill="url(#up)"/>
+    <polyline points="0,77 17,75 34,69 51,74 68,72 85,74 102,62 119,68 136,65 153,70 170,73 187,63 204,69 221,66 238,72 255,74 272,71 289,63 306,70 323,76 340,70 357,73 374,68 391,64 408,70 425,61 442,62 459,66 476,70 493,74 510,73 527,71 544,65 561,72 578,73 595,64 612,69 629,72 646,75 663,68 680,71" fill="none" stroke="#008d95" stroke-width="2" stroke-linejoin="round"/>
+  </g>
+  <g fill="#6b7892" font-size="11">
+    <text x="244" y="480">−60 s</text><text x="410" y="480">−45 s</text>
+    <text x="577" y="480">−30 s</text><text x="743" y="480">−15 s</text>
+    <text x="933" y="480" text-anchor="end">Now</text>
+  </g>
+  <!-- Network details -->
+  <rect class="panel" x="223.5" y="519" width="730" height="162" rx="9"/>
+  <text class="heading" x="244" y="552">Network details</text>
+  <text class="sub" x="933" y="551" text-anchor="end">Wintun · MTU 1427</text>
+  <g class="sub">
+    <text x="244" y="583">Public IP</text><text x="602" y="583">Round trip</text>
+    <text x="244" y="636">Tunnel IPv4</text><text x="602" y="636">Tunnel IPv6</text>
+  </g>
+  <g font-weight="600">
+    <text x="244" y="605">2001:db8:42::18</text><text x="602" y="605">38 ms</text>
+    <text x="244" y="658">10.8.0.4</text><text x="602" y="658">2001:db8::a1</text>
+  </g>
+</svg>

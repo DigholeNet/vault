@@ -176,8 +176,9 @@ impl Discovery {
             }
             Err(error) => {
                 if error.kind() != std::io::ErrorKind::WouldBlock {
-                    let mtu_failure =
-                        (error.raw_os_error() == Some(libc::EMSGSIZE)).then_some(self.wire_size);
+                    let mtu_failure = (error.raw_os_error()
+                        == Some(crate::metrics::MESSAGE_TOO_LARGE))
+                    .then_some(self.wire_size);
                     path.fallback(now, mtu_failure);
                     note_fallback(&mut self.fallbacks, &entry.ips);
                     info!(peer = %id, %error, "Peer send failed, relaying");

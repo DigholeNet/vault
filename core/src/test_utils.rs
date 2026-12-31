@@ -32,7 +32,7 @@ pub async fn run_mock_server_with_pong_gate(
     password: &str,
     gate: oneshot::Receiver<()>,
 ) -> (SocketAddr, tokio::task::JoinHandle<()>) {
-    run_mock_server_inner(password, vec!["10.0.0.2".into()], Some(gate)).await
+    run_mock_server_inner("127.0.0.1:0", password, vec!["10.0.0.2".into()], Some(gate)).await
 }
 
 /// Accept repeated handshakes on one endpoint to exercise explicit recovery.
@@ -48,17 +48,21 @@ pub async fn run_mock_server_leases(
     password: &str,
     leases: Vec<String>,
 ) -> (SocketAddr, tokio::task::JoinHandle<()>) {
-    run_mock_server_inner(password, leases, None).await
+    run_mock_server_inner("127.0.0.1:0", password, leases, None).await
+}
+
+/// IPv6 loopback fixture for exercising the outer UDP transport.
+pub async fn run_mock_server_v6(password: &str) -> (SocketAddr, tokio::task::JoinHandle<()>) {
+    run_mock_server_inner("[::1]:0", password, vec!["10.0.0.2".into()], None).await
 }
 
 async fn run_mock_server_inner(
+    address: &str,
     password: &str,
     leases: Vec<String>,
     mut pong_gate: Option<oneshot::Receiver<()>>,
 ) -> (SocketAddr, tokio::task::JoinHandle<()>) {
-    let server_socket = UdpSocket::bind("127.0.0.1:0")
-        .await
-        .expect("bind server socket");
+    let server_socket = UdpSocket::bind(address).await.expect("bind server socket");
     let server_addr = server_socket.local_addr().expect("server local addr");
     let password = password.to_string();
 

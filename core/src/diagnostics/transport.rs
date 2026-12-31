@@ -6,10 +6,30 @@ use super::{ErrorKind, Failure, Observation, Operation, default_routes, wire};
 use socket2::{Domain, Protocol, Socket, Type};
 use std::io::{self, Read, Write};
 use std::net::{IpAddr, Ipv4Addr, SocketAddr, TcpStream, ToSocketAddrs, UdpSocket};
+#[cfg(unix)]
 use std::os::fd::AsRawFd;
+#[cfg(windows)]
+use std::os::windows::io::AsRawSocket;
+
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, OnceLock};
 use std::time::{Duration, Instant};
+
+#[cfg(unix)]
+pub type SocketHandle = std::os::fd::RawFd;
+#[cfg(windows)]
+pub type SocketHandle = std::os::windows::io::RawSocket;
+
+fn handle(socket: &Socket) -> SocketHandle {
+    #[cfg(unix)]
+    {
+        socket.as_raw_fd()
+    }
+    #[cfg(windows)]
+    {
+        socket.as_raw_socket()
+    }
+}
 
 #[derive(Default)]
 pub struct Cancellation(AtomicBool);
@@ -86,13 +106,13 @@ fn retry(error: &io::Error) -> bool {
 
 /// Platform socket binding supplied by the bridge; core owns the borrowed fd.
 pub trait NetworkBinding: Send + Sync {
-    fn bind(&self, fd: i32, ipv6: bool) -> io::Result<()>;
+    fn bind(&self, fd: SocketHandle, ipv6: bool) -> io::Result<()>;
 }
 
 #[derive(Default)]
 pub struct DefaultNetwork;
 impl NetworkBinding for DefaultNetwork {
-    fn bind(&self, _: i32, _: bool) -> io::Result<()> {
+    fn bind(&self, _: SocketHandle, _: bool) -> io::Result<()> {
         Ok(())
     }
 }
@@ -172,6 +192,41 @@ fn perform(
     }
 }
 
+#[cfg(unix)]
+fn writable(socket: &Socket, milliseconds: i32) -> io::Result<bool> {
+    let mut fd = libc::pollfd {
+        fd: socket.as_raw_fd(),
+        events: libc::POLLOUT,
+        revents: 0,
+    };
+    // SAFETY: one live descriptor, borrowed for the duration of poll.
+    let n = unsafe { libc::poll(&mut fd, 1, milliseconds) };
+    if n < 0 {
+        Err(io::Error::last_os_error())
+    } else {
+        Ok(n > 0)
+    }
+}
+
+#[cfg(windows)]
+fn writable(socket: &Socket, milliseconds: i32) -> io::Result<bool> {
+    use windows_sys::Win32::Networking::WinSock::{
+        POLLWRNORM, WSAGetLastError, WSAPOLLFD, WSAPoll,
+    };
+    let mut fd = WSAPOLLFD {
+        fd: socket.as_raw_socket() as _,
+        events: POLLWRNORM,
+        revents: 0,
+    };
+    // SAFETY: one live socket, borrowed for the duration of WSAPoll.
+    let n = unsafe { WSAPoll(&mut fd, 1, milliseconds) };
+    if n < 0 {
+        Err(io::Error::from_raw_os_error(unsafe { WSAGetLastError() }))
+    } else {
+        Ok(n > 0)
+    }
+}
+
 fn tcp(
     address: SocketAddr,
     network: &dyn NetworkBinding,
@@ -183,31 +238,28 @@ fn tcp(
             Type::STREAM,
             Some(Protocol::TCP),
         )?;
-        network.bind(socket.as_raw_fd(), address.is_ipv6())?;
+        network.bind(handle(&socket), address.is_ipv6())?;
         socket.set_nonblocking(true)?;
         if let Err(error) = socket.connect(&address.into()) {
-            if error.raw_os_error() != Some(libc::EINPROGRESS)
-                && error.kind() != io::ErrorKind::WouldBlock
-            {
+            #[cfg(unix)]
+            let pending = error.raw_os_error() == Some(libc::EINPROGRESS);
+            #[cfg(windows)]
+            let pending = false;
+            if !pending && error.kind() != io::ErrorKind::WouldBlock {
                 return Err(error);
             }
             loop {
-                let mut pfd = libc::pollfd {
-                    fd: socket.as_raw_fd(),
-                    events: libc::POLLOUT,
-                    revents: 0,
-                };
                 let milliseconds = context.slice()?.as_millis().max(1) as i32;
-                // SAFETY: pfd is a live pollfd and the socket owns its descriptor.
-                let result = unsafe { libc::poll(&mut pfd, 1, milliseconds) };
-                if result > 0 {
-                    if let Some(error) = socket.take_error()? {
-                        return Err(error);
+                match writable(&socket, milliseconds) {
+                    Ok(false) => continue,
+                    Err(e) if e.kind() == io::ErrorKind::Interrupted => continue,
+                    Err(e) => return Err(e),
+                    Ok(true) => {
+                        if let Some(error) = socket.take_error()? {
+                            return Err(error);
+                        }
+                        break;
                     }
-                    break;
-                }
-                if result < 0 && io::Error::last_os_error().kind() != io::ErrorKind::Interrupted {
-                    return Err(io::Error::last_os_error());
                 }
             }
         }
@@ -229,7 +281,7 @@ fn datagram(
             Type::DGRAM,
             Some(protocol),
         )?;
-        network.bind(socket.as_raw_fd(), address.is_ipv6())?;
+        network.bind(handle(&socket), address.is_ipv6())?;
         let bind = SocketAddr::new(
             if address.is_ipv4() {
                 Ipv4Addr::UNSPECIFIED.into()
@@ -336,54 +388,75 @@ impl Write for DeadlineTcp<'_, '_> {
     }
 }
 
-// getaddrinfo cannot be interrupted. A cancelled caller leaves its permit
-// with the worker until the OS returns. Never reuse a result across networks.
-const MAX_LOOKUPS: usize = 4;
+// A cancelled caller leaves its permit with the blocking OS call until it
+// returns. DNS and ICMP have separate limits and never reuse stale results.
+const MAX_WORKERS: usize = 4;
 static ACTIVE_LOOKUPS: AtomicUsize = AtomicUsize::new(0);
 
-struct LookupPermit(&'static AtomicUsize);
+struct WorkerPermit(&'static AtomicUsize);
 
-impl LookupPermit {
+impl WorkerPermit {
     fn acquire(active: &'static AtomicUsize) -> Result<Self, Failure> {
         active
             .try_update(Ordering::Relaxed, Ordering::Relaxed, |n| {
-                (n < MAX_LOOKUPS).then_some(n + 1)
+                (n < MAX_WORKERS).then_some(n + 1)
             })
-            .map_err(|_| error(ErrorKind::Unavailable, "system resolver busy"))?;
+            .map_err(|_| error(ErrorKind::Unavailable, "diagnostic workers busy"))?;
         Ok(Self(active))
     }
 }
 
-impl Drop for LookupPermit {
+impl Drop for WorkerPermit {
     fn drop(&mut self) {
         self.0.fetch_sub(1, Ordering::Relaxed);
     }
 }
 
-fn resolve(domain: &str, port: u16, context: &Context<'_>) -> Result<Vec<SocketAddr>, Failure> {
+fn blocking_probe<T: Send + 'static>(
+    context: &Context<'_>,
+    active: &'static AtomicUsize,
+    name: &'static str,
+    probe: impl FnOnce() -> Result<T, Failure> + Send + 'static,
+) -> Result<T, Failure> {
     context
         .remaining()
-        .map_err(|e| io_error(ErrorKind::Dns, e))?;
-    let permit = LookupPermit::acquire(&ACTIVE_LOOKUPS)?;
+        .map_err(|e| io_error(ErrorKind::Unavailable, e))?;
+    let permit = WorkerPermit::acquire(active)?;
     let (sender, receiver) = std::sync::mpsc::sync_channel(1);
-    let domain = domain.to_owned();
     std::thread::Builder::new()
-        .name("vault-diagnostic-dns".into())
+        .name(name.into())
         .spawn(move || {
-            let result = (domain.as_str(), port)
-                .to_socket_addrs()
-                .map(|a| a.collect());
+            let result = probe();
             drop(permit);
             let _ = sender.send(result);
         })
-        .map_err(|e| io_error(ErrorKind::Dns, e))?;
+        .map_err(|e| io_error(ErrorKind::Unavailable, e))?;
     loop {
-        match receiver.recv_timeout(context.slice().map_err(|e| io_error(ErrorKind::Dns, e))?) {
-            Ok(result) => return result.map_err(|e| io_error(ErrorKind::Dns, e)),
+        match receiver.recv_timeout(
+            context
+                .slice()
+                .map_err(|e| io_error(ErrorKind::Unavailable, e))?,
+        ) {
+            Ok(result) => return result,
             Err(std::sync::mpsc::RecvTimeoutError::Timeout) => continue,
-            Err(_) => return Err(error(ErrorKind::Dns, "system resolver stopped")),
+            Err(_) => return Err(error(ErrorKind::Unavailable, "diagnostic worker stopped")),
         }
     }
+}
+
+fn resolve(domain: &str, port: u16, context: &Context<'_>) -> Result<Vec<SocketAddr>, Failure> {
+    let domain = domain.to_owned();
+    blocking_probe(
+        context,
+        &ACTIVE_LOOKUPS,
+        "vault-diagnostic-dns",
+        move || {
+            (domain.as_str(), port)
+                .to_socket_addrs()
+                .map(|a| a.collect())
+                .map_err(|e| io_error(ErrorKind::Dns, e))
+        },
+    )
 }
 
 /// Preserve resolver preference and give the other address family a chance.
@@ -519,6 +592,12 @@ fn https(
     })
 }
 
+#[cfg(windows)]
+mod windows_icmp;
+#[cfg(windows)]
+use windows_icmp::ping;
+
+#[cfg(not(windows))]
 fn ping(
     address: SocketAddr,
     sequence: u16,
@@ -702,12 +781,12 @@ mod tests {
     #[test]
     fn lookup_limit() {
         static ACTIVE: AtomicUsize = AtomicUsize::new(0);
-        let mut permits: Vec<_> = (0..MAX_LOOKUPS)
-            .map(|_| LookupPermit::acquire(&ACTIVE).unwrap())
+        let mut permits: Vec<_> = (0..MAX_WORKERS)
+            .map(|_| WorkerPermit::acquire(&ACTIVE).unwrap())
             .collect();
-        assert!(LookupPermit::acquire(&ACTIVE).is_err());
+        assert!(WorkerPermit::acquire(&ACTIVE).is_err());
         permits.pop();
-        assert!(LookupPermit::acquire(&ACTIVE).is_ok());
+        assert!(WorkerPermit::acquire(&ACTIVE).is_ok());
         drop(permits);
         assert_eq!(ACTIVE.load(Ordering::Relaxed), 0);
     }
@@ -822,7 +901,10 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "requires IPv4/IPv6 loopback and permission to create ICMP datagram sockets"]
+    #[cfg_attr(
+        not(windows),
+        ignore = "requires IPv4/IPv6 loopback and permission to create ICMP datagram sockets"
+    )]
     fn ping_loopback() {
         for address in ["127.0.0.1", "::1"] {
             let cancellation = Cancellation::default();

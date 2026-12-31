@@ -31,11 +31,12 @@ mod connection;
 mod downlink;
 mod handshake;
 mod mapping;
+mod resolver;
 mod uplink;
 
-pub use handshake::resolve_server_candidates;
-use handshake::{HandshakeAttempts, HandshakeTransport, resolve_candidates_async};
+use handshake::{HandshakeAttempts, HandshakeTransport};
 use mapping::run_gateway_mapping;
+pub use resolver::resolve_server_candidates;
 
 pub use crate::gateway::Gateway;
 use crate::{
@@ -146,11 +147,17 @@ impl From<anyhow::Error> for ClientError {
     }
 }
 
+/// Managed transports must bind successfully even in relay-only mode.
+/// Ok(None) selects relay only. An error rejects this candidate before sending.
+pub type TransportSetup = Arc<
+    dyn Fn(&UdpSocket, SocketAddr, SocketAddr) -> std::io::Result<Option<PeerSocket>> + Send + Sync,
+>;
+
 /// A candidate list resolved on a specific physical network.
 pub struct TransportPath {
-    pub hosts: Vec<String>,
+    pub candidates: Vec<SocketAddr>,
     pub generation: u64,
-    pub prepare_socket: PeerSocketSetup,
+    pub prepare_socket: TransportSetup,
 }
 
 #[derive(Clone, PartialEq, Eq)]
@@ -225,8 +232,8 @@ type SharedDiscovery = Arc<Mutex<Discovery>>;
 
 pub struct ClientConfig {
     pub password: String,
-    /// Candidate supernode addresses (usually literal IPs resolved by the
-    /// platform before the tunnel comes up). Every (re)connect prefers IPv6
+    /// Supernode hosts for sessions without managed or pre-routed addresses.
+    /// Every (re)connect prefers IPv6
     /// and races candidates Happy-Eyeballs style: each candidate's
     /// handshake starts HANDSHAKE_RACE_STAGGER_MS after the previous one
     /// and the first to complete wins. Must not be empty.
@@ -235,7 +242,7 @@ pub struct ClientConfig {
     pub id: PeerId,
     /// Client-reported device name, sent in the handshake. May be empty.
     pub device_name: String,
-    /// Client platform (android/ios/macos/linux), sent in the handshake.
+    /// Client platform (android/ios/macos/linux/windows), sent in the handshake.
     pub platform: String,
     /// Resolve and bind each transport attempt using the platform callbacks.
     pub managed_transport: bool,
@@ -254,6 +261,8 @@ pub struct ConnectionStatus {
     pub generation: u64,
     /// Server-observed outer source IP from the current authenticated handshake.
     pub public_ip: String,
+    /// Actual winning UDP endpoint, independent of the assigned tunnel addresses.
+    pub remote_addr: Option<SocketAddr>,
     /// First measured heartbeat after peer confirmation, retained until replaced.
     pub network_rtt_ms: Option<u64>,
     /// The transport responsible for this sample, even while reconnecting.
@@ -336,6 +345,7 @@ struct ClientState {
     assigned_addresses: Option<crate::settings::TunnelAssignment>,
     transport_routes: Option<TransportRoutes>,
     public_ip: String,
+    remote_addr: Option<SocketAddr>,
     network_rtt: Option<(u64, u64)>,
     last_pong: Instant,
     receive_handle: Option<JoinHandle<()>>,
@@ -406,6 +416,23 @@ impl ClientSession {
         config: ClientConfig,
         callbacks: Arc<dyn ClientCallbacks>,
     ) -> Result<Self, ClientError> {
+        Self::start_inner(config, callbacks, None)
+    }
+
+    /// Start after the platform has installed bypass routes for these candidates.
+    pub fn start_with_candidates(
+        config: ClientConfig,
+        callbacks: Arc<dyn ClientCallbacks>,
+        candidates: Vec<SocketAddr>,
+    ) -> Result<Self, ClientError> {
+        Self::start_inner(config, callbacks, Some(candidates))
+    }
+
+    fn start_inner(
+        config: ClientConfig,
+        callbacks: Arc<dyn ClientCallbacks>,
+        candidates: Option<Vec<SocketAddr>>,
+    ) -> Result<Self, ClientError> {
         let runtime =
             Arc::new(SessionRuntime::new().map_err(|e| ClientError::InternalError(e.to_string()))?);
 
@@ -420,7 +447,7 @@ impl ClientSession {
         });
 
         let session = Self { inner };
-        session.spawn_run_loop(None)?;
+        session.spawn_run_loop(candidates)?;
         Ok(session)
     }
 
@@ -435,7 +462,12 @@ impl ClientSession {
         }
 
         if let Some(addresses) = candidates {
-            state.routed_candidates = Some(addresses);
+            if self.inner.config.managed_transport {
+                return Err(ClientError::DnsFailed(
+                    "managed transport supplies its own candidates".into(),
+                ));
+            }
+            state.routed_candidates = Some(resolver::normalize(addresses, self.inner.config.port)?);
         }
         let (shutdown_tx, shutdown_rx) = mpsc::channel(1);
         let (reconnect_tx, reconnect_rx) = mpsc::channel(1);
@@ -540,6 +572,7 @@ impl ClientSession {
             connected: state.uplink_tx.is_some(),
             generation: state.connection_generation,
             public_ip: state.public_ip.clone(),
+            remote_addr: state.remote_addr,
             network_rtt_ms: state.network_rtt.map(|(_, milliseconds)| milliseconds),
             network_rtt_generation: state.network_rtt.map(|(generation, _)| generation),
         }
@@ -584,17 +617,7 @@ impl ClientSession {
 
     /// Resume only after the platform has installed bypass routes for these
     /// candidates. Keep them across retries until the next physical path change.
-    pub fn resume_with_candidates(
-        &self,
-        mut addresses: Vec<SocketAddr>,
-    ) -> Result<(), ClientError> {
-        if self.inner.config.managed_transport
-            || addresses.is_empty()
-            || addresses.iter().any(|a| a.port() != self.inner.config.port)
-        {
-            return Err(ClientError::DnsFailed("invalid routed candidates".into()));
-        }
-        addresses.sort_by_key(SocketAddr::is_ipv4);
+    pub fn resume_with_candidates(&self, addresses: Vec<SocketAddr>) -> Result<(), ClientError> {
         self.spawn_run_loop(Some(addresses))
     }
 
@@ -681,6 +704,7 @@ impl ClientState {
         self.uplink_tx = None;
         self.uplink_queue_metrics = None;
         self.public_ip.clear();
+        self.remote_addr = None;
     }
 
     fn commit_downlink(
@@ -744,6 +768,7 @@ impl ClientState {
             assigned_addresses: None,
             transport_routes: None,
             public_ip: String::new(),
+            remote_addr: None,
             network_rtt: None,
             last_pong: Instant::now(),
             receive_handle: None,

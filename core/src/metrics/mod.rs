@@ -163,13 +163,23 @@ enum ErrorClass {
     Other,
 }
 
+#[cfg(unix)]
+pub(crate) const MESSAGE_TOO_LARGE: i32 = libc::EMSGSIZE;
+#[cfg(windows)]
+pub(crate) const MESSAGE_TOO_LARGE: i32 = windows_sys::Win32::Networking::WinSock::WSAEMSGSIZE;
+
 fn classify_error(error: &io::Error) -> ErrorClass {
     // Raw errno values belong to the running OS; ErrorKind also handles
     // synthetic errors and platforms without these Unix constants.
-    #[cfg(unix)]
     match error.raw_os_error() {
-        Some(libc::EMSGSIZE) => return ErrorClass::MessageTooLarge,
+        Some(MESSAGE_TOO_LARGE) => return ErrorClass::MessageTooLarge,
+        #[cfg(windows)]
+        Some(windows_sys::Win32::Networking::WinSock::WSAENOBUFS) => {
+            return ErrorClass::NoBufferSpace;
+        }
+        #[cfg(unix)]
         Some(libc::ENOBUFS) => return ErrorClass::NoBufferSpace,
+        #[cfg(unix)]
         Some(libc::ENETUNREACH | libc::EHOSTUNREACH) => return ErrorClass::Unreachable,
         _ => {}
     }

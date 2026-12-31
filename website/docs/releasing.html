@@ -212,7 +212,7 @@ release, the homepage retains its DEV status. Signing requirements are below.</p
 <p data-rich-zh="doc_releasing_42">Apple packages are written to <code>dist/</code>. The release workflow packages Apple artifacts on a macOS runner; the same
 packaging can be run locally (no automated TestFlight distribution yet):</p>
 <pre><code class="language-bash">TEAM_ID=ABCDE12345 scripts/package-apple.sh   # iOS IPA + macOS app, into dist/
-TEAM_ID=ABCDE12345 scripts/package-all.sh      # all platforms
+TEAM_ID=ABCDE12345 scripts/package-all.sh      # Android + Linux + Apple
 </code></pre>
 <p data-rich-zh="doc_releasing_43">An Apple Developer team is required: pass your team ID via <code>TEAM_ID</code> (also
 injected into the export options), or set <code>TEAM_ID</code> in

@@ -107,11 +107,13 @@ Client apps follow the conventions of their platform:
 
 - Keep small unit tests beside their code. For larger suites in `vault-core`,
   place files under `core/tests/unit/` and load them from the owning module
-  with `#[cfg(test)]` and `#[path]`. Examples include `unit/discovery.rs` and
+  with `#[cfg(test)]` and `#[path]`. Examples include `unit/discovery/mod.rs` and
   `unit/client/mod.rs`. This preserves access to private state.
-- Reserve top-level `tests/*.rs` for integration tests. The
-  `core/tests/client.rs` target uses the mock server
-  and requires the `vault-core/test` feature.
+- Group public API tests by component under `core/tests/integration/`.
+  Register each test target in `core/Cargo.toml`. Keep shared fixtures in
+  the suite's `main.rs` and group test cases by behavior in sibling modules.
+  The `client` target uses the mock server and requires the `vault-core/test` feature.
+  Keep remote checks in the separate `diagnostics_network` target with `#[ignore]`.
 - Check `vault_core::PROTOCOL_VERSION` for the current wire version.
   Supernodes reject other versions. Preserve compatibility within a wire version.
   Breaking framing, authentication or message-semantics changes must increment

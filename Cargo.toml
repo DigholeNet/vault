@@ -3,6 +3,7 @@ members = [
   "core",
   "supernode",
   "clients/linux",
+  "clients/windows",
   "clients/bridge",
 ]
 # The cargo-fuzz crate has its own workspace (and needs nightly + cargo-fuzz

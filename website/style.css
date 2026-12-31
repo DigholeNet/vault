@@ -331,7 +331,7 @@ p{font-size:16px;line-height:1.9;color:#53617d}
 .package-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
 .package-platform{display:flex;align-items:center;gap:15px}
 .package-icon{width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:#f0efff;border:1px solid #e5e2fb;border-radius:12px;color:#7870bd;flex-shrink:0}
-.package-icon svg{width:24px;height:24px}
+.package-icon svg:not([width]){width:24px;height:24px}
 .package-heading h3{font-size:24px;letter-spacing:-.6px;margin:0 0 5px}
 .package-heading .download-requirement{font-size:12px}
 .download-card>p{font-size:14px;line-height:1.9;margin:22px 0 25px;min-height:0}
@@ -523,3 +523,42 @@ p{font-size:16px;line-height:1.9;color:#53617d}
 .preview-links { display:flex; flex-wrap:wrap; align-items:center; gap:12px 22px; margin-top:18px }
 .preview-links .button { padding:13px 20px; gap:16px }
 .preview-links .text-link { color:var(--blue) }
+
+/* Mobile clients share the first row, desktop clients share the second. */
+.desktop-clients { margin-top:16px }
+.desktop-clients .package-actions .download-action { width:100% }
+.desktop-clients .package-linux-actions { grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr)) }
+#windows-status { scroll-margin-top:90px }
+@media(min-width:761px) {
+  .desktop-clients { margin-top:22px; grid-template-columns:repeat(3,minmax(0,1fr)) }
+  @supports (grid-template-rows:subgrid) {
+    .desktop-clients .download-card { display:grid; grid-row:span 4; grid-template-rows:subgrid; row-gap:0 }
+    .desktop-clients .package-heading { align-content:flex-start }
+    .desktop-clients .package-platform { align-items:flex-start }
+    .desktop-clients .package-guide { justify-self:start }
+  }
+}
+@media(min-width:761px) and (max-width:1000px) {
+  .desktop-clients { gap:14px }
+  .desktop-clients .download-card { padding:22px 16px }
+  .desktop-clients .package-platform { gap:10px }
+  .desktop-clients .package-heading h3 { font-size:21px }
+}
+
+/* Keep the desktop preview wide enough to read its traffic chart. */
+.client-shot figcaption>span { display:flex; flex-wrap:wrap; align-items:center; gap:6px }
+.client-shot-windows {
+  grid-column:1/-1; display:grid; align-items:center; grid-template-columns:2fr 3fr;
+  background:linear-gradient(120deg,#eaf5ff,#e6eaff)
+}
+[data-theme="dark"] .client-shot-windows { background:linear-gradient(120deg,#20354e,#302f50) }
+.client-shot-windows figcaption { padding:clamp(24px,4vw,58px) }
+.client-shot-windows .text-link { align-self:flex-start; margin-top:10px }
+.client-shot-windows .client-shot-surface { min-height:0; padding:28px 28px 28px 0 }
+.client-shot-windows .client-shot-surface img { max-width:600px; border:1px solid #8898bc40; border-radius:10px }
+@media(max-width:760px) {
+  .client-shot-windows { display:block }
+  .client-shot-windows figcaption { padding:22px 20px 0 }
+  .client-shot-windows figcaption small { min-height:0 }
+  .client-shot-windows .client-shot-surface { padding:18px }
+}

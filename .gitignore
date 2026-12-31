@@ -64,3 +64,11 @@ dist/
 /clients/apple/Vault/Localizable.xcstrings
 /clients/apple/Vault/InfoPlist.xcstrings
 /clients/apple/VaultSystemExtension/InfoPlist.xcstrings
+
+# WinUI build output and generated MRT resources
+/clients/windows/ui/bin/
+/clients/windows/ui/obj/
+/clients/windows/ui/Strings/
+/clients/windows/ui/*.user
+/clients/windows/tests/bin/
+/clients/windows/tests/obj/

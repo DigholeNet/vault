@@ -272,6 +272,8 @@ impl RustTunnelSetup {
 /// Adapts the UniFFI `EdgeCallbacks` to vault-core's `ClientCallbacks`.
 struct CallbackAdapter {
     #[cfg(any(target_os = "android", target_vendor = "apple"))]
+    port: u16,
+    #[cfg(any(target_os = "android", target_vendor = "apple"))]
     peer_mtu: Arc<AtomicUsize>,
     inner: Arc<Box<dyn EdgeCallbacks>>,
 }
@@ -333,13 +335,22 @@ impl ClientCallbacks for CallbackAdapter {
                 )));
             }
         };
-        if transport.network == 0
-            || transport.addresses.is_empty()
-            || transport
-                .addresses
-                .iter()
-                .any(|ip| ip.parse::<std::net::IpAddr>().is_err())
-        {
+        // UniFFI carries IP literals without ports. Parse once at the boundary;
+        // never ask the system resolver to reinterpret a physical-network answer.
+        let candidates = transport
+            .addresses
+            .iter()
+            .map(|ip| {
+                ip.parse()
+                    .map(|ip| std::net::SocketAddr::new(ip, self.port))
+            })
+            .collect::<Result<Vec<_>, _>>();
+        let Ok(candidates) = candidates else {
+            return Some(Err(ClientError::DnsFailed(
+                "invalid physical network address".into(),
+            )));
+        };
+        if transport.network == 0 || candidates.is_empty() {
             return Some(Err(ClientError::DnsFailed(
                 "invalid physical network resolver result".into(),
             )));
@@ -353,14 +364,14 @@ impl ClientCallbacks for CallbackAdapter {
         let callbacks = self.inner.clone();
         let lan = network::LanAddresses::new(&transport.lan_addresses);
         Some(Ok(TransportPath {
-            hosts: transport.addresses,
+            candidates,
             generation: transport.generation,
-            prepare_socket: Arc::new(move |fd, addr, bound| {
-                bind_mobile_socket(network, fd, addr.is_ipv6())
-                    .inspect_err(|error| {
-                        tracing::warn!(%addr, %error, "Could not bind mobile transport socket");
-                    })
-                    .ok()?;
+            prepare_socket: Arc::new(move |socket, addr, bound| {
+                use std::os::fd::AsRawFd;
+                let fd = socket.as_raw_fd();
+                bind_mobile_socket(network, fd, addr.is_ipv6()).inspect_err(|error| {
+                    tracing::warn!(%addr, %error, "Could not bind mobile transport socket");
+                })?;
                 let lan_endpoint = lan.endpoint(addr, bound.port(), |probe_fd| {
                     if !callbacks.protect_socket(probe_fd) {
                         return Err(std::io::ErrorKind::PermissionDenied.into());
@@ -368,7 +379,7 @@ impl ClientCallbacks for CallbackAdapter {
                     bind_mobile_socket(network, probe_fd, addr.is_ipv6())
                 });
                 let lan = lan.clone();
-                Some(PeerSocket {
+                Ok(Some(PeerSocket {
                     mtu: mtu.clone(),
                     lan_endpoint,
                     allow_lan: Arc::new(move |remote| {
@@ -385,7 +396,7 @@ impl ClientCallbacks for CallbackAdapter {
                             bind_mobile_socket(network, fd, false)
                         })
                     }),
-                })
+                }))
             }),
         }))
     }
@@ -563,6 +574,8 @@ impl RustEdge {
             socket_protect: Some(socket_protect),
         };
         let callbacks: Arc<dyn ClientCallbacks> = Arc::new(CallbackAdapter {
+            #[cfg(any(target_os = "android", target_vendor = "apple"))]
+            port: self.port,
             #[cfg(any(target_os = "android", target_vendor = "apple"))]
             peer_mtu: self.peer_mtu.clone(),
             inner: self.callbacks.clone(),

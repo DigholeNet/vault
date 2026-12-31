@@ -488,6 +488,7 @@ mod tests {
         assert_eq!(peer.window.send_errors.short, 1);
     }
 
+    #[cfg(unix)]
     #[test]
     fn errors() {
         let mut peer = peer();

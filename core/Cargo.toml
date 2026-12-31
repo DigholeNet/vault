@@ -70,9 +70,23 @@ prost-build = {version = "0.13"}
 
 [[test]]
 name = "client"
-path = "tests/client.rs"
+path = "tests/integration/client/main.rs"
 required-features = ["test"]
+
+[[test]]
+name = "diagnostics"
+path = "tests/integration/diagnostics/main.rs"
+
+[[test]]
+name = "diagnostics_network"
+path = "tests/integration/diagnostics/network.rs"
 
 [[bench]]
 name = "packet"
 harness = false
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Networking_WinSock", "Win32_System_SystemInformation", "Win32_NetworkManagement_IpHelper", "Win32_System_IO"] }
+
+[target.'cfg(windows)'.dev-dependencies]
+tracing-subscriber = { workspace = true, features = ["env-filter"] }
