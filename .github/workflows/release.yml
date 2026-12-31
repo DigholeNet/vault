@@ -5,7 +5,7 @@ name: Release
 # is built too, but is never uploaded (its Ad Hoc provisioning profile
 # contains the team name and registered device UDIDs). Public workflow
 # artifacts are downloadable by ordinary GitHub users. Apple packaging
-# needs the signing secrets documented in docs/releasing.md.
+# needs the signing secrets documented in website/docs/releasing.html.
 
 on:
   push:
@@ -39,7 +39,7 @@ jobs:
       - name: Export version for downstream jobs
         id: version
         run: |
-          VERSION="$(grep -m1 '^version = ' Cargo.toml | cut -d'"' -f2)"
+          VERSION="$(scripts/version.sh)"
           if [[ "$GITHUB_REF" == refs/tags/* && "${GITHUB_REF#refs/tags/v}" != "$VERSION" ]]; then
             echo "Tag ${GITHUB_REF#refs/tags/} does not match workspace version $VERSION" >&2
             exit 1
@@ -346,7 +346,7 @@ jobs:
           done
           if ((${#missing[@]})); then
             printf 'Missing required GitHub secret: %s\n' "${missing[@]}" >&2
-            echo "See docs/releasing.md > Apple signing in CI." >&2
+            echo "See website/docs/releasing.html > Apple signing in CI." >&2
             exit 1
           fi
 

@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>Build from source · Vault Docs</title>
+  <meta name="description" data-description-zh="seo_building" content="Set up the Rust and platform toolchains and build Vault from source for Android, Apple devices and Linux.">
+  <link rel="canonical" href="https://www.dighole.net/docs/building.html">
+  <meta property="og:site_name" content="Vault">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://www.dighole.net/docs/building.html">
+  <meta property="og:title" content="Build from source · Vault Docs">
+  <meta property="og:description" content="Set up the Rust and platform toolchains and build Vault from source for Android, Apple devices and Linux.">
+  <meta property="og:image" content="https://www.dighole.net/assets/app-icon.png">
+  <meta property="og:image:alt" content="Vault app icon">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Build from source · Vault Docs","url":"https://www.dighole.net/docs/building.html","inLanguage":["en","zh-CN"]}</script>
+  <link rel="icon" href="../assets/app-icon.png">
+  <script src="../theme.js"></script>
+  <link rel="stylesheet" href="../theme.css">
+  <link rel="stylesheet" href="../site.css">
+  <link rel="stylesheet" href="docs.css">
+  <script src="../zh-CN.js" defer></script>
+  <script src="../site.js" defer></script>
+  <script src="docs.js" defer></script>
+</head>
+<body data-docs="building">
+<header class="site-header">
+  <a class="brand" href="../index.html" aria-label="Vault home" data-label-zh="vault_home" data-label-en="Vault home"><img src="../assets/app-icon.png" alt="" width="34" height="34"><span>Vault</span></a>
+</header>
+<main>
+  <aside>
+    <noscript><a href="../docs.html">Docs</a> · <a href="quick-start.html">First connection</a> · <a href="../index.html">Vault home</a></noscript>
+  </aside>
+  <article>
+    <div class="article-tools">
+      <div id="crumb"></div>
+      <details id="outline" hidden>
+        <summary data-zh="on_page">On this page</summary>
+        <nav id="toc" aria-label="On this page" data-label-en="On this page" data-label-zh="on_page"></nav>
+      </details>
+    </div>
+    <h1 data-zh="doc_building">Build from source</h1>
+<h2 id="rust" data-zh="doc_building_1">Rust</h2>
+<p data-rich-zh="doc_building_2">Install Rust 1.98+ and <code>protoc</code>, then run the following from the repository root.</p>
+<pre><code class="language-sh">cargo build
+</code></pre>
+<p data-rich-zh="doc_building_3">The default build includes the core and bridge. On Linux, use <code>cargo build --workspace</code> to include Edge and Supernode.</p>
+<p data-rich-zh="doc_building_18">Rust builds resolve Cargo from <code>CARGO</code> (an explicit executable path), then
+<code>CARGO_HOME/bin</code>, then <code>PATH</code>, falling back to the default rustup location.
+For example, set <code>CARGO=/opt/rust/bin/cargo</code> for a custom installation.</p>
+<p><a href="testing.html" data-zh="doc_run_suites">Run the test suites</a></p>
+<h2 id="android" data-zh="doc_building_4">Android</h2>
+<p data-zh="doc_building_5">Requirements:</p>
+<ul>
+<li data-rich-zh="doc_building_6">Android SDK (API 36+) and an NDK. Point Gradle at the SDK via <code>ANDROID_HOME</code> or <code>sdk.dir</code> in <code>local.properties</code> (Android Studio writes it automatically). Set <code>ANDROID_NDK_HOME</code> to use a specific NDK; otherwise the build selects the highest installed version from the SDK's <code>ndk/</code> directory or legacy <code>ndk-bundle</code>. If no NDK is installed, AGP downloads <strong>NDK 27.3.13750724</strong></li>
+<li data-rich-zh="doc_building_7">Python 3.9+ on PATH as <code>python3</code> for <a href="releasing.html#app-translations">translation generation</a></li>
+<li data-zh="doc_building_8">Any JDK 17+ to run Gradle — the compile JDK (24) is auto-provisioned via the foojay resolver</li>
+<li data-rich-zh="doc_building_9">Rust 1.98 or newer and <code>cargo-ndk</code> for the shared native library</li>
+<li data-rich-zh="doc_building_10"><code>protoc</code> on PATH (Debian/Ubuntu: <code>sudo apt-get install protobuf-compiler</code>;
+macOS: <code>brew install protobuf</code>)</li>
+<li data-rich-zh="doc_building_11">Rust Android targets: <code>aarch64-linux-android</code>, <code>armv7-linux-androideabi</code>,
+<code>x86_64-linux-android</code></li>
+</ul>
+<p data-zh="doc_building_12">Gradle (wrapper) and Kotlin are pinned by the project — no manual install needed.</p>
+<p data-rich-zh="doc_building_13">The app still requires API 36 or newer, but its Rust native API is selected
+from the actual NDK sysroot: the highest API at or below <code>minSdk</code> available
+for all three ABIs. For example, an NDK with libraries through API 35 uses
+<code>cargo ndk --platform 35</code> for this API-36 app. This also handles API levels
+with no separate native library directory. AGP's NDK version and path are
+kept consistent, and AGP and cargo-ndk use the same NDK;
+the build logs its path and selected API. Missing startup objects or Android
+system libraries fail early with the exact missing path. Lowering the native
+API does not lower the APK's installation requirement or disable unresolved-
+symbol checks.</p>
+<pre><code class="language-bash">git clone https://github.com/DigholeNet/vault.git
+cd vault/clients/android
+
+cargo install cargo-ndk --locked
+rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
+
+# Build debug APK
+./gradlew :app:assembleDebug
+
+# Build a debug APK for an arm64 device only
+./gradlew :app:assembleDebug -PvaultDebugAbi=arm64-v8a
+
+# Install to device
+adb install app/build/outputs/apk/debug/app-debug.apk
+</code></pre>
+<p data-rich-zh="doc_building_16">Debug builds need no signing keys and install alongside a release-build app
+(<code>applicationId</code> gets a <code>.debug</code> suffix). To publish your own build, change
+<code>applicationId</code> in <code>app/build.gradle.kts</code> and configure release signing —
+see <a href="releasing.html#android-signing-keys">release signing</a>.</p>
+<p data-zh="doc_building_17">The APK includes the project LICENSE and NOTICE files.</p>
+<h2 id="apple" data-zh="doc_building_19">Apple</h2>
+<p data-rich-zh="doc_ios_1">SwiftUI clients using NetworkExtension and the shared <a href="https://github.com/DigholeNet/vault/tree/main/core/">Rust VPN core</a>.
+The app requires iOS 18.5+ or macOS 15.5+; the Swift package supports iOS 18+
+and macOS 15+. Build with full Xcode, a Swift 6 toolchain (Swift 5 language mode),
+Rust and <code>protoc</code>. Xcode uses <code>/usr/bin/python3</code> (3.9+) to generate
+<a href="releasing.html#app-translations">translations</a> during the build.</p>
+<p data-rich-zh="doc_building_20">From <code>clients/apple</code>, format handwritten Swift with the checked-in <code>.swiftformat</code>
+configuration. Generated bindings and build outputs are excluded:</p>
+<pre><code class="language-bash">swiftformat . --cache ignore
+swiftformat . --lint --cache ignore
+</code></pre>
+<pre><code class="language-bash"># Generate the Rust XCFramework and UniFFI Swift bindings after cloning or core changes.
+rustup target add aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios \
+  aarch64-apple-darwin x86_64-apple-darwin
+VaultCore/Scripts/build-xcframework.sh
+
+# Unsigned builds; choose an installed simulator for UI tests.
+xcodebuild -project Vault.xcodeproj -scheme Vault \
+  -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+xcodebuild -project Vault.xcodeproj -scheme Vault \
+  -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build
+</code></pre>
+<p data-rich-zh="doc_apple_generated">The framework script lists the Rust targets. Keep the generated bindings and <code>VaultCore/Frameworks/VaultCoreFFI.xcframework</code> out of source control.</p>
+<h3 id="building-your-own-fork" data-zh="doc_building_23">Building Your Own Fork</h3>
+<p data-rich-zh="doc_fork_ids">Set <code>TEAM_ID</code> in the ignored <code>Config/Local.xcconfig</code>. In <code>Config/Shared.xcconfig</code>, replace <code>APP_BUNDLE_ID_PREFIX</code> and <code>APP_GROUP_ID</code> with identifiers registered to your team. Bundle IDs, entitlements and Mach service names derive from them. Use your own provisioning profiles.</p>
+<p data-rich-zh="doc_apple_build">For a local build, override <code>MARKETING_VERSION</code> if needed. Use Xcode Debug for development signing. For distribution, follow the <a href="releasing.html#apple-packaging-and-signing">Apple signing and export steps</a>.</p>
+<p data-rich-zh="doc_building_28">The iOS provider is an embedded app extension; macOS uses a system extension.
+On macOS, install the signed app in <code>/Applications</code> and approve the extension in
+System Settings. macOS App Groups are team-prefixed; the system extension runs
+outside the user's session, so status/log communication uses provider messages.</p>
+<h2 id="linux-edge" data-zh="doc_building_30">Linux Edge</h2>
+<p data-zh="doc_building_31">Run these commands from the repository root:</p>
+<pre><code class="language-bash">cargo build -p edge --release
+</code></pre>
+<p data-rich-zh="doc_building_32">The binary will be at <code>target/release/edge</code>.</p>
+<h2 id="supernode" data-zh="doc_building_33">Supernode</h2>
+<p data-rich-zh="doc_server_build">Supernode runs on Linux with TUN/TAP support. On other systems the crate builds a stub so you can run <code>cargo check -p supernode</code>.</p>
+<pre><code class="language-bash"># Debug / release build
+cargo build -p supernode
+cargo build -p supernode --release
+</code></pre>
+<p data-rich-zh="doc_server_artifact">The release binary is <code>target/release/supernode</code>. See <a href="releasing.html#linux-packages">Linux packages</a> for DEB, RPM and static archives.</p>
+    <nav id="next"></nav>
+  </article>
+</main>
+<footer class="site-footer"></footer>
+</body>
+</html>

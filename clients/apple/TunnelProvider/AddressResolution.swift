@@ -190,16 +190,11 @@ extension PacketTunnelProvider {
             }
             return
         }
-        if let applied = tunnelSettings.applied, applied.serverCandidates != preparation.addresses {
-            let configuration = TunnelConfiguration(
-                ipv4: applied.ipv4, mask: applied.mask, ipv6: applied.ipv6,
-                prefix: applied.prefix, mtu: applied.mtu, dns: applied.dns,
-                serverCandidates: preparation.addresses
-            )
-            if let update = tunnelSettings.enqueue(configuration) {
-                applyingPreparation = (update.revision, preparation)
-                applySettings(update)
-            }
+        if let update = tunnelSettings.prepareRoutes(
+            preparation.addresses, pathGeneration: preparation.path.generation, mtu: currentTunnelMTU
+        ) {
+            applyingPreparation = (update.revision, preparation)
+            applySettings(update)
             return
         }
         preparation.finish(true)

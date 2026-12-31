@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>Network and forwarding · Vault Docs</title>
+  <meta name="description" data-description-zh="seo_networking" content="Review Linux forwarding, firewall rules, IPv6 router advertisements and persistent host changes before starting Vault Supernode.">
+  <link rel="canonical" href="https://www.dighole.net/docs/networking.html">
+  <meta property="og:site_name" content="Vault">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://www.dighole.net/docs/networking.html">
+  <meta property="og:title" content="Network and forwarding · Vault Docs">
+  <meta property="og:description" content="Review Linux forwarding, firewall rules, IPv6 router advertisements and persistent host changes before starting Vault Supernode.">
+  <meta property="og:image" content="https://www.dighole.net/assets/app-icon.png">
+  <meta property="og:image:alt" content="Vault app icon">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Network and forwarding · Vault Docs","url":"https://www.dighole.net/docs/networking.html","inLanguage":["en","zh-CN"]}</script>
+  <link rel="icon" href="../assets/app-icon.png">
+  <script src="../theme.js"></script>
+  <link rel="stylesheet" href="../theme.css">
+  <link rel="stylesheet" href="../site.css">
+  <link rel="stylesheet" href="docs.css">
+  <script src="../zh-CN.js" defer></script>
+  <script src="../site.js" defer></script>
+  <script src="docs.js" defer></script>
+</head>
+<body data-docs="networking">
+<header class="site-header">
+  <a class="brand" href="../index.html" aria-label="Vault home" data-label-zh="vault_home" data-label-en="Vault home"><img src="../assets/app-icon.png" alt="" width="34" height="34"><span>Vault</span></a>
+</header>
+<main>
+  <aside>
+    <noscript><a href="../docs.html">Docs</a> · <a href="quick-start.html">First connection</a> · <a href="../index.html">Vault home</a></noscript>
+  </aside>
+  <article>
+    <div class="article-tools">
+      <div id="crumb"></div>
+      <details id="outline" hidden>
+        <summary data-zh="on_page">On this page</summary>
+        <nav id="toc" aria-label="On this page" data-label-en="On this page" data-label-zh="on_page"></nav>
+      </details>
+    </div>
+    <h1 data-zh="doc_networking">Network and forwarding</h1>
+<h2 id="network-configuration" data-zh="doc_networking_1">Network configuration</h2>
+<p data-zh="doc_networking_2">Before changing host settings, the server checks each configured address family
+for a routed exit. Link-local routes alone do not qualify. A LAN route
+is sufficient, so passing this check does not guarantee Internet access.
+Each family uses its own exit interfaces.</p>
+<p data-rich-zh="doc_networking_3">The server configures <a href="networking.html#automatic-host-forwarding">host forwarding</a> and installs
+the following rules for each configured address family:</p>
+<ul>
+<li data-zh="doc_networking_4">MASQUERADE rules restricted to the VPN source CIDR and routed exit interface</li>
+<li data-zh="doc_networking_5">FORWARD rules restricted to the TUN interface and VPN CIDR, including outbound
+traffic, established/related return traffic, and client-to-client relay</li>
+<li data-zh="doc_networking_6">TCP MSS clamping restricted to traffic entering or leaving the TUN with VPN
+source/destination addresses</li>
+</ul>
+<p data-zh="doc_networking_7">Rules are appended, so earlier administrator DROP rules still take precedence.
+The default FORWARD policy can be DROP. The scoped allow rules cover the
+traffic forwarded by this Supernode.
+Exits are taken from usable routes exposed by Linux for the configured address
+families, including default, connected and static routes over physical or virtual
+interfaces. The server excludes loopback, its own TUN, rejected routes,
+link-local and multicast destinations, and IPv6 local routes.
+LAN-only deployments do not require a default route.
+Routes must be present when the server starts; restart after changing exit
+interfaces. A missing egress interface or a failed firewall command aborts startup.
+Partial startup failures and normal shutdown remove only rules added by this
+instance and restore its TUN-local tunables if they still have the applied values.
+After SIGKILL/OOM, inspect firewall rules manually.</p>
+<p data-rich-zh="doc_networking_8">The server exclusively creates a new, non-persistent TUN. An existing interface,
+including a pre-created persistent TUN, is rejected; configure an unused <code>iface</code>
+name. The kernel removes the owned TUN when its file descriptors close, including
+after SIGKILL. For IPv4, the server sets only this TUN's <code>rp_filter=1</code>; global
+<code>all</code>/<code>default</code> and physical-interface values remain unchanged. Linux uses
+<code>max(all, interface)</code>, so an administrator's global <code>all=2</code> retains effective loose
+validation. Authenticated client packets still undergo the server's explicit
+source-IP check against their assigned addresses.</p>
+<h2 id="automatic-host-forwarding" data-zh="doc_networking_9">Automatic host forwarding</h2>
+<p data-rich-zh="doc_networking_10">At startup, the server enables <code>net.ipv4.ip_forward=1</code> for an IPv4 pool and
+<code>net.ipv6.conf.all.forwarding=1</code> for an IPv6 pool if needed. No manual sysctl
+configuration is required, including after reboot. Startup fails if a required
+sysctl cannot be read or written.</p>
+<p data-rich-zh="doc_networking_11">For IPv4, it then sets <code>net.ipv4.conf.all.send_redirects=0</code> and disables redirect
+sending on its TUN. Both switches must be zero to prevent ICMP Redirect messages
+during client-to-client relay; <code>default</code> and other interfaces keep their own
+redirect settings. IPv6-only setups leave IPv4 settings unchanged.</p>
+<p data-rich-zh="doc_networking_12">Before enabling IPv6 forwarding, the server changes <code>accept_ra=1</code> to
+<code>accept_ra=2</code> on detected exit interfaces to preserve Router Advertisement
+reception in router mode. Explicitly disabled RA (<code>0</code>) stays disabled. It also
+disables IPv6 redirect acceptance on its TUN.</p>
+<p data-zh="doc_networking_13">Forwarding, global IPv4 redirect, and uplink RA changes are not rolled back,
+even if startup later fails, because other services or server instances may
+depend on them.</p>
+<p data-rich-zh="doc_networking_14">Changing IPv4 <code>ip_forward</code> resets other IPv4 settings to host/router defaults.
+Hosts with custom IPv4 tunables can still provision forwarding before applying
+those tunables using <code>/etc/sysctl.d/90-vault-forwarding.conf</code>:</p>
+<pre><code class="language-ini">net.ipv4.ip_forward = 1
+net.ipv4.conf.all.send_redirects = 0
+# For an RA-dependent IPv6 uplink, replace eth0 with the actual interface:
+net.ipv6.conf.eth0.accept_ra = 2
+net.ipv6.conf.all.forwarding = 1
+</code></pre>
+<p data-rich-zh="doc_networking_15">Apply optional persistent configuration with
+<code>sudo sysctl -p /etc/sysctl.d/90-vault-forwarding.conf</code>.
+If a network manager owns these settings, configure it consistently so it does
+not disable forwarding or re-enable the global IPv4 redirect switch while the
+server is running.</p>
+    <nav id="next"></nav>
+  </article>
+</main>
+<footer class="site-footer"></footer>
+</body>
+</html>

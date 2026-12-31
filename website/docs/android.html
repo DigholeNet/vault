@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>Android · Vault Docs</title>
+  <meta name="description" data-description-zh="seo_android" content="Connect Vault on Android, manage VPN permissions and diagnose DNS, network changes and tunnel setup errors.">
+  <link rel="canonical" href="https://www.dighole.net/docs/android.html">
+  <meta property="og:site_name" content="Vault">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://www.dighole.net/docs/android.html">
+  <meta property="og:title" content="Android · Vault Docs">
+  <meta property="og:description" content="Connect Vault on Android, manage VPN permissions and diagnose DNS, network changes and tunnel setup errors.">
+  <meta property="og:image" content="https://www.dighole.net/assets/app-icon.png">
+  <meta property="og:image:alt" content="Vault app icon">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Android · Vault Docs","url":"https://www.dighole.net/docs/android.html","inLanguage":["en","zh-CN"]}</script>
+  <link rel="icon" href="../assets/app-icon.png">
+  <script src="../theme.js"></script>
+  <link rel="stylesheet" href="../theme.css">
+  <link rel="stylesheet" href="../site.css">
+  <link rel="stylesheet" href="docs.css">
+  <script src="../zh-CN.js" defer></script>
+  <script src="../site.js" defer></script>
+  <script src="docs.js" defer></script>
+</head>
+<body data-docs="android">
+<header class="site-header">
+  <a class="brand" href="../index.html" aria-label="Vault home" data-label-zh="vault_home" data-label-en="Vault home"><img src="../assets/app-icon.png" alt="" width="34" height="34"><span>Vault</span></a>
+</header>
+<main>
+  <aside>
+    <noscript><a href="../docs.html">Docs</a> · <a href="quick-start.html">First connection</a> · <a href="../index.html">Vault home</a></noscript>
+  </aside>
+  <article>
+    <div class="article-tools">
+      <div id="crumb"></div>
+      <details id="outline" hidden>
+        <summary data-zh="on_page">On this page</summary>
+        <nav id="toc" aria-label="On this page" data-label-en="On this page" data-label-zh="on_page"></nav>
+      </details>
+    </div>
+    <h1 data-zh="doc_android">Android</h1>
+<p data-rich-zh="doc_android_start">On Android API 36 or later, download the signed APK from the <a href="../index.html#downloads">downloads section</a> and install it.</p>
+<h2 id="configuration" data-zh="doc_android_10">Add a profile and connect</h2>
+<ol>
+<li data-rich-zh="doc_mobile_open">Open <strong>Configure</strong> and tap + to add a profile.</li>
+<li data-zh="doc_client_name">Give the profile a name you’ll recognize, such as Home.</li>
+<li data-rich-zh="doc_mobile_host">In <strong>Host</strong>, enter your Supernode domain or IP address, for example <code>vpn.example.com</code>. Omit the URL scheme and port.</li>
+<li data-rich-zh="doc_client_save">Enter the UDP port and password set on the server, then choose <strong>Save</strong>. The default port is 9527.</li>
+<li data-rich-zh="doc_android_connect">Open <strong>Status</strong>, select the saved profile and tap <strong>Connect</strong>. Allow Android to establish a VPN connection when prompted.</li>
+</ol>
+<p data-rich-zh="doc_client_defaults">Leave MTU and DNS blank to use the <a href="profiles.html#fields">default MTU and DNS settings</a>.</p>
+<p data-zh="doc_android_status">After connecting, check Status for the assigned tunnel addresses and the public address seen by Supernode.</p>
+<p data-rich-zh="doc_android_warn">If you see “Password saved without encryption”, Vault saved the password in plaintext in private app storage. Reopen the profile to retry encryption. See <a href="profiles.html#android">Android password storage</a>.</p>
+<p data-zh="doc_android_dns">Android chooses which configured resolver to use. List order does not guarantee query order. Both IPv4 and IPv6 resolvers can answer A and AAAA queries. DNS settings for an unassigned address family remain saved but inactive.</p>
+<h2 id="network-recovery" data-zh="doc_android_27">Network recovery</h2>
+<p data-zh="doc_android_28">Use a protocol v2 Supernode. Vault resolves its address on the underlying network and uses the same UDP socket for server and direct peer traffic. Wi-Fi and Ethernet also support LAN discovery.</p>
+<p data-zh="doc_android_29">If an established connection loses network access, Vault retries automatically at increasing intervals. A network change triggers a retry, discards old direct paths and refreshes routes. Traffic counters are preserved.</p>
+<p data-zh="doc_android_30">Wait until the tunnel is ready before resuming work. Disconnecting, revoking VPN permission or stopping the VPN service ends recovery. If the first connection times out or a failed disconnect cancels a profile switch, dismiss the warning, select the desired profile and tap Connect again.</p>
+<h2 id="troubleshooting" data-zh="doc_android_31">Troubleshooting</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th data-zh="doc_android_33">Symptom</th>
+<th data-zh="doc_android_34">Possible cause</th>
+<th data-zh="doc_android_35">Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-zh="doc_android_36">“Could not reach the server.”</td>
+<td data-rich-zh="doc_android_37">Initial setup exceeded the <a href="performance.html#protocol-costs-and-timers">Android timeout</a></td>
+<td data-zh="doc_android_38">Check the server address, UDP port, password and protocol version. Check logs for DNS or VPN setup failures.</td>
+</tr>
+<tr>
+<td data-zh="doc_android_39">“Supernode resolution failed on physical network” in Logcat</td>
+<td data-zh="doc_android_40">The current network could not resolve the server hostname</td>
+<td data-zh="doc_android_41">Check DNS on that network or test with the server IP.</td>
+</tr>
+<tr>
+<td data-zh="doc_android_42">“Failed to configure VPN interface” in Logcat</td>
+<td data-zh="doc_android_43">Android could not apply tunnel settings</td>
+<td data-zh="doc_android_44">Check VPN permission, other VPNs and assigned addresses. The core retries while the session is active.</td>
+</tr>
+<tr>
+<td data-zh="doc_android_45">“TUN interface unavailable”</td>
+<td data-zh="doc_android_46">The tunnel interface stopped working</td>
+<td data-zh="doc_android_47">Check VPN permission and other VPNs before reconnecting.</td>
+</tr>
+<tr>
+<td data-zh="doc_android_48">“Could not save configuration. Please retry.” during profile selection</td>
+<td data-zh="doc_android_49">The selected profile could not be saved</td>
+<td data-zh="doc_android_50">Check that the profile still exists and retry. The current tunnel stays active.</td>
+</tr>
+</tbody>
+</table></div>
+<p data-zh="doc_android_51">Latency and repeated reconnection should be investigated with Diagnostics and
+Runtime Logs. The app does not expose a cipher-selection setting.</p>
+<p data-rich-zh="doc_android_52"><a href="building.html#android">Build Android</a> · <a href="testing.html#android">Run Android tests</a></p>
+    <nav id="next"></nav>
+  </article>
+</main>
+<footer class="site-footer"></footer>
+</body>
+</html>

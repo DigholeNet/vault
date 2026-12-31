@@ -451,8 +451,15 @@ extension PacketTunnelProvider {
         }
     }
 
+    var currentTunnelMTU: Int {
+        TunnelNetworkSettings.mtu(cap: mtuCap, sessionID: sessionID, path: pathMonitor?.currentPath)
+            ?? tunnelSettings.latestMTU ?? mtuCap
+    }
+
     func refreshMTU(_ path: Network.NWPath) {
+        // A new path gets its MTU together with the pre-handshake routes.
         guard !stopRequested, startFinished, !clearingRouteSettings, path.status == .satisfied,
+              tunnelSettings.readyNetwork(for: physicalPath.snapshot.generation) != nil,
               let mtu = TunnelNetworkSettings.mtu(cap: mtuCap, sessionID: sessionID, path: path) else { return }
         if let current = tunnelSettings.applied?.mtu, mtu > current {
             edge?.setPeerMTU(mtu)
@@ -466,6 +473,10 @@ extension PacketTunnelProvider {
     func notifyNetworkChanged() {
         routePreparation?.finish(false)
         routePreparation = nil
+        if let pending = pendingSetup {
+            pendingSetup = nil
+            _ = pending.setup.complete(error: "Physical network changed")
+        }
         diagnostics.cancel()
         do {
             try edge?.reconnect()
@@ -495,23 +506,20 @@ extension PacketTunnelProvider {
         }
         let configuration = TunnelConfiguration(
             assignment: assignment,
-            mtu: TunnelNetworkSettings.mtu(
-                cap: mtuCap,
-                sessionID: sessionID,
-                path: pathMonitor?.currentPath
-            ) ?? tunnelSettings.latestMTU ?? mtuCap,
+            mtu: currentTunnelMTU,
             dns: dns,
             serverCandidates: routes.addresses
         )
         pendingSetup = PendingAssignment(configuration: configuration, generation: routes.generation, setup: setup)
-        let update = tunnelSettings.enqueue(configuration)
-        confirmSetup(applied: tunnelSettings.readyNetwork)
+        let update = tunnelSettings.enqueue(configuration, pathGeneration: routes.generation)
+        confirmSetup()
         if let update { applySettings(update) }
     }
 
-    private func confirmSetup(applied: TunnelConfiguration?) {
-        guard let pending = pendingSetup, let applied,
+    private func confirmSetup() {
+        guard let pending = pendingSetup,
               pending.generation == physicalPath.snapshot.generation,
+              let applied = tunnelSettings.readyNetwork(for: pending.generation),
               pending.configuration.hasSameNetwork(as: applied) else { return }
         pendingSetup = nil
         edge?.setPeerMTU(applied.mtu)
@@ -586,7 +594,7 @@ extension PacketTunnelProvider {
             "[session:\(sessionID)] Tunnel settings applied revision=\(update.revision) mtu=\(update.configuration.mtu)"
         )
         edge?.setPeerMTU(update.configuration.mtu)
-        confirmSetup(applied: update.configuration)
+        confirmSetup()
         advanceRoutePreparation()
     }
 
@@ -601,8 +609,8 @@ extension PacketTunnelProvider {
                 applySettings(next)
                 return
             }
-            if !pending.configuration.hasSameNetwork(as: update.configuration) {
-                confirmSetup(applied: tunnelSettings.applied)
+            if pending.generation != update.pathGeneration || !pending.configuration.hasSameNetwork(as: update.configuration) {
+                confirmSetup()
                 return
             }
             pendingSetup = nil

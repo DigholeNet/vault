@@ -8,6 +8,7 @@ on:
     paths:
       - 'localization/**'
       - 'scripts/localize.py'
+      - 'scripts/version.sh'
       - 'clients/android/**'
       - 'clients/bridge/**'
       - 'core/**'
@@ -20,6 +21,7 @@ on:
     paths:
       - 'localization/**'
       - 'scripts/localize.py'
+      - 'scripts/version.sh'
       - 'clients/android/**'
       - 'clients/bridge/**'
       - 'core/**'

@@ -8,7 +8,7 @@
 // Apple Developer team (the app group must be registered in your account),
 // and set your DEVELOPMENT_TEAM (in Xcode, or via TEAM_ID with
 // scripts/package-apple.sh). See "Building your own fork" in
-// clients/apple/README.md.
+// website/docs/building.html#building-your-own-fork.
 APP_GROUP_ID = group.net.dighole.vault
 APP_BUNDLE_ID_PREFIX = net.dighole.Vault
 
@@ -20,6 +20,9 @@ APP_BUNDLE_ID_PREFIX = net.dighole.Vault
 // Release packaging overrides this via `TEAM_ID=... scripts/package-apple.sh`
 // (an xcodebuild argument, which beats any xcconfig value).
 TEAM_ID = 
+
+// Generated from Cargo.toml by the framework build and the Vault scheme.
+#include? "Version.xcconfig"
 
 // Optional per-developer overrides; not committed.
 #include? "Local.xcconfig"

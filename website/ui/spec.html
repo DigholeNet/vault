@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title data-zh="spec_title">UI guidelines · Vault</title>
+  <meta name="description" data-description-zh="seo_ui_spec" content="Review Vault UI guidelines for client components, screen states, typography, spacing and visual acceptance checks.">
+  <link rel="canonical" href="https://www.dighole.net/ui/spec.html">
+  <meta property="og:site_name" content="Vault">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://www.dighole.net/ui/spec.html">
+  <meta property="og:title" content="UI guidelines · Vault">
+  <meta property="og:description" content="Review Vault UI guidelines for client components, screen states, typography, spacing and visual acceptance checks.">
+  <meta property="og:image" content="https://www.dighole.net/assets/app-icon.png">
+  <meta property="og:image:alt" content="Vault app icon">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"UI guidelines · Vault","url":"https://www.dighole.net/ui/spec.html","inLanguage":["en","zh-CN"]}</script>
+  <link rel="icon" href="../assets/app-icon.png">
+  <script src="../theme.js"></script>
+  <style>
+    * { box-sizing:border-box }
+    html[lang="zh-CN"] article { line-height:1.85 }
+    article { overflow-wrap:anywhere }
+    body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.65 var(--site-font) }
+    a { color:var(--accent); text-underline-offset:3px }
+    main { max-width:1360px; margin:auto; padding-inline:var(--gutter) }
+    main { display:grid; grid-template-columns:220px minmax(0,1fr); gap:5%; padding-block:40px 90px }
+    main nav { display:grid; align-self:start; gap:12px; font-size:14px }
+    main nav a { text-decoration:none }
+    a:hover { text-decoration:underline }
+    h1,h2,h3 { line-height:1.22; letter-spacing:-.025em; scroll-margin-top:calc(var(--site-height) + 20px) }
+    h1 { margin:0; font-size:clamp(30px,4vw,46px) }
+    h2 { margin-top:2em; border-top:1px solid var(--line); padding-top:1em }
+    h3 { margin-top:1.7em }
+    li+li { margin-top:12px }
+    ul { padding-left:22px }
+    code { overflow-wrap:anywhere; background:var(--panel); padding:2px 4px; border-radius:4px }
+    .table { overflow:auto; border:1px solid var(--line); border-radius:12px; margin:24px 0 }
+    table { border-collapse:collapse; width:100%; min-width:560px; font-size:14px }
+    th,td { padding:12px 16px; text-align:left; vertical-align:top }
+    thead { background:var(--panel) }
+    tbody th,td { border-top:1px solid var(--line) }
+    tbody th { min-width:135px }
+    .swatch { display:inline-block; width:1em; height:1em; border:1px solid #8888; border-radius:50%; vertical-align:-.13em; margin-right:4px }
+    @media(max-width:800px) {
+      main { display:block; padding-top:20px }
+      main nav { gap:10px }
+    }
+  </style>
+<link rel="stylesheet" href="../theme.css">
+<link rel="stylesheet" href="ui.css">
+<script src="../zh-CN.js" defer></script>
+<link rel="stylesheet" href="../site.css">
+<script src="../site.js" defer></script>
+</head>
+<body data-ui>
+<header class="site-header">
+  <a class="brand" href="../index.html" aria-label="Vault home" data-label-zh="vault_home" data-label-en="Vault home"><img src="../assets/app-icon.png" alt="" width="34" height="34"><span>Vault</span></a>
+</header>
+<main>
+  <aside class="spec-sidebar">
+    <a class="related" href="../preview.html"><span data-zh="interactive_prototype" data-en="Interactive prototype">Interactive prototype</span> →</a>
+    <details class="contents" open>
+      <summary data-zh="on_page" data-en="On this page">On this page</summary>
+      <nav aria-label="On this page" data-label-zh="on_page" data-label-en="On this page">
+        <a href="#design-principles" data-zh="spec_design_principles">Design principles</a>
+        <a href="#screen-states" data-zh="spec_screen_states">Screen states</a>
+        <a href="#dimensions-and-typography" data-zh="spec_dimensions_and_typography">Dimensions and typography</a>
+        <a href="#icons-and-semantic-colors" data-zh="spec_icons_and_semantic_colors">Icons and semantic colors</a>
+        <a href="#color-palette" data-zh="spec_color_palette">Color palette</a>
+        <a href="#component-states-and-interactions" data-zh="spec_component_states_and_interactions">Component states and interactions</a>
+        <a href="#acceptance-matrix" data-zh="spec_acceptance_matrix">Acceptance matrix</a>
+      </nav>
+    </details>
+  </aside>
+  <article>
+    <div class="eyebrow" data-zh="spec_ui_guidelines">UI / GUIDELINES</div>
+    <h1 id="vault-ui-component-and-visual-acceptance-specification" data-zh="spec_vault_ui_component_and_visual_acceptance_specification">Vault UI Component and Visual Acceptance Specification</h1>
+    <p data-zh="spec_these_guidelines_cover_status_configure_diagnostics_runtime">These guidelines cover Status, Configure, Diagnostics, Runtime Logs and About on Android, iOS and macOS.</p>
+    <h2 id="design-principles" data-zh="spec_design_principles">Design principles</h2>
+    <ul>
+      <li data-zh="spec_keep_the_information_hierarchy_status_messages_and">Keep the information hierarchy, status messages and action meanings consistent across platforms. Follow native conventions for navigation, input, windows and feedback.</li>
+      <li data-zh="spec_use_the_same_server_navigation_and_brand">Use the same server, navigation and brand symbols in normal and error states. Pair traffic arrows with labels and status icons with text.</li>
+      <li data-zh="spec_keep_primary_actions_errors_and_full_technical">Keep primary actions, errors and full technical values accessible on narrow screens and at large text sizes. Allow content to wrap or scroll.</li>
+    </ul>
+    <h2 id="screen-states" data-zh="spec_screen_states">Screen states</h2>
+    <p><span data-zh="spec_open_the">Open the </span><a href="../preview.html" data-zh="spec_interactive_prototype">interactive prototype</a><span data-zh="spec_to_compare_platforms_states_and_themes_on"> to compare platforms, states and themes. On macOS, select </span><strong><span data-zh="spec_minimum_size">Minimum size</span></strong><span data-zh="spec_to_review_the_profile_editor_at_680"> to review the profile editor at 680 × 520 pt or diagnostics and logs at 960 × 720 pt. Use the </span><a href="#color-palette" data-zh="spec_color_palette">color palette</a><span data-zh="spec_to_check_both_appearances"> to check both appearances.</span></p>
+    <div class="table" tabindex="0">
+      <table>
+        <thead>
+          <tr><th scope="col" data-zh="spec_screen">Screen</th><th scope="col">Android</th><th scope="col">iOS</th><th scope="col">macOS</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row" data-zh="spec_disconnected">Disconnected</th>
+            <td><a href="../preview.html#Android/connect/1" data-zh="spec_status">Status</a></td>
+            <td><a href="../preview.html#iOS/connect/1" data-zh="spec_status">Status</a></td>
+            <td><a href="../preview.html#macOS/connect/1" data-zh="spec_menu_bar">Menu bar</a></td>
+          </tr>
+          <tr>
+            <th scope="row" data-zh="spec_connected">Connected</th>
+            <td><a href="../preview.html#Android/status/0" data-zh="spec_status">Status</a></td>
+            <td><a href="../preview.html#iOS/status/0" data-zh="spec_status">Status</a></td>
+            <td><a href="../preview.html#macOS/status/0" data-zh="spec_menu_bar">Menu bar</a></td>
+          </tr>
+          <tr>
+            <th scope="row" data-zh="spec_disconnect_failed">Disconnect failed</th>
+            <td><a href="../preview.html#Android/status/3" data-zh="spec_status">Status</a></td>
+            <td><a href="../preview.html#iOS/status/3" data-zh="spec_status">Status</a></td>
+            <td><a href="../preview.html#macOS/status/3" data-zh="spec_menu_bar">Menu bar</a></td>
+          </tr>
+          <tr>
+            <th scope="row" data-zh="spec_profiles">Profiles</th>
+            <td><a href="../preview.html#Android/profiles/0" data-zh="spec_configure">Configure</a></td>
+            <td><a href="../preview.html#iOS/profiles/0" data-zh="spec_configure">Configure</a></td>
+            <td><a href="../preview.html#macOS/edit/0" data-zh="spec_profiles">Profiles</a></td>
+          </tr>
+          <tr>
+            <th scope="row" data-zh="spec_switch_profile">Switch Profile</th>
+            <td><a href="../preview.html#Android/status/9" data-zh="spec_status">Status</a> · <a href="../preview.html#Android/profiles/3" data-zh="spec_configure">Configure</a></td>
+            <td><a href="../preview.html#iOS/status/9" data-zh="spec_status">Status</a> · <a href="../preview.html#iOS/profiles/3" data-zh="spec_configure">Configure</a></td>
+            <td><a href="../preview.html#macOS/status/9" data-zh="spec_menu_bar">Menu bar</a></td>
+          </tr>
+          <tr>
+            <th scope="row" data-zh="spec_profile_details">Profile details</th>
+            <td><a href="../preview.html#Android/edit/0" data-zh="spec_profile_details">Profile Details</a></td>
+            <td><a href="../preview.html#iOS/edit/0" data-zh="spec_profile_details">Profile Details</a></td>
+            <td><a href="../preview.html#macOS/edit/0" data-zh="spec_profiles">Profiles</a></td>
+          </tr>
+          <tr>
+            <th scope="row" data-zh="spec_diagnostics">Diagnostics</th>
+            <td><a href="../preview.html#Android/diag/4" data-zh="spec_connection_checks">Connection Checks</a></td>
+            <td><a href="../preview.html#iOS/diag/4" data-zh="spec_connection_checks">Connection Checks</a></td>
+            <td><a href="../preview.html#macOS/diag/4" data-zh="spec_connection_checks">Connection Checks</a></td>
+          </tr>
+          <tr>
+            <th scope="row" data-zh="spec_logs">Logs</th>
+            <td><a href="../preview.html#Android/logs/1" data-zh="spec_runtime_logs">Runtime Logs</a></td>
+            <td><a href="../preview.html#iOS/logs/1" data-zh="spec_runtime_logs">Runtime Logs</a></td>
+            <td><a href="../preview.html#macOS/logs/1" data-zh="spec_runtime_logs">Runtime Logs</a></td>
+          </tr>
+          <tr>
+            <th scope="row" data-zh="spec_about">About</th>
+            <td><a href="../preview.html#Android/about/0" data-zh="spec_about">About</a></td>
+            <td><a href="../preview.html#iOS/about/0" data-zh="spec_about">About</a></td>
+            <td><a href="../preview.html#macOS/about/0" data-zh="spec_about">About</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p><span data-zh="spec_for_macos_settings_see">For macOS settings, see </span><a href="../preview.html#macOS/general/0" data-zh="spec_general">General</a><span data-zh="spec_and"> and </span><a href="../preview.html#macOS/addresses/0" data-zh="spec_status">Status</a><span data-zh="spec_period">.</span></p>
+    <p data-zh="spec_the_previews_use_sample_version_numbers_build">The previews use sample version numbers, build numbers, IP addresses, traffic counters and diagnostic results. Check the installed app for actual values.</p>
+    <h2 id="dimensions-and-typography" data-zh="spec_dimensions_and_typography">Dimensions and typography</h2>
+    <p data-zh="spec_the_values_below_are_baselines_at_the">The values below are baselines at the default system text size. Android uses dp for layout and sp for text. Apple platforms use pt, and iOS text scales with Dynamic Type. Measure available width inside the system bars and display cutouts. Allow controls to grow for text, guidance, and errors.</p>
+    <div class="table" tabindex="0">
+      <table>
+        <thead>
+          <tr><th scope="col" data-zh="spec_component">Component</th><th scope="col">Android</th><th scope="col">iOS</th><th scope="col">macOS</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row" data-zh="spec_minimum_action_area">Minimum action area</th>
+            <td>48 × 48dp</td>
+            <td>44 × 44pt</td>
+            <td data-zh="spec_32_32pt_for_custom_controls_use_standard">32 × 32pt for custom controls. Use standard sizes for native controls.</td>
+          </tr>
+          <tr>
+            <th scope="row" data-zh="spec_typography">Typography</th>
+            <td data-zh="spec_page_title_25_26sp_24sp_on_compact">Page title 25–26sp (24sp on compact Status), editor title 17sp, card title 15sp, body 13sp, actions 12–14sp, labels and technical details 11.5sp, navigation 10.5sp</td>
+            <td data-zh="spec_page_title_28pt_card_title_16pt_body">Page title 28pt, card title 16pt, body 17pt, actions 15pt, labels and technical details 12–13pt</td>
+            <td data-zh="spec_content_title_17pt_group_title_13pt_body">Content title 17pt, group title 13pt, body and actions 13pt, technical details 12pt</td>
+          </tr>
+          <tr>
+            <th scope="row" data-zh="spec_pages_and_cards">Pages and cards</th>
+            <td data-zh="spec_16dp_page_inset_below_390dp_20dp_at">16dp page inset below 390dp, 20dp at 390dp and above, 16dp group spacing and card padding, 20dp radius. Compact Status uses the dimensions below.</td>
+            <td data-zh="spec_20pt_page_inset_16pt_at_widths_of">20pt page inset, 16pt at widths of 360pt or less, 16pt group spacing and card padding, 20pt radius</td>
+            <td data-zh="spec_20pt_window_content_inset_16pt_popover_inset">20pt window content inset, 16pt popover inset, 12–16pt group spacing and card padding, 14pt radius</td>
+          </tr>
+          <tr>
+            <th scope="row" data-zh="spec_buttons_and_fields">Buttons and fields</th>
+            <td data-zh="spec_buttons_at_least_48dp_high_and_inputs">Buttons at least 48dp high and inputs at least 52dp high</td>
+            <td data-zh="spec_buttons_at_least_44pt_high_and_inputs">Buttons at least 44pt high and inputs at least 48pt high</td>
+            <td data-zh="spec_custom_buttons_and_fields_at_least_32pt">Custom buttons and fields at least 32pt high, with 36pt recommended for form rows</td>
+          </tr>
+          <tr>
+            <th scope="row" data-zh="spec_navigation_and_switching">Navigation and switching</th>
+            <td data-zh="spec_four_bottom_destinations_with_10_5sp_labels">Four bottom destinations with 10.5sp labels and 24dp icons. Each target is at least 52dp high. Use 6dp above and below the bar, plus the system bottom inset. Use 6dp of top and bottom padding inside each destination. Leave 2dp between the active indicator and the label. The bar grows with its labels. Diagnostic segments are at least 48dp high.</td>
+            <td data-zh="spec_use_a_native_tab_bar_and_hierarchical">Use a native tab bar and hierarchical navigation. Diagnostic segments have a minimum 44pt action area. System navigation uses system text sizes.</td>
+            <td data-zh="spec_a_340pt_menu_bar_popover_settings_and">A 340pt menu bar popover. Settings and Diagnostics use native windows, with sidebar rows at least 32pt high.</td>
+          </tr>
+          <tr>
+            <th scope="row" data-zh="spec_connection_card">Connection card</th>
+            <td data-zh="spec_below_390dp_use_a_20dp_radius_and">Below 390dp, use a 20dp radius and a 64dp button with a 32dp icon. At 390dp and above, use a 24dp radius and a 76dp button with a 38dp icon.</td>
+            <td data-zh="spec_24pt_radius_76pt_power_button_38pt_icon">24pt radius, 76pt power button, 38pt icon</td>
+            <td data-zh="spec_20pt_popover_card_radius_64pt_power_button">20pt popover card radius, 64pt power button, 32pt icon</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p data-zh="spec_icons_may_be_smaller_than_their_action">Icons may be smaller than their action areas. Make the full row interactive for profile selectors, expandable diagnostics, and toggles. Size secondary icons according to the table. Use system fonts for body and status text, with system font fallback for languages such as Chinese and Japanese. Use tabular numerals for durations and traffic metrics, and the system monospaced font for addresses and logs. On macOS, use the system control font and verify the minimum window sizes and display scaling.</p>
+    <h3 id="macos-typography-and-spacing" data-zh="spec_macos_typography_and_spacing">macOS typography and spacing</h3>
+    <p data-zh="spec_use_system_text_styles_at_the_default">Use system text styles. At the default system size, window content headings and diagnostic results use semibold Title 2 (17 pt). Use Body (13 pt) for navigation, actions and form values, Headline (13 pt) for groups, Callout (12 pt) for supporting text and monospaced values, and Subheadline (11 pt) for secondary annotations. The About wordmark uses Title (22 pt).</p>
+    <p data-zh="spec_keep_sidebar_rows_and_custom_controls_at">Keep sidebar rows and custom controls at least 32 pt high. Allow at least 34 pt for check rows and 36 pt for grouped form rows. Use regular native controls in forms. Let rows grow for longer translations. Compare the mockups using Actual size at 100% browser zoom.</p>
+    <p data-zh="spec_show_the_complete_device_id_allow_a">Show the complete device ID. Allow a line break at its midpoint. Size the macOS menu bar popover to fit its content, including the bottom shortcuts.</p>
+    <h3 id="connected-status-on-ios-and-android" data-zh="spec_connected_status_on_ios_and_android">Connected status on iOS and Android</h3>
+    <p><span data-zh="spec_follow_the_ios_order_at_every_width">Follow the iOS order at every width. Place </span><strong><span data-zh="spec_network_details">Network details</span></strong><span data-zh="spec_immediately_below_the_connection_card_followed_by"> immediately below the connection card, followed by </span><strong><span data-zh="spec_live_traffic">Live traffic</span></strong><span data-zh="spec_omit_the_network_card_when_no_addresses">. Omit the network card when no addresses are available. Use a globe for WAN, server icons for IPv4 and IPv6, and up and down arrows for Uplink and Downlink. Keep WAN inline. At 360pt or 360dp and below, stack the tunnel address labels and values and place Downlink below Uplink. Preserve the card order when scrolling or increasing text size.</span></p>
+    <h3 id="android-status-below-390dp" data-zh="spec_android_status_below_390dp">Android Status below 390dp</h3>
+    <p data-zh="spec_use_16dp_page_insets_and_a_16dp">Use 16dp page insets and a 16dp gap before the profile selector (minimum height 50dp). Leave 12dp between cards. The connection card has 16dp padding and a minimum height of 200dp. Allow at least 110dp for the combined icon and action. Use 18sp for the status, 13sp for the action and 22sp for elapsed time. Network and traffic cards use 18dp corners, 14dp horizontal padding and 12dp vertical padding. Keep heights flexible for larger text.</p>
+    <h3 id="narrow-layouts-larger-text-and-safe-areas" data-zh="spec_narrow_layouts_larger_text_and_safe_areas">Narrow layouts, larger text, and safe areas</h3>
+    <ul>
+      <li><strong>Android</strong><span data-zh="spec_follows_material_3_conventions_let_rows_bottom"> follows Material 3 conventions. Let rows, bottom navigation, and form containers measure their content and enforce a minimum height. Use sp for text and dp for spacing and action areas. Allow enough vertical room for fallback fonts. On Android 14 and later, test nonlinear scaling at the largest system font size. Account for system bars, cutouts and the keyboard without applying the same inset twice. Use system Back in the editor. When the keyboard opens, hide the bottom navigation and scroll the active field and its error into view. Restore navigation and scroll position as appropriate when the keyboard closes. </span><a href="https://developer.android.com/guide/topics/ui/accessibility/apps" data-zh="spec_android_touch_targets">Android touch targets</a> · <a href="https://developer.android.com/about/versions/14/features#non-linear-font-scaling" data-zh="spec_android_font_scaling">Android font scaling</a> · <a href="https://developer.android.com/develop/ui/views/layout/edge-to-edge" data-zh="spec_android_window_insets">Android window insets</a></li>
+      <li><strong>iOS</strong><span data-zh="spec_uses_native_navigation_and_respects_system_safe"> uses native navigation and respects system safe areas. Profile Details uses the native Back control and a toolbar Save action, with the tab bar hidden. Use system text styles and scale custom sizes with Dynamic Type. Prefer vertical layouts at accessibility text sizes. Keep the active field, its error, and Save reachable when the keyboard appears. </span><a href="https://developer.apple.com/design/human-interface-guidelines/layout" data-zh="spec_apple_layout_guidance">Apple layout guidance</a></li>
+      <li><strong>macOS</strong><span data-zh="spec_keeps_connection_status_actions_and_shortcuts_in"> keeps connection status, actions, and shortcuts in the menu bar popover. Settings, diagnostics, and logs use native windows. Settings opens with an 800 × 620pt content area, a 150pt sidebar, and the native title bar. The macOS mockups use the default window frames of 800 × 652pt for Settings and 960 × 752pt for Diagnostics and Runtime Logs. The menu bar mockups use a 340pt width and reflect the measured height for the sample content. Make all actions reachable by keyboard, preserve a visible focus ring, and use Escape to dismiss or cancel where applicable. Provide system scrolling for shorter windows. Test Settings at its 680 × 520pt minimum frame and Diagnostics at its 960 × 720pt minimum frame. </span><a href="https://developer.apple.com/design/human-interface-guidelines/accessibility" data-zh="spec_apple_accessibility_guidance">Apple accessibility guidance</a></li>
+      <li><strong><span data-zh="spec_reflow">Reflow</span></strong><span data-zh="spec_at_widths_of_360dp_or_360pt_or"> at widths of 360dp or 360pt or less, at accessibility text sizes, or when content cannot fit on one line. Stack the profile name and action hint, address labels and values, and Uplink and Downlink metrics. Let technical values wrap and preserve the original value when copied. Allow two lines for navigation labels where needed. If the complete label still cannot fit, use a meaningful localized short label and retain the full accessible name. Forms, guidance, and results can scroll vertically. Logs may scroll within their own region.</span></li>
+    </ul>
+    <h2 id="icons-and-semantic-colors" data-zh="spec_icons_and_semantic_colors">Icons and semantic colors</h2>
+    <p data-zh="spec_use_monochrome_outline_icons_for_actions_shared">Use monochrome outline icons for actions. Shared custom icons use a 24 × 24 view box, a 1.8-unit stroke, and rounded caps. Standard action icons are 24dp or 24pt on mobile and 18–20pt on macOS. Field accessories and supporting icons may use 16–20 units while retaining the action areas specified above. Use equivalent outline symbols across platforms. If a system symbol differs substantially, use the shared icon shape. Keep the icon shape consistent across selection states and indicate selection through color, a tinted surface, and accessibility semantics. The app mark, system controls, and small status dots follow their own conventions.</p>
+    <p data-zh="spec_diagnostic_and_selected_profile_status_markers_use">Diagnostic and selected-profile status markers use a single outline circle with a transparent interior. The circle and its symbol share one foreground color. Tinted surfaces indicate the selected state of navigation controls.</p>
+    <div class="table" tabindex="0">
+      <table>
+        <thead>
+          <tr><th scope="col" data-zh="spec_use">Use</th><th scope="col" data-zh="spec_icons">Icons</th><th scope="col" data-zh="spec_color_and_state">Color and state</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row" data-zh="spec_primary_navigation">Primary navigation</th>
+            <td data-zh="spec_bars_for_status_sliders_for_configure_a">Bars for Status, sliders for Configure, a waveform for Diagnostics, an information circle for About</td>
+            <td data-zh="spec_secondary_content_color_when_unselected_indigo_and">Secondary content color when unselected. Indigo and a pale indigo surface when selected.</td>
+          </tr>
+          <tr>
+            <th scope="row" data-zh="spec_connection_and_recovery">Connection and recovery</th>
+            <td data-zh="spec_power_circular_retry_arrow_shield_or_lock">Power, circular retry arrow, shield or lock for permissions, progress indicator while working</td>
+            <td data-zh="spec_indigo_for_connect_and_retry_rose_for">Indigo for connect and retry, rose for failure, amber for VPN permissions.</td>
+          </tr>
+          <tr>
+            <th scope="row" data-zh="spec_lists_and_forms">Lists and forms</th>
+            <td data-zh="spec_server_rack_back_and_disclosure_arrows_eye">Server rack, back and disclosure arrows, eye and crossed-out eye</td>
+            <td data-zh="spec_secondary_content_color_for_accessories_and_indigo">Secondary content color for accessories and indigo for key actions. Rotate the same disclosure glyph for expanded rows.</td>
+          </tr>
+          <tr>
+            <th scope="row" data-zh="spec_diagnostics">Diagnostics</th>
+            <td data-zh="spec_checkmark_for_passed_exclamation_mark_for_failed">Checkmark for passed, exclamation mark for failed, dash for skipped</td>
+            <td data-zh="spec_indigo_for_passed_rose_for_failed_and">Indigo for passed, rose for failed, and secondary content color for skipped. An incomplete result uses a monochrome amber warning icon. The outline and exclamation mark use the same foreground color.</td>
+          </tr>
+          <tr>
+            <th scope="row" data-zh="spec_addresses_traffic_and_logs">Addresses, traffic, and logs</th>
+            <td data-zh="spec_globe_or_server_rack_up_and_down">Globe or server rack, up and down arrows, overlapping documents for copy, trash can for clear</td>
+            <td data-zh="spec_secondary_content_color_for_traffic_arrows_and">Secondary content color for traffic arrows and the primary text color for rates. Use secondary content color or indigo for copy, and rose for delete and clear.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <h3 id="appearance" data-zh="spec_status_and_feedback_colors">Status and feedback colors</h3>
+    <p data-zh="spec_use_indigo_for_primary_actions_selection_links">Use indigo for primary actions, selection, links and progress. A navy card indicates an active connection. Use amber for permission and warning icons and log markers, and rose for failures, inline errors and destructive actions.</p>
+    <p data-zh="spec_keep_titles_and_descriptions_on_neutral_backgrounds">Keep titles and descriptions on neutral backgrounds. In diagnostics, tint only failed rows. Cancelled and unmeasured checks stay neutral. Preserve icon outlines when expanding a row.</p>
+    <h3 id="color-palette" data-zh="spec_color_palette">Color palette</h3>
+    <div class="table" tabindex="0">
+      <table>
+        <thead>
+          <tr><th scope="col" data-zh="spec_role">Role</th><th scope="col" data-zh="spec_light">Light</th><th scope="col" data-zh="spec_dark">Dark</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row" data-zh="spec_page_background_card">Page background / card</th>
+            <td><code><span class="swatch" style="background:#F4F6FA"></span>#F4F6FA</code> / <code><span class="swatch" style="background:#FFFFFF"></span>#FFFFFF</code></td>
+            <td><code><span class="swatch" style="background:#101625"></span>#101625</code> / <code><span class="swatch" style="background:#1D263A"></span>#1D263A</code></td>
+          </tr>
+          <tr>
+            <th scope="row" data-zh="spec_primary_secondary_text">Primary / secondary text</th>
+            <td><code><span class="swatch" style="background:#151F37"></span>#151F37</code> / <code><span class="swatch" style="background:#53627A"></span>#53627A</code></td>
+            <td><code><span class="swatch" style="background:#F1F5F9"></span>#F1F5F9</code> / <code><span class="swatch" style="background:#BBC6DD"></span>#BBC6DD</code></td>
+          </tr>
+          <tr>
+            <th scope="row" data-zh="spec_primary_action_label">Primary action / label</th>
+            <td><code><span class="swatch" style="background:#514BC8"></span>#514BC8</code> / <code><span class="swatch" style="background:#FFFFFF"></span>#FFFFFF</code></td>
+            <td><code><span class="swatch" style="background:#514BC8"></span>#514BC8</code> / <code><span class="swatch" style="background:#FFFFFF"></span>#FFFFFF</code></td>
+          </tr>
+          <tr>
+            <th scope="row" data-zh="spec_links_and_icons">Links and icons</th>
+            <td><code><span class="swatch" style="background:#4842BF"></span>#4842BF</code></td>
+            <td><code><span class="swatch" style="background:#BCBFFF"></span>#BCBFFF</code></td>
+          </tr>
+          <tr>
+            <th scope="row" data-zh="spec_neutral_surface_selected_surface">Neutral surface / selected surface</th>
+            <td><code><span class="swatch" style="background:#E8EDF5"></span>#E8EDF5</code> / <code><span class="swatch" style="background:#EEEFFB"></span>#EEEFFB</code></td>
+            <td><code><span class="swatch" style="background:#28334A"></span>#28334A</code> / <code><span class="swatch" style="background:#313657"></span>#313657</code></td>
+          </tr>
+          <tr>
+            <th scope="row" data-zh="spec_connected_card">Connected card</th>
+            <td><code><span class="swatch" style="background:#182654"></span>#182654</code></td>
+            <td><code><span class="swatch" style="background:#222F56"></span>#222F56</code></td>
+          </tr>
+          <tr>
+            <th scope="row" data-zh="spec_connected_card_primary_secondary_text">Connected card primary / secondary text</th>
+            <td><code><span class="swatch" style="background:#F1F5F9"></span>#F1F5F9</code> / <code><span class="swatch" style="background:#D7DFEF"></span>#D7DFEF</code></td>
+            <td><code><span class="swatch" style="background:#F1F5F9"></span>#F1F5F9</code> / <code><span class="swatch" style="background:#D7DFEF"></span>#D7DFEF</code></td>
+          </tr>
+          <tr>
+            <th scope="row" data-zh="spec_failure_and_destructive_foreground_failure_surface">Failure and destructive foreground / failure surface</th>
+            <td><code><span class="swatch" style="background:#A73551"></span>#A73551</code> / <code><span class="swatch" style="background:#FCF2F5"></span>#FCF2F5</code></td>
+            <td><code><span class="swatch" style="background:#F3A7B7"></span>#F3A7B7</code> / <code><span class="swatch" style="background:#392B3C"></span>#392B3C</code></td>
+          </tr>
+          <tr>
+            <th scope="row" data-zh="spec_permission_foreground">Permission foreground</th>
+            <td><code><span class="swatch" style="background:#89591F"></span>#89591F</code></td>
+            <td><code><span class="swatch" style="background:#EAC087"></span>#EAC087</code></td>
+          </tr>
+          <tr>
+            <th scope="row" data-zh="spec_diagnostic_warning_foreground_surface">Diagnostic warning foreground / surface</th>
+            <td><code><span class="swatch" style="background:#89591F"></span>#89591F</code> / <code><span class="swatch" style="background:#FAF3E8"></span>#FAF3E8</code></td>
+            <td><code><span class="swatch" style="background:#EAC087"></span>#EAC087</code> / <code><span class="swatch" style="background:#3B3531"></span>#3B3531</code></td>
+          </tr>
+          <tr>
+            <th scope="row" data-zh="spec_field_background_editable_field_outline">Field background / editable field outline</th>
+            <td><code><span class="swatch" style="background:#F8FAFD"></span>#F8FAFD</code> / <code><span class="swatch" style="background:#748199"></span>#748199</code></td>
+            <td><code><span class="swatch" style="background:#151E30"></span>#151E30</code> / <code><span class="swatch" style="background:#838FA9"></span>#838FA9</code></td>
+          </tr>
+          <tr>
+            <th scope="row" data-zh="spec_decorative_divider">Decorative divider</th>
+            <td><code><span class="swatch" style="background:#DFE5EF"></span>#DFE5EF</code></td>
+            <td><code><span class="swatch" style="background:#35425A"></span>#35425A</code></td>
+          </tr>
+          <tr>
+            <th scope="row" data-zh="spec_disabled_or_decorative_elements">Disabled or decorative elements</th>
+            <td><code><span class="swatch" style="background:#8A96A8"></span>#8A96A8</code></td>
+            <td><code><span class="swatch" style="background:#8A96A8"></span>#8A96A8</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p><span data-zh="spec_apply_the_dark_colors_by_role_and">Apply the dark colors by role and keep spacing, hierarchy, and action areas unchanged. Use </span><strong><span data-zh="spec_dark_preview">Dark preview</span></strong><span data-zh="spec_in_the_prototype_to_compare_appearances_use"> in the prototype to compare appearances. Use secondary text for hints. Reserve the permission color for the shield on neutral surfaces. Check both appearances in the running clients.</span></p>
+    <p><span data-zh="spec_body_text_functional_labels_and_errors_must">Body text, functional labels, and errors must reach 4.5:1 against their actual background. Icons needed to identify actions, editable field outlines, and focus rings must reach 3:1. Express status through text and an icon. Combine decorative graphics with their parent control for accessibility, and give icon-only buttons an action name and the applicable selected or expanded state. </span><a href="https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html" data-zh="spec_wcag_text_contrast">WCAG text contrast</a> · <a href="https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html" data-zh="spec_wcag_non_text_contrast">WCAG non-text contrast</a></p>
+    <h2 id="component-states-and-interactions" data-zh="spec_component_states_and_interactions">Component states and interactions</h2>
+    <div class="table" tabindex="0">
+      <table>
+        <thead>
+          <tr><th scope="col" data-zh="spec_component">Component</th><th scope="col" data-zh="spec_behavior">Behavior</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row" data-zh="spec_status_badge_ios_android_and_macos">Status badge (iOS, Android and macOS)</th>
+            <td data-zh="spec_keep_the_current_state_visible_beside_the">Keep the current state visible beside the title. Move it below the title when space is limited. Highlight Connected with an indigo dot, dark indigo text and a soft indigo background. Use neutral colors for every other state. For a quick manual stop, keep Disconnecting visible for 500ms from the tap. Show failures and new connections immediately. On iOS and macOS, a failed disconnect leaves the actual system tunnel state in the badge.</td>
+          </tr>
+          <tr>
+            <th scope="row" data-zh="spec_connection_card">Connection card</th>
+            <td data-zh="spec_show_add_profile_when_empty_and_connect">Show “Add Profile” when empty and “Connect” when disconnected. Use a navy card with “Disconnect” when connected. Show a neutral surface, status text, and progress while connecting, reconnecting, or disconnecting. Prevent duplicate requests. For connection failures, show a readable reason and offer “Retry,” or “Authorize VPN” when permission is required. On mobile, the icon and action text form one control. On macOS, group the circular icon and its label into a single popover action. Give it a tooltip and an accessible name that match the current action. Show press, disabled, and keyboard focus states, and respect Reduce Motion.</td>
+          </tr>
+          <tr>
+            <th scope="row" data-zh="spec_android_disconnect_failure">Android disconnect failure</th>
+            <td data-zh="spec_show_the_failure_with_an_ok_action">Show the failure with an “OK” action. Dismissing it clears the warning without reconnecting or resuming a queued profile switch.</td>
+          </tr>
+          <tr>
+            <th scope="row" data-zh="spec_ios_and_macos_disconnect_failure">iOS and macOS disconnect failure</th>
+            <td data-zh="spec_keep_the_system_tunnel_state_in_the">Keep the system tunnel state in the badge. On iOS, show “Disconnect failed” above the action. In the macOS popover, show the failure message below the action. Both platforms offer “Retry Disconnect” even if the tunnel is down and settings still need cleanup. Retry only the stop operation. Disable the control while cleanup runs.</td>
+          </tr>
+          <tr>
+            <th scope="row" data-zh="spec_macos_connection_feedback">macOS connection feedback</th>
+            <td data-zh="spec_use_indigo_progress_for_connecting_and_reconnecting">Use indigo progress for connecting and reconnecting and a neutral badge while disconnecting. Keep Disconnect available during reconnection. Show elapsed time, addresses, and traffic when the tunnel is connected. Use the iOS status titles for the macOS menu bar label.</td>
+          </tr>
+          <tr>
+            <th scope="row" data-zh="spec_macos_profile_switching">macOS profile switching</th>
+            <td data-zh="spec_center_the_confirmation_card_inside_the_menu">Center the confirmation card inside the menu bar popover. Place “Cancel” on the left and “Switch” on the right in equal-width buttons. Escape cancels the switch.</td>
+          </tr>
+          <tr>
+            <th scope="row" data-zh="spec_mobile_profile_switching">Mobile profile switching</th>
+            <td data-zh="spec_when_connected_choosing_a_different_profile_from">When connected, choosing a different profile from Status or Configure opens a centered confirmation. Use a native alert on iOS and a Material 3 dialog on Android. Name the destination and explain that the current tunnel will disconnect. Show “Cancel” and “Switch”. Keep the current profile and tunnel until the user confirms. After a confirmed switch starts in Configure, open Status to show progress. Cancelling or selecting a profile while disconnected keeps Configure open. On iOS, keep “Use” visible but disabled on unselected rows while the connection changes.</td>
+          </tr>
+          <tr>
+            <th scope="row" data-zh="spec_profile_selection_and_editing">Profile selection and editing</th>
+            <td data-zh="spec_identify_the_selected_row_with_a_checkmark">Identify the selected row with a checkmark and an accessible selected state. Let long names, lock reasons, and field errors wrap. Preserve input during saves, block duplicate submissions, and display errors below the associated field. Give the password toggle “Show password” and “Hide password” labels, and retain focus when it changes. Use system confirmation for deletion.</td>
+          </tr>
+          <tr>
+            <th scope="row" data-zh="spec_cancelling_diagnostics">Cancelling diagnostics</th>
+            <td data-zh="spec_replace_the_run_button_with_a_secondary">Replace the run button with a secondary “Cancel checks” action during a run. A tap stops progress updates immediately. On Apple platforms, show “Checks cancelled” and restore “Run Again” while the app finishes stopping the old run in the background. On Android, briefly show “Cancelling…” if the worker is still stopping. Retain completed results from the current run and label unrun checks “Not measured.” Direct and tunnel checks use the same flow. On macOS, place the action beside the summary or below it in compact layouts. The top row contains the tab switcher.</td>
+          </tr>
+          <tr>
+            <th scope="row" data-zh="spec_diagnostics_and_logs">Diagnostics and logs</th>
+            <td data-zh="spec_make_the_full_diagnostic_row_expand_and">Make the full diagnostic row expand and label outcomes as passed, failed, or skipped. Allow failure details and long domains to expand or wrap and expose the full value for copying. Logs support selection, copying, and clearing, with system confirmation before clearing. Provide text for loading, empty, result, and failure states, and announce progress or results at appropriate intervals.</td>
+          </tr>
+          <tr>
+            <th scope="row" data-zh="spec_data_and_guidance">Data and guidance</th>
+            <td data-zh="spec_show_available_network_details_elapsed_time_and">Show available network details, elapsed time, and traffic when connected. Hide unavailable addresses. Associate errors and warnings with the relevant content. Avoid announcing every update to the connection timer or live traffic.</td>
+          </tr>
+          <tr>
+            <th scope="row" data-zh="spec_about">About</th>
+            <td><span data-zh="spec_use_the_page_or_window_background_center">Use the page or window background. Center the app icon, name, version and build number, one sentence of product information, the repository link showing the full address </span><code>https://github.com/DigholeNet/vault</code><span data-zh="spec_and_copyright_use_the_appropriate_text_and">, and copyright. Use the appropriate text and accent colors in dark mode.</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <h3 id="search-and-profile-controls" data-zh="spec_search_and_profile_controls">Search and profile controls</h3>
+    <p data-zh="spec_use_a_leading_magnifying_glass_and_a">Use a leading magnifying glass and a trailing clear-search button when a query is present. Clearing the query preserves the source filter. Search affects only the entries shown and copied. Use the editable field outline at rest and a 2-unit accent outline on focus. Minimum search heights are 48dp on Android, 44pt on iOS and 32pt on macOS. Show “Copy results” and explain the copy scope for either a query or a source filter. “Clear all” always confirms deletion of all logs. Distinguish an empty log from no matches.</p>
+    <p data-zh="spec_on_mobile_place_a_small_disclosure_chevron">On mobile, place a small disclosure chevron beside the editable profile name. Keep selection separate. Align the password field with adjacent inputs and preserve the full action area for the visibility button.</p>
+    <p data-zh="spec_keep_the_full_outline_and_bottom_spacing">Keep the full outline and bottom spacing of feedback cards visible in the profile editor.</p>
+    <h3 id="diagnostic-results" data-zh="spec_diagnostic_results">Diagnostic results</h3>
+    <p data-zh="spec_show_the_diagnostic_scope_and_conclusion_before">Show the diagnostic scope and conclusion before the action. Collapse saved targets into one row. Edit a separate draft and identify the targets used by the last run. Expand the first failed check on completion, keep stage order and separate informational Ping from required checks. On macOS align the action to the right when space permits.</p>
+    <p data-zh="spec_when_route_verification_fails_or_is_unavailable">When route verification fails or is unavailable, show the tunnel route first in the details. Keep it separate from the four connectivity checks. Identify the affected domain in the HTTPS timeout summary so it remains visible on short screens.</p>
+    <h2 id="acceptance-matrix" data-zh="spec_acceptance_matrix">Acceptance matrix</h2>
+    <div class="table" tabindex="0">
+      <table>
+        <thead>
+          <tr><th scope="col" data-zh="spec_platform">Platform</th><th scope="col" data-zh="spec_verify_whenever_shared_components_change">Verify whenever shared components change</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Android</th>
+            <td data-zh="spec_test_narrow_layouts_at_320dp_and_360dp">Test narrow layouts at 320dp and 360dp and a typical width near 412dp. Cover default and maximum font sizes, a larger display size, gesture and three-button navigation, cutouts, landscape, and the open keyboard. Include at least one non-Pixel environment to verify font fallback and system insets.</td>
+          </tr>
+          <tr>
+            <th scope="row">iOS</th>
+            <td data-zh="spec_test_a_small_iphone_around_375pt_wide">Test a small iPhone around 375pt wide and an iPhone with a notch or Dynamic Island, at default and maximum accessibility text sizes. Cover the open keyboard, system Back, VoiceOver, and Reduce Motion.</td>
+          </tr>
+          <tr>
+            <th scope="row">macOS</th>
+            <td data-zh="spec_test_the_menu_bar_popover_and_both">Test the menu bar popover and both windows at typical and minimum sizes, in light and dark mode. Complete primary actions with Tab, Shift-Tab, Space or Return, and Escape. Check VoiceOver order, focus, and native popovers.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li data-zh="spec_cover_light_and_dark_mode_chinese_english">Cover light and dark mode, Chinese, English, and longer Spanish or Japanese labels. Use long profile names, full IPv6 addresses, long domains, and multiline errors to test reflow.</li>
+      <li data-zh="spec_with_the_same_test_data_check_disconnected">With the same test data, check disconnected, connected, and failure states, permission cancellation, save validation errors, diagnostic expansion and cancellation, and log copying. Confirm that key text stays visible, action areas meet their minimums, system UI leaves controls unobstructed, complete values can be copied, and icons retain the same meaning across platforms.</li>
+      <li data-zh="spec_include_default_screenshots_for_all_three_platforms">Include default screenshots for all three platforms when changing shared components. Add a relevant screenshot at the largest Android font size on a narrow screen, the largest iOS accessibility text size, and the smallest macOS window. Use screenshots for layout comparisons and test action areas, keyboard access, and announcements interactively.</li>
+    </ul>
+  </article>
+</main>
+<footer class="site-footer"></footer>
+<script>
+  const contents = document.querySelector('.contents');
+  const compact = matchMedia('(max-width:800px)');
+  function sizeContents() { contents.open = !compact.matches; }
+  sizeContents();
+  compact.addEventListener('change', sizeContents);
+  contents.querySelector('nav').addEventListener('click', event => {
+    if (compact.matches && event.target.closest('a')) contents.open = false;
+  });
+</script>
+</body>
+</html>

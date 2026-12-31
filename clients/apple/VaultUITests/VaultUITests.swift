@@ -62,6 +62,25 @@ final class VaultUITests: XCTestCase {
     }
 
     @MainActor
+    func testProfileMenu() throws {
+        let app = configuredApplication()
+        let profiles = ["Home", "Work"].map {
+            ["name": $0, "host": "example.com", "port": 9527, "dnsIpv4": "", "dnsIpv6": "", "mtu": ""] as [String: Any]
+        }
+        let store = try JSONSerialization.data(withJSONObject: ["version": 1, "selectedProfileName": "Home", "profiles": profiles])
+        let hex = store.map { String(format: "%02x", $0) }.joined()
+        app.launchArguments += ["-connectionProfiles.v1", "<\(hex)>"]
+        app.launch()
+        defer { app.terminate() }
+        let menu = app.buttons["Switch Profile"]
+        XCTAssertTrue(menu.waitForExistence(timeout: 8), app.debugDescription)
+        menu.tap()
+        XCTAssertTrue(app.buttons["Work"].waitForExistence(timeout: 5), app.debugDescription)
+        attachScreenshot("Profile menu", app: app)
+        XCTAssertTrue(app.staticTexts["Home"].exists, app.debugDescription)
+    }
+
+    @MainActor
     func testSystemLanguageLabelRefreshes() {
         let app = launchApplication()
         let picker = app.buttons["configure.language"]

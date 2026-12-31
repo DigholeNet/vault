@@ -175,18 +175,18 @@ struct MacosMenuView: View {
             Text(languageManager.tr("switch_profile_confirmation", name))
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-            VStack(spacing: 8) {
+            HStack(spacing: 8) {
+                Button(languageManager.tr("cancel_description"), role: .cancel) {
+                    pendingProfileSwitch = nil
+                }
+                .buttonStyle(VaultSecondaryButtonStyle())
+                .keyboardShortcut(.cancelAction)
                 Button(languageManager.tr("disconnect_and_connect")) {
                     pendingProfileSwitch = nil
                     guard !phase.isBusy else { return }
                     vpnManager.requestProfileSelection(name)
                 }
                 .buttonStyle(VaultPrimaryButtonStyle())
-                Button(languageManager.tr("cancel_description"), role: .cancel) {
-                    pendingProfileSwitch = nil
-                }
-                .buttonStyle(VaultSecondaryButtonStyle())
-                .keyboardShortcut(.cancelAction)
             }
         }
         .padding(16)

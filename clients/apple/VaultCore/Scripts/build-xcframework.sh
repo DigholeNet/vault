@@ -19,6 +19,7 @@ PKG_DIR="$(dirname "$SCRIPT_DIR")"
 # The shared UniFFI bridge crate lives at <repo>/clients/bridge,
 # outside the SwiftPM package.
 RUST_DIR="$(dirname "$(dirname "$PKG_DIR")")/bridge"
+"$PKG_DIR/../../../scripts/version.sh" --xcconfig
 GEN_DIR="$PKG_DIR/Sources/VaultCore/Generated"
 BUILD_DIR="$PKG_DIR/build"
 FRAMEWORKS_DIR="$PKG_DIR/Frameworks"

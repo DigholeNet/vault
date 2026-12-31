@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>Testing and contributing · Vault Docs</title>
+  <meta name="description" data-description-zh="seo_testing" content="Run Vault tests on Rust, Android and Apple platforms, verify diagnostic probes and prepare a pull request.">
+  <link rel="canonical" href="https://www.dighole.net/docs/testing.html">
+  <meta property="og:site_name" content="Vault">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://www.dighole.net/docs/testing.html">
+  <meta property="og:title" content="Testing and contributing · Vault Docs">
+  <meta property="og:description" content="Run Vault tests on Rust, Android and Apple platforms, verify diagnostic probes and prepare a pull request.">
+  <meta property="og:image" content="https://www.dighole.net/assets/app-icon.png">
+  <meta property="og:image:alt" content="Vault app icon">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Testing and contributing · Vault Docs","url":"https://www.dighole.net/docs/testing.html","inLanguage":["en","zh-CN"]}</script>
+  <link rel="icon" href="../assets/app-icon.png">
+  <script src="../theme.js"></script>
+  <link rel="stylesheet" href="../theme.css">
+  <link rel="stylesheet" href="../site.css">
+  <link rel="stylesheet" href="docs.css">
+  <script src="../zh-CN.js" defer></script>
+  <script src="../site.js" defer></script>
+  <script src="docs.js" defer></script>
+</head>
+<body data-docs="testing">
+<header class="site-header">
+  <a class="brand" href="../index.html" aria-label="Vault home" data-label-zh="vault_home" data-label-en="Vault home"><img src="../assets/app-icon.png" alt="" width="34" height="34"><span>Vault</span></a>
+</header>
+<main>
+  <aside>
+    <noscript><a href="../docs.html">Docs</a> · <a href="quick-start.html">First connection</a> · <a href="../index.html">Vault home</a></noscript>
+  </aside>
+  <article>
+    <div class="article-tools">
+      <div id="crumb"></div>
+      <details id="outline" hidden>
+        <summary data-zh="on_page">On this page</summary>
+        <nav id="toc" aria-label="On this page" data-label-en="On this page" data-label-zh="on_page"></nav>
+      </details>
+    </div>
+    <h1 data-zh="doc_testing">Testing and contributing</h1>
+<p data-rich-zh="doc_test_intro">Start with a <a href="building.html">local build</a> of the affected platforms. Run the following commands from the repository root unless a different directory is shown.</p>
+<h2 id="rust" data-zh="doc_rust_heading">Rust and Linux</h2>
+<pre><code class="language-sh">cargo test -p vault-core --features test
+cargo test -p vault-bridge
+cargo test -p edge
+cargo test -p supernode
+</code></pre>
+<p data-rich-zh="doc_bridge_26">The integration test (<code>tests/handshake.rs</code>) runs a full handshake against
+the mock server from <code>vault-core</code>'s <code>test</code> feature.</p>
+<p data-rich-zh="doc_building_39"><code>cargo test -p supernode</code> covers scoped rules, shared host state, and injected
+startup failures. On Linux, <code>scripts/test-network-namespace.sh</code> additionally
+checks the real sysctl/iptables backend in a disposable network namespace and
+is run by Linux CI. It requires sudo, iproute2, iptables, procps and util-linux.
+No test in that script changes the host namespace.</p>
+<h2 id="android" data-zh="doc_android_heading">Android</h2>
+<p data-rich-zh="doc_building_14">Run <code>./gradlew :vaultcore:testNdkPlatformSelection --no-daemon</code> to check
+selection against older/newer NDK layouts, missing API directories and
+incomplete installations. Android CI runs this before app tests and packaging.</p>
+<pre><code class="language-sh">cd clients/android
+./gradlew :vaultcore:testNdkPlatformSelection --no-daemon
+./gradlew test
+</code></pre>
+<h2 id="apple" data-zh="doc_apple_heading">Apple</h2>
+<pre><code class="language-sh">cd clients/apple
+swift test --package-path VaultCore
+xcodebuild -project Vault.xcodeproj -scheme Vault \
+  -destination 'platform=macOS' -only-testing:VaultTests \
+  -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO test
+xcodebuild -project Vault.xcodeproj -scheme Vault \
+  -destination 'platform=iOS Simulator,name=iPhone 17' test
+</code></pre>
+<p data-rich-zh="doc_building_22">Swift Testing and contributing
+covers core/glue logic; XCTest covers app/UI tests. CI runs SwiftLint, VaultCore
+tests, and unsigned app builds and <code>VaultTests</code> on both macOS and iOS Simulator.
+The macOS run includes the platform-specific lifecycle, Quit and IPC regressions.
+The iOS run also checks Diagnostics / Logs / About navigation without a VPN,
+using an available iPhone simulator running iOS 18.5 or later. Tests run serially
+within each platform; <code>.xcresult</code> bundles are retained as CI artifacts for 7 days.
+These checks do not activate a real tunnel; real tunnel tests need signed targets.</p>
+<h2 id="test-suites" data-zh="doc_testing_1">Test suites</h2>
+<ul>
+<li data-rich-zh="doc_testing_3">Keep small unit tests beside their code. For larger suites in <code>vault-core</code>,
+place files under <code>core/tests/unit/</code> and load them from the owning module
+with <code>#[cfg(test)]</code> and <code>#[path]</code>. Examples include <code>unit/discovery.rs</code> and
+<code>unit/client/mod.rs</code>. This preserves access to private state.</li>
+<li data-rich-zh="doc_testing_4">Reserve top-level <code>tests/*.rs</code> for integration tests. The
+<code>core/tests/client.rs</code> target uses the mock server
+and requires the <code>vault-core/test</code> feature.</li>
+<li data-rich-zh="doc_testing_5">Check <code>vault_core::PROTOCOL_VERSION</code> for the current wire version.
+Supernodes reject other versions. Preserve compatibility within a wire version.
+Breaking framing, authentication or message-semantics changes must increment
+<code>PROTOCOL_VERSION</code>, update the protocol documentation, and require a coordinated
+client/server upgrade. See <a href="protocol.html#protocol-compatibility">protocol compatibility</a>.</li>
+<li data-zh="doc_testing_6">Test on real devices/networks when possible (mobile data switching, backgrounding, NAT)</li>
+</ul>
+<h3 id="fuzzing" data-zh="doc_testing_7">Fuzzing</h3>
+<p data-rich-zh="doc_testing_8">The <code>fuzz/</code> crate (cargo-fuzz, excluded from the main workspace) fuzzes the
+network-facing parsers: handshake decoding, AEAD decrypt of arbitrary ciphertext,
+and TUN frame parsing. It requires nightly Rust and cargo-fuzz.
+Run <code>fuzz_tun_parse</code> on Linux, where the TUN device module is available.</p>
+<pre><code class="language-bash">cargo install cargo-fuzz
+cd fuzz &amp;&amp; cargo +nightly fuzz run fuzz_handshake   # or fuzz_decrypt / fuzz_tun_parse
+</code></pre>
+<p data-zh="doc_testing_9">Fuzz targets are not part of CI; run them locally when changing the parsing or
+decryption code paths.</p>
+<h2 id="verification" data-zh="doc_verification_heading">Verify diagnostic probes</h2>
+<p data-rich-zh="doc_diagnostics_39"><code>cargo test -p vault-core -p vault-bridge</code> covers the engine, FFI, UDP DNS,
+cancellation, timeout, IPv4/IPv6 echo-reply parsing and HTTP/DNS parsing. No local
+HTTPS server, test certificate or private key is maintained.</p>
+<p data-zh="doc_diagnostics_40">The real IPv4/IPv6 ICMP loopback test is excluded from the default run because
+it needs working loopback interfaces and permission to create ICMP datagram
+sockets. Run it explicitly in a suitable environment:</p>
+<pre><code class="language-sh">cargo test -p vault-core diagnostics::transport::tests::ping_loopback -- --exact --ignored
+</code></pre>
+<p data-rich-zh="doc_diagnostics_41">On Linux, check <code>sysctl net.ipv4.ping_group_range</code> and <code>id -G</code>: at least one
+of the user's group IDs must fall within the configured range. Running Cargo
+as root or granting raw-socket capabilities is not a substitute for this
+datagram-socket setting. Containers may also restrict socket creation.
+See the kernel's <a href="https://kernel.org/doc/html/latest/networking/ip-sysctl.html#ping-group-range-2-integers">ping socket permissions</a>.
+Linux CI temporarily permits only the runner's primary group and restores
+the previous range afterward. Both Linux and macOS CI run this test explicitly;
+permission errors, timeouts and unexpected replies still fail that CI step.</p>
+<p data-rich-zh="doc_diagnostics_42">Run real rustls HTTPS checks against <code>https://example.com</code> explicitly:</p>
+<pre><code class="language-sh">cargo test -p vault-core --test diagnostics_network -- --ignored
+</code></pre>
+<p data-zh="doc_diagnostics_43">These remote checks validate HTTPS access and reject a mismatched TLS hostname.
+They are excluded from the default test run because they depend on public DNS,
+internet connectivity and the remote service. They use the production Rust root set and verification policy, with no
+certificate-validation bypass.</p>
+<p data-zh="doc_diagnostics_44">Apple tests cover adapter/IPC roundtrips, cancellation and UI projection rather
+than repeating protocol fixtures in Swift. Device-specific VPN interface binding,
+permissions and routing still require device integration checks.</p>
+<h2 id="before-opening-a-pull-request" data-zh="doc_contributing_1">Before opening a pull request</h2>
+<p data-rich-zh="doc_contributing_2">Read the <a href="https://github.com/DigholeNet/vault/blob/main/CONTRIBUTING.md">contribution guide</a> and <a href="https://github.com/DigholeNet/vault/blob/main/CODE_OF_CONDUCT.md">code of conduct</a>. For security issues, use <a href="https://github.com/DigholeNet/vault/security/advisories">private vulnerability reporting</a>.</p>
+<p data-zh="doc_pull_request">Include the tested versions, devices and results in your pull request.</p>
+    <nav id="next"></nav>
+  </article>
+</main>
+<footer class="site-footer"></footer>
+</body>
+</html>

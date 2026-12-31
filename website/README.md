@@ -10,7 +10,7 @@ From the repository root:
 python3 -m http.server 8080 --directory website
 ```
 
-Open http://localhost:8080. Language follows browser preferences on first visit; the language button saves the selection locally. Without JavaScript or if the translation file cannot load, English content and navigation remain usable.
+Open http://localhost:8080 or open `index.html` directly. The pages load the Chinese catalog as a local script so language switching also works over `file://`. Language follows browser preferences on first visit; the language button saves the selection locally. Without JavaScript or if the translation file cannot load, English content and navigation remain usable.
 
 ## Deploy
 
@@ -18,7 +18,27 @@ In the GitHub repository, select **Settings → Pages → Build and deployment �
 
 Expected project URL: https://digholenet.github.io/vault/ (available after successful deployment).
 
-Keep English fallback text in sync with `data-en` in `index.html`. The `data-zh` attributes hold keys into `zh-CN.json`, which also supplies dynamic labels for `app.js`. Product claims reflect the repository README. The homepage reads `window.vaultRelease` to show the latest stable version and publication date; without a stable release it shows DEV / development status. This status updates with the download links and needs no manual release-time text change.
+Each HTML page includes a unique title, description, canonical URL, Open Graph
+metadata, a Twitter card and JSON-LD. The homepage describes the application,
+the prototype uses WebPage and the guides use TechArticle. Keep the static
+English metadata readable without JavaScript. Point `data-description-zh` at
+the Chinese description in `zh-CN.js`. Each page has one URL for both languages.
+Keep `robots.txt` and `sitemap.xml` in sync with the published pages. Their absolute URLs use the production address https://www.dighole.net/ so the project Pages URL consolidates onto the custom domain; update all of them together if the domain changes. The JSON-LD `operatingSystem` versions follow the app requirements listed under Content sources.
+
+Keep English fallback text in sync with `data-en` in `index.html`. The `data-zh` attributes hold keys into `zh-CN.js`, which also supplies dynamic labels for `app.js`. Product claims reflect the repository README. The homepage reads `window.vaultRelease` to show the latest stable version and publication date; without a stable release it shows DEV / development status. This status updates with the download links and needs no manual release-time text change.
+
+## Documentation
+
+Open [the docs overview](docs.html) or [First connection](docs/quick-start.html) locally. Edit each English article directly
+in `docs/*.html`. Add its slug, title and search keywords to the ordered groups
+in `docs/docs.js` and its canonical URL to `sitemap.xml`. The slug must match
+the file name and `data-docs`. The overview at `docs.html` uses the reserved slug `index`. Keep heading IDs stable for incoming links.
+
+Use `data-zh` for plain text. For paragraphs containing links or code, use
+`data-rich-zh`. In `zh-CN.js`, `{0}` reuses the first inline element and
+`{1:label}` replaces the second element's text while preserving its link.
+Number only direct child elements, starting at zero. Keep policy files,
+the license and changelog in the repository root.
 
 ## Interface previews
 
@@ -26,12 +46,21 @@ The overview shows the macOS menu bar, mobile status and mobile diagnostics.
 Android and iOS share the mobile design. The SVGs contain example data.
 Each preview links to its SVG and opens in a native dialog when JavaScript is available.
 
-The three preview files under `website/assets/` are relative symbolic links to
-the SVGs in `docs/ui/`. Edit the originals there. Local preview requires a
-checkout with symlink support. Pages resolves the links into regular files
-when staging the site for deployment.
+Open the [interactive prototype](preview.html) or [UI guidelines](ui/spec.html)
+from the [UI section](index.html#ui). The global Preview link opens the prototype directly.
+All pages share navigation, footer and language controls through `site.js` and
+`site.css`. Keep English text in the UI pages and all Chinese translations in
+`zh-CN.js`. Use `data-zh` on text elements in `ui/spec.html`. The site saves their
+original English text before switching languages. Keep links and emphasis outside
+translated text segments. The prototype uses `prototype` for screen labels and
+example content and `prototype_help` for screen and state descriptions.
+The static SVG screenshots retain their original English text.
+The prototype covers iOS, Android and macOS. Edit the shared SVGs in `ui/mobile/`
+and `ui/macOS/`. All pages use `theme.css` and `theme.js` for the site
+palette and theme preference. The prototype’s Dark preview control only changes the preview.
 
-Keep the separate brand and browser icon at `assets/app-icon.png` in sync with
+The header and footer pair the original app icon with the Vault name. Adjust their spacing and sizes in `site.css`.
+Keep the app and browser icon at `assets/app-icon.png` in sync with
 `clients/apple/Vault/Assets.xcassets/AppIcon.appiconset/ios-1024.png`.
 
 ## Architecture and traffic paths
@@ -52,19 +81,19 @@ Keep the site aligned with these repository sources:
 
 - `README.md`, `CHANGELOG.md`: development status and release availability.
 - `clients/apple/Vault.xcodeproj/project.pbxproj`, `clients/android/gradle/libs.versions.toml`: actual app OS requirements, distinct from shared-package requirements.
-- `Cargo.toml`, component READMEs: build toolchain and deployment prerequisites.
-- `core/src/client/connection.rs`, `core/src/discovery/`, `core/src/peer_path.rs`, `supernode/src/p2p.rs`, `docs/protocol.md`, `SECURITY.md`: wire compatibility, direct paths and relay, heartbeat/retry behavior and trust.
-- `supernode/src/network.rs`, `supernode/README.md`: host-wide forwarding and RA changes persist after shutdown.
-- `PRIVACY.md`, `docs/diagnostics-engine.md`: handshake metadata, server operator visibility and diagnostic probe scopes.
+- `Cargo.toml`, `website/docs/building.html`: build toolchain and deployment prerequisites.
+- `core/src/client/connection.rs`, `core/src/discovery/`, `core/src/peer_path.rs`, `supernode/src/p2p.rs`, `website/docs/protocol.html`, `SECURITY.md`: wire compatibility, direct paths and relay, heartbeat/retry behavior and trust.
+- `supernode/src/network.rs`, `website/docs/networking.html`: host-wide forwarding and RA changes persist after shutdown.
+- `PRIVACY.md`, `website/docs/diagnostics.html`: handshake metadata, server operator visibility and diagnostic probe scopes.
 - `clients/bridge/src/lib.rs`, `clients/linux/src/edge.rs`: client integration and session ownership.
-- `core/benches/packet.rs`, `docs/performance.md`: packet processing costs and recovery timers.
-- `docs/troubleshooting.md`: connection and diagnostic failure guidance.
+- `core/benches/packet.rs`, `website/docs/performance.html`: packet processing costs and recovery timers.
+- `website/docs/troubleshooting.html`: connection and diagnostic failure guidance.
 
 The FAQ uses native HTML `details` elements, works without JavaScript, and is available in both languages and themes. Security reports link to the private-reporting policy; ordinary bugs link to GitHub Issues.
 
 ## Downloads and onboarding
 
-Downloads follows Architecture and precedes Get started. Five navigation destinations are tracked by scroll position: Architecture, Downloads, Get started, Developers and FAQ. Mobile navigation uses two rows.
+The navigation and homepage follow the same order from Downloads through Get started, UI, Architecture, Developers and FAQ. Scrolling highlights the corresponding link. The UI link opens the prototype directly. The Linux server setup guide starts expanded and can be collapsed.
 
 When a package is missing, its card hides the format badge and points to Releases or a source build. A single available Linux architecture is identified explicitly.
 

@@ -2,7 +2,7 @@ name: Apple checks
 
 # PR/push checks: SwiftLint, VaultCore tests, macOS/iOS app regression tests
 # and isolated iOS navigation smoke tests. Signed release packaging (iOS IPA +
-# notarized macOS zip) runs in release.yml — see docs/releasing.md for the
+# notarized macOS zip) runs in release.yml — see website/docs/releasing.html for the
 # required signing secrets.
 
 on:
@@ -12,6 +12,7 @@ on:
     paths:
       - 'localization/**'
       - 'scripts/localize.py'
+      - 'scripts/version.sh'
       - 'clients/apple/**'
       - 'clients/bridge/**'
       - 'core/**'
@@ -23,6 +24,7 @@ on:
     paths:
       - 'localization/**'
       - 'scripts/localize.py'
+      - 'scripts/version.sh'
       - 'clients/apple/**'
       - 'clients/bridge/**'
       - 'core/**'

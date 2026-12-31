@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>Troubleshooting · Vault Docs</title>
+  <meta name="description" data-description-zh="seo_troubleshooting" content="Find the first failing step in a Vault connection and check handshake, routing, DNS and HTTPS failures across devices.">
+  <link rel="canonical" href="https://www.dighole.net/docs/troubleshooting.html">
+  <meta property="og:site_name" content="Vault">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://www.dighole.net/docs/troubleshooting.html">
+  <meta property="og:title" content="Troubleshooting · Vault Docs">
+  <meta property="og:description" content="Find the first failing step in a Vault connection and check handshake, routing, DNS and HTTPS failures across devices.">
+  <meta property="og:image" content="https://www.dighole.net/assets/app-icon.png">
+  <meta property="og:image:alt" content="Vault app icon">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Troubleshooting · Vault Docs","url":"https://www.dighole.net/docs/troubleshooting.html","inLanguage":["en","zh-CN"]}</script>
+  <link rel="icon" href="../assets/app-icon.png">
+  <script src="../theme.js"></script>
+  <link rel="stylesheet" href="../theme.css">
+  <link rel="stylesheet" href="../site.css">
+  <link rel="stylesheet" href="docs.css">
+  <script src="../zh-CN.js" defer></script>
+  <script src="../site.js" defer></script>
+  <script src="docs.js" defer></script>
+</head>
+<body data-docs="troubleshooting">
+<header class="site-header">
+  <a class="brand" href="../index.html" aria-label="Vault home" data-label-zh="vault_home" data-label-en="Vault home"><img src="../assets/app-icon.png" alt="" width="34" height="34"><span>Vault</span></a>
+</header>
+<main>
+  <aside>
+    <noscript><a href="../docs.html">Docs</a> · <a href="quick-start.html">First connection</a> · <a href="../index.html">Vault home</a></noscript>
+  </aside>
+  <article>
+    <div class="article-tools">
+      <div id="crumb"></div>
+      <details id="outline" hidden>
+        <summary data-zh="on_page">On this page</summary>
+        <nav id="toc" aria-label="On this page" data-label-en="On this page" data-label-zh="on_page"></nav>
+      </details>
+    </div>
+    <h1 data-zh="doc_troubleshooting">Troubleshooting</h1>
+<p data-zh="doc_troubleshooting_1">Start with one affected device and one destination. Record the app and server
+versions, time zone, network type, selected profile and last successful step.
+Keep existing routes and firewall rules intact while collecting evidence.</p>
+<h2 id="choose-the-first-failing-step" data-zh="doc_troubleshooting_2">Choose the first failing step</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th data-zh="doc_troubleshooting_3">Symptom</th>
+<th data-zh="doc_troubleshooting_4">Check</th>
+<th data-zh="doc_troubleshooting_5">Next step</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-zh="doc_troubleshooting_6">Linux Edge exits during the first DNS lookup</td>
+<td data-zh="doc_troubleshooting_7">Check the server hostname and physical network DNS.</td>
+<td data-rich-zh="doc_troubleshooting_8">The packaged service restarts after five seconds. For a manual launch, retry once DNS works. <a href="linux.html#network-recovery">Background refresh</a> starts only after a successful lookup.</td>
+</tr>
+<tr>
+<td data-zh="doc_troubleshooting_9">No handshake</td>
+<td data-zh="doc_troubleshooting_10">Resolve the configured server hostname on the physical network. Check the server UDP listener and port against the profile.</td>
+<td data-rich-zh="doc_troubleshooting_11">If no traffic reaches the server, check the physical route, UDP firewall and NAT. If the server rejects traffic, check the password and <a href="protocol.html#protocol-compatibility">wire version</a>.</td>
+</tr>
+<tr>
+<td data-zh="doc_troubleshooting_12">Handshake succeeds, tunnel never becomes ready</td>
+<td data-zh="doc_troubleshooting_13">Look for platform setup timeout or rejection after the handshake.</td>
+<td data-zh="doc_troubleshooting_14">Check VPN permission, other active VPNs, assigned address families and OS route installation. On Linux also check TUN availability and DNS backend errors.</td>
+</tr>
+<tr>
+<td data-zh="doc_troubleshooting_15">Reconnecting after a network change</td>
+<td data-zh="doc_troubleshooting_16">Wait for the physical link to acquire an address. Compare the server route and the next handshake generation.</td>
+<td data-zh="doc_troubleshooting_17">A new generation can reuse the same IP. If retries persist, check server DNS on the new network and look for one-way UDP loss.</td>
+</tr>
+<tr>
+<td data-zh="doc_troubleshooting_18">Tunnel DNS fails</td>
+<td data-zh="doc_troubleshooting_19">Compare the assigned families and resolver addresses.</td>
+<td data-zh="doc_troubleshooting_20">Test a configured resolver over the tunnel. An AAAA lookup can use an IPv4 resolver. An empty AAAA response alone does not establish a transport failure.</td>
+</tr>
+<tr>
+<td data-zh="doc_troubleshooting_21">DNS passes, TCP fails</td>
+<td data-zh="doc_troubleshooting_22">Check the route to the returned IP for the affected family.</td>
+<td data-zh="doc_troubleshooting_23">Check server forwarding, firewall counters, masquerading and the return route for that family. A LAN-only exit may have no Internet route.</td>
+</tr>
+<tr>
+<td data-zh="doc_troubleshooting_24">TCP passes, HTTPS fails</td>
+<td data-zh="doc_troubleshooting_25">Inspect the TLS or HTTP failure and the device clock.</td>
+<td data-zh="doc_troubleshooting_26">Check hostname and certificate chain, captive portals and MTU. A successful system browser request can use different trust anchors.</td>
+</tr>
+<tr>
+<td data-zh="doc_troubleshooting_27">Tunnel checks pass, application HTTPS fails</td>
+<td data-zh="doc_troubleshooting_28">Compare system DNS and default routes with the tunnel routes.</td>
+<td data-zh="doc_troubleshooting_29">Inspect split routing, OS DNS overrides and proxy settings. App probes follow the app's default network.</td>
+</tr>
+<tr>
+<td data-zh="doc_troubleshooting_30">Transfer works but direct peer traffic stops</td>
+<td data-zh="doc_troubleshooting_31">Compare direct traffic counters with total traffic.</td>
+<td data-zh="doc_troubleshooting_32">Relay fallback can preserve connectivity. Check UDP reachability between peers before changing the server.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="android-ios-and-macos" data-zh="doc_troubleshooting_33">Android, iOS and macOS</h2>
+<p data-rich-zh="doc_troubleshooting_34">Open <strong>Diagnostics</strong> while connected and run connection checks. Expand the
+first failed row and inspect <strong>Runtime Logs</strong> around the same time. A cancelled
+or incomplete run can retain earlier results. Repeat after the link settles.
+Disconnected checks only exercise the application path. Ping is informational.
+See <a href="diagnostics.html">diagnostic scopes and verdicts</a>.</p>
+<p data-zh="doc_troubleshooting_35">On Android, check the active VPN and underlying Wi-Fi or cellular network.
+On Apple platforms, check the VPN configuration and NetworkExtension status.
+If only the app can reach a destination, inspect the OS routing policy before
+assuming other applications use the tunnel.</p>
+<h2 id="linux-edge-and-supernode" data-zh="doc_troubleshooting_36">Linux Edge and Supernode</h2>
+<p data-rich-zh="doc_troubleshooting_37">Use the relevant service name on each host. The packaged units write daemon
+logs under <code>/var/log/vault/</code>. The journal also shows startup failures.</p>
+<pre><code class="language-sh">systemctl status edge --no-pager
+journalctl -u edge --since '10 minutes ago' --no-pager
+ip -brief address
+ip -4 route
+ip -6 route
+ip rule
+ip -6 rule
+ls -l /dev/net/tun
+</code></pre>
+<p data-rich-zh="doc_troubleshooting_38">On Edge, run <code>ip route get &lt;server-ip&gt;</code> with the actual IPv4 endpoint, or
+<code>ip -6 route get &lt;server-ip&gt;</code> for IPv6. The server endpoint must remain
+reachable outside the tunnel. Compare with the route to the failing destination.
+Use <code>resolvectl status</code> for systemd-resolved or inspect the NetworkManager
+resolver view described in the <a href="linux.html">Edge guide</a>.</p>
+<p data-zh="doc_troubleshooting_39">On the server, compare listener ports, forwarding settings and rule counters
+before and after one request. Check only the configured address families.</p>
+<pre><code class="language-sh">systemctl status supernode --no-pager
+ss -lun
+sysctl net.ipv4.ip_forward net.ipv6.conf.all.forwarding
+sudo iptables -nvL FORWARD
+sudo iptables -t nat -nvL POSTROUTING
+sudo ip6tables -nvL FORWARD
+sudo ip6tables -t nat -nvL POSTROUTING
+</code></pre>
+<p data-rich-zh="doc_troubleshooting_40">Check for earlier DROP rules. The server discovers exits at startup. After an
+exit change, review <a href="networking.html#automatic-host-forwarding">forwarding requirements</a>
+before scheduling a restart.</p>
+<h2 id="reporting-a-problem" data-zh="doc_troubleshooting_41">Reporting a problem</h2>
+<p data-zh="doc_troubleshooting_42">Share the smallest relevant log excerpt, the failing stage and whether the
+problem affects IPv4, IPv6 or both. Redact credentials, keys, device and peer
+IDs, hostnames and addresses. Use consistent placeholders to preserve the
+relationship between events. Never attach a full profile or signing material.</p>
+    <nav id="next"></nav>
+  </article>
+</main>
+<footer class="site-footer"></footer>
+</body>
+</html>

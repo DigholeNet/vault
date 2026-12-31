@@ -42,6 +42,9 @@ struct IosMainView: View {
         }
         .background(IosKeyboardDismissal().allowsHitTesting(false))
         .onChange(of: selectedTab) { _, _ in IosKeyboardDismissal.dismiss() }
+        .onChange(of: appData.switchingProfileName) { _, name in
+            if selectedTab == .configure, name != nil { selectedTab = .status }
+        }
         .tint(VaultTheme.primary)
         .alert(
             languageManager.tr("server_missing"),
@@ -68,6 +71,28 @@ struct IosMainView: View {
             IosDiagnosticsView(vpnManager: vpnManager)
         case .about:
             IosAboutView()
+        }
+    }
+}
+
+struct ProfileSwitchAlert: ViewModifier {
+    @EnvironmentObject private var languageManager: LanguageManager
+    @Binding var profile: String?
+    let confirm: (String) -> Void
+
+    func body(content: Content) -> some View {
+        content.alert(
+            languageManager.tr("switch_profile_title"),
+            isPresented: Binding(
+                get: { profile != nil },
+                set: { if !$0 { profile = nil } }
+            ),
+            presenting: profile
+        ) { name in
+            Button(languageManager.tr("cancel_description"), role: .cancel) {}
+            Button(languageManager.tr("disconnect_and_connect")) { confirm(name) }
+        } message: { name in
+            Text(languageManager.tr("switch_profile_confirmation", name))
         }
     }
 }

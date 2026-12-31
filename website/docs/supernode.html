@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>Deploy and configure Supernode · Vault Docs</title>
+  <meta name="description" data-description-zh="seo_supernode" content="Deploy Vault Supernode on Linux, configure UDP and address pools, and run the server with systemd or a standalone binary.">
+  <link rel="canonical" href="https://www.dighole.net/docs/supernode.html">
+  <meta property="og:site_name" content="Vault">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://www.dighole.net/docs/supernode.html">
+  <meta property="og:title" content="Deploy and configure Supernode · Vault Docs">
+  <meta property="og:description" content="Deploy Vault Supernode on Linux, configure UDP and address pools, and run the server with systemd or a standalone binary.">
+  <meta property="og:image" content="https://www.dighole.net/assets/app-icon.png">
+  <meta property="og:image:alt" content="Vault app icon">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Deploy and configure Supernode · Vault Docs","url":"https://www.dighole.net/docs/supernode.html","inLanguage":["en","zh-CN"]}</script>
+  <link rel="icon" href="../assets/app-icon.png">
+  <script src="../theme.js"></script>
+  <link rel="stylesheet" href="../theme.css">
+  <link rel="stylesheet" href="../site.css">
+  <link rel="stylesheet" href="docs.css">
+  <script src="../zh-CN.js" defer></script>
+  <script src="../site.js" defer></script>
+  <script src="docs.js" defer></script>
+</head>
+<body data-docs="supernode">
+<header class="site-header">
+  <a class="brand" href="../index.html" aria-label="Vault home" data-label-zh="vault_home" data-label-en="Vault home"><img src="../assets/app-icon.png" alt="" width="34" height="34"><span>Vault</span></a>
+</header>
+<main>
+  <aside>
+    <noscript><a href="../docs.html">Docs</a> · <a href="quick-start.html">First connection</a> · <a href="../index.html">Vault home</a></noscript>
+  </aside>
+  <article>
+    <div class="article-tools">
+      <div id="crumb"></div>
+      <details id="outline" hidden>
+        <summary data-zh="on_page">On this page</summary>
+        <nav id="toc" aria-label="On this page" data-label-en="On this page" data-label-zh="on_page"></nav>
+      </details>
+    </div>
+    <h1 data-zh="doc_supernode">Deploy and configure Supernode</h1>
+<p data-zh="doc_server_intro">Supernode authenticates clients, assigns tunnel addresses and relays traffic. Use a separate Linux host for Edge.</p>
+<p data-rich-zh="doc_supernode_2">Review the <a href="installation.html#linux-server">system requirements</a> and <a href="networking.html#automatic-host-forwarding">persistent forwarding changes</a> before starting the service.</p>
+<blockquote>
+<p data-rich-zh="doc_supernode_3">These examples track the current source. Check the <a href="https://github.com/DigholeNet/vault/releases">release notes</a> for your installed version before changing configuration.</p>
+</blockquote>
+<h2 id="configuration" data-zh="doc_supernode_4">Configuration</h2>
+<p data-rich-zh="doc_supernode_5">Create a configuration file at <code>/etc/vault/supernode.toml</code>:</p>
+<pre><code class="language-toml">password = &quot;change-me-to-a-strong-password&quot;
+port = 9527
+iface = &quot;vpn&quot;
+ipv4 = &quot;192.168.10.0/24&quot;
+# ipv6 = &quot;fd00::/96&quot;  # Optional IPv6 pool; the server takes the first address for its TUN device.
+</code></pre>
+<h3 id="configuration-options" data-zh="doc_configuration_2">Configuration Options</h3>
+<ul>
+<li data-rich-zh="doc_configuration_3"><code>password</code>: non-empty shared secret required by all clients. Use a strong,
+unique password (SPAKE2 security depends on its entropy)</li>
+<li data-rich-zh="doc_configuration_4"><code>port</code>: UDP port for edge client connections (1–65535)</li>
+<li data-rich-zh="doc_configuration_5"><code>iface</code>: name of the TUN device to create</li>
+<li data-rich-zh="doc_configuration_6"><code>ipv4</code>: optional IPv4 pool in CIDR notation (network address, not interface IP); the
+server takes the first pool address for its own TUN device</li>
+<li data-rich-zh="doc_configuration_7"><code>ipv6</code>: IPv6 pool in CIDR notation (optional)</li>
+</ul>
+<p data-rich-zh="doc_configuration_8">Configure at least one of <code>ipv4</code> or <code>ipv6</code>. For an IPv6-only tunnel, omit
+<code>ipv4</code>:</p>
+<pre><code class="language-toml">password = &quot;change-me-to-a-strong-password&quot;
+port = 9527
+iface = &quot;vpn&quot;
+ipv6 = &quot;fd00::/96&quot;
+</code></pre>
+<p data-zh="doc_configuration_9">The server needs working IPv6 egress for clients to reach IPv6 internet targets.</p>
+<p data-rich-zh="doc_server_upgrade">Before starting, replace the example password. For upgrades, check the <a href="installation.html#upgrade-together">v2 migration steps</a> and restart clients and server in the same maintenance window.</p>
+<h2 id="usage-and-deployment" data-zh="doc_supernode_7">Usage and deployment</h2>
+<h3 id="system-package-installation" data-zh="doc_supernode_11">System package installation</h3>
+<p data-rich-zh="doc_supernode_12">Debian packages depend on <code>iptables</code>, <code>procps</code> and <code>adduser</code>; RPM packages
+depend on <code>iptables</code>, <code>procps-ng</code> and <code>shadow-utils</code>. Both create the shared
+<code>vault</code> system account and migrate ownership of logs created as root by earlier
+versions. Upgrades restart only an already-running service; removal stops and
+disables it. The account is not deleted on package removal.</p>
+<p data-zh="doc_pkg_source">Run the command for your distribution from the directory containing the downloaded package. Substitute its actual release version and architecture.</p>
+<h4>Debian / Ubuntu</h4>
+<pre><code class="language-sh">sudo apt install &quot;./supernode-v&lt;version&gt;-&lt;arch&gt;.deb&quot;
+</code></pre>
+<h4>Fedora / DNF</h4>
+<pre><code class="language-sh">sudo dnf install &quot;./supernode-v&lt;version&gt;-&lt;arch&gt;.rpm&quot;
+</code></pre>
+<p data-zh="doc_pkg_fresh">On a fresh installation, create the file only if it does not exist. Set a strong password and check the address pools before starting the service.</p>
+<pre><code class="language-sh">if ! sudo test -e /etc/vault/supernode.toml; then
+  sudo install -m 600 /etc/vault/supernode.toml.example /etc/vault/supernode.toml
+fi
+sudoedit /etc/vault/supernode.toml
+</code></pre>
+<pre><code class="language-sh">sudo systemctl enable --now supernode
+</code></pre>
+<p data-zh="doc_supernode_13">File locations (Debian and RPM):</p>
+<ul>
+<li data-rich-zh="doc_supernode_14">Binary: <code>/usr/bin/supernode</code></li>
+<li data-rich-zh="doc_supernode_15">Config example: <code>/etc/vault/supernode.toml.example</code></li>
+<li data-rich-zh="doc_supernode_16">systemd units: <code>/lib/systemd/system/</code> (Debian) or <code>/usr/lib/systemd/system/</code> (RPM)</li>
+<li data-rich-zh="doc_supernode_17">Manpage: <code>/usr/share/man/man1/supernode.1.gz</code></li>
+</ul>
+<h3 id="systemd" data-zh="doc_systemd_heading">systemd units</h3>
+<ul>
+<li><p data-rich-zh="doc_systemd_3"><strong>supernode.service</strong>: main service unit</p>
+<ul>
+<li data-zh="doc_systemd_4">Type: forking; Restart: on-failure (5s delay)</li>
+<li data-rich-zh="doc_systemd_5">Runs directly as the dedicated <code>vault</code> user and group</li>
+<li data-zh="doc_systemd_6">Resource limits: 256 tasks, 1024M memory</li>
+<li data-zh="doc_systemd_7">Capabilities: NET_ADMIN, NET_BIND_SERVICE, NET_RAW and DAC_OVERRIDE</li>
+<li data-rich-zh="doc_systemd_8">Device access: <code>/dev/net/tun</code> (read-write)</li>
+</ul>
+</li>
+<li data-rich-zh="doc_systemd_9"><strong>supernode.target</strong>: target unit for grouping</li>
+</ul>
+<h3 id="standalone" data-zh="doc_standalone_heading">Run the standalone binary</h3>
+<p data-rich-zh="doc_supernode_8">Release archives named <code>supernode-v&lt;version&gt;-&lt;arch&gt;.tar.gz</code> contain only the
+static musl executable, LICENSE and NOTICE. They do not install configuration,
+user accounts or service units. Install <code>iptables</code> and <code>procps</code> (or the
+corresponding packages for your distribution), extract the matching archive,
+and create <code>/etc/vault/supernode.toml</code> as described above. For example on amd64:</p>
+<pre><code class="language-bash">read -r -p &quot;Release version (without v): &quot; version
+tar -xzf &quot;supernode-v${version}-amd64.tar.gz&quot;
+&quot;./supernode-v${version}-amd64/supernode&quot; --help
+sudo &quot;./supernode-v${version}-amd64/supernode&quot; --config /etc/vault/supernode.toml
+</code></pre>
+<p data-zh="doc_supernode_9">Command line usage:</p>
+<pre><code class="language-bash"># Run with config file
+supernode --config /etc/vault/supernode.toml
+
+# Run with verbose logging
+supernode --config /etc/vault/supernode.toml --verbose
+
+# Run as daemon with log file
+supernode --config /etc/vault/supernode.toml --daemon --log-dir /var/log/vault
+</code></pre>
+<h2 id="timekeeping" data-zh="doc_supernode_18">Timekeeping</h2>
+<p data-zh="doc_supernode_19">Maintenance scheduling, pending handshakes, peer inactivity, in-memory leases
+and rate limits use monotonic time. The event loop checks shutdown independently
+of the maintenance timer. Keep the system clock synchronized for protocol
+timestamps, handshake validation and the associated replay cache.</p>
+<h2 id="security-considerations" data-zh="doc_supernode_20">Security considerations</h2>
+<ol>
+<li data-rich-zh="doc_supernode_21"><strong>Service capabilities</strong>: the <code>vault</code> service retains <code>CAP_NET_ADMIN</code>,
+<code>CAP_NET_BIND_SERVICE</code>, <code>CAP_NET_RAW</code> and <code>CAP_DAC_OVERRIDE</code>; changing UID is
+not a complete privilege sandbox</li>
+<li data-rich-zh="doc_supernode_22"><strong>Password security</strong>: the shared password is used for authentication;
+use strong, unique passwords</li>
+<li data-rich-zh="doc_supernode_23"><strong>Network exposure</strong>: the UDP port is exposed to the network; open it only
+as needed in your firewall</li>
+<li data-rich-zh="doc_supernode_24"><strong>iptables cleanup</strong>: the Drop implementation attempts to clean up
+iptables rules, but verify after unexpected termination</li>
+</ol>
+<p data-rich-zh="doc_supernode_25">For a manual identity change, append <code>--user USER --group GROUP</code> to a root
+invocation. The switch happens before any background threads start. The log
+directory must support file creation, append, rename and deletion by the target
+user.</p>
+<h2 id="troubleshooting" data-zh="doc_supernode_26">Troubleshooting</h2>
+<p data-zh="doc_supernode_27">Common issues:</p>
+<ol>
+<li data-rich-zh="doc_supernode_28"><strong>Permission denied</strong>: ensure running as root or with appropriate capabilities</li>
+<li data-rich-zh="doc_supernode_29"><strong>TUN device error</strong>: check <code>/dev/net/tun</code> exists and is accessible</li>
+<li data-rich-zh="doc_supernode_30"><strong>Address already in use</strong>: another process is using the configured UDP port</li>
+<li data-rich-zh="doc_supernode_31"><strong>Missing manpage when packaging</strong>: install <code>asciidoctor</code> and run
+<code>scripts/package-linux.sh --manpages-only</code> before <code>cargo deb</code> or
+<code>cargo generate-rpm</code></li>
+</ol>
+<p data-rich-zh="doc_supernode_32">Run with <code>--verbose</code> to enable debug-level logging for troubleshooting
+connection issues.</p>
+    <nav id="next"></nav>
+  </article>
+</main>
+<footer class="site-footer"></footer>
+</body>
+</html>

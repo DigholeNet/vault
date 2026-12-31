@@ -104,27 +104,10 @@ struct IosConfigureView: View {
         .onChange(of: canSwitchProfile) { _, available in
             if !available { pendingProfileSwitch = nil }
         }
-        .confirmationDialog(
-            languageManager.tr("switch_profile_title"),
-            isPresented: Binding(
-                get: { pendingProfileSwitch != nil },
-                set: { if !$0 { pendingProfileSwitch = nil } }
-            ),
-            titleVisibility: .visible
-        ) {
-            if let name = pendingProfileSwitch {
-                Button(languageManager.tr("disconnect_and_connect")) {
-                    pendingProfileSwitch = nil
-                    guard canSwitchProfile else { return }
-                    vpnManager.requestProfileSelection(name)
-                }
-            }
-            Button(languageManager.tr("cancel_description"), role: .cancel) { pendingProfileSwitch = nil }
-        } message: {
-            if let name = pendingProfileSwitch {
-                Text(languageManager.tr("switch_profile_confirmation", name))
-            }
-        }
+        .modifier(ProfileSwitchAlert(profile: $pendingProfileSwitch) { name in
+            guard canSwitchProfile else { return }
+            vpnManager.requestProfileSelection(name)
+        })
     }
 
     private var profileList: some View {
@@ -234,9 +217,10 @@ struct IosConfigureView: View {
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(VaultTheme.primary)
                 }
+                .frame(minHeight: VaultTheme.controlHeight)
                 .accessibilityElement(children: .combine)
                 .accessibilityLabel(languageManager.tr("used_for_connection"))
-            } else if canSwitchProfile {
+            } else {
                 Button {
                     guard canSwitchProfile else { return }
                     if appData.vpnStatus == .disconnected || profile.name == vpnManager.activeProfileName {
@@ -249,6 +233,7 @@ struct IosConfigureView: View {
                         .padding(.horizontal, 14)
                 }
                 .buttonStyle(VaultSecondaryButtonStyle())
+                .disabled(!canSwitchProfile)
                 .fixedSize(horizontal: true, vertical: false)
             }
         }

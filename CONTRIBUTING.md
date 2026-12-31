@@ -70,9 +70,8 @@ Enhancement suggestions are tracked as GitHub issues. When creating an enhanceme
 
 ### Building
 
-See the [developer quick start](README.md#for-developers--build-from-source)
-for clone-to-build commands per platform, and the component READMEs under
-`clients/` and `supernode/` for details.
+See the [developer quick start](https://www.dighole.net/docs/building.html)
+for platform prerequisites and build commands.
 
 ```bash
 # Run the Rust test suites
@@ -117,7 +116,7 @@ Client apps follow the conventions of their platform:
   Supernodes reject other versions. Preserve compatibility within a wire version.
   Breaking framing, authentication or message-semantics changes must increment
   `PROTOCOL_VERSION`, update the protocol documentation, and require a coordinated
-  client/server upgrade. See [protocol compatibility](docs/protocol.md#protocol-compatibility).
+  client/server upgrade. See [protocol compatibility](https://www.dighole.net/docs/protocol.html#protocol-compatibility).
 - Test on real devices/networks when possible (mobile data switching, backgrounding, NAT)
 
 ### Fuzzing

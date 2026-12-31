@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>Project structure · Vault Docs</title>
+  <meta name="description" data-description-zh="seo_structure" content="Locate the source files for Vault Android, Apple, Linux Edge and Supernode components in the repository.">
+  <link rel="canonical" href="https://www.dighole.net/docs/structure.html">
+  <meta property="og:site_name" content="Vault">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://www.dighole.net/docs/structure.html">
+  <meta property="og:title" content="Project structure · Vault Docs">
+  <meta property="og:description" content="Locate the source files for Vault Android, Apple, Linux Edge and Supernode components in the repository.">
+  <meta property="og:image" content="https://www.dighole.net/assets/app-icon.png">
+  <meta property="og:image:alt" content="Vault app icon">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Project structure · Vault Docs","url":"https://www.dighole.net/docs/structure.html","inLanguage":["en","zh-CN"]}</script>
+  <link rel="icon" href="../assets/app-icon.png">
+  <script src="../theme.js"></script>
+  <link rel="stylesheet" href="../theme.css">
+  <link rel="stylesheet" href="../site.css">
+  <link rel="stylesheet" href="docs.css">
+  <script src="../zh-CN.js" defer></script>
+  <script src="../site.js" defer></script>
+  <script src="docs.js" defer></script>
+</head>
+<body data-docs="structure">
+<header class="site-header">
+  <a class="brand" href="../index.html" aria-label="Vault home" data-label-zh="vault_home" data-label-en="Vault home"><img src="../assets/app-icon.png" alt="" width="34" height="34"><span>Vault</span></a>
+</header>
+<main>
+  <aside>
+    <noscript><a href="../docs.html">Docs</a> · <a href="quick-start.html">First connection</a> · <a href="../index.html">Vault home</a></noscript>
+  </aside>
+  <article>
+    <div class="article-tools">
+      <div id="crumb"></div>
+      <details id="outline" hidden>
+        <summary data-zh="on_page">On this page</summary>
+        <nav id="toc" aria-label="On this page" data-label-en="On this page" data-label-zh="on_page"></nav>
+      </details>
+    </div>
+    <h1 data-zh="doc_structure">Project structure</h1>
+<h2 id="android" data-zh="doc_structure_1">Android</h2>
+<pre><code>clients/android/
+├── app/                          # Android application
+│   ├── src/main/
+│   │   ├── java/net/dighole/vault/
+│   │   │   ├── MainActivity.kt    # Main entry point
+│   │   │   ├── VaultVpnService.kt # VPN service implementation
+│   │   │   ├── StatusFragment.kt  # Connection status UI
+│   │   │   ├── ConfigureFragment.kt # Settings UI
+│   │   │   ├── DiagnosticsViewModel.kt # Rust diagnostics adapter
+│   │   │   └── DiagnosticsFragment.kt # Checks and logs UI
+│   │   └── res/                  # Layouts, drawables, values
+│   └── build.gradle.kts
+├── vaultcore/                    # Kotlin wrapper over the Rust core (UniFFI)
+│   └── src/main/java/net/dighole/vaultcore/
+│       ├── Edge.kt               # Main networking component (bridges to vault-core)
+│       ├── PeerId.kt             # Peer identifier type
+│       └── LogThrottle.kt        # Rate limiter for high-frequency log statements
+└── build.gradle.kts
+</code></pre>
+<p data-zh="doc_structure_2">Code style: Kotlin coding conventions, 4-space indentation, max line length
+120, KDoc for public APIs.</p>
+<h2 id="apple" data-zh="doc_structure_3">Apple</h2>
+<pre><code class="language-text">clients/apple/
+├── Vault.xcodeproj           # Xcode project
+├── Vault/                    # SwiftUI apps, controllers and platform UI
+├── TunnelProvider/           # Shared packet tunnel provider
+├── VaultNetworkExtension/    # iOS app extension
+├── VaultSystemExtension/     # macOS system extension
+├── VaultCore/                # Swift package, Rust bindings and XCFramework build script
+├── Config/                   # Signing and bundle identifiers
+├── VaultTests/               # App tests
+└── VaultUITests/             # UI tests
+</code></pre>
+<h2 id="linux-edge" data-zh="doc_structure_4">Linux Edge</h2>
+<pre><code class="language-text">clients/linux/
+├── Cargo.toml                  # Package, Debian and RPM metadata
+├── edge.adoc                   # Manpage source
+├── src/
+│   ├── main.rs                 # Application entry point
+│   ├── runner.rs               # Startup, network monitoring and cleanup
+│   ├── edge.rs                 # Client session and TUN adapter
+│   ├── config.rs               # TOML configuration
+│   ├── dns.rs                  # resolved/NetworkManager DNS setup and cleanup
+│   ├── refresh.rs              # Disconnected server DNS refresh
+│   ├── peer_routes.rs          # Physical routing for marked peer sockets
+│   ├── routes.rs               # Route ownership and rollback
+│   ├── interface.rs            # Physical-interface discovery
+│   └── storage.rs              # Persistent device ID
+└── assets/
+    ├── edge.toml.example       # Example configuration
+    ├── edge.service            # systemd service unit
+    ├── edge.target             # systemd target unit
+    ├── edge-resolved.rules     # Polkit authorization for DNS backends
+    ├── deb-scripts/            # Debian lifecycle scripts
+    └── rpm-scripts/            # RPM lifecycle scripts
+</code></pre>
+<h2 id="supernode" data-zh="doc_structure_5">Supernode</h2>
+<pre><code class="language-text">supernode/
+├── Cargo.toml              # Package manifest with Debian and RPM metadata
+├── supernode.adoc          # Manpage source (AsciiDoc format)
+├── src/
+│   ├── main.rs             # Application entry point
+│   ├── config.rs           # Configuration structure (TOML parsing)
+│   ├── error.rs            # Error types
+│   ├── supernode.rs        # Main SuperNode logic and event loop
+│   ├── handshake.rs        # Pending handshake tracking and replay protection
+│   ├── p2p.rs              # Peer directory, pair leases and introductions
+│   ├── limiter.rs          # INIT rate limiting and source-IP banning
+│   ├── mock_time.rs        # Test time source
+│   └── ip/
+│       ├── mod.rs          # IP module
+│       ├── ip_manager.rs   # IP assignment and lease tracking (sqlite, in-memory)
+│       └── pool.rs         # IPv4/IPv6 CIDR pools
+└── assets/
+    ├── supernode.toml.example    # Example configuration file
+    ├── supernode.service         # systemd service unit
+    ├── supernode.target          # systemd target unit
+    ├── deb-scripts/              # Debian lifecycle scripts
+    └── rpm-scripts/              # RPM lifecycle scripts
+</code></pre>
+    <nav id="next"></nav>
+  </article>
+</main>
+<footer class="site-footer"></footer>
+</body>
+</html>

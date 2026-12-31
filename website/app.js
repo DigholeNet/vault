@@ -1,43 +1,9 @@
-(async () => {
-  let zh;
-  try {
-    const response = await fetch(document.getElementById('zh-catalog').href);
-    if (!response.ok) throw new Error(response.statusText);
-    zh = await response.json();
-    for (const attr of ['data-zh', 'data-label-zh', 'data-available-zh']) {
-      document.querySelectorAll('[' + attr + ']').forEach(element => {
-        const key = element.getAttribute(attr);
-        element.setAttribute(attr, zh[key] ?? element.getAttribute(attr.replace('zh', 'en')));
-      });
-    }
-  } catch {
-    zh = null;
-  }
-  const button = document.getElementById('language');
+(() => {
+  const site = window.vaultSite;
+  const { zh } = site;
+  let language = site.language;
   const copy = document.getElementById('copy');
   const status = document.getElementById('copy-status');
-  const themeButton = document.getElementById('theme-toggle');
-  const themeLabel = document.getElementById('theme-label');
-  function updateThemeControl() {
-    const dark = window.vaultTheme?.get() === 'dark';
-    themeLabel.textContent = language === 'zh' ? (dark ? zh.light : zh.dark) : (dark ? 'Light' : 'Dark');
-    const label = language === 'zh'
-      ? (dark ? zh.switch_light : zh.switch_dark)
-      : (dark ? 'Switch to light theme' : 'Switch to dark theme');
-    themeButton.setAttribute('aria-label', label);
-    themeButton.title = label;
-  }
-  themeButton.addEventListener('click', () => {
-    window.vaultTheme.set(window.vaultTheme.get() === 'dark' ? 'light' : 'dark');
-  });
-  window.addEventListener('vault-theme-change', updateThemeControl);
-  let language = 'zh';
-  try { language = localStorage.getItem('vault-language') || (navigator.language.startsWith('zh') ? 'zh' : 'en'); } catch {}
-  if (!['zh', 'en'].includes(language)) language = 'zh';
-  if (!zh) {
-    language = 'en';
-    button.hidden = true;
-  }
   const diagram = document.querySelector('.architecture-detail');
   const smallScreen = window.matchMedia('(max-width: 760px)');
   function sizeDiagram() {
@@ -57,6 +23,7 @@
     badge.className = 'platform-badge';
     badge.dataset.zh = zh?.current_platform ?? 'Your platform';
     badge.dataset.en = 'Your platform';
+    badge.textContent = badge.dataset[language];
     heading.append(badge);
   }
   let selectedLinuxArch = 'amd64';
@@ -128,11 +95,6 @@
       const divider = actions.querySelector('.package-supernode-divider');
       if (divider) divider.hidden = !arches.every(hasArch);
     });
-    document.querySelectorAll('[data-package-guide]').forEach(guide => {
-      const ref = release.version ? encodeURIComponent(release.version) : 'main';
-      guide.href = `https://github.com/DigholeNet/vault/blob/${ref}/${guide.dataset.packageGuide}/README.md#configuration`;
-      guide.textContent = (release.version ? release.version + ' · ' : '') + guide.dataset[language];
-    });
   }
   function renderRelease() {
     const release = window.vaultRelease || { assets: {}, url: 'https://github.com/DigholeNet/vault/releases' };
@@ -180,32 +142,11 @@
       : (language === 'zh' ? zh.scan_releases : 'Scan to view releases');
   }
   function render() {
-    updateThemeControl();
-    document.documentElement.lang = language === 'zh' ? 'zh-CN' : 'en';
-    document.querySelectorAll('[data-label-zh][data-label-en]').forEach(element => {
-      const label = language === 'zh' ? element.dataset.labelZh : element.dataset.labelEn;
-      element.setAttribute(element.matches('img') ? 'alt' : 'aria-label', label);
-    });
-    document.querySelectorAll('[data-zh][data-en]').forEach(element => {
-      const parts = element.dataset[language].split('<br>');
-      element.replaceChildren();
-      parts.forEach((part, index) => {
-        if (index) element.append(document.createElement('br'));
-        element.append(document.createTextNode(part));
-      });
-    });
+    language = site.language;
     updateLinuxDialog();
     renderRelease();
-    button.textContent = language === 'zh' ? 'EN' : zh?.chinese;
-    button.setAttribute('aria-label', language === 'zh' ? 'Switch to English' : zh?.switch_chinese);
-    document.title = language === 'zh' ? zh.title : 'Vault — Your network. Your rules.';
-    document.querySelector('meta[name="description"]').content = language === 'zh'
-      ? zh.description
-      : 'Vault is an open-source, cross-platform, self-hosted VPN connecting Apple, Android and Linux with one Rust core.';
   }
-  button.addEventListener('click', () => {
-    language = language === 'zh' ? 'en' : 'zh';
-    try { localStorage.setItem('vault-language', language); } catch {}
+  window.addEventListener('vault-language-change', () => {
     render();
     syncHeader();
   });
@@ -242,11 +183,12 @@
     }
     setTimeout(() => { copy.textContent = copy.dataset[language]; }, 2400);
   });
-  const navigation = [...document.querySelectorAll('header nav a[href^="#"]')];
-  const chapters = navigation.map(link => document.querySelector(link.getAttribute('href'))).filter(Boolean);
+  // UI opens the prototype, but its homepage preview also participates in scroll tracking.
+  const navigation = [...document.querySelectorAll('#site-nav a')];
+  const chapters = document.querySelectorAll('main > section[id]');
   function highlight(id) {
     navigation.forEach(link => {
-      const active = link.getAttribute('href') === '#' + id;
+      const active = (link.dataset.section || link.hash.slice(1)) === id;
       link.classList.toggle('active', active);
       if (active) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');

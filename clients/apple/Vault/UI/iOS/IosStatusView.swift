@@ -96,27 +96,10 @@ struct IosStatusView: View {
         .onChange(of: phase.isBusy) { _, busy in
             if busy { pendingProfileSwitch = nil }
         }
-        .confirmationDialog(
-            languageManager.tr("switch_profile_title"),
-            isPresented: Binding(
-                get: { pendingProfileSwitch != nil },
-                set: { if !$0 { pendingProfileSwitch = nil } }
-            ),
-            titleVisibility: .visible
-        ) {
-            if let name = pendingProfileSwitch {
-                Button(languageManager.tr("disconnect_and_connect")) {
-                    pendingProfileSwitch = nil
-                    guard !phase.isBusy else { return }
-                    vpnManager.requestProfileSelection(name)
-                }
-            }
-            Button(languageManager.tr("cancel_description"), role: .cancel) { pendingProfileSwitch = nil }
-        } message: {
-            if let name = pendingProfileSwitch {
-                Text(languageManager.tr("switch_profile_confirmation", name))
-            }
-        }
+        .modifier(ProfileSwitchAlert(profile: $pendingProfileSwitch) { name in
+            guard !phase.isBusy else { return }
+            vpnManager.requestProfileSelection(name)
+        })
     }
 
     private var connectionDetail: String? {
@@ -268,20 +251,33 @@ struct IosStatusView: View {
             }
             .buttonStyle(.plain)
         } else {
-            Menu {
-                Picker(languageManager.tr("switch_profile"), selection: profileSelection) {
-                    ForEach(config.profiles, id: \.name) { profile in
-                        Text(profile.name).tag(Optional(profile.name))
-                    }
-                }
-                .pickerStyle(.inline)
-                .labelsHidden()
-            } label: {
-                profileLabel(displayedProfileName ?? languageManager.tr("add_profile"), allowsSwitching: true)
-            }
-            .buttonStyle(.plain)
-            .disabled(appData.switchingProfileName != nil)
+            profileLabel(displayedProfileName ?? languageManager.tr("add_profile"), allowsSwitching: true)
         }
+    }
+
+    private var profileMenu: some View {
+        Menu {
+            Picker(languageManager.tr("switch_profile"), selection: profileSelection) {
+                ForEach(config.profiles, id: \.name) { profile in
+                    Text(profile.name).tag(Optional(profile.name))
+                }
+            }
+            .pickerStyle(.inline)
+            .labelsHidden()
+        } label: {
+            HStack(spacing: 12) {
+                Text(languageManager.tr("switch_profile"))
+                    .font(.caption)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 11))
+                    .accessibilityHidden(true)
+            }
+            .foregroundStyle(VaultTheme.textSecondary)
+            .frame(minWidth: 44, minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(appData.switchingProfileName != nil)
     }
 
     private func profileLabel(_ name: String, allowsSwitching: Bool) -> some View {
@@ -296,19 +292,12 @@ struct IosStatusView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if allowsSwitching {
-                Text(languageManager.tr("switch_profile"))
-                    .font(.caption)
-                    .foregroundStyle(VaultTheme.textSecondary)
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 11))
-                    .foregroundStyle(VaultTheme.textSecondary)
-                    .accessibilityHidden(true)
+                profileMenu
             }
         }
         .padding(.horizontal, 16)
-        .padding(.vertical, 8)
+        .padding(.vertical, 6)
         .frame(minHeight: 56)
-        .contentShape(Rectangle())
         .background(VaultTheme.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(VaultTheme.outline)

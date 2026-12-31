@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>Performance and tuning · Vault Docs</title>
+  <meta name="description" data-description-zh="seo_performance" content="Measure Vault packet processing and HTTPS performance, review timeout values and interpret client and server traffic counters.">
+  <link rel="canonical" href="https://www.dighole.net/docs/performance.html">
+  <meta property="og:site_name" content="Vault">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://www.dighole.net/docs/performance.html">
+  <meta property="og:title" content="Performance and tuning · Vault Docs">
+  <meta property="og:description" content="Measure Vault packet processing and HTTPS performance, review timeout values and interpret client and server traffic counters.">
+  <meta property="og:image" content="https://www.dighole.net/assets/app-icon.png">
+  <meta property="og:image:alt" content="Vault app icon">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Performance and tuning · Vault Docs","url":"https://www.dighole.net/docs/performance.html","inLanguage":["en","zh-CN"]}</script>
+  <link rel="icon" href="../assets/app-icon.png">
+  <script src="../theme.js"></script>
+  <link rel="stylesheet" href="../theme.css">
+  <link rel="stylesheet" href="../site.css">
+  <link rel="stylesheet" href="docs.css">
+  <script src="../zh-CN.js" defer></script>
+  <script src="../site.js" defer></script>
+  <script src="docs.js" defer></script>
+</head>
+<body data-docs="performance">
+<header class="site-header">
+  <a class="brand" href="../index.html" aria-label="Vault home" data-label-zh="vault_home" data-label-en="Vault home"><img src="../assets/app-icon.png" alt="" width="34" height="34"><span>Vault</span></a>
+</header>
+<main>
+  <aside>
+    <noscript><a href="../docs.html">Docs</a> · <a href="quick-start.html">First connection</a> · <a href="../index.html">Vault home</a></noscript>
+  </aside>
+  <article>
+    <div class="article-tools">
+      <div id="crumb"></div>
+      <details id="outline" hidden>
+        <summary data-zh="on_page">On this page</summary>
+        <nav id="toc" aria-label="On this page" data-label-en="On this page" data-label-zh="on_page"></nav>
+      </details>
+    </div>
+    <h1 data-zh="doc_performance">Performance and tuning</h1>
+<h2 id="packet-round-trip" data-zh="doc_performance_1">Packet round trip</h2>
+<p data-zh="doc_performance_2">Run from the repository root on an idle machine with the same compiler and
+power settings for each revision.</p>
+<pre><code class="language-bash">git rev-parse HEAD
+rustc -Vv
+cargo bench --locked -p vault-core --bench packet &gt; packet.csv
+</code></pre>
+<p data-rich-zh="doc_performance_3">The <a href="https://github.com/DigholeNet/vault/blob/main/core/benches/packet.rs">benchmark</a> reuses one buffer and measures
+payload copy, framing, authenticated encryption, decryption and replay checks.
+It exercises all three algorithms at 64, 512 and 1400 bytes. Each case discards
+one warm-up batch and reports the median nanoseconds per packet across nine
+batches of 20,000 packets. Lower is faster. Key setup, network I/O and OS tunnel
+processing are outside the timed loop.</p>
+<p data-zh="doc_performance_4">Linux CI records the revision, compiler, CPU model and CSV in the workflow
+summary. Compare matching CPU models and repeat locally before attributing
+a difference to a code change. Shared runners have variable load, so timing
+does not gate merges. Use the deployment checks below for end-to-end behavior.</p>
+<h2 id="protocol-costs-and-timers" data-zh="doc_performance_5">Protocol costs and timers</h2>
+<p data-zh="doc_performance_6">These values describe implementation behavior, not measured performance:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th data-zh="doc_performance_7">Item</th>
+<th data-zh="doc_performance_8">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-zh="doc_performance_9">Encrypted packet framing</td>
+<td data-zh="doc_performance_10">25 bytes: 1 type byte + 8 counter bytes + 16 AEAD tag bytes</td>
+</tr>
+<tr>
+<td data-zh="doc_performance_11">Outer network overhead</td>
+<td data-zh="doc_performance_12">UDP adds 8 bytes; IP adds at least 20 bytes for IPv4 or 40 for IPv6</td>
+</tr>
+<tr>
+<td data-zh="doc_performance_13">Android initial setup</td>
+<td data-zh="doc_performance_14">12 seconds for the first TUN configuration</td>
+</tr>
+<tr>
+<td data-zh="doc_performance_15">iOS and macOS app</td>
+<td data-zh="doc_performance_16">15 seconds from the app’s connection request to the connected state</td>
+</tr>
+<tr>
+<td data-zh="doc_performance_17">iOS and macOS tunnel provider</td>
+<td data-zh="doc_performance_18">12 seconds for initial setup, including server lookup, handshake and network settings</td>
+</tr>
+<tr>
+<td data-zh="doc_performance_19">iOS and macOS network settings</td>
+<td data-zh="doc_performance_20">8 seconds per request to apply or clear tunnel settings, including during recovery</td>
+</tr>
+<tr>
+<td data-zh="doc_performance_21">Core handshake</td>
+<td data-zh="doc_performance_22">5 seconds to wait for a response after sending a handshake request</td>
+</tr>
+<tr>
+<td data-zh="doc_performance_23">Core platform setup</td>
+<td data-zh="doc_performance_24">10 seconds to wait for the platform to acknowledge a requested tunnel configuration</td>
+</tr>
+<tr>
+<td data-zh="doc_performance_25">Heartbeat interval</td>
+<td data-zh="doc_performance_26">10 seconds</td>
+</tr>
+<tr>
+<td data-zh="doc_performance_27">Supernode inactivity timeout</td>
+<td data-zh="doc_performance_28">30 seconds without authenticated Supernode data or a pong</td>
+</tr>
+<tr>
+<td data-zh="doc_performance_29">Active direct path</td>
+<td data-zh="doc_performance_30">Probe every 2 seconds while sending traffic; the first miss suspends new direct sends, and 3 misses trigger relay replay</td>
+</tr>
+<tr>
+<td data-zh="doc_performance_31">Automatic retry delay</td>
+<td data-zh="doc_performance_32">Exponential backoff from 1 to 60 seconds</td>
+</tr>
+</tbody>
+</table></div>
+<p data-zh="doc_performance_33">The core timers can run within the platform startup deadlines. Their durations
+do not add up to a total connection timeout. A reconnect that reuses unchanged
+settings can skip platform setup. Android cancels its initial deadline once
+the first TUN configuration completes.</p>
+<p data-zh="doc_performance_34">During recovery on iOS and macOS, the core allows 5 seconds for the platform
+to resolve the server and prepare routes. Within that window, the resolver
+waits up to 3 seconds for route preparation. If the wait expires, the core
+can retry while the OS finishes the previous settings request. Each OS
+request has its own 8-second deadline. Settings changes run one at a time.</p>
+<p data-zh="doc_performance_35">The 60-second value limits the retry delay, not total reconnection time. DNS,
+handshake attempts, network availability and platform lifecycle also affect
+recovery. OS network-change notifications can interrupt the retry delay.
+Direct peer traffic does not refresh Supernode liveness.</p>
+<h2 id="measuring-an-actual-deployment" data-zh="doc_performance_36">Measuring an actual deployment</h2>
+<p data-zh="doc_performance_37">Choose a final HTTPS URL and use the same URL and options for both paths.
+There are no default targets. For separate local runs, turn the VPN off for
+the first command, then turn it on and wait until connected for the second:</p>
+<pre><code class="language-bash">scripts/test-https-vpn.sh -n 20 --mode direct --url 'https://example.com/'
+scripts/test-https-vpn.sh -n 20 --mode vpn --url 'https://example.com/'
+</code></pre>
+<p data-rich-zh="doc_performance_38">Replace <code>https://example.com/</code> with the target you want to measure. <code>--mode</code>
+labels the report; it does not enable/disable the VPN or change routing. Repeat
+<code>--url</code> for multiple targets, or pass URLs as positional arguments. Quote URLs
+containing query parameters such as <code>?a=1&amp;b=2</code>.</p>
+<p data-zh="doc_performance_39">For an interleaved comparison using explicit VPN and physical interfaces:</p>
+<pre><code class="language-bash">scripts/test-https-vpn.sh -n 20 --vpn-interface vpn0 --direct-interface eth0 --url 'https://example.com/'
+# IPv6:
+scripts/test-https-vpn.sh -6 -n 20 --mode vpn --url 'https://example.com/'
+</code></pre>
+<p data-rich-zh="doc_performance_40">Use the actual interface names. The script reports transport success and
+p50/p95/max timings, HTTP status counts, downloaded bytes and transfer speed.
+Each run prints a separate report directory containing <code>results.tsv</code>,
+<code>errors.log</code>, <code>summary.txt</code>, and <code>config.txt</code> (UTC start time, request options,
+path labels, targets, and curl version). Keep both reports for comparison.
+Its direct-interface option binds the HTTPS socket; system DNS routing is
+independent. Requests ignore proxy settings and <code>.curlrc</code>, use HTTP/1.1 and
+fresh connections, and do not follow redirects. HTTP error responses count as
+completed transport exchanges; check status codes and response sizes before
+comparing speeds. <code>ttfb_s</code> measures the wait after TLS setup until the first
+response byte, not cumulative time from request start.</p>
+<p data-rich-zh="doc_performance_41">For a download comparison, choose a fixed-size file URL and increase
+<code>--timeout</code> if needed. Small pages mainly measure connection/request latency;
+these checks alone do not establish bulk tunnel throughput or UDP/QUIC
+performance. See <code>scripts/test-https-vpn.sh --help</code> for options.</p>
+<p data-zh="doc_performance_42">For publishable results, record the commit, release/debug profile, device and
+server hardware, OS/toolchain versions, link type, IP family, tunnel MTU,
+negotiated cipher, workload, duration and sample count alongside raw data.
+Measure CPU utilization and battery energy separately: CPU percentage alone is
+not a battery-impact measurement. Avoid including credentials in shared reports.</p>
+<h2 id="runtime-measurements" data-zh="doc_performance_43">Runtime measurements</h2>
+<p data-rich-zh="doc_performance_44">Client <code>VPN uplink metrics</code>, <code>VPN downlink metrics</code> and Apple <code>TUN write metrics</code>
+summarize active traffic about every 30 seconds. Errors/backpressure produce
+more detailed warnings at a minimum interval of five seconds. Successful
+heartbeats are DEBUG-only; idle client windows are omitted.
+Linux edge writes Rust metrics to <code>/var/log/vault/metrics.log</code> (or <code>--log-dir</code>);
+Apple and Android keep them in <code>vault.log</code>.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th data-zh="doc_performance_45">Fields</th>
+<th data-zh="doc_performance_46">Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>payload_Bps</code>, <code>payload_bytes</code></td>
+<td data-zh="doc_performance_47">Inner-packet bytes per second and window total; uplink counts accepted UDP sends, downlink counts decrypted data</td>
+</tr>
+<tr>
+<td><code>queue_depth</code>, <code>queue_peak</code>, <code>queue_capacity</code></td>
+<td data-zh="doc_performance_48">Current occupancy, sampled peak and packet capacity</td>
+</tr>
+<tr>
+<td><code>queue_full_drops</code>, <code>queue_closed_drops</code>, <code>build_failures</code></td>
+<td data-zh="doc_performance_49">Local uplink drops before sending</td>
+</tr>
+<tr>
+<td><code>send_failures</code>, <code>send_emsgsize</code>, <code>send_enobufs</code>, <code>send_would_block</code></td>
+<td data-rich-zh="doc_performance_50">UDP send failures; inspect packet size for <code>emsgsize</code>, local pressure for <code>enobufs</code>/<code>would_block</code></td>
+</tr>
+<tr>
+<td><code>decrypt_failures</code>, <code>receive_errors</code></td>
+<td data-zh="doc_performance_51">Data authentication failures and UDP receive-call errors</td>
+</tr>
+<tr>
+<td><code>queue_waits</code>, <code>queue_wait_total_ms</code>, <code>queue_wait_max_ms</code></td>
+<td data-zh="doc_performance_52">Downlink delivery backpressure; completed waits, not measured packet loss</td>
+</tr>
+<tr>
+<td><code>batch_packets_avg</code>, <code>batch_packets_max</code>, <code>callback_avg_ms</code>, <code>callback_max_ms</code></td>
+<td data-zh="doc_performance_53">Packets per callback and synchronous delivery time, including platform work</td>
+</tr>
+<tr>
+<td data-rich-zh="doc_performance_54">Apple <code>calls</code>, <code>submitted_packets</code>, <code>packets_per_call_avg</code>, <code>packets_per_call_max</code></td>
+<td data-zh="doc_performance_55">System write calls and batching effectiveness; sparse traffic may use single-packet calls</td>
+</tr>
+<tr>
+<td data-rich-zh="doc_performance_56">Apple <code>failed_calls</code>, <code>failed_packets</code>, <code>write_mean_ms</code>, <code>write_max_ms</code></td>
+<td data-zh="doc_performance_57">Rejected write calls/packets and wall time per batch, including scheduling delays</td>
+</tr>
+</tbody>
+</table></div>
+<p data-zh="doc_performance_58">A queue near capacity plus uplink drops indicates send-side pressure; downlink
+waits plus slow callbacks point to platform delivery. Compare throughput and
+CPU alongside these counters. Batch write time cannot be compared directly
+with the old per-packet time, and a successful write does not prove delivery.</p>
+<p data-rich-zh="doc_performance_59"><code>elapsed_s</code> is the actual window duration. Client and Apple windows are
+independent; compare several windows rather than adjacent log lines. Core
+<code>generation</code> identifies each transport, Apple session IDs identify providers,
+and <code>final_window=true</code> marks a partial final window. Session failure totals
+are cumulative and must not be added to window counts. <code>Transport ready</code>
+records the outer IP family; an HTTPS test's <code>-4</code>/<code>-6</code> does not identify it.
+These client counters do not measure kernel UDP overflow, server drops, TCP
+retransmissions or end-to-end loss. Keep runtime logs with the HTTPS reports.</p>
+<h3 id="supernode-forwarding-diagnostics" data-zh="doc_performance_60">Supernode forwarding diagnostics</h3>
+<p data-rich-zh="doc_performance_61"><code>Supernode peer metrics</code> and <code>Supernode I/O metrics</code> appear in
+<code>/var/log/vault/metrics.log</code> (or <code>--log-dir</code>). Normal windows are about 30 seconds;
+application errors or targeted DEBUG reporting shorten them to about five.
+Connected peers include zero-traffic windows; <code>final_window=true</code> marks a
+partial final window on peer removal/replacement or shutdown.</p>
+<p data-rich-zh="doc_performance_62">For a short comparison, run <code>sudo systemctl edit supernode.service</code> and add:</p>
+<pre><code class="language-ini">[Service]
+Environment=&quot;RUST_LOG=info,metrics=debug&quot;
+</code></pre>
+<p data-zh="doc_performance_63">Apply it and watch the logs (restarting interrupts existing VPN connections):</p>
+<pre><code class="language-sh">sudo systemctl daemon-reload
+sudo systemctl restart supernode.service
+sudo tail -F /var/log/vault/metrics.log
+</code></pre>
+<p data-rich-zh="doc_performance_64">This enables five-second reporting without per-packet DEBUG logs. Do not use
+<code>--verbose</code>/<code>--quiet</code>, which override <code>RUST_LOG</code>. Afterwards, remove this
+<code>Environment</code> override and repeat the reload/restart commands to restore normal reporting.
+Linux metrics use the <code>metrics</code> target; normal and warning records go only to
+<code>metrics.log</code>, with daily rotation and at most 30 files, including the current file.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th data-zh="doc_performance_65">Fields</th>
+<th data-zh="doc_performance_66">Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-rich-zh="doc_performance_67">Peer <code>up_bytes</code>, <code>up_Bps</code> → <code>tun_written_bytes</code></td>
+<td data-zh="doc_performance_68">Decrypted client data → successful server TUN writes</td>
+</tr>
+<tr>
+<td data-rich-zh="doc_performance_69">Peer <code>down_bytes</code>, <code>down_Bps</code> → <code>udp_sent_payload_bytes</code></td>
+<td data-zh="doc_performance_70">TUN packets mapped to this client → successful UDP sends; gaps warrant checking build/send failures</td>
+</tr>
+<tr>
+<td data-rich-zh="doc_performance_71">Peer <code>last_up_s</code>, <code>last_down_s</code>, <code>last_heartbeat_s</code></td>
+<td data-rich-zh="doc_performance_72">Seconds since decrypted data, successful data send or authenticated heartbeat; <code>None</code> means none yet</td>
+</tr>
+<tr>
+<td data-rich-zh="doc_performance_73">Peer <code>invalid_packets</code>, <code>spoofed_source</code>, <code>build_failures</code>, <code>tun_*</code>, <code>send_*</code></td>
+<td data-rich-zh="doc_performance_74">Validation/build/write failures; <code>would_block</code>/<code>enobufs</code> suggest local pressure, <code>emsgsize</code> warrants MTU checks</td>
+</tr>
+<tr>
+<td data-rich-zh="doc_performance_75">I/O receive/read/parse/poll errors, <code>first_net_error</code></td>
+<td data-zh="doc_performance_76">Server-wide processing failures; some counters overlap, so do not sum them as dropped packets</td>
+</tr>
+<tr>
+<td data-rich-zh="doc_performance_77">I/O <code>socket_rx_drops_delta</code>, <code>socket_rx_queue_bytes</code>, <code>socket_tx_queue_bytes</code></td>
+<td data-rich-zh="doc_performance_78">This UDP socket's Linux drop-counter delta and sampled queue memory; unavailable/reset samples are <code>None</code>, not zero</td>
+</tr>
+<tr>
+<td data-rich-zh="doc_performance_79">I/O <code>handler_*_ms</code>, <code>maintenance_*_ms</code></td>
+<td data-zh="doc_performance_80">Handling/maintenance wall time, including sampling/reporting but excluding poll waits; not process CPU time</td>
+</tr>
+</tbody>
+</table></div>
+<p data-rich-zh="doc_performance_81">Peer records cover traffic handled by the Supernode for one client. Direct
+peer payloads bypass these counters. I/O records cover the entire server.
+Linux Edge logs cumulative <code>direct_up_bytes</code>, <code>direct_down_bytes</code>,
+<code>relay_up_bytes</code> and <code>relay_down_bytes</code> in <code>VPN path traffic totals</code>.
+Compare these with the server's relay counters during a peer transfer.
+UDP send success means kernel acceptance, not client delivery. Kernel
+drops are sampled at the reporting cadence, and queue sizes are not peaks.
+Maintenance is counted when it finishes; a cycle that emits a report is included
+in the next window.
+Compare several timestamp-aligned client/server windows: continuing server
+sends with falling client receives points to the outer path or client; falling
+server TUN traffic calls for checking requests, routing and the upstream path.</p>
+    <nav id="next"></nav>
+  </article>
+</main>
+<footer class="site-footer"></footer>
+</body>
+</html>

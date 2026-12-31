@@ -35,6 +35,7 @@ clients/apple/VaultCore/Frameworks/
 clients/apple/VaultCore/Sources/VaultCore/Generated/
 # Per-developer signing overrides (TEAM_ID etc.)
 clients/apple/Config/Local.xcconfig
+clients/apple/Config/Version.xcconfig
 
 # ============ Secrets ============
 *.keystore

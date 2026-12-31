@@ -150,7 +150,7 @@ known limitations of the current protocol:
    recent direct packets through the relay. The Supernode can decrypt the VPN
    layer of those copies, even if the peer already received the originals.
    Use application encryption for data that must stay private from the operator.
-   See [peer discovery](docs/protocol.md#peer-discovery).
+   See [peer discovery](https://www.dighole.net/docs/protocol.html#peer-discovery).
 
 ## Security Best Practices for Users
 
@@ -159,7 +159,7 @@ known limitations of the current protocol:
 - Restrict network access to the supernode's UDP port where possible (firewall rules)
 - Use a trusted Supernode operator. The server can read relayed traffic and
   supplies the identities and public keys that clients trust for direct traffic.
-- Review [traffic protection scope](README.md#traffic-routing-and-protection-scope):
+- Review [traffic protection scope](https://www.dighole.net/docs/routing.html):
   server-route exclusions, unassigned address families and OS teardown can leave
   traffic outside the VPN. Vault has no cross-platform persistent kill switch
 

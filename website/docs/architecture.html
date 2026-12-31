@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>Architecture · Vault Docs</title>
+  <meta name="description" data-description-zh="seo_architecture" content="Explore the shared Rust core and follow Vault traffic from Supernode relay to verified direct UDP connections and back.">
+  <link rel="canonical" href="https://www.dighole.net/docs/architecture.html">
+  <meta property="og:site_name" content="Vault">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://www.dighole.net/docs/architecture.html">
+  <meta property="og:title" content="Architecture · Vault Docs">
+  <meta property="og:description" content="Explore the shared Rust core and follow Vault traffic from Supernode relay to verified direct UDP connections and back.">
+  <meta property="og:image" content="https://www.dighole.net/assets/app-icon.png">
+  <meta property="og:image:alt" content="Vault app icon">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Architecture · Vault Docs","url":"https://www.dighole.net/docs/architecture.html","inLanguage":["en","zh-CN"]}</script>
+  <link rel="icon" href="../assets/app-icon.png">
+  <script src="../theme.js"></script>
+  <link rel="stylesheet" href="../theme.css">
+  <link rel="stylesheet" href="../site.css">
+  <link rel="stylesheet" href="docs.css">
+  <script src="../zh-CN.js" defer></script>
+  <script src="../site.js" defer></script>
+  <script src="docs.js" defer></script>
+</head>
+<body data-docs="architecture">
+<header class="site-header">
+  <a class="brand" href="../index.html" aria-label="Vault home" data-label-zh="vault_home" data-label-en="Vault home"><img src="../assets/app-icon.png" alt="" width="34" height="34"><span>Vault</span></a>
+</header>
+<main>
+  <aside>
+    <noscript><a href="../docs.html">Docs</a> · <a href="quick-start.html">First connection</a> · <a href="../index.html">Vault home</a></noscript>
+  </aside>
+  <article>
+    <div class="article-tools">
+      <div id="crumb"></div>
+      <details id="outline" hidden>
+        <summary data-zh="on_page">On this page</summary>
+        <nav id="toc" aria-label="On this page" data-label-en="On this page" data-label-zh="on_page"></nav>
+      </details>
+    </div>
+    <h1 data-zh="doc_architecture">Architecture</h1>
+<h2 id="shared-core" data-zh="doc_architecture_1">Shared core</h2>
+<p data-rich-zh="doc_architecture_2">The <a href="https://github.com/DigholeNet/vault/tree/main/core/">Rust core</a> handles the protocol, authentication, encryption, peer
+discovery and session recovery. <a href="https://github.com/DigholeNet/vault/tree/main/clients/apple/">Apple</a> and <a href="https://github.com/DigholeNet/vault/tree/main/clients/android/">Android</a>
+use one <a href="bridge.html">UniFFI bridge</a>. <a href="https://github.com/DigholeNet/vault/tree/main/clients/linux/">Linux Edge</a>
+links the core directly. Each client manages its own VPN interface, routes and DNS.</p>
+<p><a href="structure.html" data-zh="doc_structure">Project structure</a></p>
+<h2 id="traffic-paths" data-zh="doc_traffic_paths_heading">P2P and relay</h2>
+<p data-rich-zh="doc_architecture_4">Clients maintain an encrypted session with <a href="supernode.html">Supernode</a>. Peer traffic
+starts on the relay, switches to direct UDP after a successful full-size probe,
+and falls back to relay if the path fails. Internet traffic routed through the
+VPN continues through Supernode. See the <a href="protocol.html">protocol</a> and
+<a href="performance.html#protocol-costs-and-timers">recovery timers</a>.</p>
+<p data-zh="doc_peer_intro">Supernode introduces eligible peers using their observed UDP endpoints. Peers behind the same public IPv4 address can also test local candidates. Each direction must pass its own checks.</p>
+<p data-rich-zh="doc_peer_links">See <a href="protocol.html#peer-discovery">peer discovery</a> for probe details, <a href="linux.html#peer-routing">Linux routing</a> for interface requirements and <a href="routing.html#direct-traffic">traffic visibility</a> for the privacy implications of fallback.</p>
+<p data-rich-zh="doc_architecture_5"><a href="../index.html#architecture">Explore the interactive diagram</a></p>
+    <nav id="next"></nav>
+  </article>
+</main>
+<footer class="site-footer"></footer>
+</body>
+</html>

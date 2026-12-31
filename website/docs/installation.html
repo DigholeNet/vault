@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>Install and upgrade · Vault Docs</title>
+  <meta name="description" data-description-zh="seo_installation" content="Check Vault system requirements, choose a client or Linux server package and plan a coordinated upgrade to protocol v2.">
+  <link rel="canonical" href="https://www.dighole.net/docs/installation.html">
+  <meta property="og:site_name" content="Vault">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://www.dighole.net/docs/installation.html">
+  <meta property="og:title" content="Install and upgrade · Vault Docs">
+  <meta property="og:description" content="Check Vault system requirements, choose a client or Linux server package and plan a coordinated upgrade to protocol v2.">
+  <meta property="og:image" content="https://www.dighole.net/assets/app-icon.png">
+  <meta property="og:image:alt" content="Vault app icon">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Install and upgrade · Vault Docs","url":"https://www.dighole.net/docs/installation.html","inLanguage":["en","zh-CN"]}</script>
+  <link rel="icon" href="../assets/app-icon.png">
+  <script src="../theme.js"></script>
+  <link rel="stylesheet" href="../theme.css">
+  <link rel="stylesheet" href="../site.css">
+  <link rel="stylesheet" href="docs.css">
+  <script src="../zh-CN.js" defer></script>
+  <script src="../site.js" defer></script>
+  <script src="docs.js" defer></script>
+</head>
+<body data-docs="installation">
+<header class="site-header">
+  <a class="brand" href="../index.html" aria-label="Vault home" data-label-zh="vault_home" data-label-en="Vault home"><img src="../assets/app-icon.png" alt="" width="34" height="34"><span>Vault</span></a>
+</header>
+<main>
+  <aside>
+    <noscript><a href="../docs.html">Docs</a> · <a href="quick-start.html">First connection</a> · <a href="../index.html">Vault home</a></noscript>
+  </aside>
+  <article>
+    <div class="article-tools">
+      <div id="crumb"></div>
+      <details id="outline" hidden>
+        <summary data-zh="on_page">On this page</summary>
+        <nav id="toc" aria-label="On this page" data-label-en="On this page" data-label-zh="on_page"></nav>
+      </details>
+    </div>
+    <h1 data-zh="doc_installation">Install and upgrade</h1>
+<p data-rich-zh="doc_installation_1">Download packages from <a href="../index.html#downloads">Downloads</a>. If a package is unavailable, <a href="building.html">build from source</a>.</p>
+<h2 id="system-requirements" data-zh="doc_system_requirements_heading">System requirements</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th data-zh="doc_requirements_2">Platform</th>
+<th data-zh="doc_requirements_3">Distribution</th>
+<th data-zh="doc_requirements_4">Setup</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-zh="doc_requirements_5">Android API 36+</td>
+<td data-zh="doc_requirements_6">Signed APK</td>
+<td data-rich-zh="doc_requirements_7"><a href="android.html">Android guide</a></td>
+</tr>
+<tr>
+<td data-zh="doc_requirements_8">iOS 18.5+</td>
+<td data-zh="doc_requirements_9">Build and sign with your Apple Developer team</td>
+<td data-rich-zh="doc_requirements_10"><a href="ios.html#install-on-a-device">iOS guide</a></td>
+</tr>
+<tr>
+<td data-zh="doc_requirements_11">macOS 15.5+</td>
+<td data-zh="doc_requirements_12">Universal ZIP for Apple Silicon and Intel</td>
+<td data-rich-zh="doc_requirements_13"><a href="macos.html">macOS guide</a></td>
+</tr>
+<tr>
+<td data-zh="doc_requirements_14">Linux amd64 / arm64</td>
+<td data-zh="doc_requirements_15">DEB, RPM or static musl tar.gz</td>
+<td data-rich-zh="doc_requirements_16"><a href="linux.html">Edge client</a> · <a href="supernode.html">Supernode server</a></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="linux" data-zh="doc_installation_6">Linux</h2>
+<p data-rich-zh="doc_installation_7">Choose amd64 or arm64 for your host. Install the DEB or RPM for <a href="linux.html#run-as-systemd-service">Edge</a> or <a href="supernode.html#system-package-installation">Supernode</a> to include systemd integration. Static archives require manual setup.</p>
+<h3 id="linux-server" data-zh="doc_requirements_17">Linux server</h3>
+<ul>
+<li data-rich-zh="doc_requirements_18">Linux with TUN/TAP support (<code>/dev/net/tun</code>)</li>
+<li data-rich-zh="doc_requirements_19"><code>iptables</code> (including <code>ip6tables</code> for IPv6) for NAT/masquerade rules</li>
+<li data-rich-zh="doc_requirements_20"><code>procps</code> (<code>sysctl</code>; <code>procps-ng</code> on RPM-based distributions) for forwarding configuration</li>
+<li data-zh="doc_requirements_21">Installing a Debian or RPM package with APT or DNF also installs missing runtime dependencies</li>
+<li data-rich-zh="doc_requirements_22">Root privileges (or <code>CAP_NET_ADMIN</code>) to create TUN devices and modify iptables</li>
+</ul>
+<h2 id="upgrade-together" data-zh="doc_installation_8">Upgrade together</h2>
+<p data-rich-zh="doc_installation_9">Back up profiles and credentials first. Read the <a href="https://github.com/DigholeNet/vault/blob/main/CHANGELOG.md">changelog</a> and compare the configuration examples with the <a href="https://github.com/DigholeNet/vault/releases">release notes</a> for your version.</p>
+<p data-rich-zh="doc_installation_10">Upgrade the Supernode and every client in the same maintenance window.
+Protocol v1 and v2 cannot establish a session with one another, including
+relay-only clients. Roll back both sides together if needed. Remove
+<code>[[p2p_pairs]]</code> from earlier Supernode test configurations and remove
+<code>peer_discovery</code> and <code>peer_lan</code> from earlier Linux Edge test configurations
+before startup.</p>
+<p data-zh="doc_installation_11">Validate Supernode relay, encrypted direct peer traffic, and fallback to
+relay on the release build. To test relay-only operation, use a path where
+peer UDP is blocked and the Supernode remains reachable.</p>
+    <nav id="next"></nav>
+  </article>
+</main>
+<footer class="site-footer"></footer>
+</body>
+</html>
