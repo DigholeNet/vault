@@ -15,9 +15,9 @@ other VPN peers over encrypted UDP when a verified path is available.
 
 | Mobile · Android and iOS | Mobile · Diagnostics | macOS · Menu bar |
 |:---:|:---:|:---:|
-| <img src="docs/ui/mobile/status-connected.svg" alt="Active profile, tunnel addresses and traffic" width="180"> | <img src="docs/ui/mobile/diagnostics.svg" alt="DNS and HTTPS checks" width="180"> | <img src="docs/ui/macOS/menu-connected.svg" alt="Connection controls in the macOS menu bar" width="226"> |
+| <img src="website/ui/mobile/status-connected.svg" alt="Active profile, tunnel addresses and traffic" width="180"> | <img src="website/ui/mobile/diagnostics.svg" alt="DNS and HTTPS checks" width="180"> | <img src="website/ui/macOS/menu-connected.svg" alt="Connection controls in the macOS menu bar" width="226"> |
 
-Open the [interactive prototype](docs/ui/index.html) locally to compare
+Open the [interactive prototype](website/ui/index.html) locally to compare
 connection states, profiles, settings and logs across platforms.
 
 ## Quick start
@@ -96,7 +96,7 @@ See [release instructions](docs/releasing.md) for prerequisites and signing.
 
 ## Documentation
 
-[Network troubleshooting](docs/troubleshooting.md) · [UI guidelines](docs/ui/ui-component-spec.md) · [Website development](website/README.md) · [Contributing](CONTRIBUTING.md)
+[Network troubleshooting](docs/troubleshooting.md) · [UI guidelines](website/ui/spec.html) · [Website development](website/README.md) · [Contributing](CONTRIBUTING.md)
 
 ## License
 

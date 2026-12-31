@@ -10,7 +10,7 @@ From the repository root:
 python3 -m http.server 8080 --directory website
 ```
 
-Open http://localhost:8080. Language follows browser preferences on first visit; the language button saves the selection locally. Without JavaScript or if the translation file cannot load, English content and navigation remain usable.
+Open http://localhost:8080 or open `index.html` directly. The pages load the Chinese catalog as a local script so language switching also works over `file://`. Language follows browser preferences on first visit; the language button saves the selection locally. Without JavaScript or if the translation file cannot load, English content and navigation remain usable.
 
 ## Deploy
 
@@ -20,7 +20,7 @@ Expected project URL: https://digholenet.github.io/vault/ (available after succe
 
 SEO metadata lives in `index.html`: canonical link, Open Graph/Twitter cards and SoftwareApplication JSON-LD, plus `robots.txt` and `sitemap.xml`. Their absolute URLs use the production address https://www.dighole.net/ so the project Pages URL consolidates onto the custom domain; update all of them together if the domain changes. The JSON-LD `operatingSystem` versions follow the app requirements listed under Content sources.
 
-Keep English fallback text in sync with `data-en` in `index.html`. The `data-zh` attributes hold keys into `zh-CN.json`, which also supplies dynamic labels for `app.js`. Product claims reflect the repository README. The homepage reads `window.vaultRelease` to show the latest stable version and publication date; without a stable release it shows DEV / development status. This status updates with the download links and needs no manual release-time text change.
+Keep English fallback text in sync with `data-en` in `index.html`. The `data-zh` attributes hold keys into `zh-CN.js`, which also supplies dynamic labels for `app.js`. Product claims reflect the repository README. The homepage reads `window.vaultRelease` to show the latest stable version and publication date; without a stable release it shows DEV / development status. This status updates with the download links and needs no manual release-time text change.
 
 ## Interface previews
 
@@ -28,12 +28,21 @@ The overview shows the macOS menu bar, mobile status and mobile diagnostics.
 Android and iOS share the mobile design. The SVGs contain example data.
 Each preview links to its SVG and opens in a native dialog when JavaScript is available.
 
-The three preview files under `website/assets/` are relative symbolic links to
-the SVGs in `docs/ui/`. Edit the originals there. Local preview requires a
-checkout with symlink support. Pages resolves the links into regular files
-when staging the site for deployment.
+Open the [interactive prototype](ui/index.html) or [UI guidelines](ui/spec.html)
+from the [UI section](index.html#ui). The global UI link opens the prototype directly.
+All pages share navigation, footer and language controls through `site.js` and
+`site.css`. Keep English text in the UI pages and all Chinese translations in
+`zh-CN.js`. Use `data-zh` on text elements in `ui/spec.html`. The site saves their
+original English text before switching languages. Keep links and emphasis outside
+translated text segments. The prototype uses `prototype` for screen labels and
+example content and `prototype_help` for screen and state descriptions.
+The static SVG screenshots retain their original English text.
+The prototype covers iOS, Android and macOS. Edit the shared SVGs in `ui/mobile/`
+and `ui/macOS/`. All three pages use `theme.css` and `theme.js` for the site
+palette and theme preference. The prototype’s Dark preview control only changes the preview.
 
-Keep the separate brand and browser icon at `assets/app-icon.png` in sync with
+The header and footer pair the original app icon with the Vault name. Adjust their spacing and sizes in `site.css`.
+Keep the app and browser icon at `assets/app-icon.png` in sync with
 `clients/apple/Vault/Assets.xcassets/AppIcon.appiconset/ios-1024.png`.
 
 ## Architecture and traffic paths
@@ -66,7 +75,7 @@ The FAQ uses native HTML `details` elements, works without JavaScript, and is av
 
 ## Downloads and onboarding
 
-Downloads follows Architecture and precedes Get started. Five navigation destinations are tracked by scroll position: Architecture, Downloads, Get started, Developers and FAQ. Mobile navigation uses two rows.
+The navigation and homepage follow the same order from Downloads through Get started, UI, Architecture, Developers and FAQ. Scrolling highlights the corresponding link. The UI link opens the prototype directly. The Linux server setup guide starts expanded and can be collapsed.
 
 When a package is missing, its card hides the format badge and points to Releases or a source build. A single available Linux architecture is identified explicitly.
 

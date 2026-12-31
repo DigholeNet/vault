@@ -1,0 +1,90 @@
+:root {
+  --accent:#4842bf;
+  --panel:#f4f6fc;
+}
+:root[data-theme="dark"] {
+  --accent:var(--blue);
+  --panel:#1c243b;
+}
+body { -webkit-font-smoothing:antialiased }
+.eyebrow { color:var(--accent); font-size:11px; font-weight:700; letter-spacing:2px; margin-bottom:16px }
+[data-theme="dark"] :is(#devices,#phonepick,#statepick,button:hover) { background:var(--panel) }
+[data-theme="dark"] :is(#rail h2,#rail p,#rail .count,#rail .symbol,#desc,figcaption) { color:var(--muted) }
+[data-theme="dark"] #rail h2:after { background:var(--line) }
+[data-theme="dark"] :is(#devices,#tools,#rail,#bar,#turns) button:not(.on) { color:var(--ink) }
+[data-theme="dark"] :is(#devices,#tools,#rail,#bar) button.on { color:#cbc4ff; background:#302c51; border-color:#635e9f }
+[data-theme="dark"] #rail .on .number { color:var(--bg) }
+[data-theme="dark"] #stage {
+  background-color:#0c1020;
+  background-image:radial-gradient(#303954 .75px,transparent .8px);
+}
+
+.related {
+  display:inline-flex; align-items:center; gap:8px; text-decoration:none;
+  color:var(--accent); font-size:14px; font-weight:600; white-space:nowrap;
+}
+.related:hover { text-decoration:underline; text-underline-offset:4px }
+#rail .related { margin:auto 12px 14px; padding-block:6px }
+#devices { margin-top:16px }
+#devices button { flex:1; text-align:center; padding-inline:8px }
+#options { display:none }
+#tools { padding-right:12px; border-right:1px solid var(--line); margin-right:6px }
+#hint[aria-expanded=true],#options[aria-expanded=true] { color:var(--active-ink); background:var(--active-bg) }
+.spec-sidebar .related { margin-bottom:18px }
+.prototype main { width:100%; max-width:1360px; padding-inline:var(--gutter); margin:auto }
+.prototype #stage { border-inline:1px solid var(--line) }
+.prototype #rail { padding-left:0 }
+.spec-sidebar { position:sticky; top:calc(var(--site-height) + 24px); align-self:start; max-height:calc(100dvh - var(--site-height) - 48px); overflow:auto }
+.contents summary { cursor:pointer; font-size:14px; font-weight:650; padding-block:10px }
+.contents nav { padding-block:8px }
+.contents nav a { color:var(--muted) }
+.contents nav a:hover { color:var(--accent) }
+#hint { font-size:20px; line-height:1; padding:6px; color:var(--accent) }
+#desc.expanded { display:block }
+#statepick { display:none }
+.workspace { display:flex; flex-direction:column; height:calc(100dvh - var(--site-height)); min-height:530px }
+@media(min-width:871px) and (max-width:1100px) {
+  #tools button { font-size:0; gap:0; padding:8px }
+  #tools { padding-right:5px; margin-right:0 }
+  #title { font-size:20px }
+}
+@media(max-width:870px) {
+  .prototype main { flex-direction:column; padding:0 }
+  .prototype #rail {
+    flex-direction:row; width:100%; align-items:center; justify-content:space-between;
+    border:0; padding:12px 16px 0; overflow:visible;
+  }
+  #rail #screens,#rail .rail-hint { display:none }
+  #rail .related,#devices { margin:0 }
+  #rail .related { font-size:13px }
+  #devices button { padding-inline:10px }
+  #canvas { min-height:0 }
+  .prototype #stage { border:0 }
+  .prototype #context { padding:10px 16px; max-height:65% }
+  #bar { display:none }
+  #phonepick,#statepick:not([hidden]) { display:block; min-width:0; flex:1; padding:8px 6px; font-size:13px; font-weight:600 }
+  #statepick { background:var(--active-bg); color:var(--active-ink) }
+  #phonepick { flex:1.2 }
+  #intro { gap:6px; flex-wrap:wrap }
+  #tools { width:100%; display:none; padding:0; margin:0; border:0; order:1 }
+  #tools.expanded { display:flex; justify-content:space-between }
+  #options { display:grid; place-items:center; padding:7px; color:var(--accent) }
+}
+@media(max-width:800px) {
+  .spec-sidebar {
+    position:static; display:flex; flex-direction:row-reverse; align-items:baseline;
+    justify-content:space-between; gap:8px; max-height:none; border-bottom:1px solid var(--line); margin-bottom:24px;
+  }
+  .spec-sidebar:has(details[open]) { display:block }
+  .spec-sidebar .related { margin-bottom:8px }
+}
+@media(max-width:550px) {
+  #turns { display:none }
+  .prototype #context { padding-inline:12px }
+  .prototype #rail { padding-inline:12px }
+}
+@media(max-width:365px) {
+  #devices button { padding-inline:7px }
+  #tools button { gap:3px; padding-inline:2px }
+  #intro { gap:3px }
+}

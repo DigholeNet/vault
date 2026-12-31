@@ -2,6 +2,9 @@
 """Website build tests; no network or QR dependencies required."""
 import hashlib
 import importlib.util
+import json
+import re
+import shutil
 import tempfile
 import unittest
 from html.parser import HTMLParser
@@ -35,9 +38,13 @@ class PageParser(HTMLParser):
         self.ids = set()
         self.targets = set()
         self.assets = set()
+        self.local_links = set()
+        self.links = set()
 
     def handle_starttag(self, tag, attrs):
         attributes = dict(attrs)
+        if tag == "a":
+            self.links.add(attributes.get("href"))
         if "id" in attributes:
             identifier = attributes["id"]
             if identifier in self.ids:
@@ -47,7 +54,9 @@ class PageParser(HTMLParser):
             url = attributes.get(key, "")
             if url.startswith("#") and len(url) > 1:
                 self.targets.add(url[1:])
-            if url.startswith("assets/"):
+            if url and not url.startswith(("#", "https:", "http:", "mailto:")):
+                self.local_links.add(url.split("#")[0])
+            if url.startswith("assets/") or url.endswith(".svg"):
                 self.assets.add(url)
         if tag not in {"area", "base", "br", "col", "embed", "hr", "img", "input",
                        "link", "meta", "param", "source", "track", "wbr"}:
@@ -59,19 +68,44 @@ class PageParser(HTMLParser):
 
 
 class PageTests(unittest.TestCase):
+    def test_chinese_catalog(self):
+        site = site_release.SITE
+        source = (site / "zh-CN.js").read_text().strip()
+        catalog = json.loads(source.removeprefix("window.vaultChinese = ").removesuffix(";"))
+        for path in ("index.html", "site.js", "ui/index.html", "ui/spec.html"):
+            text = (site / path).read_text()
+            keys = set(re.findall(r'data-(?:label-|available-)?zh="([^"]+)"', text))
+            self.assertFalse(keys - catalog.keys(), path)
+            if path.startswith("ui/"):
+                self.assertNotRegex(text, r"[一-鿿]", path)
+        self.assertTrue(catalog["prototype"])
+        self.assertTrue(catalog["prototype_help"])
+
     def test_structure_and_navigation(self):
-        page = PageParser()
-        page.feed((site_release.SITE / "index.html").read_text())
-        page.close()
-        self.assertEqual(page.stack, [])
-        self.assertEqual(page.targets - page.ids, set())
-        self.assertEqual(page.assets - set(ASSETS), set())
+        site = site_release.SITE
+        for path in ("index.html", "ui/index.html", "ui/spec.html"):
+            with self.subTest(path=path):
+                source = site / path
+                page = PageParser()
+                page.feed(source.read_text())
+                page.close()
+                self.assertEqual(page.stack, [])
+                self.assertEqual(page.targets - page.ids, set())
+                for link in page.local_links:
+                    target = (source.parent / link).resolve()
+                    self.assertTrue(target.is_relative_to(site) and target.is_file(), link)
+                if path == "index.html":
+                    self.assertEqual(page.assets - set(ASSETS), set())
+                    self.assertTrue({"ui/index.html", "ui/spec.html"} <= page.links)
+                else:
+                    self.assertIn("../index.html", page.links)
 
 
 class AssetVersionTests(unittest.TestCase):
     def test_only_changed_assets_get_new_urls(self):
         with tempfile.TemporaryDirectory() as directory:
             site = Path(directory)
+            shutil.copytree(site_release.SITE / "ui", site / "ui")
             index = site / "index.html"
             source = (site_release.SITE / "index.html").read_text()
             index.write_text(source)
@@ -95,6 +129,11 @@ class AssetVersionTests(unittest.TestCase):
             version_assets(site)
             updated = expected.replace(urls["theme.js"], "theme.js?v=ba7816bf8f01")
             self.assertEqual(index.read_text(), updated)
+            for page in ("index.html", "spec.html"):
+                ui = (site / "ui" / page).read_text()
+                self.assertIn('../theme.js?v=ba7816bf8f01"', ui)
+                self.assertIn('../' + urls['site.js'], ui)
+                self.assertIn('href="ui.css?v=', ui)
 
     def test_missing_reference_leaves_html_untouched(self):
         with tempfile.TemporaryDirectory() as directory:

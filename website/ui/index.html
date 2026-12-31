@@ -1,0 +1,710 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title data-zh="prototype_title">Interactive prototype · Vault</title>
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="../assets/app-icon.png">
+<script src="../theme.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--site-font);--rail:248px;--border:var(--line)}
+button,select{font:inherit;color:inherit;border:0;background:transparent;cursor:pointer;border-radius:8px;padding:7px 11px}
+button:hover,select:hover{background:#f0f2f8}
+:focus-visible{outline:3px solid #807be9;outline-offset:2px}
+#devices,#tools,#screens button,#turns,#turns button,#intro{display:flex;align-items:center}
+
+#devices{gap:2px;background:#f0f2f7;border-radius:10px;padding:3px}
+#devices button,#tools button{font-size:13px;font-weight:550;white-space:nowrap;color:#475573}
+#devices button{padding:6px 15px}
+#devices button.on{color:var(--accent);background:white;box-shadow:0 1px 4px #19284e22}
+#tools{margin-left:auto;gap:4px}
+#tools button{display:flex;align-items:center;gap:6px}
+#tools button.on,#bar button.on{background:#ececfe;color:var(--accent)}
+#tools svg,#rail svg,#turns svg{width:17px;height:17px;flex:none}
+main{display:flex;flex:1;min-height:0}
+#rail{width:var(--rail);flex:none;border-right:1px solid var(--border);overflow:auto;display:flex;flex-direction:column;padding:0 14px}
+#rail nav{padding-bottom:20px}
+#rail h2{display:flex;align-items:center;gap:12px;margin:24px 12px 9px;color:#68748c;font-size:11px;font-weight:650;letter-spacing:1.15px;text-transform:uppercase}
+#rail h2:after{content:"";height:1px;flex:1;background:#e9ecf3}
+#screens button{width:100%;text-align:left;gap:12px;padding:0 12px;min-height:41px;margin:2px 0;color:#394660;font-size:14px;font-weight:500;position:relative}
+#screens button.on{background:#edecff;color:#4338bb;font-weight:650}
+#screens button.on:after{content:"";position:absolute;left:0;height:21px;width:3px;border-radius:3px;background:#5851d4}
+#rail .symbol{display:grid;place-items:center;width:21px;height:21px;color:#6d7992}
+#rail .number{border:1px solid #cbd2e2;border-radius:50%;font:600 12px/1 system-ui}
+#rail .on .number{background:var(--accent);border-color:var(--accent);color:white}
+#rail .on .symbol:not(.number){color:var(--accent)}
+#rail .count{margin-left:auto;color:#697692;font-size:12px;font-variant-numeric:tabular-nums}
+#rail .on .count{color:var(--accent)}
+#rail .rail-hint{padding:10px 0 14px;border-top:1px solid var(--border)}
+#rail p{font-size:12px;margin:6px 12px;color:#64718b;line-height:1.6}
+#canvas{min-width:0;flex:1;display:flex;flex-direction:column}
+#context{padding:12px 24px;border-bottom:1px solid var(--border);max-height:44%;overflow:auto;flex:none}
+#intro{gap:8px}
+h1{font-size:23px;line-height:1.25;margin:0;letter-spacing:-.6px}
+#turns{gap:6px}
+#turns button{border:1px solid var(--border);height:34px;gap:7px;padding:0 8px;color:#465570;font-size:13px;font-weight:550}
+#desc{display:none;font-size:14px;color:#52607a;margin:6px 0 0;max-width:850px}
+#bar{display:flex;gap:5px;flex-wrap:wrap}
+#bar:not(:empty){margin-top:8px}
+#bar button{font-size:13px;padding:5px 10px;border:1px solid var(--border);color:#495773}
+#bar button.on{border-color:#c7c5fb;color:var(--accent);font-weight:600}
+#stage{flex:1;min-height:0;overflow:auto;display:grid;justify-items:safe center;align-items:start;padding:20px 24px 30px;background-color:#edf0f7;background-image:radial-gradient(#cfd5e4 0.75px,transparent .8px);background-size:17px 17px}
+figure{margin:0}
+figcaption{display:flex;justify-content:space-between;align-items:center;color:#52607a;margin-bottom:10px;font-weight:550;font-size:13px;gap:12px}
+figcaption span+span{font:12px ui-monospace,monospace}
+#phonepick{display:none}
+#stage .frame{box-shadow:0 15px 38px #1c2d5719,0 2px 6px #17234b14,0 0 0 1px #1d315511}
+.welcome{padding:25px 28px;gap:19px}
+#tools button:disabled{opacity:.48;cursor:default;background:transparent}
+.welcome .logo{width:40px;height:40px}
+.welcome .step{height:25px;width:25px;color:var(--primary);background:var(--tint);border-radius:50%;display:grid;place-items:center}
+.welcome .btn{align-self:flex-end}
+
+@media(max-width:1050px){body{--rail:222px}#devices button{padding-inline:10px}#tools button{padding-inline:8px}#rail{padding-inline:10px}#screens button{gap:9px}}
+@media(max-width:870px){
+
+  #phonepick{display:block;max-width:100%;min-width:0;background:#f3f4fa;font-weight:600;font-size:14px}
+  h1{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+  #stage{padding:14px 10px}
+  #desc{font-size:13px}
+}
+@media(max-width:650px){
+  #tools button{font-size:12px;padding:6px}#tools{gap:0}
+  #intro{gap:6px}#turns{flex:none}
+}
+
+.frame{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color-scheme:light;--paper:#f4f6fa;--card:white;--ink:#151f37;--hint:#53627a;--line:#dfe5ef;--tint:#eeeffb;--primary:#4842bf;--bad:#a73551;--blush:#fcf2f5;--amber:#89591f;--sand:#faf3e8;--muted:#e8edf5;--field:#f8fafd;color:var(--ink);background:var(--paper);position:relative;overflow:hidden;border-radius:32px;font-size:14px;line-height:1.45;letter-spacing:.01em;font-variant-numeric:tabular-nums;display:flex;flex-direction:column;isolation:isolate}
+.frame.night{--paper:#101625;--card:#1d263a;--ink:#f3f5ff;--hint:#bbc6dd;--line:#35425a;--tint:#313657;--primary:#bcbfff;--bad:#f3a7b7;--blush:#392b3c;--amber:#eac087;--sand:#3b3531;--muted:#28334a;--field:#151e30;color-scheme:dark}
+.frame *{flex-shrink:0}.frame .grow{flex:1;min-width:0}.frame svg{width:20px;height:20px;vertical-align:middle;flex:none}.row,.between,.pair,.btn,.tabs,.nav,.stack,.sys,.titlebar,.traffic,.center{display:flex;align-items:center;gap:10px}.between,.sys,.titlebar,.nav{justify-content:space-between}.stack{flex-direction:column;align-items:stretch;gap:14px}.center,.btn,.tabs{justify-content:center}.sys{padding:13px 24px 9px;font-size:12px;font-weight:650}.sys svg{height:15px;width:16px}.titlebar{font-size:26px;font-weight:700;letter-spacing:-.6px;padding:6px 0 15px}.frame small,.hint{color:var(--hint);font-size:13px;font-weight:400}.frame small{display:block}.frame b{font-weight:600}.link,.good{color:var(--primary)}.bad{color:var(--bad)}.warn{color:var(--amber)}.mono{font:12px/1.6 ui-monospace,Menlo,monospace;letter-spacing:0}.body{padding:0 20px 10px;flex:1;min-height:0;overflow:auto;scrollbar-width:none}.tabs{background:var(--muted);padding:4px;border-radius:16px;gap:2px;margin-bottom:16px}.tabs span{flex:1;text-align:center;line-height:44px;border-radius:12px;color:var(--hint);white-space:nowrap}.tabs .active{background:var(--card);color:var(--primary);font-weight:600;box-shadow:0 1px 4px #10183310}
+.card{background:var(--card);border-radius:19px;overflow:hidden;box-shadow:0 1px 3px #20325708,inset 0 0 0 1px var(--line)}.pad{padding:17px}.btn{background:#514bc8;color:white;border-radius:14px;min-height:48px;font-weight:600;font-size:15px;padding:0 13px}.soft{background:var(--tint);color:var(--primary)}.danger{background:var(--blush);color:var(--bad)}.label{font-weight:600;font-size:14px;margin:18px 3px 9px}.nav{margin:5px 12px 12px;padding:8px 14px;border-radius:25px;background:var(--card);box-shadow:0 1px 8px #1624450c}.nav>div{flex:1;width:auto;color:var(--hint);font-size:11.5px;text-align:center}.nav span{display:block;width:48px;padding:3px 0;margin:0 auto 2px;border-radius:20px}.nav .here{color:var(--primary);font-weight:600}.here span{background:var(--tint)}.ios:after{content:"";flex:none;width:112px;height:4px;border-radius:4px;margin:0 auto 6px;background:var(--ink)}.android{border-radius:24px}.android .nav{margin:0;border-radius:0;padding-bottom:16px}.android .tabs span{line-height:48px}.android .sys{padding:10px 19px}.android .body,.compact .body{padding-inline:16px}.compact .pad{padding:14px}.compact .titlebar{font-size:24px}.compact small,.compact .hint{font-size:12px}.compact{font-size:13px}
+.cell{padding:0 15px;min-height:54px;background:var(--card)}.cell+.cell,.rule{border-top:1px solid var(--line)}.cell svg{width:18px;height:18px}.arrow svg{width:15px;height:15px;color:var(--hint)}.chip{padding:4px 9px;background:var(--tint);color:var(--primary);font-size:12px;border-radius:15px;font-weight:550}.headline{font-size:21px;line-height:1.35;font-weight:650;letter-spacing:-.4px;margin:14px 0 6px}.compact .headline{font-size:18px}.signal{width:38px;height:38px;display:grid;place-items:center;border-radius:13px;background:var(--tint);color:var(--primary)}.signal svg{width:24px;height:24px}.fail .signal,.focusrow{background:var(--blush);color:var(--bad)}.partial .signal{background:var(--sand);color:var(--amber)}.summary .btn{margin-top:16px}.progress{height:5px;border-radius:10px;background:var(--muted);margin:13px 0 10px}.progress div{height:100%;border-radius:10px;background:var(--primary);width:33.333%}.detail{padding:1px 16px 14px 43px}.detail>div{line-height:24px}.target{padding:0 4px;min-height:54px}.sheet{position:absolute;inset:0;background:#080e255c;display:flex;align-items:flex-end;z-index:2}.sheet>.pad{width:100%;background:var(--card);border-radius:25px 25px 0 0;padding:22px 20px 34px}.field{padding:10px 12px;background:var(--field);border:1px solid var(--line);border-radius:12px;min-height:52px;overflow-wrap:anywhere}.field.invalid{border-color:var(--bad)}.field small{font-size:12px;margin-bottom:2px}.field+.field{margin-top:10px}.frame h3{font-size:18px;margin:0}.frame p{margin:8px 0}.frame .brand{width:80px;height:80px;border-radius:21px}.frame .logo{width:24px;height:24px;border-radius:6px}.power{width:74px;height:74px;border-radius:50%;background:white;color:#4842bf;display:grid;place-items:center;margin:12px auto 8px;box-shadow:0 2px 6px #02083915}.power svg{width:36px;height:36px}.connection{text-align:center;background:var(--muted);padding:20px;border-radius:23px}.connected{background:#182654;color:#fff}.time{font-size:25px;letter-spacing:1px;font-weight:550;margin-top:7px;font-family:ui-monospace,Menlo,monospace}.traffic>div{flex:1;text-align:center}.traffic>div+div{border-left:1px solid var(--line)}.traffic strong{font-size:18px}.log{padding:14px;overflow-wrap:anywhere;overflow:auto;min-height:0;scrollbar-width:none}.log>div{margin:0 0 12px}.log time{color:var(--hint);margin-right:9px}.log mark{background:var(--tint);color:var(--primary);border-radius:3px}.logs{height:100%;display:flex;flex-direction:column;gap:10px}.logs .tabs{margin:0}.tight{gap:7px}.note{padding:12px 4px}.mac{border-radius:14px;background:var(--card);font-size:13px}.mac .body{padding:16px 20px}.mac .tabs{width:fit-content;margin:0;border-radius:9px;padding:3px;background:var(--muted)}.mac .tabs span{line-height:23px;border-radius:7px;padding:0 15px}.mac .tabs .active{color:white;background:#514bc8}.mac .btn{font-size:13px;min-height:32px;border-radius:8px}.mac .card{border-radius:14px}.mac .cell{min-height:36px}.mac .cell.rowcell{min-height:34px}.mac .field{min-height:32px;padding:6px 10px;border-radius:8px}.mac .sheet{align-items:center;justify-content:center}.mac .sheet>.pad{width:430px;border-radius:16px;padding:22px;box-shadow:0 18px 70px #11142d40}.mac .headline{margin:0 0 4px;font-size:17px;font-weight:600}.mac .summary .btn{margin:0}.mac .signal{height:42px;width:42px}.mac .logs{gap:14px}.mac .log{background:#101728;color:#eef1ff;--hint:#adbad3;--bad:#f3a7b7;--amber:#eac087;--sand:#504028}.chrome{padding:6px 16px;min-height:32px;display:flex;align-items:center;gap:7px;border-bottom:1px solid var(--line);font-weight:600}.chrome i{width:12px;height:12px;border-radius:50%;background:#ff6058}.chrome i+i{background:#ffbd45}.chrome i+i+i{background:#29c840;margin-right:13px}.mac .label{margin:12px 0 6px;font-size:13px;font-weight:600}.mac .footer{padding:10px 20px;border-top:1px solid var(--line)}.mac .rowcell{display:grid;grid-template-columns:1fr 120px 126px 22px;align-items:center;text-align:right;gap:18px}.mac .rowcell>:first-child{text-align:left}.mac .detail{max-width:100%;padding-left:44px;padding-right:55px}.settings{display:flex;flex:1;min-height:0;background:var(--paper)}.sidebar{width:150px;background:var(--muted);padding:16px 10px}.sidebar>div{padding:6px 10px;min-height:32px;border-radius:9px;margin-bottom:4px}.toggle{background:#514bc8;width:34px;border-radius:12px;padding:2px;display:flex;justify-content:flex-end}.toggle:before{content:"";border-radius:50%;width:16px;height:16px;background:white}.toggle.off{background:#8996ac;justify-content:start}
+.mac{letter-spacing:normal;line-height:1.35}
+.mac h3{font-size:17px;font-weight:600}
+.mac .settings .sidebar svg{width:16px;height:16px}
+.mac .summary small,.mac .note,.mac .hint,.mac .detail,.mac .field small{font-size:12px}
+.mac .about .link,.mac .about small:first-of-type,.mac .rowcell.hint{font-size:13px}
+.mac .rowcell.hint{font-weight:600}
+.mac .summary .rule{font-size:12px}
+
+.frame .nav{gap:0}.frame .nav>div{font-size:11px}.frame .target{gap:8px}
+.frame .summary .headline{overflow-wrap:anywhere}
+
+.frame .editorhead{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0;letter-spacing:normal}
+.editorhead h3{font-size:17px;text-align:center}
+.editorhead .link{text-align:right}
+.frame.android .body:has(.profile-form){padding-inline:20px}
+.frame.android.compact .body:has(.profile-form){padding-inline:16px}
+.profile-list{gap:16px;padding-bottom:20px}
+.profile-list .titlebar{padding-bottom:0;gap:12px}
+.profile-list .titlebar small{margin-top:6px;letter-spacing:0}
+.ios .profile-list .titlebar{font-size:28px}
+.profile-list .add-server{width:48px;padding:0}
+.android .profile-list .add-server{width:40px;min-height:40px;border-radius:50%;margin:4px}
+.profile-rows{gap:12px}
+.profile-row{gap:12px;padding:16px;border-radius:20px}
+.profile-row.chosen{background:var(--tint);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--primary) 45%,transparent)}
+.profile-row .rack{width:36px;color:var(--hint)}
+.profile-row .profile-name{gap:4px;font-size:17px}
+.profile-row .host{margin-top:5px;font:12px/1.35 ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.profile-row .latency{white-space:nowrap}
+.profile-row .in-use{flex-direction:column;gap:4px;font-size:12px;line-height:16px;font-weight:600;color:var(--primary)}
+.profile-row .in-use svg{width:24px;height:24px;stroke-width:1.8}
+.profile-row .btn{padding-inline:14px}
+.android .profile-rows{gap:10px}
+.android .profile-row{padding:10px 12px;min-height:76px;gap:10px;border-radius:18px}
+.android .profile-row.chosen{box-shadow:inset 0 0 0 1px #4842bf59}
+.android.night .profile-row.chosen{box-shadow:inset 0 0 0 1px #bcbfff80}
+.android .profile-row .in-use{margin-inline:6px}
+.android .profile-row .profile-name{font-size:14px;gap:2px}
+.android .profile-row .host{font-family:inherit;font-size:13px;margin-top:4px}
+.android .profile-row .btn{min-width:56px;min-height:36px;border-radius:11px;padding:6px 12px;font-size:14px}
+.android.compact .body:has(.profile-list){padding-inline:16px}
+.android.compact .profile-list .titlebar{font-size:24px}
+.android.compact .profile-list small{font-size:12px}
+.android.compact .profile-row .profile-name{font-size:13px}
+.profile-list .label{margin:0 0 10px}
+.profile-list .language-row{padding:16px;min-height:62px}
+.profile-list .language-row svg,.profile-list .save-note svg{color:var(--hint)}
+.profile-list .language-row .row{gap:14px}
+.profile-list .language-row .row svg{width:40px}
+.profile-list .save-note{padding:18px;gap:12px;align-items:flex-start;font-size:13px}
+.profile-list .save-note small{margin-top:6px;font-size:12px}
+.profile-list .save-note svg{margin:5px}
+.profile-list .empty{text-align:center;padding:28px}
+.android .profile-list .empty{background:var(--muted);text-align:left;padding:24px}
+.profile-form{gap:16px;padding-bottom:20px}
+.profile-group{display:flex;flex-direction:column;gap:12px;padding:16px}
+.profile-group>b,.profile-advanced b{font-size:15px}
+.profile-form .field{margin:0;min-height:48px;padding:9px 12px;font-size:16px;line-height:1.2;border-color:var(--field-outline)}
+.profile-form .field.invalid{border-color:var(--bad)}
+.profile-form .field.readonly{background:var(--muted);border-color:transparent}
+.profile-form code{font:14px/1.4 ui-monospace,monospace;letter-spacing:0;overflow-wrap:anywhere}
+.android .profile-form .field{font-size:15px}
+.android .profile-form code{font-size:13px}
+.android .profile-advanced{padding-block:10px}
+.profile-form small{font-size:12px;line-height:1.3}
+.profile-form .field small{margin-bottom:6px}
+.profile-form .field .between{line-height:1.2}.profile-form .field .between svg{height:18px}
+.profile-advanced{padding:16px}
+.profile-advanced .cell{padding:0;min-height:44px}
+.profile-form .btn.danger{border-radius:14px}
+</style>
+<link rel="stylesheet" href="../theme.css">
+<link rel="stylesheet" href="ui.css">
+<script src="../zh-CN.js" defer></script>
+<link rel="stylesheet" href="../site.css">
+<script src="../site.js" defer></script>
+</head>
+<body class="prototype" data-ui>
+<header class="site-header">
+  <a class="brand" href="../index.html" aria-label="Vault home" data-label-zh="vault_home" data-label-en="Vault home"><img src="../assets/app-icon.png" alt="" width="34" height="34"><span>Vault</span></a>
+</header>
+<div class="workspace">
+<main>
+  <aside id="rail">
+    <div id="devices" role="group" aria-label="Platform" data-label-en="Platform" data-label-zh="prototype_platform"></div>
+    <nav id="screens" aria-label="Screens" data-label-en="Screens" data-label-zh="prototype_screens"></nav>
+    <a class="related" href="spec.html"><span data-zh="ui_guidelines" data-en="UI guidelines">UI guidelines</span> →</a>
+    <div class="rail-hint">
+      <p data-zh="prototype_hint" data-en="Counts show available states. Scroll inside previews to see more. All data is illustrative.">Counts show available states. Scroll inside previews to see more. All data is illustrative.</p>
+    </div>
+  </aside>
+  <div id="canvas">
+    <div id="context">
+      <div id="intro">
+        <h1 id="title"></h1>
+        <select id="phonepick" aria-label="Screen" data-label-en="Screen" data-label-zh="screen_name"></select>
+        <select id="statepick" aria-label="Preview state" data-label-zh="preview_state" data-label-en="Preview state"></select>
+        <button id="hint" type="button" aria-expanded="false" aria-controls="desc" aria-label="Screen description" data-label-en="Screen description" data-label-zh="screen_description">ⓘ</button>
+        <button id="options" type="button" aria-expanded="false" aria-controls="tools" aria-label="Preview options" data-label-en="Preview options" data-label-zh="preview_options">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>
+        </button>
+        <div id="tools" role="group" aria-label="Preview options" data-label-en="Preview options" data-label-zh="preview_options"></div>
+        <div id="turns" role="group" aria-label="Browse screens" data-label-en="Browse screens" data-label-zh="prototype_browse"></div>
+      </div>
+      <p id="desc" aria-live="polite"></p>
+      <div id="bar" role="group" aria-label="Preview state" data-label-en="Preview state" data-label-zh="preview_state"></div>
+    </div>
+    <div id="stage"></div>
+  </div>
+</main>
+</div>
+<footer class="site-footer"></footer>
+<script>
+const $=id=>document.getElementById(id),iconData='../assets/app-icon.png';
+const paths={globe:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M3 12h18M12 3C8 7 8 17 12 21C16 17 16 7 12 3',uplink:'M12 19V5M6 11l6-6 6 6',downlink:'M12 5v14M6 13l6 6 6-6',dash:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M8 12h8',reset:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M9 9l6 6m0-6-6 6',shield:'M12 3l8 3v6c0 4-4 8-8 10-4-2-8-6-8-10V6zM12 8v5m0 3v.2',eye:'M2 12Q12-3 22 12Q12 27 2 12M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',check:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M8 12l3 3 5-6',fail:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7.5v5m0 3.5v.15',info:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 11v5m0-9v.4',right:'M9 5l7 7-7 7',down:'M5 9l7 7 7-7',back:'M15 5l-7 7 7 7',pulse:'M2 12h5l2-7 5 14 2-7h6',status:'M4 18v-6m5 6V6m5 12v-8m5 8V3',config:'M4 7h16M4 17h16M15 4v6M8 14v6',power:'M12 2v10M6 5a9 9 0 1 0 12 0',server:'M3 4h18v6H3zM3 14h18v6H3zM7 7h.1M7 17h.1',clock:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 6v6l4 2',search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',copy:'M8 8h12v13H8zM4 16V3h12',plus:'M12 4v16M4 12h16',circle:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0',battery:'M2 7h18v10H2zM22 11v2M5 10h12v4H5z',refresh:'M20 10a8 8 0 1 0-1 7M20 4v6h-6'}
+const I=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
+const div=(c,t)=>'<div class="'+c+'">'+t+'</div>',sm=t=>'<small>'+t+'</small>',b=t=>'<b>'+t+'</b>',link=t=>div('link',t),btn=(t,c='')=>div('btn '+c,t),row=(a,z,c='')=>div('between '+c,a+z),cell=(a,z,c='')=>row(a,z,'cell '+c),card=(s,c='')=>div('card '+c,s),head=t=>div('label',t),arrow=div('arrow',I('right')),tabs=(a,n=0)=>div('tabs',a.map((v,i)=>'<span class="'+(i===n?'active':'')+'">'+v+'</span>').join('')),pic=c=>'<img class="'+c+'" src="'+iconData+'">',go=t=>div('row',t+arrow),field=(l,v,e=false)=>div('field'+(e?' invalid':''),sm(l)+v),line=(k,t)=>div('row',I(k)+t)
+let device='iOS',page='status',state=4,dark=window.vaultTheme.get()==='dark',narrow=false,actual=false,mac=false,ios=true
+// Preview labels may share a text node with sample data or a disclosure glyph.
+function translate(text) {
+  if (window.vaultSite.language !== 'zh') return text;
+  const labels = window.vaultSite.zh.prototype;
+  if (Object.hasOwn(labels, text)) return labels[text];
+  return text.split(' · ').map(part => {
+    const label = part.trim().replace(/ ⌄$/, '');
+    if (label.startsWith('Packets ')) return part.replace('Packets', labels.Packets);
+    return Object.hasOwn(labels, label) ? part.replace(label, () => labels[label]) : part;
+  }).join(' · ');
+}
+function description(){
+  const help=stateHelp[page]?.[state]
+  const fallback=help||current.help
+  if(window.vaultSite.language!=='zh')return fallback
+  const key=help ? page+'_'+state : current.id
+  const messages=window.vaultSite.zh.prototype_help
+  return (mac && messages[key+'_mac']) || messages[key] || fallback
+}
+const devices=['iOS','Android','macOS']
+const labels={
+  status:['Connected','Disconnected','Connecting…','Disconnect failed','No configuration','VPN permission required','Reconnecting…','Connection failed','Disconnecting…','Switch Profile'],
+  profiles:['Selected','Empty list','Switch unavailable','Switch Profile'],
+  edit:['Edit','Validation error','Confirm deletion','Add Profile'],
+  diag:['Offline','Ready','Running','Passed','HTTPS timeout','Incomplete','Cancelled','Edit targets','Invalid input','By domain','Route mismatch','Direct checks passed','No results','Profile changed','Current targets','Additional checks'],
+  logs:['All','Filtered','Confirm clear','No matches','Read error','Empty log'],
+  general:['General'],addresses:['Tunnel Addresses','No addresses'],about:['About'],welcome:['Welcome'],
+}
+Object.assign(paths,{
+  gear:'M10 2h4l.5 2.3 1.7.7 2-1.2 2.8 2.8-1.2 2 .7 1.7 2 .5v3.4l-2 .5-.7 1.7 1.2 2-2.8 2.8-2-1.2-1.7.7L14 23h-4l-.5-2.3-1.7-.7-2 1.2L3 18.4l1.2-2-.7-1.7-2-.5v-3.4l2-.5.7-1.7-1.2-2 2.8-2.8 2 1.2 1.7-.7zM16 12.5a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
+  progress:'M12 2a10 10 0 1 1-6.37 17.71',
+  rack:'M4 3h16v5H4zM4 10h16v5H4zM4 17h16v5H4zM7 5.5h1m-1 7h1m-1 7h1M12 5.5h5m-5 7h5m-5 7h5',
+  activeProfile:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M7.5 12l3 3 6-6',
+  logs:'M5 3h14v18H5zM9 8h6M9 12h6M9 16h4',
+  contrast:'M12 3a9 9 0 1 1 0 18 9 9 0 1 1 0-18v18M15 5v14M18 7v10',
+  size:'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5',
+  phone:'M6 2h12v20H6zM11 19h2',screen:'M3 4h18v13H3zM12 17v4M8 21h8'
+})
+
+// State indices belong to the mockups. The prototype can present them in user order.
+function screens(){
+  return [
+    {id:'start',section:'First connection',step:1,title:mac?'Welcome to Vault':'First launch',view:mac?'welcome':'status',states:[mac?0:4],
+      help:mac?'Vault opens a welcome window on first launch. Choose Configure your server to create a profile.':
+      'Vault opens on Status. With no server configured, tap Add Profile to enter your connection details.'},
+    {id:'edit',section:'First connection',step:2,title:'Add Profile',states:[3,0,1,2],
+      help:'Name the profile, enter the server address, port and password, then save. DNS and MTU can use their defaults.'},
+    {id:'connect',section:'First connection',step:3,title:'Connect to VPN',view:'status',states:[1,5,2],
+      help:mac?'Open Vault in the menu bar and choose Connect. Allow macOS to add the VPN configuration.':
+      'Return to Status, check the selected profile and tap Connect. Allow the VPN connection when prompted.'},
+    {id:'status',section:'Daily use',icon:'status',title:mac?'Menu bar':'Connection status',states:[0,9,6,8,7,3,...(mac?[4]:[])],
+      help:'Once connected, check the tunnel addresses, live traffic and connection time. Use the power button to disconnect.'},
+    ...(mac?[
+      {id:'addresses',section:'Daily use',icon:'server',title:'Tunnel Addresses',states:[0,1],help:'Open Settings → Status to copy the client ID or the addresses assigned to the tunnel.'},
+      {id:'general',section:'Daily use',icon:'config',title:'General settings',states:[0],help:'Choose how Vault starts, change the language or show the app in the Dock.'}
+    ]:[
+      {id:'profiles',section:'Daily use',icon:'server',title:'Profiles',states:[0,3,1,2],help:'Open Configure to switch between saved servers or add another profile. The checkmark shows the selected profile.'}
+    ]),
+    {id:'diag',section:'Troubleshooting',icon:'pulse',title:'Connection Checks',states:[1,2,3,4,5,6,0,11,7,8,14,9,15,10,12,13],
+      help:'Run diagnostics to check DNS, TCP and HTTPS through the tunnel. Inspect a failed check to see which target failed.'},
+    {id:'logs',section:'Troubleshooting',icon:'logs',title:'Runtime Logs',states:[0,1,3,2,5,4],
+      help:'Search the app and tunnel logs. Copy the visible entries for troubleshooting, or clear all entries.'},
+    {id:'about',section:'Reference',icon:'info',title:'About',states:[0],help:'Find the version, build number, repository, license and privacy policy.'}
+  ]
+}
+const stateHelp={
+  profiles:{
+    3:'Tap Use beside Home while Work is connected. Switch opens Status to show progress. Cancel keeps Work connected and stays on Configure.',
+    1:'Use the plus button to add your first server profile.',
+    2:'The selected profile stays marked In use. Until the connection settles, iOS disables Use and Android hides it.'
+  },
+  edit:{
+    0:'Open a saved profile to update its server or network settings. Save the changes before reconnecting.',
+    1:'The port is out of range. Enter a value between 1 and 65535 to enable Save.',
+    2:'Confirm the profile name before deleting it. This action cannot be undone.'
+  },
+  status:{
+    9:'Choose Home from Switch Profile while Work is connected. Cancel keeps Work connected.',
+    2:'Wait while Vault establishes the tunnel. When the connection is ready, the assigned addresses and traffic counters appear.',
+    3:'Check the VPN status in system settings before trying to disconnect again.',
+    5:'Choose Authorize VPN and allow Vault to create the VPN connection in the system prompt.',
+    6:'Vault is reconnecting after a network change. Wait for the connection to settle before switching profiles.',
+    7:'Check the network and the saved server address, then try again.',
+    8:'Vault is closing the tunnel. Wait for the disconnected state before connecting again.'
+  },
+  diag:{
+    0:'Without a VPN connection, direct checks test application access only.',
+    4:'HTTPS timed out for one target. Compare the results by domain or inspect the tunnel logs.',
+    5:'The checks did not finish. Review the available results and run the checks again.'
+  }
+}
+let current,screenId
+function welcome(){
+  const steps=[
+    ['Configure your server','Enter the server address, port, and password.'],
+    ['Authorize VPN','macOS will ask permission to add a VPN configuration.'],
+    ['Connect','Connect from the menu bar. Closing this window keeps Vault available.']
+  ]
+  return div('chrome','<i></i><i></i><i></i>Welcome to Vault')+
+    div('welcome stack',div('row',pic('logo')+'<h3>Vault</h3>')+b('Get started with Vault')+
+      steps.map(([title,detail],i)=>div('row',div('step',b(i+1))+div('grow',b(title)+sm(detail)))).join('')+
+      btn('Configure your server'))
+}
+function modal(title,body,action,style=''){return div('sheet',div('pad stack','<h3>'+title+'</h3>'+body+div('row',(action==='Close'?'':btn(action==='Next run'?'Close':'Cancel','soft grow'))+btn(action,'grow '+style))))}
+function diagnostic(){
+let s=state>13?3:state,edit=s===7||s===8,domain=s===9,run=s===2,idle=s<2||edit,failed=s===4||domain,partial=s===5||s===12,route=s===10,direct=s===0||s===11,cancel=s===6,changed=s===13,pass=s===3||s===11||changed
+let title=idle?'Check your connection':run?'Checking connection…':cancel?'Checks cancelled':route?'Route mismatch':
+  partial?'Diagnostics incomplete':failed?'Connectivity issues found':'Connectivity checks passed'
+let note=idle?(direct?'Connect to run the full tunnel checks.':'Test VPN DNS, TCP and HTTPS, plus application access.'):
+  run?'Elapsed: 1200 ms':cancel?'Completed results are still available.':
+  changed?'Connection changed. Run again for current results.':route||s===5?'Route data unavailable':
+  s===12?'Not measured':failed?'example.org · Timed out':direct?'1 check · 3.6 s':'4 checks · 3.6 s'
+let kind=failed||route?'fail':partial?'partial':cancel?'cancel':'',ic=failed||route?'fail':pass?'check':partial?'fail':cancel?'dash':run?'clock':'pulse'
+let action=idle?(direct?'Start Direct Checks':'Start Diagnostics'):run?'Cancel checks':'Run Again'
+let top=row(div('row',div('signal',I(ic))+div('',b(direct?'Direct checks':'Work')+sm(direct?'Disconnected':'VPN tunnel · IPv4'))),sm(idle?(direct?'':'Connected'):run||cancel||s===12?'14:32':'14:32 · 3.6 s'))
+let copy=div('headline',title)+(run?div('progress','<div></div>'):'')+sm(note)
+let act=btn((run?'':I(idle?'pulse':'refresh'))+action,run?'soft':'')
+let target=row(sm(idle?'Test targets':'This run'),arrow,'target')
+let summary=card(mac?row(div('row grow',div('signal',I(ic))+div('grow',copy)),act)+div('rule between hint','<span>'+(direct?'Direct checks': 'Work · VPN tunnel')+(idle?'':run?' · 14:32':' · 14:32 · 3.6 s')+'</span><span>'+(!direct&&!idle&&s!==12?'WAN 192.0.2.8   IPv4 10.8.0.4':'Test targets')+'</span>'):top+copy+act,'pad summary '+kind)
+let rows=['Tunnel DNS · IPv4','Tunnel TCP · IPv4','Tunnel HTTPS · IPv4','Application access'].map((name,j)=>{
+let bad=failed&&j===2,waiting=(run||cancel)&&j>1,active=run&&j===2,ico=bad?'fail':active?'pulse':waiting?(cancel?'dash':'circle'):'check',text=bad?'Failed':active?'Checking':waiting?(cancel?'Not measured':'Waiting'):'Passed',ms=bad||waiting?'—':[24,56,89,138][j]+' ms'
+let key=div('row',div(bad?'bad':waiting&&!active?'hint':'good',I(ico))+b(name)),suffix=bad?I('down'):waiting?'':arrow
+return (direct&&j!==3?'':mac?div('cell rowcell '+(bad?'focusrow':''),key+div('',text)+div('mono',ms)+div('',suffix)):cell(key,div('row tight',(bad?b(text):sm(waiting?text:text+' · '+ms))+suffix),bad?'focusrow':''))+(bad?div('detail focusrow',row('<span>example.org</span>','<span>Timed out</span>')+row('<span>example.com</span>','<span>HTTP 200</span>','hint')):'')
+}).join('')
+if(route||s===5){
+  const label=div('row',div(route?'bad':'warn',I('fail'))+b('Tunnel route'))
+  const result=div(route?'bad':'hint',route?'Mismatch':'Not verified')
+  rows=(mac?div('cell rowcell '+(route?'focusrow':''),label+result+div('mono','—')):cell(label,result,route?'focusrow':''))+rows
+}
+let content=idle?head('Check details')+card((direct?'':cell(b('VPN tunnel'),sm('DNS, TCP, HTTPS')))+cell(b('Application access'),sm('HTTPS'))+cell(b('Additional checks'),sm('Ping · IPv4'))):s===12?div('note',link('Runtime Logs')+arrow):head('Check details')+card((mac?div('cell rowcell hint','<span>Check</span><span>Result</span><span>Average duration</span><span></span>'):'')+rows)+(run?'':row(link('Target Details'),arrow,'target'))+row(b('Additional checks'),go(sm(run?'Waiting':cancel?'Not measured':'Ping · IPv4')),'rule target')
+let overlay=edit?modal('Test targets',sm('Domains separated by commas. Leave empty for defaults.')+field('Probe Domains',s===8?'https://example.org':'example.org, example.com',s===8)+(s===8?div('bad','Enter up to 32 valid domains separated by commas, without URLs.'):sm('Next run'))+link('Restore defaults'),'Save',s===8?'disabled':''):domain?modal('Target Details',sm('This run · 14:32 · Work')+card(cell(b('example.org'),div('bad','Timed out'))+div('detail',sm('Tunnel HTTPS · IPv4'))+cell(b('example.com'),link('Passed'))),'Close'):''
+if(state===14)overlay=modal('This run',sm('Work · 14:32')+card(cell('example.org',I('copy'))+cell('example.com',I('copy')))+sm('Domains separated by commas. Leave empty for defaults.'),'Next run')
+if(state===15)overlay=modal('Additional checks',card(cell('Ping · IPv4',sm('Passed 2/2 · 24 ms'))+cell('Ping · IPv6',sm('Timed out')))+sm('Ping is informational. ICMP may be filtered; no reply alone does not mean the VPN is broken. Average RTT includes replies only.'),'Close')
+return summary+(mac?'':target)+content+overlay
+}
+function logs(){
+let filter=state===1||state===3,search=div('field row '+(mac?'grow':''),I('search')+(filter?div('grow',state===1?'HTTPS':translate('gateway'))+I('reset'):sm('Search logs'))),seg=tabs(['All','App','Tunnel'],filter?2:0)
+let data=['App  Connecting · Work','Tunnel  Resolving vpn.example.org','Tunnel  Handshake complete','Tunnel  IPv4  10.8.0.4','Tunnel  Connected','App  Starting checks','Tunnel  DNS  example.org  24 ms','Tunnel  TCP  example.org  56 ms','Tunnel  HTTPS  example.com  HTTP 200','Tunnel  Warning  HTTPS retry','Tunnel  Error  HTTPS  example.org timeout','App  Checks complete · 1 failed']
+let list=data.map((v,j)=>filter&&!v.includes('HTTPS')?'':'<div class="'+(j===10?'bad':j===9?'warn':'')+'"><time>14:32:'+String(j+1).padStart(2,'0')+'</time>'+translate(v).replace('HTTPS',filter?'<mark>HTTPS</mark>':'HTTPS')+'</div>').join('')
+return div('logs',(mac?div('row',seg+search):search+seg)+card(state===5?sm('No log content found.'):state===3?sm('No matching logs.'):state===4?div('center stack',I('info')+'Could not read or clear logs. Please retry.'+link('Retry')):list,'grow log mono '+(state>=3?'center':''))+row(sm((mac?translate('Auto-scroll')+' ●   ':'')+(filter?translate('Only matching entries will be copied.'):mac?'':'Select log text to copy details for troubleshooting.')),mac?div('row',btn('Clear all','danger '+(state>=4?'disabled':''))+btn(filter?'Copy results':'Copy all','soft '+(state>=3?'disabled':''))):'')+(mac?'':div('row',btn('Clear all','danger grow '+(state>=4?'disabled':''))+btn(filter?'Copy results':'Copy all','soft grow '+(state>=3?'disabled':'')))))+(state===2?modal('Clear runtime logs?',sm('This clears all runtime logs.'),'Clear all','danger'):'')
+}
+function status(){
+let s=state===9?0:state,up=s===0,error=s===3,no=s===4,auth=s===5,wait=s===2||s===6||s===8
+const names=labels.status
+const acts=['Disconnect','Connect','Cancel Connection',mac||ios?'Retry Disconnect':'OK','Add Profile','Authorize VPN','Disconnect','Retry','Please wait…']
+// Apple keeps the tunnel state visible when a disconnect request fails.
+const badgeTitle=error&&(ios||mac)?names[8]:names[s]
+const badge=div('chip status-badge'+(up?'':' quiet'),badgeTitle)
+let title=row(line('','Vault').replace(I(''),pic('logo')),badge,'titlebar')
+const switcher=wait||error?(mac?'':sm('Profile')):go(mac?'Switch Profile':link('Switch Profile'))
+const profile=card(cell(line(mac?'rack':'server',b('Work')),switcher,'profile-selector'))
+const symbol=mac&&wait?'progress':error&&!mac&&!ios?'info':error||s===7||wait?'refresh':no?'plus':auth?'shield':'power'
+const tone=error||s===7?'bad':auth?'warn':mac&&s===8?'stopping':''
+const detail=['',mac?'Start an encrypted tunnel':'Using profile: Work','Establishing a secure tunnel',mac||ios?'The system is still disconnecting the VPN.':'Check VPN status in system settings.','No server configuration has been added.','System permission is required to connect.','Restoring the secure tunnel','Could not reach the server.','Closing the secure tunnel'][s]
+const control=div('connection '+(up?'connected':''),
+  (mac?'':'<h3>'+names[s]+'</h3>')+div('power '+tone+(symbol==='progress'?' progress':''),I(symbol))+b(acts[s])+
+  (up?div('time','00:42:18'):div('hint','<p>'+detail+'</p>')))
+const addresses=[['WAN','192.0.2.8'],['IPv4','10.8.0.4'],['IPv6','2001:db8::a1']]
+const details=card((mac?'':b('Network details'))+addresses.map(([k,v])=>
+  row(line(k==='WAN'?'globe':mac?'rack':'server',k),div('mono',v),'address')).join(''),'status-section')
+const metric=(title,rate,total,packets)=>div('',line(title.toLowerCase(),title)+'<strong>'+rate+' MB/s</strong>'+sm(total)+sm('Packets '+packets))
+const speeds=card((mac?'':b('Live traffic'))+div('traffic',metric('Uplink','1.28','326.8 MB','94,814')+metric('Downlink','8.42','5.24 GB','1,428,672')),'status-section')
+const footer=mac?div('menu-actions rule',line('gear','Settings')+line('pulse','Diagnostics')+line('power','Quit')):''
+return title+div('stack',(no?'':profile)+control+(up?details+speeds:'')+footer)
+}
+function profiles(){
+  const add=btn(I('plus'),'soft add-server')
+  const title=row(div('grow','Configure'+sm('Choose the server for your next connection.')),add,'titlebar')
+  function profile(name,host,latency,selected){
+    const address=host+' · '+(latency?'<span class="link latency">'+latency+'&nbsp;ms</span>':'--')
+    const details=div('grow',div('row profile-name',b(name)+arrow)+'<small class="host">'+address+'</small>')
+    const action=selected?div('center in-use',I('activeProfile')+'<span>In use</span>'):
+      state===2&&!ios?'':btn('Use',state===2?'soft disabled':'soft')
+    return card(div('center rack',I('rack'))+details+action,'row profile-row'+(selected?' chosen':''))
+  }
+  const list=state===1?
+    card((ios?div('center',add):'')+sm('Add a profile to configure a Supernode.'),'empty stack'):
+    div('stack profile-rows',profile('Work','vpn.example.org:9527',24,true)+profile('Home','home.example.org:9527',null,false))
+  const language=card(row(line('globe','Language'),div('row',sm('English')+I('down'))),'language-row')
+  const note=card(I('info')+div('grow',b('Save changes before connecting')+
+    sm('Server, DNS and MTU changes apply the next time you connect.')),'row save-note')
+  return div('stack profile-list',title+list+div('',head('Preferences')+language)+note)
+}
+function editor(){
+let bad=state===1,del=state===2,creating=state===3
+let vals=[['Profile Name','Work'],[mac?'Server':'Host','vpn.example.org'],['Port',bad?'70000':'9527'],['Password',row('<span>••••••••</span>',I('eye'))],['IPv4 DNS','1.1.1.1'],['IPv6 DNS','2606:4700:4700::1111'],['MTU','1280–1427']]
+let f=j=>(mac?row(vals[j][0],div('field '+(bad&&j===2?'invalid':''),vals[j][1]),'form'):field(...vals[j],bad&&j===2))+(bad&&j===2?div('bad','Port must be a number between 1 and 65535.'):'')
+const section=(name,body)=>card(b(name)+body,'profile-group')
+const identity=div('field readonly',sm('Client Identifier')+'<code>9f2c7a1e08924b93<wbr>b85eb56e807584bd</code>')
+const mobileEditor=()=>div('stack profile-form',
+  section('Basic information',f(0)+identity)+
+  section('Server',f(1)+f(2)+f(3))+
+  section('DNS Servers',f(4)+f(5)+sm('Leave empty for defaults. Only assigned tunnel families are used.'))+
+  card(cell(b('Advanced settings'),go(sm('MTU 1420'))),'profile-advanced')+
+  (creating?'':btn('Delete Profile','danger'))+div('center',sm('Save changes before connecting')))
+let body=mac?card(row('Profile',div('row',btn(creating?'Add Profile ⌄':'Work ⌄','soft')+btn(I('plus'),'soft')+btn('Delete',creating?'danger disabled':'danger'))),'pad')+head('Connection')+card([0,1,2,3,6].map(f).join(''),'pad stack tight')+head('DNS Servers')+card(f(4)+f(5),'pad stack tight'):mobileEditor()
+return body+(del?modal('Delete this profile?',sm('“Work” will be deleted. This cannot be undone.'),'Delete','danger'):'')
+}
+function about(){return div('center stack about',pic('brand')+'<h3 style="font-size:'+(mac?22:26)+'px">Vault</h3>'+sm(translate('Version')+' 0.2.1 · 128')+'<p>An open-source, self-hosted VPN for all your devices</p>'+link('https://github.com/DigholeNet/vault')+div('center',link('License')+' · '+link('Privacy policy'))+sm('© 2026 Dighole Team'))}
+function settings(){
+let k=['general','edit','addresses','about'].indexOf(page),names=['General','Profiles','Status','About']
+let side=div('sidebar',names.map((v,j)=>div(j===k?'soft':'',line(['config','server','status','info'][j],v))).join(''))
+let copy=(l,v)=>cell(l,div('row',div('mono',v)+btn('Copy','soft')))
+let content=[()=>head('Startup')+card(cell('Launch at Login',div('toggle off',''))+cell('Connect when Vault opens',div('toggle','')))+head('Appearance')+card(cell('Show in Dock',div('toggle',''))+cell('Language',btn('English ⌄','soft')))+div('hint note','Closing a window keeps the VPN running. Quit ends the connection.'),editor,()=>head('Tunnel Addresses')+card(state?sm('Addresses are assigned by the server after connecting.'):copy('IPv4','10.8.0.4')+copy('IPv6','2001:db8::a1'))+head('Client Identifier')+card(copy('','9f2c7a1e84bd9127c20acfee0e8dff52')),about][k]()
+return div('settings',side+div('grow stack',div('body',(k===3?'':'<h3>'+names[k]+'</h3>')+content)+(k===1?row(sm('Server, DNS and MTU changes apply the next time you connect.'),btn('Save',state===1?'disabled':''),'footer'):'')))
+}
+function frame(){
+if(page==='welcome')return welcome()
+let menu=page==='status',diag=page==='diag',log=page==='logs',edit=page==='edit',isSettings=mac&&!menu&&!diag&&!log
+let chrome=mac&&!menu?div('chrome','<i></i><i></i><i></i>'+(isSettings?'Vault Settings':'Diagnostics & Logs')):''
+let sys=mac?'':row('9:41',div('row tight',I('status')+I('battery')),'sys')
+let heading=menu||page==='profiles'?'':mac?row(tabs(['Diagnostics','Runtime Logs'],log?1:0),diag?btn(state<2||[7,8].includes(state)?'Test targets':'This run','soft'):'','macbar'):edit?div('titlebar editorhead',I('back')+'<h3>Profile Details</h3>'+div('link '+(state===1?'disabled':''),'Save')):div('titlebar',diag||log?'Diagnostics':'About')+((diag||log)?tabs(['Connection Checks','Runtime Logs'],log?1:0):'')
+let content=isSettings?settings():div('body '+(log?'logbody':''),heading+({diag:diagnostic,logs,status,profiles,edit:editor,about})[page]())
+let ix=menu?0:page==='profiles'?1:page==='about'?3:2
+let nav=mac||edit?'':div('nav',['Status','Configure','Diagnostics','About'].map((v,j)=>div(j===ix?'here':'','<span>'+I(['status','config','pulse','info'][j])+'</span>'+v)).join(''))
+const switching=(menu&&state===9)||(page==='profiles'&&state===3)
+const alert=switching?div('switch-overlay',div('switch-alert',
+  '<strong>Switch Profile</strong><p>The current tunnel will disconnect before connecting to Home.</p>'+
+  div('switch-actions',div('switch-cancel','Cancel')+div('switch-confirm','Switch')))):''
+return chrome+sys+content+nav+alert+(mac&&diag?row(sm(state===2?'Results update as each check completes.':'Mean request time, including failures and retries.'),btn(I('copy')+'Copy report','soft '+(state<3||[7,8,12].includes(state)?'disabled':'')),'footer'):'')
+}
+</script>
+<style>
+.disabled{opacity:.5}.about{align-items:center;min-height:96%;text-align:center;overflow-wrap:anywhere}.about .link{font-size:13px}.logbody{display:flex;flex-direction:column}.logs{height:auto;flex:1;min-height:0}.logs .field{min-height:42px}.macbar{margin-bottom:14px}.mac .summary .rule{margin-top:15px;padding-top:12px}.mac .summary .grow{max-width:610px}.mac .stack.grow{gap:0}.mac .form .field{width:70%}.mac .form+.bad{padding-left:30%}.mac .settings .pad{padding:10px 16px}.mac .settings .body{padding-bottom:18px}.frame .editorhead{z-index:1;position:sticky;top:0;background:var(--paper);font-size:15px;min-height:54px}.compact .cell{padding-inline:12px}.compact .detail{padding-left:39px}.mac .logbody .row .field{min-height:32px;padding-block:5px}.mac .about .brand{width:70px;height:70px}.frame .body{overscroll-behavior:contain}.frame .sheet{z-index:5}.frame .logbody .field{border-color:var(--field-outline);border-radius:12px}.frame .field:not(.invalid):not(.readonly){border-color:var(--field-outline)}.frame{--field-outline:#748199}.frame.night{--field-outline:#838fa9}.logbody .field svg{color:var(--hint)}.compact .nav{padding-inline:6px}.frame.android .editorhead{font-size:15px;min-height:58px}.mac .settings .body>.card:first-of-type{position:sticky;top:0}.mac .settings .body:has(.form){padding-top:0;margin-top:18px}.mac .settings .body:has(.form)>h3{margin-bottom:10px}.frame .nav .here span{background:var(--tint)}.frame .headline{overflow-wrap:anywhere}.frame .stack .center{align-items:center}.frame .cell .row{min-width:0}.review-note{color:#53627a}.mac .card .rowcell.hint{background:var(--field)}.cancel .signal,.chip.quiet{color:var(--hint);background:var(--muted)}
+.connection:not(.connected) .power{background:var(--card);color:var(--primary)}
+.connection .power.bad{color:var(--bad)}
+.connection .power.warn{color:var(--amber)}
+.focusrow .row b,.focusrow .row:first-child b{color:var(--ink)}
+.focusrow.detail{color:var(--ink)}
+.focusrow.detail>div:first-child span:last-child{color:var(--bad)}
+.mac .log{--tint:#303657;--primary:#c5c8ff}
+.log .warn,.log .bad{color:inherit}
+.log .warn:before,.log .bad:before{display:inline-block;content:"";height:7px;width:7px;border-radius:50%;margin-right:5px;background:var(--amber)}
+.log .bad:before{background:var(--bad)}
+.log .warn time,.log .bad time{margin-right:4px}
+.frame .danger{background:var(--muted);color:var(--bad)}
+
+.frame.night .connected{background:#222f56}
+.frame.night .connected .power{background:#dee4ff;color:#403da8}
+.frame .connection .power.bad{color:var(--bad)}
+.frame .connection .power.warn{color:var(--amber)}
+.card.log.center{align-items:center}.frame:not(.mac) .logs .field{min-height:44px}.mac .summary .progress{width:300px}.mac .pad .btn{white-space:nowrap}
+.mac .detail>div{max-width:420px}.target+.label{margin-top:4px}.frame .body>.label:first-child{margin-top:0}.mac .settings .body{flex:1;min-height:0}.frame .summary .headline{font-weight:650}.logs .log{flex:1 1 0}.mac .macbar .btn{min-height:32px}.mac .logs .log{padding:18px}.mac .sheet .card{width:100%}
+.popover .stack{gap:10px}
+.popover .time{font-size:21px;font-variant-numeric:tabular-nums}
+.popover .body{flex:none;padding:12px 16px 6px}
+.popover .titlebar{font-size:17px;font-weight:600;padding:0 0 10px;border-bottom:1px solid var(--line);margin-bottom:10px}
+.popover .profile-selector{min-height:38px;padding-inline:14px;background:transparent;font-size:13px}
+.popover .profile-selector .row{gap:12px}
+.popover .profile-selector svg,.popover .profile-selector .row+.row{color:var(--hint)}
+.popover .profile-selector .row+.row{font-size:12px}
+.popover .profile-selector .arrow svg{width:13px}
+.popover .connection{padding:12px 20px;border-radius:20px}
+.popover .connection:not(.connected){box-shadow:inset 0 0 0 1px var(--line)}
+.popover .connection:not(.connected)>b{color:var(--primary)}
+.popover .connection .power{width:64px;height:64px;margin:6px auto 10px;box-shadow:none;border:1px solid currentColor}
+.popover .connection:not(.connected) .power:not(.progress){border-color:var(--line)}
+.popover .connection .power.stopping,.popover .connection .power.stopping+b{color:var(--hint)}
+.popover .power svg{width:32px;height:32px}
+.popover .connection .hint p,.popover .time{margin:12px 0 0}
+.popover .connection .hint{font-size:12px}
+.switch-overlay{position:absolute;inset:0;z-index:10;display:grid;place-items:center;background:rgb(0 0 0 / 18%)}
+.switch-alert{width:min(320px,90%);border-radius:32px;padding:20px 16px 16px;letter-spacing:normal;line-height:22px;background:color-mix(in srgb,var(--card) 74%,transparent);backdrop-filter:blur(24px);box-shadow:0 6px 28px #0002,inset 0 0 0 1px #fff5}
+.switch-alert strong{display:block;padding-inline:14px;font-size:17px}
+.switch-alert p{margin:6px 14px 18px;font-size:15px;line-height:20px}
+.switch-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;color:var(--primary);font-size:17px;text-align:center;font-weight:500}
+.ios .switch-actions>div{border-radius:24px;line-height:48px;background:color-mix(in srgb,var(--ink) 11%,transparent)}
+.android .switch-overlay{background:rgb(0 0 0 / 32%)}
+.android .switch-alert{width:min(360px,calc(100% - 48px));background:var(--card);border-radius:28px;padding:24px 24px 16px;box-shadow:0 4px 12px #0002}
+.android .switch-alert strong{padding:0}
+.android .switch-alert p{margin:16px 0 32px;color:var(--hint);font-size:14px}
+.android .switch-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:0 24px;font-size:14px;line-height:48px}
+.popover .switch-overlay{background:rgb(0 0 0 / 20%)}
+.popover .switch-alert{width:300px;padding:16px;border-radius:16px;text-align:center;background:var(--card);box-shadow:0 3px 10px #0002}
+.popover .switch-alert strong{font-size:13px;line-height:16px}
+.popover .switch-alert p{margin:12px 0;font-size:13px;line-height:16px}
+.popover .switch-actions{font-size:13px;font-weight:600;line-height:32px}
+.popover .switch-actions>div{border-radius:14px;background:var(--tint)}
+.popover .switch-actions .switch-confirm{background:#514bc8;color:white}
+.popover .status-section{padding:12px;gap:9px}
+.popover .traffic>div{gap:7px}
+.menu-actions{display:grid;grid-template-columns:repeat(3,1fr);padding-top:10px;color:var(--hint)}
+.menu-actions .row{justify-content:center;gap:5px;min-height:32px;position:relative}
+.menu-actions svg{width:15px;height:15px}
+.menu-actions .row+.row:before{content:'';position:absolute;left:0;height:22px;border-left:1px solid var(--line)}
+.popover .power.progress svg{width:50px;height:50px;animation:menu-progress 1.2s linear infinite}
+@keyframes menu-progress{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.popover .power.progress svg{animation:none}}
+.frame:not(.mac) .summary .headline{margin:10px 0 4px}
+.frame:not(.mac) .summary .btn{margin-top:12px}
+.frame:not(.mac) .summary+.target{min-height:48px}
+.frame:not(.mac) .logbody>.tabs{margin-bottom:10px}
+.frame:not(.mac) .logs{gap:8px}
+.frame:not(.mac) .log>div{margin-bottom:8px}
+.frame.android .logs .field{min-height:48px}
+.compact .titlebar{padding-bottom:10px}
+.compact .body>.tabs{margin-bottom:10px}
+.compact .summary~.card .cell{min-height:48px;gap:6px}
+.compact .summary~.card .cell .row{gap:5px}
+.compact .summary~.card .cell .tight{flex-shrink:0}
+.compact .stack:has(.connected){gap:12px}
+.compact .connected{padding:16px;min-height:200px;border-radius:20px}
+.android.compact .connected .power{width:64px;height:64px;margin:8px auto 4px}
+.android.compact .connected .power svg{width:32px;height:32px}
+.compact .time{font-size:22px;margin-top:4px}
+.compact .connected~.card .cell{min-height:44px}
+.titlebar:has(.status-badge){flex-wrap:wrap}
+.status-badge{display:flex;align-items:center;gap:7px;padding:7px 12px;line-height:16px;font-weight:600;letter-spacing:0;color:#3730A3}
+.night .status-badge:not(.quiet){color:#C7D2FE}
+.status-badge::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--primary);flex:none}
+.status-badge.quiet::before{background:#8A96A8}
+.status-section{padding:14px;display:grid;gap:8px;font-size:15px;line-height:20px}
+.status-section>b{margin-bottom:2px}
+.status-section .row,.status-section small{font-size:12px;line-height:16px;color:var(--hint)}
+.status-section svg{width:18px;height:18px}
+.status-section .address:first-of-type{padding-bottom:8px;border-bottom:1px solid var(--line)}
+.status-section .traffic{gap:0}
+.status-section .traffic>div{display:grid;gap:4px}
+.status-section .traffic .row{justify-content:center;gap:6px}
+.status-section .traffic strong{font:700 17px/20px ui-monospace,Menlo,monospace}
+.android.compact .status-section .address:nth-child(n+3){flex-direction:column;align-items:flex-start;gap:4px}
+.android.compact .status-section .traffic{flex-direction:column;align-items:stretch;gap:12px}
+.android.compact .status-section .traffic>div+div{border:0;border-top:1px solid var(--line);padding-top:12px}
+</style><script>
+function renderFrame(force=false){
+let w=mac?(page==='status'?340:['diag','logs'].includes(page)?960:narrow?680:800):narrow?(ios?375:320):ios?390:412
+let h=mac?(page==='status'?null:['diag','logs'].includes(page)?narrow?720:752:narrow?520:652):narrow?(ios?667:640):ios?844:892
+if(page==='welcome'){w=560;h=360}
+const el=document.createElement('div')
+el.lang=document.documentElement.lang
+el.className='frame '+(mac?'mac '+(page==='status'?'popover':''):ios?'ios':'android')+(dark?' night':'')+(narrow&&!mac?' compact':'')
+el.innerHTML=frame()
+// Translate text before measuring auto-sized windows. Keep SVG, markup and sample data intact.
+if(el.lang==='zh-CN'){
+  const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT)
+  while(walker.nextNode()){
+    const node=walker.currentNode
+    node.data=translate(node.data)
+  }
+}
+el.style.width=w+'px';if(h===null){
+  $('stage').append(el)
+  h=el.offsetHeight
+  el.remove()
+}
+el.style.height=h+'px'
+let fig=document.createElement('figure');fig.innerHTML='<figcaption><span>'+(device+' · '+translate(labels[page][state]))+'</span><span>'+w+' × '+h+'</span></figcaption>';fig.append(el)
+const stage=$('stage')
+const z=actual||force?1:Math.min(1,(stage.clientWidth-(innerWidth<=870?20:48))/w,Math.max(490,stage.clientHeight-80)/h)
+fig.style.zoom=z
+return fig
+}
+function button(text,on,fn,icon){
+  const el=document.createElement('button')
+  if(icon)el.innerHTML=I(icon)
+  el.append(document.createTextNode(text))
+  el.classList.toggle('on',on)
+  el.onclick=fn
+  return el
+}
+function visit(id,index,platform=device){
+  const hash=[platform,id,index].filter(v=>v!==undefined).join('/')
+  if(location.hash.slice(1)!==hash)location.hash=hash
+}
+function platform(next){
+  if(next===device)return
+  if(current.id==='profiles'&&next==='macOS')return visit('edit',0,next)
+  if(['general','addresses'].includes(current.id))return visit('status',0,next)
+  visit(current.id,state,next)
+}
+function navigation(list){
+  const nav=$('screens'),picker=$('phonepick')
+  nav.replaceChildren()
+  picker.replaceChildren()
+  let section,options
+  for(const screen of list){
+    if(screen.section!==section){
+      section=screen.section
+      const heading=document.createElement('h2')
+      heading.textContent=section
+      nav.append(heading)
+      options=document.createElement('optgroup')
+      options.label=section
+      picker.append(options)
+    }
+    const selected=screen===current
+    const el=button(screen.title,selected,()=>visit(screen.id))
+    const icon=document.createElement('span')
+    icon.className='symbol'+(screen.step?' number':'')
+    icon.innerHTML=screen.step||I(screen.icon)
+    el.prepend(icon)
+    if(selected)el.setAttribute('aria-current','page')
+    if(screen.states.length>1){
+      const count=document.createElement('span')
+      count.className='count'
+      count.textContent=screen.states.length
+      count.setAttribute('aria-label',translate('{count} states').replace('{count}',screen.states.length))
+      el.append(count)
+    }
+    nav.append(el)
+    options.append(new Option(screen.title,screen.id,false,selected))
+  }
+  picker.value=current.id
+  picker.onchange=()=>visit(picker.value)
+  const index=list.indexOf(current)
+  let previous=list[index-1],next=list[index+1]
+  // Follow the connection in order, leaving errors and alternatives in the state picker.
+  const connect=list.find(s=>s.id==='connect')
+  function connectionStep(i){
+    const value=connect.states[i]
+    return {id:connect.id,state:value,title:translate(labels.status[value])}
+  }
+  if(current===connect){
+    const i=connect.states.indexOf(state)
+    if(i>0)previous=connectionStep(i-1)
+    if(i<connect.states.length-1)next=connectionStep(i+1)
+  }else if(previous===connect&&connect){
+    previous=connectionStep(connect.states.length-1)
+  }
+  if(previous){
+    const back=button('',false,()=>visit(previous.id,previous.state),'back')
+    back.title=translate('Previous')+' · '+previous.title
+    back.setAttribute('aria-label',back.title)
+    $('turns').append(back)
+  }
+  if(next){
+    const forward=button('',false,()=>visit(next.id,next.state))
+    forward.className='next'
+    forward.innerHTML=I('right')
+    forward.title=translate('Next')+' · '+next.title
+    forward.setAttribute('aria-label',forward.title)
+    $('turns').append(forward)
+  }
+}
+function draw(){
+  const list=screens().map(screen => ({
+    ...screen, title:translate(screen.title), section:translate(screen.section)
+  }))
+  current=list.find(s=>s.id===screenId)||list[0]
+  page=current.view||current.id
+  if(!current.states.includes(state))state=current.states[0]
+  const focus=document.activeElement
+  const parent=focus.parentElement
+  const position=parent?[...parent.children].indexOf(focus):-1
+  for(const id of ['tools','devices','turns','stage','bar'])$(id).replaceChildren()
+  for(const d of devices){
+    const tab=button(d,d===device,()=>platform(d))
+    tab.setAttribute('aria-pressed',d===device)
+    $('devices').append(tab)
+  }
+  navigation(list)
+  $('title').textContent=current.title
+  $('desc').textContent=description()
+  const tools=[['Dark preview','contrast',dark,()=>dark=!dark],
+    [mac?'Minimum size':'Narrow',mac?'screen':'phone',narrow,()=>narrow=!narrow],
+    ['Actual size','size',actual,()=>actual=!actual]]
+  for(const [title,icon,on,toggle] of tools){
+    const el=button(translate(title),on,()=>{toggle();draw()},icon)
+    el.title=translate(title)
+    el.setAttribute('aria-label',el.title)
+    el.setAttribute('aria-pressed',on)
+    if(mac&&['welcome','status'].includes(page)&&icon==='screen')el.disabled=true
+    $('tools').append(el)
+  }
+  const statePicker=$('statepick')
+  statePicker.replaceChildren()
+  statePicker.hidden=current.states.length<2
+  statePicker.onchange=()=>visit(current.id,Number(statePicker.value))
+  if(current.states.length>1)for(const j of current.states){
+    statePicker.append(new Option(translate(labels[page][j]),j,false,state===j))
+    const el=button(translate(labels[page][j]),state===j,()=>visit(current.id,j))
+    el.setAttribute('aria-pressed',state===j)
+    $('bar').append(el)
+  }
+  $('stage').append(renderFrame())
+  $('stage').scrollTo(0,0)
+  $('context').scrollTop=0
+  if(['screens','tools','devices','bar','turns'].includes(parent?.id)){
+    const target=parent.id==='screens'?parent.querySelector('.on'):
+      parent.id==='turns'?parent.querySelector(focus.classList.contains('next')?'.next':'button:not(.next)')||parent.firstElementChild:
+      parent.children[position]
+    target?.focus({preventScroll:true})
+  }
+  $('screens').querySelector('.on').scrollIntoView({block:'nearest'})
+  $('bar').querySelector('.on')?.scrollIntoView({block:'nearest',inline:'nearest'})
+}
+function openSection(){
+  const key=location.hash.slice(1)
+  const [platform,id,index]=key.split('/')
+  device=devices.includes(platform)?platform:'iOS'
+  mac=device==='macOS'
+  ios=device==='iOS'
+  screenId=id
+  state=Number(index)
+  draw()
+}
+$('options').onclick=()=>{
+  const show=$('options').getAttribute('aria-expanded')!=='true'
+  $('options').setAttribute('aria-expanded',String(show))
+  $('tools').classList.toggle('expanded',show)
+  $('stage').replaceChildren(renderFrame())
+}
+$('hint').onclick=()=>{
+  const shown=$('hint').getAttribute('aria-expanded')==='true'
+  $('hint').setAttribute('aria-expanded',String(!shown))
+  $('desc').classList.toggle('expanded',!shown)
+  $('stage').replaceChildren(renderFrame())
+}
+window.addEventListener('DOMContentLoaded',()=>{
+  openSection()
+  window.addEventListener('hashchange',openSection)
+  window.addEventListener('vault-language-change',draw)
+  window.addEventListener('resize',draw)
+})
+</script></body></html>
