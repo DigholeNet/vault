@@ -7,7 +7,7 @@
 #     Tools, DEVELOPER_DIR is set automatically
 #   - Apple Distribution (default iOS export) and Developer ID Application
 #     (macOS Release archive), with matching provisioning profiles
-#   - Rust Apple targets (see clients/apple/README.md, Build & test)
+#   - Rust Apple targets (see website/docs/building.html#apple)
 #
 # Usage: TEAM_ID=<your-team-id> scripts/package-apple.sh
 #

@@ -7,6 +7,7 @@ import re
 import shutil
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.error import HTTPError
@@ -18,6 +19,7 @@ spec = importlib.util.spec_from_file_location("site_release", Path(__file__).wit
 site_release = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(site_release)
 BASE = site_release.BASE
+DOCS = ["docs.html"] + sorted("docs/" + file.name for file in (site_release.SITE / "docs").glob("*.html"))
 
 
 def release(names=()):
@@ -72,33 +74,83 @@ class PageTests(unittest.TestCase):
         site = site_release.SITE
         source = (site / "zh-CN.js").read_text().strip()
         catalog = json.loads(source.removeprefix("window.vaultChinese = ").removesuffix(";"))
-        for path in ("index.html", "site.js", "ui/index.html", "ui/spec.html"):
+        for path in ("index.html", "site.js", "preview.html", "ui/spec.html", *DOCS):
             text = (site / path).read_text()
-            keys = set(re.findall(r'data-(?:label-|available-)?zh="([^"]+)"', text))
+            keys = set(re.findall(r'data-(?:label-|available-|rich-|description-)?zh="([^"]+)"', text))
             self.assertFalse(keys - catalog.keys(), path)
-            if path.startswith("ui/"):
+            if path.endswith(".html") and path != "index.html":
                 self.assertNotRegex(text, r"[一-鿿]", path)
         self.assertTrue(catalog["prototype"])
         self.assertTrue(catalog["prototype_help"])
 
+    def test_documentation_navigation(self):
+        site = site_release.SITE
+        navigation = (site / "docs/docs.js").read_text()
+        pages = re.findall(r'^\s*\["([a-z0-9-]+)",', navigation, re.MULTILINE)
+        self.assertCountEqual(DOCS, ["docs.html" if slug == "index" else f"docs/{slug}.html" for slug in pages])
+        for path in DOCS:
+            source = (site / path).read_text()
+            slug = "index" if path == "docs.html" else Path(path).stem
+            self.assertIn(f'data-docs="{slug}"', source)
+            title = re.search(r'<h1[^>]*>([^<]+)</h1>', source)[1]
+            self.assertIn(f'["{slug}", "{title}",', navigation)
+
+    def test_search_metadata(self):
+        site = site_release.SITE
+        base = "https://www.dighole.net/"
+        sitemap = ET.parse(site / "sitemap.xml")
+        urls, titles, descriptions = [], set(), set()
+        for page in site.rglob("*.html"):
+            with self.subTest(page=page):
+                path = page.relative_to(site).as_posix()
+                url = base if path == "index.html" else base + path
+                urls.append(url)
+                source = page.read_text()
+                self.assertEqual(re.findall(r'<link rel="canonical" href="([^"]+)"', source), [url])
+                title, = re.findall(r'<title[^>]*>([^<]+)</title>', source)
+                description, = re.findall(r'<meta name="description"[^>]*content="([^"]+)"', source)
+                self.assertNotIn(title, titles)
+                self.assertNotIn(description, descriptions)
+                titles.add(title)
+                descriptions.add(description)
+                self.assertIn(f'property="og:url" content="{url}"', source)
+                self.assertIn(f'property="og:title" content="{title}"', source)
+                self.assertIn('property="og:description"', source)
+                self.assertIn('property="og:image"', source)
+                self.assertIn('name="twitter:card"', source)
+                metadata, = re.findall(r'<script type="application/ld\+json">(.*?)</script>', source, re.S)
+                self.assertEqual(json.loads(metadata)["url"], url)
+        self.assertCountEqual(urls, [loc.text for loc in sitemap.findall(".//{*}loc")])
+
     def test_structure_and_navigation(self):
         site = site_release.SITE
-        for path in ("index.html", "ui/index.html", "ui/spec.html"):
+        for path in ("index.html", "preview.html", "ui/spec.html", *DOCS):
             with self.subTest(path=path):
                 source = site / path
                 page = PageParser()
-                page.feed(source.read_text())
+                html = source.read_text()
+                self.assertLess(html.index('name="theme-color"'), html.index('theme.js'))
+                page.feed(html)
                 page.close()
                 self.assertEqual(page.stack, [])
                 self.assertEqual(page.targets - page.ids, set())
                 for link in page.local_links:
                     target = (source.parent / link).resolve()
                     self.assertTrue(target.is_relative_to(site) and target.is_file(), link)
+                for link in page.links:
+                    if path.startswith("ui/") and link.startswith("../preview.html#"):
+                        # The prototype uses screen routes, not fragment IDs.
+                        self.assertRegex(link, r"^\.\./preview\.html#(Android|iOS|macOS)/[a-z-]+(?:/\d+)?$")
+                    elif ".html#" in link and not link.startswith("http"):
+                        file, fragment = link.split("#", 1)
+                        target_page = PageParser()
+                        target_page.feed((source.parent / file).read_text())
+                        self.assertIn(fragment, target_page.ids, link)
                 if path == "index.html":
                     self.assertEqual(page.assets - set(ASSETS), set())
-                    self.assertTrue({"ui/index.html", "ui/spec.html"} <= page.links)
+                    self.assertTrue({"preview.html", "docs.html", "ui/spec.html"} <= page.links)
                 else:
-                    self.assertIn("../index.html", page.links)
+                    self.assertIn("../index.html" if "/" in path else "index.html", page.links)
 
 
 class AssetVersionTests(unittest.TestCase):
@@ -106,6 +158,9 @@ class AssetVersionTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             site = Path(directory)
             shutil.copytree(site_release.SITE / "ui", site / "ui")
+            shutil.copytree(site_release.SITE / "docs", site / "docs")
+            for page in ("preview.html", "docs.html"):
+                shutil.copy(site_release.SITE / page, site / page)
             index = site / "index.html"
             source = (site_release.SITE / "index.html").read_text()
             index.write_text(source)
@@ -129,11 +184,18 @@ class AssetVersionTests(unittest.TestCase):
             version_assets(site)
             updated = expected.replace(urls["theme.js"], "theme.js?v=ba7816bf8f01")
             self.assertEqual(index.read_text(), updated)
-            for page in ("index.html", "spec.html"):
-                ui = (site / "ui" / page).read_text()
-                self.assertIn('../theme.js?v=ba7816bf8f01"', ui)
-                self.assertIn('../' + urls['site.js'], ui)
-                self.assertIn('href="ui.css?v=', ui)
+            for path in (*DOCS, "preview.html", "ui/spec.html"):
+                html = (site / path).read_text()
+                root = "../" if "/" in path else ""
+                self.assertIn(root + 'theme.js?v=ba7816bf8f01"', html)
+                self.assertIn(root + urls["site.js"], html)
+                if path in DOCS:
+                    prefix = "docs/" if path == "docs.html" else ""
+                    self.assertIn(f'href="{prefix}docs.css?v=', html)
+                    self.assertIn(f'src="{prefix}docs.js?v=', html)
+                else:
+                    prefix = "ui/" if path == "preview.html" else ""
+                    self.assertIn(f'href="{prefix}ui.css?v=', html)
 
     def test_missing_reference_leaves_html_untouched(self):
         with tempfile.TemporaryDirectory() as directory:

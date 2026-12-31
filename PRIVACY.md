@@ -72,7 +72,7 @@ Resolvers and target operators can observe the queries or connections and
 the source IP visible on the selected route. These requests are connectivity
 checks, not analytics reports to the software authors. HTTPS response samples
 remain in Rust; only validated metadata is returned to the app.
-See [shared diagnostics](docs/diagnostics-engine.md) for probe scopes and defaults.
+See [shared diagnostics](https://www.dighole.net/docs/diagnostics.html) for probe scopes and defaults.
 
 ### Server (supernode)
 

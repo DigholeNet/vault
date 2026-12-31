@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>Manage profiles · Vault Docs</title>
+  <meta name="description" data-description-zh="seo_profiles" content="Create and switch Vault profiles on Android, iOS and macOS. Check DNS defaults, MTU limits and credential storage.">
+  <link rel="canonical" href="https://www.dighole.net/docs/profiles.html">
+  <meta property="og:site_name" content="Vault">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://www.dighole.net/docs/profiles.html">
+  <meta property="og:title" content="Manage profiles · Vault Docs">
+  <meta property="og:description" content="Create and switch Vault profiles on Android, iOS and macOS. Check DNS defaults, MTU limits and credential storage.">
+  <meta property="og:image" content="https://www.dighole.net/assets/app-icon.png">
+  <meta property="og:image:alt" content="Vault app icon">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Manage profiles · Vault Docs","url":"https://www.dighole.net/docs/profiles.html","inLanguage":["en","zh-CN"]}</script>
+  <link rel="icon" href="../assets/app-icon.png">
+  <script src="../theme.js"></script>
+  <link rel="stylesheet" href="../theme.css">
+  <link rel="stylesheet" href="../site.css">
+  <link rel="stylesheet" href="docs.css">
+  <script src="../zh-CN.js" defer></script>
+  <script src="../site.js" defer></script>
+  <script src="docs.js" defer></script>
+</head>
+<body data-docs="profiles">
+<header class="site-header">
+  <a class="brand" href="../index.html" aria-label="Vault home" data-label-zh="vault_home" data-label-en="Vault home"><img src="../assets/app-icon.png" alt="" width="34" height="34"><span>Vault</span></a>
+</header>
+<main>
+  <aside>
+    <noscript><a href="../docs.html">Docs</a> · <a href="quick-start.html">First connection</a> · <a href="../index.html">Vault home</a></noscript>
+  </aside>
+  <article>
+    <div class="article-tools">
+      <div id="crumb"></div>
+      <details id="outline" hidden>
+        <summary data-zh="on_page">On this page</summary>
+        <nav id="toc" aria-label="On this page" data-label-en="On this page" data-label-zh="on_page"></nav>
+      </details>
+    </div>
+    <h1 data-zh="doc_profiles">Manage profiles</h1>
+<p data-rich-zh="doc_profile_intro">A profile saves the server address, UDP port and password on this device. Editing it leaves the Supernode settings unchanged. On Linux, edit the <a href="linux.html#configuration">Edge configuration file</a>.</p>
+<h2 id="manage" data-zh="doc_manage_heading">Add, switch or remove a profile</h2>
+<ol>
+<li data-zh="doc_profile_add">On Android or iOS, open Configure. On macOS, open Settings → Profiles. Choose +, give the profile a name, enter the server address, UDP port and password, then save.</li>
+<li data-zh="doc_profile_select">Choose a profile on Status or in the macOS menu bar. If disconnected, choose Connect. If connected, choose Switch to disconnect and connect with the new profile, or cancel to keep the current connection.</li>
+<li data-zh="doc_profile_remove">Edit or delete profiles in the profile list. Saved changes apply on the next connection. Disconnect before renaming or deleting the active profile.</li>
+</ol>
+<h2 id="fields" data-zh="doc_fields_heading">Client connection settings</h2>
+<ul>
+<li data-rich-zh="doc_profiles_4"><strong>Profile Name</strong> is a unique name on this device, such as Home or Office.</li>
+<li data-rich-zh="doc_profiles_5"><strong>Device ID</strong> is generated automatically on this device.</li>
+<li data-rich-zh="doc_profiles_6"><strong>Host</strong> (<strong>Server</strong> on macOS) is the Supernode domain or IP address, such as <code>vpn.example.com</code>. Omit the URL scheme, port and path.</li>
+<li data-rich-zh="doc_profiles_7"><strong>Port</strong> must match the UDP port on Supernode (1–65535, default 9527).</li>
+<li data-rich-zh="doc_profiles_8"><strong>Password</strong> must match the VPN password set on Supernode. Ask your server administrator if you don’t have it.</li>
+<li data-rich-zh="doc_profiles_9"><code>MTU</code>: 1280–1427; empty uses automatic link-based sizing; a value caps the automatic result</li>
+<li data-rich-zh="doc_profiles_10"><code>IPv4 DNS</code>: Comma-separated IPv4 resolvers; empty uses <code>1.1.1.1,8.8.8.8</code></li>
+<li data-rich-zh="doc_profiles_11"><code>IPv6 DNS</code>: Comma-separated IPv6 resolvers; empty uses
+<code>2001:4860:4860::8888,2001:4860:4860::8844</code></li>
+</ul>
+<h2 id="preferences" data-zh="doc_preferences_heading">App preferences</h2>
+<ul>
+<li data-rich-zh="doc_profiles_12"><code>Probe domains</code>: App-wide Diagnostics setting, not a per-profile field;
+comma-separated domains, empty uses <code>www.google.com,github.com,t.co</code></li>
+<li data-rich-zh="doc_profiles_13"><code>Language</code>: App language; defaults to the system language and applies immediately</li>
+</ul>
+<p data-zh="doc_profiles_14">Each DNS field accepts up to four addresses of its own family; probe domains
+are limited to 32 entries. IPv4-only tunnels apply only IPv4 DNS, IPv6-only
+tunnels apply only IPv6 DNS, and dual-stack tunnels combine both lists.
+Profile changes apply on the next connection. Probe-domain edits apply to the
+next diagnostics run without reconnecting; language and macOS general settings
+apply immediately.</p>
+<h2 id="credentials" data-zh="doc_credentials_heading">Credentials and upgrades</h2>
+<p data-rich-zh="doc_profile_upgrade">Legacy single-profile settings and passwords are not migrated. <a href="installation.html#upgrade-together">Back up settings before upgrading</a> and recreate your profiles.</p>
+<h3 id="android" data-zh="doc_android_heading">Android</h3>
+<p data-zh="doc_android_24">Credentials use Android Keystore encryption, with an app-private plaintext
+fallback if encryption fails. A dialog warns after a save that leaves credentials
+in plaintext. Affected profiles also show a warning until encryption succeeds.</p>
+<h3 id="apple" data-zh="doc_apple_heading">iOS and macOS</h3>
+<p data-zh="doc_apple_storage">Apple clients store profiles in the App Group and keep a separate Keychain password for each profile.</p>
+<p data-rich-zh="doc_apple_disconnect">If disconnecting fails, check the status badge and choose <strong>Retry Disconnect</strong> to finish cleanup, including disabling on-demand VPN when needed. Retrying does not start a connection or resume a cancelled switch.</p>
+    <nav id="next"></nav>
+  </article>
+</main>
+<footer class="site-footer"></footer>
+</body>
+</html>

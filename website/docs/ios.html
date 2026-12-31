@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>iOS · Vault Docs</title>
+  <meta name="description" data-description-zh="seo_ios" content="Build and sign Vault for an iPhone, approve the VPN connection and learn how the tunnel responds to network changes.">
+  <link rel="canonical" href="https://www.dighole.net/docs/ios.html">
+  <meta property="og:site_name" content="Vault">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://www.dighole.net/docs/ios.html">
+  <meta property="og:title" content="iOS · Vault Docs">
+  <meta property="og:description" content="Build and sign Vault for an iPhone, approve the VPN connection and learn how the tunnel responds to network changes.">
+  <meta property="og:image" content="https://www.dighole.net/assets/app-icon.png">
+  <meta property="og:image:alt" content="Vault app icon">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"iOS · Vault Docs","url":"https://www.dighole.net/docs/ios.html","inLanguage":["en","zh-CN"]}</script>
+  <link rel="icon" href="../assets/app-icon.png">
+  <script src="../theme.js"></script>
+  <link rel="stylesheet" href="../theme.css">
+  <link rel="stylesheet" href="../site.css">
+  <link rel="stylesheet" href="docs.css">
+  <script src="../zh-CN.js" defer></script>
+  <script src="../site.js" defer></script>
+  <script src="docs.js" defer></script>
+</head>
+<body data-docs="ios">
+<header class="site-header">
+  <a class="brand" href="../index.html" aria-label="Vault home" data-label-zh="vault_home" data-label-en="Vault home"><img src="../assets/app-icon.png" alt="" width="34" height="34"><span>Vault</span></a>
+</header>
+<main>
+  <aside>
+    <noscript><a href="../docs.html">Docs</a> · <a href="quick-start.html">First connection</a> · <a href="../index.html">Vault home</a></noscript>
+  </aside>
+  <article>
+    <div class="article-tools">
+      <div id="crumb"></div>
+      <details id="outline" hidden>
+        <summary data-zh="on_page">On this page</summary>
+        <nav id="toc" aria-label="On this page" data-label-en="On this page" data-label-zh="on_page"></nav>
+      </details>
+    </div>
+    <h1 data-zh="doc_ios">iOS</h1>
+<h2 id="install-on-a-device" data-zh="doc_ios_3">Install on a device</h2>
+<p data-rich-zh="doc_ios_2">Running the iOS VPN on a physical device requires Apple Developer Program
+membership and signing profiles with Network Extension and App Group
+entitlements. Unsigned simulator builds are for UI development and tests,
+not for establishing an iOS VPN tunnel. See Apple’s
+<a href="https://developer.apple.com/documentation/xcode/configuring-network-extensions/">Network Extension configuration</a>
+and <a href="https://developer.apple.com/help/account/reference/supported-capabilities-ios">supported iOS capabilities</a>.</p>
+<p data-rich-zh="doc_ios_4">Follow the <a href="building.html#apple">Apple build steps</a> and <a href="building.html#building-your-own-fork">sign your fork</a>. Select the device in Xcode and run the Vault scheme.</p>
+<h2 id="connect" data-zh="doc_ios_5">Add a profile and connect</h2>
+<ol>
+<li data-rich-zh="doc_mobile_open">Open <strong>Configure</strong> and tap + to add a profile.</li>
+<li data-zh="doc_client_name">Give the profile a name you’ll recognize, such as Home.</li>
+<li data-rich-zh="doc_mobile_host">In <strong>Host</strong>, enter your Supernode domain or IP address, for example <code>vpn.example.com</code>. Omit the URL scheme and port.</li>
+<li data-rich-zh="doc_client_save">Enter the UDP port and password set on the server, then choose <strong>Save</strong>. The default port is 9527.</li>
+<li data-rich-zh="doc_ios_connect">Open <strong>Status</strong>, select the saved profile and tap <strong>Connect</strong>. Allow iOS to add a VPN configuration when prompted.</li>
+</ol>
+<p data-rich-zh="doc_client_defaults">Leave MTU and DNS blank to use the <a href="profiles.html#fields">default MTU and DNS settings</a>.</p>
+<p data-zh="doc_ios_6">Check the assigned tunnel addresses on Status. Open Diagnostics to test connectivity and read logs.</p>
+<h2 id="network-changes" data-zh="doc_network_changes_heading">Network changes</h2>
+<p data-zh="doc_ios_transport">The tunnel provider binds the UDP socket to the selected physical interface for both Supernode and direct traffic. Wi-Fi and Ethernet can supply LAN candidates.</p>
+<p data-zh="doc_ios_10">On a network change or reconnect, the provider resolves the configured
+Supernode again and refreshes its route exclusions. A network change or wake
+invalidates old peer paths.</p>
+<h2 id="disconnect" data-zh="doc_ios_11">Disconnect</h2>
+<p data-rich-zh="doc_ios_retry">On Status, tap <strong>Disconnect</strong>. If the VPN stays active, <a href="profiles.html#apple">retry the disconnect</a>.</p>
+    <nav id="next"></nav>
+  </article>
+</main>
+<footer class="site-footer"></footer>
+</body>
+</html>

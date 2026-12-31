@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>Connection diagnostics · Vault Docs</title>
+  <meta name="description" data-description-zh="seo_diagnostics" content="Run Vault connection checks and interpret tunnel DNS, TCP, HTTPS and Ping results alongside application connectivity.">
+  <link rel="canonical" href="https://www.dighole.net/docs/diagnostics.html">
+  <meta property="og:site_name" content="Vault">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://www.dighole.net/docs/diagnostics.html">
+  <meta property="og:title" content="Connection diagnostics · Vault Docs">
+  <meta property="og:description" content="Run Vault connection checks and interpret tunnel DNS, TCP, HTTPS and Ping results alongside application connectivity.">
+  <meta property="og:image" content="https://www.dighole.net/assets/app-icon.png">
+  <meta property="og:image:alt" content="Vault app icon">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Connection diagnostics · Vault Docs","url":"https://www.dighole.net/docs/diagnostics.html","inLanguage":["en","zh-CN"]}</script>
+  <link rel="icon" href="../assets/app-icon.png">
+  <script src="../theme.js"></script>
+  <link rel="stylesheet" href="../theme.css">
+  <link rel="stylesheet" href="../site.css">
+  <link rel="stylesheet" href="docs.css">
+  <script src="../zh-CN.js" defer></script>
+  <script src="../site.js" defer></script>
+  <script src="docs.js" defer></script>
+</head>
+<body data-docs="diagnostics">
+<header class="site-header">
+  <a class="brand" href="../index.html" aria-label="Vault home" data-label-zh="vault_home" data-label-en="Vault home"><img src="../assets/app-icon.png" alt="" width="34" height="34"><span>Vault</span></a>
+</header>
+<main>
+  <aside>
+    <noscript><a href="../docs.html">Docs</a> · <a href="quick-start.html">First connection</a> · <a href="../index.html">Vault home</a></noscript>
+  </aside>
+  <article>
+    <div class="article-tools">
+      <div id="crumb"></div>
+      <details id="outline" hidden>
+        <summary data-zh="on_page">On this page</summary>
+        <nav id="toc" aria-label="On this page" data-label-en="On this page" data-label-zh="on_page"></nav>
+      </details>
+    </div>
+    <h1 data-zh="doc_diagnostics">Connection diagnostics</h1>
+<p data-rich-zh="doc_diag_intro">Run Diagnostics on Android, iOS or macOS to see where a connection stops working. For command-line checks on Linux, use the <a href="troubleshooting.html#linux-edge-and-supernode">Edge and Supernode guide</a>.</p>
+<h2 id="run" data-zh="doc_run_heading">Run a check</h2>
+<ol>
+<li data-rich-zh="doc_diag_start">Connect to the affected profile. Open Diagnostics and check the <a href="profiles.html#preferences">probe domains</a>. Choose the domains you actually need to reach.</li>
+<li data-zh="doc_diag_repeat">Start the checks and keep the network stable. If the connection changes, run them again. A cancelled run can still show earlier results.</li>
+<li data-zh="doc_diag_logs">Expand the first failed row. Compare the domain and address family with Runtime Logs at the same time.</li>
+</ol>
+<h2 id="execution-scopes" data-zh="doc_execution_scopes_heading">What each check measures</h2>
+<ul>
+<li data-rich-zh="doc_diag_tunnel"><strong>Tunnel</strong> checks use the VPN interface and configured DNS servers. Only assigned address families are tested. DNS resolves the domain, TCP opens a connection and HTTPS verifies TLS and reads a response.</li>
+<li data-rich-zh="doc_diag_app"><strong>Application</strong> checks use the app’s system DNS and default route. When disconnected, only this path is tested. A successful request does not prove that other apps use the tunnel.</li>
+<li data-rich-zh="doc_diag_ping"><strong>Ping</strong> measures round-trip time for replies. Some networks block ICMP. Missing gateway or application replies alone do not fail the connection check or establish an MTU problem.</li>
+</ul>
+<h2 id="result-interpretation" data-zh="doc_result_interpretation_heading">Read the results</h2>
+<p data-zh="doc_diag_pass">A connected run passes when routes match and all required checks succeed. Each assigned address family adds three tunnel checks to application HTTPS, for four required checks on single stack and seven on dual stack. A successful retry counts as a pass for that domain.</p>
+<p data-zh="doc_diag_failure">A route mismatch is a failure. A default route for an unassigned address family may indicate traffic outside the VPN. Missing live route data or unfinished checks give an incomplete result. Inspect any individual failures even when the overall result is incomplete.</p>
+<p data-rich-zh="doc_diag_next">If tunnel checks pass but application HTTPS fails, compare system DNS, proxy settings and default routes. Follow the <a href="troubleshooting.html#choose-the-first-failing-step">troubleshooting table</a> for the first failed step.</p>
+<p data-rich-zh="doc_diag_more">For probe defaults and deadlines, see the <a href="bridge.html#probe-workflow">diagnostic engine</a>.</p>
+    <nav id="next"></nav>
+  </article>
+</main>
+<footer class="site-footer"></footer>
+</body>
+</html>

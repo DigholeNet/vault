@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>Packaging and releases · Vault Docs</title>
+  <meta name="description" data-description-zh="seo_releasing" content="Package and release Vault for Linux, Android and Apple platforms with versioning, signing, notarization and CI checks.">
+  <link rel="canonical" href="https://www.dighole.net/docs/releasing.html">
+  <meta property="og:site_name" content="Vault">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://www.dighole.net/docs/releasing.html">
+  <meta property="og:title" content="Packaging and releases · Vault Docs">
+  <meta property="og:description" content="Package and release Vault for Linux, Android and Apple platforms with versioning, signing, notarization and CI checks.">
+  <meta property="og:image" content="https://www.dighole.net/assets/app-icon.png">
+  <meta property="og:image:alt" content="Vault app icon">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Packaging and releases · Vault Docs","url":"https://www.dighole.net/docs/releasing.html","inLanguage":["en","zh-CN"]}</script>
+  <link rel="icon" href="../assets/app-icon.png">
+  <script src="../theme.js"></script>
+  <link rel="stylesheet" href="../theme.css">
+  <link rel="stylesheet" href="../site.css">
+  <link rel="stylesheet" href="docs.css">
+  <script src="../zh-CN.js" defer></script>
+  <script src="../site.js" defer></script>
+  <script src="docs.js" defer></script>
+</head>
+<body data-docs="releasing">
+<header class="site-header">
+  <a class="brand" href="../index.html" aria-label="Vault home" data-label-zh="vault_home" data-label-en="Vault home"><img src="../assets/app-icon.png" alt="" width="34" height="34"><span>Vault</span></a>
+</header>
+<main>
+  <aside>
+    <noscript><a href="../docs.html">Docs</a> · <a href="quick-start.html">First connection</a> · <a href="../index.html">Vault home</a></noscript>
+  </aside>
+  <article>
+    <div class="article-tools">
+      <div id="crumb"></div>
+      <details id="outline" hidden>
+        <summary data-zh="on_page">On this page</summary>
+        <nav id="toc" aria-label="On this page" data-label-en="On this page" data-label-zh="on_page"></nav>
+      </details>
+    </div>
+    <h1 data-zh="doc_releasing">Packaging and releases</h1>
+<h2 id="release-version-and-builds" data-zh="doc_releasing_1">Release version and builds</h2>
+<p data-rich-zh="doc_releasing_2">Set <code>version</code> in the root <code>Cargo.toml</code> under <code>[workspace.package]</code> and update
+<a href="https://github.com/DigholeNet/vault/blob/main/CHANGELOG.md">CHANGELOG.md</a>. Run <code>cargo metadata --format-version 1 &gt; /dev/null</code>
+to refresh <code>Cargo.lock</code>. Review and commit the lockfile changes with the bump.
+Run <code>scripts/version.sh</code> to check the version used by packaging and release CI.</p>
+<p data-rich-zh="doc_releasing_3">Gradle uses the workspace version and code <code>1</code> unless <code>versionName</code> or
+<code>versionCode</code> is supplied. The Vault scheme and XCFramework build generate
+<code>Config/Version.xcconfig</code> from the numeric part of the workspace version.
+Direct Xcode builds default to build number <code>1</code>. Apple packaging derives the build
+number from the Git commit count and appends a timestamp for tracked local changes.</p>
+<p data-rich-zh="doc_releasing_4">The <a href="https://github.com/DigholeNet/vault/blob/main/.github/workflows/release.yml">release workflow</a> sets
+<code>RUSTUP_TOOLCHAIN</code> for packaging jobs. Use that exact version for local
+reproduction. Development and compatibility checks still follow stable Rust.
+Cargo builds use the workspace lockfile, including Apple binding generation.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th data-zh="doc_releasing_5">Packaging job</th>
+<th data-zh="doc_releasing_6">Pinned tools</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-zh="doc_releasing_7">All</td>
+<td data-zh="doc_releasing_8">Rust 1.99.1</td>
+</tr>
+<tr>
+<td data-zh="doc_releasing_9">Linux</td>
+<td data-zh="doc_releasing_10">cargo-deb 3.8.0, cargo-generate-rpm 0.21.1, cargo-zigbuild 0.23.4, Zig 0.17.0</td>
+</tr>
+<tr>
+<td data-zh="doc_releasing_11">Android</td>
+<td data-zh="doc_releasing_12">Temurin 25.0.2+10.0.LTS for Gradle, NDK 30.0.16248370, cargo-ndk 4.1.2</td>
+</tr>
+<tr>
+<td data-zh="doc_releasing_13">Apple</td>
+<td data-zh="doc_releasing_14">macOS 26 runner, Xcode 26.5 build 17F42</td>
+</tr>
+</tbody>
+</table></div>
+<p data-zh="doc_releasing_15">Update the workflow and this table together. Validate changes with a manual
+artifact build before tagging. Runner images, package-manager dependencies
+such as protoc and signing timestamps can still vary. Record their versions
+when comparing builds.</p>
+<h2 id="linux-packages" data-zh="doc_linux_packages_heading">Linux packages</h2>
+<p data-rich-zh="doc_linux_tools">Install <code>asciidoctor</code>, <code>cargo-deb</code> and <code>cargo-generate-rpm</code> for system packages. Regenerate the manuals before building packages directly. The server manual is written to <code>supernode/target/supernode.1.gz</code>.</p>
+<pre><code class="language-sh">scripts/package-linux.sh --manpages-only
+cargo deb -p edge
+cargo generate-rpm -p clients/linux
+cargo deb -p supernode
+cargo generate-rpm -p supernode
+</code></pre>
+<p data-rich-zh="doc_releasing_17">Local <code>scripts/package-linux.sh</code> cross-builds amd64 and arm64 musl binaries
+with Zig and produces Debian packages, RPM packages and minimal binary tar.gz
+archives. Use <code>--binaries-only</code> to skip both system package formats. Linux artifacts in
+<code>dist/</code> use <code>&lt;package&gt;-v&lt;version&gt;-&lt;arch&gt;</code> with amd64/arm64 in the filename.
+RPM packages use x86_64/aarch64 in their package metadata. Each binary
+archive contains only the executable, LICENSE and NOTICE under a versioned
+top-level directory; it does not include configuration, service units or
+install scripts. Static linking removes libc dependencies, but runtime commands
+such as ip, sysctl and iptables remain host prerequisites documented by each
+component.</p>
+<p data-rich-zh="doc_releasing_18">The release workflow builds native GNU/Linux binaries on x86_64 and ARM64
+Ubuntu runners after all platform checks pass. The same Linux package matrix
+builds and validates DEB and RPM packages for edge and supernode. Local musl
+packages select the <code>musl</code> cargo-deb and generate-rpm variants. Debian packages
+declare iproute2/procps/adduser for edge and iptables/procps/adduser for
+supernode. RPM packages require iproute/procps-ng/shadow-utils for edge and
+iptables/procps-ng/shadow-utils for supernode; edge also has weak dependencies
+on polkit and systemd-resolved. Native CI Debian packages use cargo-deb's
+<code>$auto</code> detection for shared-library dependencies in addition to those runtime
+packages. RPM systemd units are installed under <code>/usr/lib/systemd/system</code>,
+while Debian units use <code>/lib/systemd/system</code>. Validate each package on an
+intended Debian/Ubuntu or RPM-based host; do not assume the local script
+reproduces CI binaries byte for byte.</p>
+<p data-rich-zh="doc_releasing_19">A separate release matrix builds the static musl tar.gz archives with Zig,
+checks their exact three-file contents and executable permissions, verifies
+static linking, and runs each binary's <code>--help</code> command on its target
+architecture. Release CI writes packages into runner temporary directories
+outside the Cargo cache and uploads only each matrix component's packages.
+Cached packages from previous builds are not collected as release artifacts.</p>
+<h2 id="app-translations" data-zh="doc_releasing_20">App translations</h2>
+<p data-rich-zh="doc_releasing_21">Edit the five UTF-8 files under <code>localization/</code> together. Use a shared snake_case
+key for the same message. Reserve <code>android_</code>, <code>apple_</code>, <code>ios_</code> and <code>macos_</code> for
+platform-specific text such as Android notification channels or macOS login items.
+A message used by only one client can still have a shared key. Name variants
+by purpose, e.g. <code>switch_profile</code> for the action, <code>switch_profile_title</code> for
+the confirmation title and <code>switch_profile_confirmation</code> for its message.
+Translate whole sentences. Use zero-based arguments
+such as <code>{0}</code> for text, <code>{0:d}</code> for integers and <code>{1:.1f}</code> for one decimal place.
+Keep argument numbers and types when reordering a translation.</p>
+<p data-rich-zh="doc_releasing_22">Plural messages use the first integer argument <code>{0:d}</code> as the count. Supply
+<code>one</code> and <code>other</code> for English, <code>one</code>, <code>many</code> and <code>other</code> for Spanish, and only
+<code>other</code> for Japanese and both Chinese scripts. See <code>diagnostic_summary_success</code> for an example.</p>
+<p data-rich-zh="doc_releasing_23">Commit the JSON files and run <code>python3 scripts/localize.py check</code> (Python 3.9+)
+to validate all translations and render the native resources in memory. CI and
+packaging run the same check without requiring a previous build.</p>
+<p data-rich-zh="doc_releasing_24">Gradle generates XML under the app build directory for strings referenced
+directly in Kotlin, Java or XML under <code>clients/android/app/src</code>. Xcode generates
+target-specific catalogs in Derived Data and compiles them into each bundle.
+Keep generated XML and string catalogs out of source control.</p>
+<h2 id="protocol-v2-rollout" data-zh="doc_releasing_25">Protocol v2 rollout</h2>
+<p><a href="installation.html#upgrade-together" data-zh="doc_installation_8">Upgrade together</a></p>
+<h2 id="android-version-code-policy" data-zh="doc_releasing_28">Android version-code policy</h2>
+<p data-rich-zh="doc_releasing_29">Local packaging and release CI share the encoder in <code>scripts/package-android.sh</code>.
+Use <code>scripts/package-android.sh --version-code [VERSION]</code> to print the code
+without building; omitting VERSION reads the workspace manifest.
+For Android-only packaging, supported versions are <code>major.minor.patch</code>, optionally followed by
+<code>-alpha.N</code>, <code>-beta.N</code> or <code>-rc.N</code>. Each numeric release component is 0–99;
+<code>N</code> is 1–499. Leading zeroes, other suffixes and build metadata are rejected.</p>
+<p data-rich-zh="doc_releasing_30">The code is <code>(major*10000 + minor*100 + patch)*2000 + rank</code>, where alpha uses
+<code>N</code>, beta <code>500+N</code>, rc <code>1000+N</code>, and a final release <code>1999</code>. Thus alpha, beta,
+rc and final versions sort in order, including consecutive prereleases; the
+maximum code is 1,999,999,999. Run <code>scripts/package-android.sh --version-code</code>
+to check the release code for the current workspace version.</p>
+<p data-rich-zh="doc_android_dist">For a signed Gradle build, run <code>./gradlew :app:assembleRelease</code> from <code>clients/android</code> after <a href="#android-signing-keys">configuring signing</a>. Use <code>-PversionName</code> and <code>-PversionCode</code> to override defaults. To inject the workspace version and derived code automatically, run <code>scripts/package-android.sh</code> from the repository root. The output is <code>dist/vault-android.apk</code>.</p>
+<p data-rich-zh="doc_releasing_31">Android release APKs strip native debug information and retain support for
+arm64-v8a, armeabi-v7a and x86_64. Packaging exports only the APK, without a
+separate symbols archive. The unstripped libraries remain in the local
+<code>clients/android/vaultcore/src/main/jniLibs/</code> build outputs. Debug builds are
+useful for reproducing problems; symbolizing an existing release crash needs
+the unstripped libraries from that same release build.</p>
+<p data-rich-zh="doc_releasing_32">Apple packaging and the all-platform release gate accept only numeric
+<code>major.minor.patch</code> versions. Pre-release suffixes are rejected before packaging;
+they are not passed into Apple's marketing-version field.</p>
+<h2 id="release-process" data-zh="doc_releasing_33">Release process</h2>
+<ol>
+<li><p data-rich-zh="doc_releasing_34">Merge release fixes and the version bump into <code>main</code>. Verify that
+<a href="https://github.com/DigholeNet/vault/blob/main/CHANGELOG.md">CHANGELOG.md</a> lists the release date and links to the
+comparison between the previous and new release tags. Start from a clean checkout.</p>
+<pre><code class="language-bash">git switch main
+git pull --ff-only origin main
+git rev-parse HEAD
+</code></pre>
+</li>
+<li><p data-rich-zh="doc_releasing_35">Verify Rust, Android and Apple checks for that exact commit, including Linux
+namespace tests and affected device/network checks. In <strong>Actions → Release →
+Run workflow</strong>, select <code>main</code> for a full packaging rehearsal. Confirm its
+commit matches the SHA above and it succeeds; this manual run builds signed
+artifacts without publishing. Resolve failures before tagging.</p>
+</li>
+<li><p data-rich-zh="doc_releasing_36">From the same validated <code>main</code> commit, create and push the version tag:</p>
+<pre><code class="language-bash">tag=&quot;v$(scripts/version.sh)&quot; &amp;&amp; git tag -a &quot;$tag&quot; -m &quot;Release $tag&quot; &amp;&amp;
+  git push origin &quot;refs/tags/$tag&quot;
+</code></pre>
+<p data-zh="doc_releasing_37">The tag-triggered Release reruns all platform checks before packaging;
+failed checks block publication. If the commit changes, validate it again.</p>
+</li>
+<li><p data-rich-zh="doc_releasing_38">After Release succeeds, verify its fourteen public assets:
+<code>vault-android-v&lt;version&gt;.apk</code>, <code>Vault-macOS-v&lt;version&gt;.zip</code>, and both <code>amd64</code> and
+<code>arm64</code> packages named <code>edge-v&lt;version&gt;-&lt;arch&gt;.deb</code>,
+<code>edge-v&lt;version&gt;-&lt;arch&gt;.rpm</code>, <code>edge-v&lt;version&gt;-&lt;arch&gt;.tar.gz</code>,
+<code>supernode-v&lt;version&gt;-&lt;arch&gt;.deb</code>, <code>supernode-v&lt;version&gt;-&lt;arch&gt;.rpm</code> and
+<code>supernode-v&lt;version&gt;-&lt;arch&gt;.tar.gz</code>. The Ad Hoc iOS IPA is built for validation
+but is never uploaded as an artifact or Release asset.</p>
+</li>
+<li><p data-rich-zh="doc_releasing_39">Wait for <strong>GitHub Pages</strong> to deploy from <code>main</code>. Check the
+<a href="https://digholenet.github.io/vault/">website</a> shows the new tag and its publication
+date, all fourteen download links resolve, and the Android QR opens the same
+APK as the Android button. Announce the release after these checks pass.</p>
+</li>
+</ol>
+<p data-zh="doc_releasing_40">Pages reads the latest stable release after a successful tag-triggered Release;
+manual artifact-only runs do not trigger deployment. Release events, manual
+Pages runs and the daily refresh also update the snapshot. Without a stable
+release, the homepage retains its DEV status. Signing requirements are below.</p>
+<h2 id="apple-packaging-and-signing" data-zh="doc_releasing_41">Apple packaging and signing</h2>
+<p data-rich-zh="doc_releasing_42">Apple packages are written to <code>dist/</code>. The release workflow packages Apple artifacts on a macOS runner; the same
+packaging can be run locally (no automated TestFlight distribution yet):</p>
+<pre><code class="language-bash">TEAM_ID=ABCDE12345 scripts/package-apple.sh   # iOS IPA + macOS app, into dist/
+TEAM_ID=ABCDE12345 scripts/package-all.sh      # all platforms
+</code></pre>
+<p data-rich-zh="doc_releasing_43">An Apple Developer team is required: pass your team ID via <code>TEAM_ID</code> (also
+injected into the export options), or set <code>TEAM_ID</code> in
+<code>clients/apple/Config/Local.xcconfig</code> (git-ignored) for local development.
+The script fails fast with a clear error when neither is set.</p>
+<h3 id="macos-signing-specifics" data-zh="doc_releasing_44">macOS signing specifics</h3>
+<ul>
+<li><p data-rich-zh="doc_releasing_45">Debug builds use development-signed entitlements
+(<code>Vault-macOS.entitlements</code>, plain <code>packet-tunnel-provider</code> value);
+Release builds sign directly with the Developer ID identity and use the
+<code>-systemextension</code> entitlement values
+(<code>Vault-macOS-Distribution.entitlements</code>,
+<code>VaultSystemExtension-Distribution.entitlements</code>), because development
+and Developer ID provisioning profiles grant different value sets.</p>
+</li>
+<li><p data-rich-zh="doc_releasing_46">Release macOS targets use manual signing (<code>CODE_SIGN_STYLE=Manual</code>,
+identity <code>Developer ID Application</code>), so the two Developer ID
+provisioning profiles must exist on the Apple Developer portal and be
+installed under <code>~/Library/MobileDevice/Provisioning Profiles/</code> with
+exactly these names:</p>
+<ul>
+<li data-rich-zh="doc_releasing_47"><code>Vault macOS Developer ID</code> (App ID <code>net.dighole.Vault</code>)</li>
+<li data-rich-zh="doc_releasing_48"><code>VaultSystemExtension macOS Developer ID</code> (App ID
+<code>net.dighole.Vault.VaultSystemExtension</code>)</li>
+</ul>
+<p data-rich-zh="doc_releasing_49">The names are referenced by <code>PROVISIONING_PROFILE_SPECIFIER</code> in the
+project and by the <code>provisioningProfiles</code> mapping in
+<code>scripts/apple/ExportOptions-developerid.plist</code>.</p>
+<p data-rich-zh="doc_building_26">For macOS Release packaging, also update both <code>PROVISIONING_PROFILE_SPECIFIER</code>
+values in <code>Vault.xcodeproj/project.pbxproj</code> to your installed Developer ID
+profile names (app and system extension). In
+<code>scripts/apple/ExportOptions-developerid.plist</code>, replace both Bundle ID keys
+and profile-name values in <code>provisioningProfiles</code> to match. Alternatively,
+pass a custom plist through <code>MACOS_EXPORT_OPTIONS</code>; the project's profile
+names still need to match your installed profiles.</p>
+<p data-rich-zh="doc_export_empty">An empty <code>MACOS_EXPORT_OPTIONS</code> skips export only. The archive still requires Developer ID signing.</p>
+</li>
+</ul>
+<h3 id="apple-signing-in-ci" data-zh="doc_releasing_51">Apple signing in CI</h3>
+<p data-rich-zh="doc_releasing_52">The <code>apple-packages</code> job in <code>.github/workflows/release.yml</code> signs and
+notarizes on a GitHub-hosted macOS runner. Set up these secrets under
+Settings &gt; Secrets and variables &gt; Actions:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th data-zh="doc_releasing_53">Secret name</th>
+<th data-zh="doc_releasing_54">Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>APPLE_CERTIFICATE_P12_BASE64</code></td>
+<td data-rich-zh="doc_releasing_55">Base64 of a <code>.p12</code> exporting the signing certificates with private keys. Needs <em>Apple Distribution</em> (iOS) and <em>Developer ID Application</em> (macOS); a single <code>.p12</code> may carry both</td>
+</tr>
+<tr>
+<td><code>APPLE_CERTIFICATE_PASSWORD</code></td>
+<td data-rich-zh="doc_releasing_56">Password of the <code>.p12</code></td>
+</tr>
+<tr>
+<td><code>APPLE_TEAM_ID</code></td>
+<td data-zh="doc_releasing_57">10-character Apple Developer team ID</td>
+</tr>
+<tr>
+<td><code>APP_STORE_CONNECT_KEY_ID</code> / <code>APP_STORE_CONNECT_ISSUER_ID</code> / <code>APP_STORE_CONNECT_PRIVATE_KEY</code></td>
+<td data-rich-zh="doc_releasing_58">App Store Connect API key. Authenticates xcodebuild's <code>-allowProvisioningUpdates</code> (no Xcode account on the runner) and the notarytool credentials</td>
+</tr>
+<tr>
+<td><code>APPLE_PROVISIONING_PROFILE_MACOS_APP_BASE64</code> / <code>APPLE_PROVISIONING_PROFILE_MACOS_SYSEX_BASE64</code></td>
+<td data-zh="doc_releasing_59">Base64 of the two macOS Developer ID provisioning profiles named above. Required: Release macOS targets sign manually, so the profiles must be installed on the runner</td>
+</tr>
+<tr>
+<td><code>APPLE_PROVISIONING_PROFILE_IOS_APP_BASE64</code> / <code>APPLE_PROVISIONING_PROFILE_IOS_NE_BASE64</code></td>
+<td data-rich-zh="doc_releasing_60">Base64 of the iOS provisioning profiles (App and Network Extension targets; the latter needs the <code>packet-tunnel-provider</code> entitlement, which requires a paid developer account). Optional: iOS targets sign automatically and fetch profiles via <code>-allowProvisioningUpdates</code></td>
+</tr>
+</tbody>
+</table></div>
+<p data-rich-zh="doc_releasing_61"><strong>Privacy: the exported iOS IPA embeds its provisioning profile.</strong> Anyone who
+gets hold of <code>Vault-iOS.ipa</code> can extract <code>embedded.mobileprovision</code> and read
+the team name (your legal name on a personal developer account) and, because
+the export is Ad Hoc (<code>release-testing</code>), the UDIDs of every device
+registered in the profile; automatic signing generates an &quot;iOS Team Ad Hoc
+Provisioning Profile&quot; containing <strong>all</strong> devices registered to the team.
+The release workflow therefore uploads only the macOS zip; the IPA remains
+on the ephemeral runner and is discarded when the job ends. A GitHub login
+is not a privacy boundary: ordinary signed-in users can download artifacts
+from public repositories. Delete historical artifacts containing an IPA
+before making a repository public (or immediately if it is already public);
+this workflow change does not remove previously uploaded files. For local
+IPA distribution, further limit exposure by creating
+dedicated Ad Hoc profiles for <code>net.dighole.Vault</code> and
+<code>net.dighole.Vault.VaultNetworkExtension</code> containing only a dedicated device
+(or the minimum set you need), and supply them via the optional
+<code>APPLE_PROVISIONING_PROFILE_IOS_*</code> secrets above so automatic signing does
+not generate an all-devices profile. The team name itself ships in every
+distribution profile and cannot be hidden — use an organization account if
+that is a concern. Do not hand an IPA exported this way to anyone you would
+not give the device list to.</p>
+<p data-rich-zh="doc_releasing_62">The job imports the <code>.p12</code> into an ephemeral keychain (deleted in a cleanup
+step, also on failure), installs the provisioning profiles under their UUID
+file names, and registers the App Store Connect key as the <code>vault-notary</code>
+notarytool keychain profile that <code>scripts/package-apple.sh</code> uses.</p>
+<h3 id="setting-up-a-new-packaging-machine" data-zh="doc_releasing_63">Setting up a new packaging machine</h3>
+<p data-zh="doc_releasing_64">The CI signing step is a scripted version of this checklist; on a fresh Mac,
+do by hand what the workflow does automatically:</p>
+<ol>
+<li data-rich-zh="doc_releasing_65"><strong>Build environment</strong>: full Xcode (not just the Command Line Tools), the
+Rust Apple targets (<code>rustup target add aarch64-apple-ios aarch64-apple-ios-sim x86_64-apple-ios aarch64-apple-darwin x86_64-apple-darwin</code>), and <code>brew install protobuf</code>.</li>
+<li data-rich-zh="doc_releasing_66"><strong>Signing material</strong>: import <code>vault-dist.p12</code> (the certificates with
+private keys) into the login keychain — double-click it or use
+<code>security import</code> — and install the two macOS Developer ID provisioning
+profiles under <code>~/Library/MobileDevice/Provisioning Profiles/</code>. iOS
+profiles are fetched automatically; no manual install needed.</li>
+<li><p data-rich-zh="doc_releasing_67"><strong>Provisioning authentication</strong> (either one):</p>
+<ul>
+<li data-zh="doc_releasing_68">sign in with the Apple ID under Xcode &gt; Settings &gt; Accounts, or</li>
+<li data-rich-zh="doc_releasing_69">pass the App Store Connect API key when running the script:
+<code>ASC_KEY_PATH=~/keys/AuthKey_XXXX.p8 ASC_KEY_ID=XXXX ASC_KEY_ISSUER=YYYY</code>
+(the script forwards them to xcodebuild).</li>
+</ul>
+</li>
+<li data-rich-zh="doc_releasing_70"><strong>Notarization credentials</strong> (once per machine):
+<code>xcrun notarytool store-credentials vault-notary --key AuthKey_XXXX.p8 --key-id &lt;KEY_ID&gt; --issuer &lt;ISSUER_ID&gt;</code>. Without this profile the script
+fails at the notarization step; set <code>NOTARY_PROFILE=</code> (empty) to skip
+notarization for local test builds.</li>
+<li data-rich-zh="doc_releasing_71"><strong>Run</strong>: <code>TEAM_ID=&lt;team-id&gt; scripts/package-apple.sh</code>.</li>
+</ol>
+<h2 id="android-signing-keys" data-zh="doc_releasing_72">Android signing keys</h2>
+<p data-zh="doc_releasing_73">Generate a keystore (if you don't have one yet):</p>
+<pre><code class="language-bash">keytool -genkey -v -keystore vault-release.keystore -alias vault -keyalg RSA -keysize 2048 -validity 10000
+</code></pre>
+<p data-zh="doc_releasing_74">When keytool prompts for a key password, press Enter to reuse the store
+password — PKCS12 keystores (the default format) do not support a key
+password different from the store password, and the Gradle signing config
+uses the store password for both.</p>
+<p data-rich-zh="doc_releasing_75"><strong>Back up the keystore somewhere safe.</strong> Android requires every version of
+an app to be signed with the same certificate; if the keystore is lost,
+you can no longer publish upgrades — the only way out is a new
+<code>applicationId</code>, which means existing users cannot update in place.</p>
+<p data-zh="doc_releasing_76">Convert to Base64:</p>
+<pre><code class="language-bash"># macOS
+base64 -i vault-release.keystore | pbcopy
+
+# Linux
+base64 -w 0 vault-release.keystore | xclip -selection clipboard
+</code></pre>
+<p data-zh="doc_releasing_77">Set up secrets in GitHub: go to Settings &gt; Secrets and variables &gt; Actions,
+and add:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th data-zh="doc_releasing_78">Secret name</th>
+<th data-zh="doc_releasing_79">Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ANDROID_SIGNING_KEY_STORE_BASE64</code></td>
+<td data-zh="doc_releasing_80">Base64-encoded keystore</td>
+</tr>
+<tr>
+<td><code>ANDROID_SIGNING_KEY_STORE_PASSWORD</code></td>
+<td data-zh="doc_releasing_81">Keystore password (also used as the key password)</td>
+</tr>
+<tr>
+<td><code>ANDROID_SIGNING_KEY_ALIAS</code></td>
+<td data-rich-zh="doc_releasing_82">Key alias (e.g., <code>vault</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<p data-rich-zh="doc_releasing_83">Local release config example (the same base64 value as the GitHub secret,
+on a single line — <code>local.properties</code> is a Java properties file):</p>
+<pre><code class="language-properties"># clients/android/local.properties
+sdk.dir=/xxx/xxx/Android/sdk
+signing.keyStoreBase64=&lt;single-line base64 of vault-release.keystore&gt;
+signing.keyStorePassword=xxx
+signing.keyAlias=vault
+</code></pre>
+    <nav id="next"></nav>
+  </article>
+</main>
+<footer class="site-footer"></footer>
+</body>
+</html>

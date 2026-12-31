@@ -13,9 +13,8 @@ ASSETS = (
 )
 
 
-UI_ASSETS = (
-    "../theme.js", "../theme.css", "../site.css", "../site.js",
-    "../zh-CN.js", "../assets/app-icon.png", "ui.css",
+SHARED_ASSETS = (
+    "theme.js", "theme.css", "site.css", "site.js", "zh-CN.js", "assets/app-icon.png",
 )
 
 
@@ -32,8 +31,12 @@ def version_page(index, assets):
 
 def version_assets(site):
     version_page(site / "index.html", ASSETS)
-    for page in ("index.html", "spec.html"):
-        version_page(site / "ui" / page, UI_ASSETS)
+    version_page(site / "preview.html", (*SHARED_ASSETS, "ui/ui.css"))
+    version_page(site / "docs.html", (*SHARED_ASSETS, "docs/docs.css", "docs/docs.js"))
+    nested = tuple("../" + path for path in SHARED_ASSETS)
+    version_page(site / "ui" / "spec.html", (*nested, "ui.css"))
+    for page in (site / "docs").glob("*.html"):
+        version_page(page, (*nested, "docs.css", "docs.js"))
 
 
 if __name__ == "__main__":

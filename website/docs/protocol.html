@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>Wire protocol · Vault Docs</title>
+  <meta name="description" data-description-zh="seo_protocol" content="Read the Vault v2 wire protocol, including packet types, handshake messages, peer discovery, encryption and session maintenance.">
+  <link rel="canonical" href="https://www.dighole.net/docs/protocol.html">
+  <meta property="og:site_name" content="Vault">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://www.dighole.net/docs/protocol.html">
+  <meta property="og:title" content="Wire protocol · Vault Docs">
+  <meta property="og:description" content="Read the Vault v2 wire protocol, including packet types, handshake messages, peer discovery, encryption and session maintenance.">
+  <meta property="og:image" content="https://www.dighole.net/assets/app-icon.png">
+  <meta property="og:image:alt" content="Vault app icon">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Wire protocol · Vault Docs","url":"https://www.dighole.net/docs/protocol.html","inLanguage":["en","zh-CN"]}</script>
+  <link rel="icon" href="../assets/app-icon.png">
+  <script src="../theme.js"></script>
+  <link rel="stylesheet" href="../theme.css">
+  <link rel="stylesheet" href="../site.css">
+  <link rel="stylesheet" href="docs.css">
+  <script src="../zh-CN.js" defer></script>
+  <script src="../site.js" defer></script>
+  <script src="docs.js" defer></script>
+</head>
+<body data-docs="protocol">
+<header class="site-header">
+  <a class="brand" href="../index.html" aria-label="Vault home" data-label-zh="vault_home" data-label-en="Vault home"><img src="../assets/app-icon.png" alt="" width="34" height="34"><span>Vault</span></a>
+</header>
+<main>
+  <aside>
+    <noscript><a href="../docs.html">Docs</a> · <a href="quick-start.html">First connection</a> · <a href="../index.html">Vault home</a></noscript>
+  </aside>
+  <article>
+    <div class="article-tools">
+      <div id="crumb"></div>
+      <details id="outline" hidden>
+        <summary data-zh="on_page">On this page</summary>
+        <nav id="toc" aria-label="On this page" data-label-en="On this page" data-label-zh="on_page"></nav>
+      </details>
+    </div>
+    <h1 data-zh="doc_protocol">Wire protocol</h1>
+<p data-rich-zh="doc_protocol_1">The wire protocol is implemented once in <code>vault-core</code>
+(<a href="https://github.com/DigholeNet/vault/blob/main/core/src/protocol.rs"><code>core/src/protocol.rs</code></a> for the message framing,
+<a href="https://github.com/DigholeNet/vault/blob/main/core/src/crypto.rs"><code>core/src/crypto.rs</code></a> for the encryption format,
+<a href="https://github.com/DigholeNet/vault/blob/main/core/proto/protocol.proto"><code>core/proto/protocol.proto</code></a> for the protobuf
+schemas). All clients and the supernode share this implementation. This
+document is a prose overview; the source is authoritative.</p>
+<h2 id="protocol-compatibility" data-zh="doc_protocol_2">Protocol compatibility</h2>
+<p data-rich-zh="doc_protocol_3">The current protocol version is <code>2</code> (<code>vault_core::PROTOCOL_VERSION</code>).
+The supernode accepts only an exactly matching request version; it
+drops unsupported-version requests without establishing a session. There is
+no version negotiation or legacy-protocol fallback.</p>
+<p data-rich-zh="doc_protocol_4">Changes within one wire version must preserve framing, authentication and
+message semantics. Breaking changes must increment <code>PROTOCOL_VERSION</code>, update
+this document and the changelog, and coordinate client/server upgrades. Rebuild
+and deploy all affected peers for such an upgrade; the current handshake does
+not support rolling upgrades across wire versions. Optional protobuf fields
+may evolve without a bump only when omitted/default values remain compatible.
+Version 2 always returns the server-observed source IP and authenticates the
+exact INIT request payload along with the response. Upgrade the clients and
+Supernode in the same maintenance window.</p>
+<h2 id="packet-types" data-zh="doc_protocol_5">Packet types</h2>
+<p data-zh="doc_protocol_6">Every UDP datagram starts with a single type byte:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th data-zh="doc_protocol_7">Type</th>
+<th data-zh="doc_protocol_8">Value</th>
+<th data-zh="doc_protocol_9">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>INIT</code></td>
+<td data-zh="doc_protocol_10">0x02</td>
+<td data-zh="doc_protocol_11">Handshake (SPAKE2 PAKE + X25519 ECDH; the response also carries the assigned IP addresses and a confirmation MAC)</td>
+</tr>
+<tr>
+<td><code>REJECTED</code></td>
+<td data-zh="doc_protocol_12">0x03</td>
+<td data-zh="doc_protocol_13">Unknown-peer rejection response</td>
+</tr>
+<tr>
+<td><code>HEARTBEAT</code></td>
+<td data-zh="doc_protocol_14">0x05</td>
+<td data-zh="doc_protocol_15">Keepalive ping/pong (encrypted)</td>
+</tr>
+<tr>
+<td><code>DATA_INTERFACE</code></td>
+<td data-zh="doc_protocol_16">0x09</td>
+<td data-zh="doc_protocol_17">Encrypted VPN data packets</td>
+</tr>
+<tr>
+<td><code>PEER_REGISTER</code></td>
+<td data-zh="doc_protocol_18">0x0b</td>
+<td data-zh="doc_protocol_19">Encrypted node-to-node path probes and acknowledgments</td>
+</tr>
+<tr>
+<td><code>FIND_PEER</code></td>
+<td data-zh="doc_protocol_20">0x0c</td>
+<td data-zh="doc_protocol_21">Encrypted peer queries, introductions, punch notices and mapping updates over the Supernode session</td>
+</tr>
+<tr>
+<td><code>CLOSE</code></td>
+<td data-zh="doc_protocol_22">0xff</td>
+<td data-zh="doc_protocol_23">Connection termination (encrypted)</td>
+</tr>
+</tbody>
+</table></div>
+<p data-rich-zh="doc_protocol_24">Handshake (<code>INIT</code>) payloads are protobuf-encoded and unauthenticated at parse
+time — the PAKE exchange and the confirmation MAC authenticate them
+afterwards. All other payloads are AEAD-encrypted, except <code>REJECTED</code>, which is
+a single unauthenticated type byte with no payload.</p>
+<h2 id="handshake-flow" data-zh="doc_protocol_25">Handshake flow</h2>
+<pre><code>Client                           Server
+  |                                |
+  |-- HandshakeRequest -----------&gt;|
+  |   - ID (16 bytes)              |
+  |   - SPAKE2 message A (PAKE)    |
+  |   - X25519 public key          |
+  |   - Algorithm list (with       |
+  |     measured speeds)           |
+  |   - Protocol version           |
+  |   - Timestamp (±120s           |
+  |     tolerance)                 |
+  |   - Device name, platform      |
+  |     (optional)                 |
+  |   - Optional peer key and      |
+  |     LAN candidate              |
+  |                                |
+  |&lt;-- HandshakeResponse ----------|
+  |   - ID (16 bytes)              |
+  |   - SPAKE2 message B (PAKE)    |
+  |   - X25519 public key          |
+  |   - Selected algorithm         |
+  |   - Assigned IPv4/IPv6 + mask  |
+  |   - Echo of request's public   |
+  |     key                        |
+  |   - Timestamp                  |
+  |   - Confirmation MAC           |
+  |     (HMAC-SHA256, PAKE-keyed)  |
+  |   - Server-observed outer      |
+  |     source IP                  |
+  |   - Peer session epoch         |
+  |                                |
+  [Encrypted session established]
+</code></pre>
+<p data-zh="doc_protocol_26">The observed source IP contains no port and is covered by the confirmation MAC.
+It is normally the client's NAT/public egress address, but can be a private or
+loopback address in direct or test deployments, or a proxy address if a proxy
+rewrites the UDP source.</p>
+<p data-zh="doc_protocol_27">Security properties:</p>
+<ul>
+<li data-rich-zh="doc_protocol_28"><strong>SPAKE2 PAKE</strong> — no password-derived verifier crosses the wire, so captured
+handshakes do not enable offline dictionary attacks. The server
+rate-limits INIT requests and temporarily bans source IPs after repeated invalid
+encrypted confirmations. Expired or abandoned handshakes do not count as
+authentication failures, since packet loss and cancelled connection candidates
+are normal behind shared NAT exits.</li>
+<li data-rich-zh="doc_protocol_29"><strong>X25519 ECDH</strong> — ephemeral keys per session; session keys are HKDF-SHA256
+derived from the ECDH output, salted with the PAKE key and bound to both
+ephemeral public keys.</li>
+<li data-rich-zh="doc_protocol_30"><strong>Confirmation MAC</strong> — the client verifies the response with its PAKE key;
+an incorrect password or modified transcript fails before any traffic is
+sent. The MAC is HMAC-SHA256 with the PAKE key over the concatenation of
+<code>vault handshake confirm v2</code>, SHA-256 of the raw request payload after its
+type byte, and the protobuf response with its confirmation MAC cleared.
+The server commits the lease and promotes the pending session after
+decrypting the client's first packet. Cancelling a pending attempt releases only addresses
+reserved by that attempt; a borrowed established lease is never revoked.</li>
+<li data-rich-zh="doc_protocol_31"><strong>Replay protection</strong> — handshake timestamps are accepted only within a
+±120s clock-skew window. The server remembers each authenticated
+<code>(client ID, ephemeral public key)</code> for 600s after confirmation, allowing
+fresh handshakes in the same second while rejecting already confirmed keys.
+Unconfirmed requests cannot update this cache. If the bounded cache fills,
+new handshakes are refused until entries expire.</li>
+</ul>
+<h2 id="peer-discovery" data-zh="doc_protocol_32">Peer discovery</h2>
+<p data-rich-zh="doc_protocol_33">Confirmed P2P-capable edges on the same Supernode discover one another
+automatically using Supernode-observed UDP endpoints. An edge offers a peer
+key when its outer socket is prepared for P2P. Direct traffic bypasses
+the Supernode's Linux <code>FORWARD</code> rules and relay accounting.</p>
+<p data-zh="doc_protocol_34">Supernode automatically exchanges LAN candidates between confirmed edges when
+it observes the same IPv4 address for both and each offers a distinct RFC 1918
+IPv4 address. Linux uses the selected physical exit. Android, iOS and macOS
+offer LAN candidates on the selected Wi-Fi or Ethernet interface. Edges
+verify that an introduced LAN address shares their physical prefix before
+sending probes. Only authenticated probes confirm reachability.</p>
+<p data-rich-zh="doc_protocol_35">The nonzero epoch from INIT identifies a registration attempt. The server
+adds the attempt to its peer directory only after the first authenticated
+heartbeat or data packet commits the lease. The edge starts discovery after
+receiving authenticated Supernode traffic. Queries use the exact target VPN
+address and the Supernode introduces the two authorized sessions using
+independent request IDs in each direction. The two clients derive a separate
+pair key from X25519 and use the same UDP socket for their Supernode session
+and direct traffic. The first packet takes the relay path and can trigger
+discovery on the receiving edge as well. Each candidate
+starts with a 64-byte authenticated probe. Once the expected endpoint
+acknowledges it, the edge sends a maximum-size probe. Its acknowledgement
+allows that direction to send direct data up to the sender's TUN MTU.
+Receivers use the same 1472-byte UDP payload ceiling for peer probes and
+direct data, independent of their own TUN MTU. The first unanswered probe
+suspends new direct sends and buffers them while later probes continue. After
+three unanswered probes, the edge resumes relaying and replays up to six
+seconds of recent direct packets followed by the waiting queue. The sender
+excludes direct packets aged six seconds or more when moving them to the
+relay queue. The Supernode can decrypt the VPN layer of these copies. Buffers are
+bounded and waiting packets expire to relay after eight seconds. Replayed
+packets can therefore arrive more than once. When a VPN address changes to a
+different owner, buffered packets for the previous owner are discarded instead
+of being relayed to the new owner.
+An authenticated registration can reveal a changed source port on the
+introduced address. The edge acknowledges requests at their actual source
+and validates the new port before moving outgoing traffic to it.
+After sending its first 64-byte probe, an edge with active traffic can send a
+<code>PeerPunch</code> notice over its authenticated Supernode session. Supernode forwards
+current peer information to the other edge for the same live pair, at most once
+per direction per pair. The recipient can probe immediately, including
+repeating an outstanding small probe with its original cookie. The
+introduction and registration retries also work without a punch notice.
+After an edge confirms a replacement session, the server discards its previous
+pair state. New traffic can trigger discovery with the new session epoch.</p>
+<p data-rich-zh="doc_protocol_36">Linux policy routing uses a socket mark for the outer transport and a separate
+physical route table. The marked Vault transport and gateway sockets use this table. For IPv4,
+the effective reverse-path filter on the physical interface must be 0 or 2.
+The edge reads the current values and uses relay when direct routing is unavailable.
+Android resolves the configured Supernode hostname on the selected non-VPN
+<code>Network</code> and protects and binds the same UDP socket before INIT. Apple binds
+that socket to the physical interface selected by the packet tunnel provider.
+Both platforms refresh Supernode exclusions and rebuild candidates when their
+physical network changes.</p>
+<p data-rich-zh="doc_protocol_37">When ordinary IPv4 probes have not verified a direct path, Linux, Android,
+iOS, and macOS can request a short PCP or NAT-PMP UDP lease on the physical
+gateway for their current tunnel port. The lease is renewed before expiry
+while it is needed, and released after 30 seconds without demand or on
+transport shutdown when the gateway is still reachable.
+The edge checks the mapped public IPv4 address against its authenticated
+Supernode observation. An authenticated <code>PeerMapping</code> update can advertise
+an extra port on that address or withdraw it. Supported Supernodes forward
+the extra candidate to the current pair using <code>PeerInfo</code>, with a lifetime
+bounded by the remaining pair and gateway leases. It goes through the same
+authenticated probes as the observed endpoint. Peers check the mapping expiry
+before using the endpoint and preserve a verified route on same-port renewal.</p>
+<h2 id="encryption-format" data-zh="doc_protocol_38">Encryption format</h2>
+<p data-rich-zh="doc_protocol_39">The Supernode session and direct <code>DATA_INTERFACE</code> packets use the following format:</p>
+<pre><code>+---------+---------+--------+
+|  Extra  | Payload |  Tag   |
+| 8 bytes | N bytes |16 bytes|
++---------+---------+--------+
+
+Extra format:
+- Bytes 0-7: packet counter (little-endian u64).
+  The most significant bit is the direction flag:
+  Supernode session: 0 = client -&gt; server, 1 = server -&gt; client.
+  Peer pair: 0 = sent by the smaller PeerId, 1 = sent by the larger PeerId.
+
+Nonce reconstruction (12 bytes):
+- Bytes 0-3: 0x00000000
+- Bytes 4-11: the 8-byte counter from Extra
+
+Replay protection:
+- The counter doubles as a sequence number; the receiver
+  tracks authenticated counters in a 2048-bit sliding
+  window and rejects duplicates and out-of-window packets.
+</code></pre>
+<p data-rich-zh="doc_protocol_40">The outer one-byte packet type (<code>HEARTBEAT</code>, <code>DATA_INTERFACE</code>, <code>FIND_PEER</code> or <code>CLOSE</code>)
+is passed as AEAD associated data. It is visible on the wire but authenticated
+by the tag, so a packet cannot be relabeled as another type. Receivers use
+the dispatched type for both established sessions and pending-handshake
+confirmation; authentication failures do not advance the replay window.
+Peer probes use a 33-byte associated-data header with the type and both
+<code>PeerId</code>s, and share counters and replay state with direct data. See
+the peer registration implementation in <code>core/src/protocol.rs</code>.</p>
+<p data-zh="doc_protocol_41">Supernode sessions support AES-128-GCM, AES-256-GCM and ChaCha20-Poly1305. Both
+sides measure their own per-algorithm speeds, the client offers its list in
+the handshake, and the server picks the algorithm with the best worst-case
+(the maximum, over the shared algorithms, of the minimum of the two sides'
+speeds), so hardware-accelerated AES-GCM wins where available and
+ChaCha20-Poly1305 elsewhere. Peer pairs always use ChaCha20-Poly1305.</p>
+<h2 id="session-maintenance" data-zh="doc_protocol_42">Session maintenance</h2>
+<p data-rich-zh="doc_session">Clients send periodic heartbeats to Supernode. Only authenticated server data or a pong refreshes the inactivity timer. Direct traffic cannot keep the server session alive. After a timeout the client retries with exponential backoff. See <a href="performance.html#protocol-costs-and-timers">timer values</a>.</p>
+    <nav id="next"></nav>
+  </article>
+</main>
+<footer class="site-footer"></footer>
+</body>
+</html>

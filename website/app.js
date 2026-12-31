@@ -95,11 +95,6 @@
       const divider = actions.querySelector('.package-supernode-divider');
       if (divider) divider.hidden = !arches.every(hasArch);
     });
-    document.querySelectorAll('[data-package-guide]').forEach(guide => {
-      const ref = release.version ? encodeURIComponent(release.version) : 'main';
-      guide.href = `https://github.com/DigholeNet/vault/blob/${ref}/${guide.dataset.packageGuide}/README.md#configuration`;
-      guide.textContent = (release.version ? release.version + ' · ' : '') + guide.dataset[language];
-    });
   }
   function renderRelease() {
     const release = window.vaultRelease || { assets: {}, url: 'https://github.com/DigholeNet/vault/releases' };
@@ -150,10 +145,6 @@
     language = site.language;
     updateLinuxDialog();
     renderRelease();
-    document.title = language === 'zh' ? zh.title : 'Vault — Your network. Your rules.';
-    document.querySelector('meta[name="description"]').content = language === 'zh'
-      ? zh.description
-      : 'Vault is an open-source, cross-platform, self-hosted VPN connecting Apple, Android and Linux with one Rust core.';
   }
   window.addEventListener('vault-language-change', () => {
     render();
@@ -194,10 +185,10 @@
   });
   // UI opens the prototype, but its homepage preview also participates in scroll tracking.
   const navigation = [...document.querySelectorAll('#site-nav a')];
-  const chapters = navigation.map(link => document.getElementById(link.dataset.section || link.hash.slice(1)));
+  const chapters = document.querySelectorAll('main > section[id]');
   function highlight(id) {
-    navigation.forEach((link, index) => {
-      const active = chapters[index].id === id;
+    navigation.forEach(link => {
+      const active = (link.dataset.section || link.hash.slice(1)) === id;
       link.classList.toggle('active', active);
       if (active) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');

@@ -8,7 +8,7 @@
 // Apple Developer team (the app group must be registered in your account),
 // and set your DEVELOPMENT_TEAM (in Xcode, or via TEAM_ID with
 // scripts/package-apple.sh). See "Building your own fork" in
-// clients/apple/README.md.
+// website/docs/building.html#building-your-own-fork.
 APP_GROUP_ID = group.net.dighole.vault
 APP_BUNDLE_ID_PREFIX = net.dighole.Vault
 

@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f8faff">
-  <meta name="description" content="Vault is an open-source, cross-platform, self-hosted VPN connecting Apple, Android and Linux with one Rust core.">
+  <meta name="description" data-description-zh="seo_home" content="Vault is an open-source, cross-platform, self-hosted VPN connecting Apple, Android and Linux with one Rust core.">
   <link rel="canonical" href="https://www.dighole.net/">
   <meta property="og:site_name" content="Vault">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://www.dighole.net/">
-  <meta property="og:title" content="Vault — Your network. Your rules.">
+  <meta property="og:title" content="Vault — Self-hosted VPN for Android, iOS, macOS and Linux">
   <meta property="og:description" content="Open-source, cross-platform, self-hosted VPN connecting Apple, Android and Linux with one Rust core.">
   <meta property="og:image" content="https://www.dighole.net/assets/app-icon.png">
   <meta property="og:image:width" content="1024">
@@ -18,10 +18,10 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="zh_CN">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Vault — Your network. Your rules.">
+  <meta name="twitter:title" content="Vault — Self-hosted VPN for Android, iOS, macOS and Linux">
   <meta name="twitter:description" content="Open-source, cross-platform, self-hosted VPN connecting Apple, Android and Linux with one Rust core.">
   <meta name="twitter:image" content="https://www.dighole.net/assets/app-icon.png">
-  <title>Vault — Your network. Your rules.</title>
+  <title data-zh="seo_home_title">Vault — Self-hosted VPN for Android, iOS, macOS and Linux</title>
   <link rel="icon" href="assets/app-icon.png" type="image/png">
   <link rel="apple-touch-icon" href="assets/app-icon.png">
   <script src="theme.js"></script>
@@ -40,12 +40,11 @@
     <a class="brand" href="#" aria-label="Vault home" data-label-zh="vault_home" data-label-en="Vault home"><img src="assets/app-icon.png" alt="" width="34" height="34"><span>Vault</span></a>
     <noscript>
     <nav aria-label="Main navigation" data-label-zh="main_navigation" data-label-en="Main navigation">
-      <a href="#downloads"><span data-zh="downloads" data-en="Downloads">Downloads</span></a>
-      <a href="#start"><span data-zh="get_started" data-en="Get started">Get started</span></a>
-      <a href="ui/index.html">UI</a>
-      <a href="#architecture"><span data-zh="architecture" data-en="Architecture">Architecture</span></a>
-      <a href="#developers"><span data-zh="developers" data-en="Developers">Developers</span></a>
-      <a href="#faq"><span data-zh="faq" data-en="FAQ">FAQ</span></a>
+      <a href="#start">Get started</a>
+      <a href="preview.html">Preview</a>
+      <a href="docs.html">Docs</a>
+      <a href="https://github.com/DigholeNet/vault">GitHub ↗</a>
+      <a href="#downloads">Download</a>
     </nav>
     </noscript>
   </header>
@@ -80,7 +79,7 @@
             <div class="eyebrow">01 / <span data-zh="get_vault_alt" data-en="GET VAULT">GET VAULT</span></div>
             <h2 data-zh="your_platform_br_your_way_in" data-en="Your platform.&lt;br&gt;Your way in.">Your platform.<br>Your way in.</h2>
           </div>
-          <p data-zh="android_macos_and_linux_packages_are_distributed_thr" data-en="Android, macOS and Linux packages are distributed through GitHub Releases. Build iOS from source with your own developer team.">Android, macOS and Linux packages are distributed through GitHub Releases. Build iOS from source with your own developer team.</p>
+          <div><p data-zh="android_macos_and_linux_packages_are_distributed_thr" data-en="Android, macOS and Linux packages are distributed through GitHub Releases. Build iOS from source with your own developer team.">Android, macOS and Linux packages are distributed through GitHub Releases. Build iOS from source with your own developer team.</p><a class="text-link" href="docs/installation.html" data-zh="doc_install">Install and upgrade</a></div>
         </div>
         <div class="release-banner">
           <div><span class="release-indicator"></span><strong id="release-status" role="status" data-zh="no_stable_release_published_yet" data-en="No stable release published yet">No stable release published yet</strong></div>
@@ -97,7 +96,7 @@
             <p data-package="android" data-zh="no_android_package_is_available_here_check_releases" data-en="No Android package is available here. Check Releases or build from source." data-available-zh="get_the_android_package_and_follow_the_system_instal" data-available-en="Get the Android package and follow the system installation prompts. You can also open it on your phone using the QR code below.">No Android package is available here. Check Releases or build from source.</p>
             <div class="package-actions">
               <a class="download-action" href="https://github.com/DigholeNet/vault/releases" data-release-asset="android"><span class="download-label" data-zh="view_releases" data-en="View releases">View releases</span><span aria-hidden="true">↗</span></a>
-              <a class="download-build-link" href="https://github.com/DigholeNet/vault/blob/main/clients/android/README.md"><span data-zh="build_from_source" data-en="Build from source ↗">Build from source ↗</span></a>
+              <a class="download-build-link" href="docs/building.html#android"><span data-zh="build_from_source" data-en="Build from source ↗">Build from source ↗</span></a>
             </div>
           </article>
           <article class="download-card">
@@ -107,7 +106,7 @@
             </div>
             <p data-zh="build_with_xcode_and_use_your_own_apple_developer_te" data-en="Build with Xcode and use your own Apple developer team to configure the Bundle ID, App Group and Network Extension signing. No public IPA is distributed.">Build with Xcode and use your own Apple developer team to configure the Bundle ID, App Group and Network Extension signing. No public IPA is distributed.</p>
             <div class="package-actions">
-              <a class="download-action" href="https://github.com/DigholeNet/vault/blob/main/clients/apple/README.md#building-your-own-fork"><span data-zh="build_signing_guide" data-en="Build &amp; signing guide">Build &amp; signing guide</span><span>↗</span></a>
+              <a class="download-action" href="docs/ios.html#install-on-a-device"><span data-zh="build_signing_guide" data-en="Build &amp; signing guide">Build &amp; signing guide</span><span>↗</span></a>
               <span class="package-hint" data-zh="running_the_ios_vpn_on_a_device_requires_apple_devel" data-en="Running the iOS VPN on a device requires Apple Developer Program membership">Running the iOS VPN on a device requires Apple Developer Program membership</span>
             </div>
           </article>
@@ -119,7 +118,7 @@
             <p data-package="macos" data-zh="no_macos_package_is_available_here_check_releases_or" data-en="No macOS package is available here. Check Releases or follow the client guide to build from source." data-available-zh="get_the_macos_app_archive_from_the_latest_stable_rel" data-available-en="Get the macOS app archive from the latest stable release, then extract and install it. For source builds, follow the Apple client guide.">No macOS package is available here. Check Releases or follow the client guide to build from source.</p>
             <div class="package-actions">
               <a class="download-action" href="https://github.com/DigholeNet/vault/releases" data-release-asset="macos"><span class="download-label" data-zh="view_releases" data-en="View releases">View releases</span><span aria-hidden="true">↗</span></a>
-              <a class="download-build-link" href="https://github.com/DigholeNet/vault/blob/main/clients/apple/README.md"><span data-zh="client_guide" data-en="Client guide ↗">Client guide ↗</span></a>
+              <a class="download-build-link" href="docs/macos.html"><span data-zh="client_guide" data-en="Client guide ↗">Client guide ↗</span></a>
             </div>
           </article>
           <article class="download-card">
@@ -133,7 +132,7 @@
               <button hidden class="download-action linux-arch-action" type="button" data-linux-arch="arm64" data-linux-component="edge" aria-haspopup="dialog" aria-controls="linux-download-dialog"><span>ARM64 releases</span><span aria-hidden="true">↗</span></button>
               <a class="download-action" data-linux-fallback="edge" href="https://github.com/DigholeNet/vault/releases"><span data-zh="view_releases" data-en="View releases">View releases</span><span aria-hidden="true">↗</span></a>
             </div>
-            <a class="text-link package-guide" data-package-guide="clients/linux" href="https://github.com/DigholeNet/vault/blob/main/clients/linux/README.md#configuration" data-zh="configuration_guide" data-en="Configuration guide ↗">Configuration guide ↗</a>
+            <a class="text-link package-guide" href="docs/linux.html#configuration" data-zh="configuration_guide" data-en="Configuration guide ↗">Configuration guide ↗</a>
           </article>
         </div>
         <aside class="android-scan">
@@ -163,7 +162,7 @@
               <a hidden class="download-action" href="https://github.com/DigholeNet/vault/releases" data-release-asset="supernode-binary-arm64"><span data-zh="arm64_binary" data-en="ARM64 Binary">ARM64 Binary</span><span aria-hidden="true">↗</span></a>
               <a class="download-action" data-linux-fallback="supernode" href="https://github.com/DigholeNet/vault/releases"><span data-zh="view_releases" data-en="View releases">View releases</span><span aria-hidden="true">↗</span></a>
             </div>
-            <a class="text-link package-guide" data-package-guide="supernode" href="https://github.com/DigholeNet/vault/blob/main/supernode/README.md#configuration" data-zh="configuration_guide" data-en="Configuration guide ↗">Configuration guide ↗</a>
+            <a class="text-link package-guide" href="docs/supernode.html#configuration" data-zh="configuration_guide" data-en="Configuration guide ↗">Configuration guide ↗</a>
           </article>
         </div>
         <dialog id="linux-download-dialog" class="linux-download-dialog" aria-labelledby="linux-dialog-title" aria-describedby="linux-dialog-description">
@@ -184,7 +183,7 @@
           </div>
           <p class="linux-dialog-note" data-zh="deb_is_for_debian_ubuntu_rpm_is_for_fedora_rhel_and" data-en="DEB is for Debian / Ubuntu; RPM is for Fedora / RHEL and similar distributions; Binary is a static musl tar.gz archive.">DEB is for Debian / Ubuntu; RPM is for Fedora / RHEL and similar distributions; Binary is a static musl tar.gz archive.</p>
         </dialog>
-        <div class="download-next"><span data-zh="have_your_client_ready" data-en="Have your client ready?">Have your client ready?</span><a class="text-link" href="#start"><span data-zh="configure_and_connect" data-en="Configure and connect →">Configure and connect →</span></a></div>
+        <div class="download-next"><span data-zh="have_your_client_ready" data-en="Have your client ready?">Have your client ready?</span><a class="text-link" href="docs/quick-start.html#set-up-a-client"><span data-zh="configure_and_connect" data-en="Configure and connect →">Configure and connect →</span></a></div>
       </div>
     </section>
     <section id="start" class="wrap section">
@@ -200,7 +199,7 @@
           <span class="onboarding-number">01</span>
           <h3 data-zh="prepare_a_server" data-en="Prepare a server">Prepare a server</h3>
           <p data-zh="ask_your_operator_for_the_host_port_and_password_to" data-en="Ask your operator for the host, port and password. To self-host, set up Supernode on Linux with a strong password, address pools and a UDP port. Back up settings before upgrading clients and server together.">Ask your operator for the host, port and password. To self-host, set up Supernode on Linux with a strong password, address pools and a UDP port. Back up settings before upgrading clients and server together.</p>
-          <a href="https://github.com/DigholeNet/vault/blob/main/supernode/README.md"><span data-zh="server_deployment_guide" data-en="Server deployment guide ↗">Server deployment guide ↗</span></a>
+          <a href="docs/supernode.html"><span data-zh="server_deployment_guide" data-en="Server deployment guide ↗">Server deployment guide ↗</span></a>
         </article>
         <article class="onboarding-step">
           <span class="onboarding-number">02</span>
@@ -212,7 +211,7 @@
           <span class="onboarding-number">03</span>
           <h3 data-zh="connect_and_verify" data-en="Connect and verify">Connect and verify</h3>
           <p data-zh="check_the_tunnel_address_and_try_reaching_your_desti" data-en="Check the tunnel address and try reaching your destination. Run diagnostics on Apple or Android, or ping the server tunnel address on Linux. Check routes and DNS separately.">Check the tunnel address and try reaching your destination. Run diagnostics on Apple or Android, or ping the server tunnel address on Linux. Check routes and DNS separately.</p>
-          <a href="https://github.com/DigholeNet/vault/blob/main/docs/diagnostics-engine.md#execution-scopes"><span data-zh="understand_diagnostic_scopes" data-en="Understand diagnostic scopes ↗">Understand diagnostic scopes ↗</span></a>
+          <a href="docs/diagnostics.html#execution-scopes"><span data-zh="understand_diagnostic_scopes" data-en="Understand diagnostic scopes ↗">Understand diagnostic scopes ↗</span></a>
         </article>
       </div>
       <details id="server-setup" class="server-setup" open>
@@ -223,7 +222,7 @@
             <div>
               <strong data-zh="check_your_host_before_deploying" data-en="Check your host before deploying.">Check your host before deploying.</strong>
               <p data-zh="the_server_requires_linux_tun_tap_iptables_ip6tables" data-en="The server requires Linux, TUN/TAP, iptables (ip6tables for IPv6), sysctl, and administrator privileges or the required capabilities. Startup enables host forwarding for configured address families and may adjust IPv6 RA settings; these host-wide changes persist after exit.">The server requires Linux, TUN/TAP, iptables (ip6tables for IPv6), sysctl, and administrator privileges or the required capabilities. Startup enables host forwarding for configured address families and may adjust IPv6 RA settings; these host-wide changes persist after exit.</p>
-              <a href="https://github.com/DigholeNet/vault/blob/main/supernode/README.md#automatic-host-forwarding"><span data-zh="review_server_deployment" data-en="Review server deployment ↗">Review server deployment ↗</span></a>
+              <a href="docs/networking.html#automatic-host-forwarding"><span data-zh="review_server_deployment" data-en="Review server deployment ↗">Review server deployment ↗</span></a>
             </div>
           </aside>
           <div class="server-config-grid">
@@ -231,7 +230,7 @@
               <h3 data-zh="configure_first_then_start" data-en="Configure first. Then start.">Configure first. Then start.</h3>
               <p data-zh="this_example_assumes_the_supernode_package_and_syste" data-en="This example assumes the supernode package and systemd service are installed. Create /etc/vault/supernode.toml, replace the password, review the address pool and restrict file access to administrators before starting. Allow the configured UDP port; this example uses 9527.">This example assumes the supernode package and systemd service are installed. Create /etc/vault/supernode.toml, replace the password, review the address pool and restrict file access to administrators before starting. Allow the configured UDP port; this example uses 9527.</p>
               <p data-zh="for_a_dual_stack_tunnel_configure_both_address_pools" data-en="For a dual-stack tunnel, configure both address pools and verify egress for each family.">For a dual-stack tunnel, configure both address pools and verify egress for each family.</p>
-              <a class="text-link" href="https://github.com/DigholeNet/vault/blob/main/supernode/README.md#usage-and-deployment"><span data-zh="full_installation_deployment_guide" data-en="Full installation &amp; deployment guide ↗">Full installation &amp; deployment guide ↗</span></a>
+              <a class="text-link" href="docs/supernode.html#usage-and-deployment"><span data-zh="full_installation_deployment_guide" data-en="Full installation &amp; deployment guide ↗">Full installation &amp; deployment guide ↗</span></a>
             </div>
             <div class="terminal">
               <div class="terminal-bar"><span>● ● ●</span><span>supernode.toml</span><span>TOML</span></div>
@@ -247,7 +246,7 @@ ipv4     = <span class="string">"192.168.10.0/24"</span>
           </div>
         </div>
       </details>
-      <div class="onboarding-footer"><span><span data-zh="looking_for_platform_setup_guides" data-en="Looking for platform setup guides?">Looking for platform setup guides?</span></span><a class="text-link" href="https://github.com/DigholeNet/vault#quick-start"><span data-zh="find_setup_guides" data-en="Find setup guides ↗">Find setup guides ↗</span></a></div>
+      <div class="onboarding-footer"><span><span data-zh="looking_for_platform_setup_guides" data-en="Looking for platform setup guides?">Looking for platform setup guides?</span></span><a class="text-link" href="docs.html"><span data-zh="find_setup_guides" data-en="Find setup guides ↗">Find setup guides ↗</span></a></div>
     </section>
     <section id="ui" class="hero-preview wrap" aria-labelledby="preview-title">
       <div class="preview-heading">
@@ -258,7 +257,7 @@ ipv4     = <span class="string">"192.168.10.0/24"</span>
         <div>
           <p data-zh="compare_platforms" data-en="Compare Android, iOS and macOS. Try switching profiles, checking traffic and troubleshooting a connection in the prototype.">Compare Android, iOS and macOS. Try switching profiles, checking traffic and troubleshooting a connection in the prototype.</p>
           <div class="preview-links">
-            <a class="button primary" href="ui/index.html"><span data-zh="interactive_prototype" data-en="Interactive prototype">Interactive prototype</span> →</a>
+            <a class="button primary" href="preview.html"><span data-zh="interactive_prototype" data-en="Interactive prototype">Interactive prototype</span> →</a>
             <a class="text-link" href="ui/spec.html"><span data-zh="ui_guidelines" data-en="UI guidelines">UI guidelines</span> →</a>
           </div>
         </div>
@@ -296,7 +295,7 @@ ipv4     = <span class="string">"192.168.10.0/24"</span>
             <div class="eyebrow">04 / <span data-zh="architecture_alt" data-en="ARCHITECTURE">ARCHITECTURE</span></div>
             <h2 data-zh="one_core_br_two_peer_paths" data-en="One core.&lt;br&gt;Two peer paths.">One core.<br>Two peer paths.</h2>
           </div>
-          <p data-zh="every_client_keeps_an_encrypted_session_with_superno" data-en="Every client keeps an encrypted session with Supernode. Peer traffic starts on the relay and can switch to direct UDP after verification. Internet traffic routed into the VPN still goes through the server.">Every client keeps an encrypted session with Supernode. Peer traffic starts on the relay and can switch to direct UDP after verification. Internet traffic routed into the VPN still goes through the server.</p>
+          <div><p data-zh="every_client_keeps_an_encrypted_session_with_superno" data-en="Every client keeps an encrypted session with Supernode. Peer traffic starts on the relay and can switch to direct UDP after verification. Internet traffic routed into the VPN still goes through the server.">Every client keeps an encrypted session with Supernode. Peer traffic starts on the relay and can switch to direct UDP after verification. Internet traffic routed into the VPN still goes through the server.</p><a class="text-link" href="docs/architecture.html" data-zh="doc_arch">Explore the architecture</a></div>
         </div>
         <div class="architecture-map">
           <div class="compact-path">
@@ -391,28 +390,28 @@ ipv4     = <span class="string">"192.168.10.0/24"</span>
               <div class="path-map" aria-hidden="true"><strong data-zh="peer_a" data-en="Peer A">Peer A</strong><span class="path-link"><span>UDP</span></span><b>Supernode</b><span class="path-link"></span><strong data-zh="internet_alt" data-en="Internet">Internet</strong></div>
               <p data-zh="supernode_forwards_internet_traffic_routed_into_the" data-en="Supernode forwards internet traffic routed into the VPN. Tunnel encryption ends at the server. Use HTTPS to protect traffic all the way to the website.">Supernode forwards internet traffic routed into the VPN. Tunnel encryption ends at the server. Use HTTPS to protect traffic all the way to the website.</p>
             </div>
-            <a href="https://github.com/DigholeNet/vault/blob/main/docs/protocol.md#peer-discovery" data-zh="read_the_peer_discovery_protocol" data-en="Read the peer discovery protocol ↗">Read the peer discovery protocol ↗</a>
+            <a href="docs/protocol.html#peer-discovery" data-zh="read_the_peer_discovery_protocol" data-en="Read the peer discovery protocol ↗">Read the peer discovery protocol ↗</a>
           </fieldset>
-          <div class="diagram-footer"><span data-zh="platform_adapters_configure_the_tunnel_routes_and_dn" data-en="Platform adapters configure the tunnel, routes and DNS. The core reports a connection only after tunnel setup completes and the send queue is ready.">Platform adapters configure the tunnel, routes and DNS. The core reports a connection only after tunnel setup completes and the send queue is ready.</span><a href="https://github.com/DigholeNet/vault/blob/main/docs/protocol.md#handshake-flow" data-zh="read_about_the_handshake" data-en="Read about the handshake ↗">Read about the handshake ↗</a></div>
+          <div class="diagram-footer"><span data-zh="platform_adapters_configure_the_tunnel_routes_and_dn" data-en="Platform adapters configure the tunnel, routes and DNS. The core reports a connection only after tunnel setup completes and the send queue is ready.">Platform adapters configure the tunnel, routes and DNS. The core reports a connection only after tunnel setup completes and the send queue is ready.</span><a href="docs/protocol.html#handshake-flow" data-zh="read_about_the_handshake" data-en="Read about the handshake ↗">Read about the handshake ↗</a></div>
         </div>
         <div class="principles">
           <article>
             <span class="index" data-zh="01_profiles" data-en="01 — PROFILES">01 — PROFILES</span>
             <h3 data-zh="switch_profiles" data-en="Switch profiles">Switch profiles</h3>
             <p data-zh="save_server_details_and_credentials_per_profile_andr" data-en="Save server details and credentials per profile. Android, iOS and macOS close the current connection before starting the next one. Linux Edge accepts a default profile or a command-line selection.">Save server details and credentials per profile. Android, iOS and macOS close the current connection before starting the next one. Linux Edge accepts a default profile or a command-line selection.</p>
-            <a href="https://github.com/DigholeNet/vault/blob/main/clients/linux/README.md#configuration" data-zh="configure_linux_edge" data-en="Configure Linux Edge ↗">Configure Linux Edge ↗</a>
+            <a href="docs/linux.html#configuration" data-zh="configure_linux_edge" data-en="Configure Linux Edge ↗">Configure Linux Edge ↗</a>
           </article>
           <article>
             <span class="index" data-zh="02_recovery" data-en="02 — RECOVERY">02 — RECOVERY</span>
             <h3 data-zh="recover_a_session" data-en="Recover a session">Recover a session</h3>
             <p data-zh="clients_can_pause_transport_and_refresh_server_addre" data-en="Clients can pause transport and refresh server addresses when networks change. Each attempt gets its own generation so the client can distinguish sessions even when the tunnel IP stays the same.">Clients can pause transport and refresh server addresses when networks change. Each attempt gets its own generation so the client can distinguish sessions even when the tunnel IP stays the same.</p>
-            <a href="https://github.com/DigholeNet/vault/blob/main/docs/protocol.md#session-maintenance" data-zh="how_reconnection_works" data-en="How reconnection works ↗">How reconnection works ↗</a>
+            <a href="docs/protocol.html#session-maintenance" data-zh="how_reconnection_works" data-en="How reconnection works ↗">How reconnection works ↗</a>
           </article>
           <article>
             <span class="index" data-zh="03_diagnostics" data-en="03 — DIAGNOSTICS">03 — DIAGNOSTICS</span>
             <h3 data-zh="trace_a_failure" data-en="Trace a failure">Trace a failure</h3>
             <p data-zh="android_ios_and_macos_use_the_same_rust_engine_to_ch" data-en="Android, iOS and macOS use the same Rust engine to check tunnel connectivity and application access separately. Expand the first failed check and compare it with the runtime log.">Android, iOS and macOS use the same Rust engine to check tunnel connectivity and application access separately. Expand the first failed check and compare it with the runtime log.</p>
-            <a href="https://github.com/DigholeNet/vault/blob/main/docs/troubleshooting.md#choose-the-first-failing-step" data-zh="troubleshoot_a_connection" data-en="Troubleshoot a connection ↗">Troubleshoot a connection ↗</a>
+            <a href="docs/troubleshooting.html#choose-the-first-failing-step" data-zh="troubleshoot_a_connection" data-en="Troubleshoot a connection ↗">Troubleshoot a connection ↗</a>
           </article>
         </div>
         <aside class="scope"><span>↳</span><p data-zh="direct_packets_bypass_supernode_forwarding_rules_and" data-en="Direct packets bypass Supernode forwarding rules and relay counters. On fallback, packets sent directly in the last six seconds may be relayed again. Traffic can continue outside the VPN after it stops. Verify IPv4, IPv6 and DNS separately.">Direct packets bypass Supernode forwarding rules and relay counters. On fallback, packets sent directly in the last six seconds may be relayed again. Traffic can continue outside the VPN after it stops. Verify IPv4, IPv6 and DNS separately.</p><a href="https://github.com/DigholeNet/vault#traffic-routing-and-protection-scope" data-zh="read_the_details" data-en="Read the details ↗">Read the details ↗</a></aside>
@@ -427,7 +426,8 @@ ipv4     = <span class="string">"192.168.10.0/24"</span>
           </div>
           <div>
             <p data-zh="follow_each_connection_from_packets_to_platform_adap" data-en="Follow each connection from packets to platform adapters. Review the source, build it yourself, and contribute.">Follow each connection from packets to platform adapters. Review the source, build it yourself, and contribute.</p>
-            <a class="text-link" href="https://github.com/DigholeNet/vault/blob/main/CONTRIBUTING.md" data-zh="contribute" data-en="Contribute ↗">Contribute ↗</a>
+            <a class="text-link" href="docs/building.html" data-zh="doc_build">Build from source</a> ·
+            <a class="text-link" href="docs/testing.html#before-opening-a-pull-request" data-zh="contribute" data-en="Contribute ↗">Contribute ↗</a>
           </div>
         </div>
         <div class="clone"><code>git clone https://github.com/DigholeNet/vault.git</code><button id="copy" data-zh="copy_command" data-en="Copy command">Copy command</button><span id="copy-status" role="status" class="sr-only"></span></div>
@@ -436,12 +436,12 @@ ipv4     = <span class="string">"192.168.10.0/24"</span>
           <div><strong>Rust 1.98+ / protoc</strong><p data-zh="apple_requires_full_xcode_android_requires_the_sdk_n" data-en="Apple requires full Xcode; Android requires the SDK, NDK and cargo-ndk. Plain cargo build builds only the core and bridge. Use --workspace or select a package for the Linux server and client.">Apple requires full Xcode; Android requires the SDK, NDK and cargo-ndk. Plain cargo build builds only the core and bridge. Use --workspace or select a package for the Linux server and client.</p></div>
         </div>
         <div class="doc-links">
-          <a href="https://github.com/DigholeNet/vault/blob/main/docs/protocol.md"><span data-zh="01_protocol" data-en="01 / PROTOCOL">01 / PROTOCOL</span><h3 data-zh="protocol_handshake" data-en="Protocol &amp; handshake">Protocol &amp; handshake</h3><p data-zh="messages_key_exchange_and_encryption_format" data-en="Messages, key exchange and encryption format">Messages, key exchange and encryption format</p><b>↗</b></a>
-          <a href="https://github.com/DigholeNet/vault/blob/main/docs/diagnostics-engine.md"><span data-zh="02_diagnostics" data-en="02 / DIAGNOSTICS">02 / DIAGNOSTICS</span><h3 data-zh="shared_diagnostics" data-en="Shared diagnostics">Shared diagnostics</h3><p data-zh="network_checks_execution_scopes_and_verification" data-en="Network checks, execution scopes and verification">Network checks, execution scopes and verification</p><b>↗</b></a>
-          <a href="https://github.com/DigholeNet/vault/blob/main/docs/releasing.md"><span data-zh="03_build_release" data-en="03 / BUILD &amp; RELEASE">03 / BUILD &amp; RELEASE</span><h3 data-zh="build_release" data-en="Build &amp; release">Build &amp; release</h3><p data-zh="cross_platform_packaging_signing_and_releases" data-en="Cross-platform packaging, signing and releases">Cross-platform packaging, signing and releases</p><b>↗</b></a>
-          <a href="https://github.com/DigholeNet/vault/blob/main/docs/performance.md"><span data-zh="04_performance" data-en="04 / PERFORMANCE">04 / PERFORMANCE</span><h3 data-zh="performance_measurement" data-en="Performance &amp; measurement">Performance &amp; measurement</h3><p data-zh="packet_benchmarks_recovery_timers_and_end_to_end_tes" data-en="Packet benchmarks, recovery timers and end-to-end tests">Packet benchmarks, recovery timers and end-to-end tests</p><b>↗</b></a>
-          <a href="https://github.com/DigholeNet/vault/blob/main/SECURITY.md"><span data-zh="05_security" data-en="05 / SECURITY">05 / SECURITY</span><h3 data-zh="security_vulnerability_reports" data-en="Security &amp; vulnerability reports">Security &amp; vulnerability reports</h3><p data-zh="shared_secret_trust_known_limitations_and_private_re" data-en="Shared-secret trust, known limitations and private reporting">Shared-secret trust, known limitations and private reporting</p><b>↗</b></a>
-          <a href="https://github.com/DigholeNet/vault/blob/main/CHANGELOG.md"><span data-zh="06_development" data-en="06 / DEVELOPMENT">06 / DEVELOPMENT</span><h3 data-zh="development_progress" data-en="Development progress">Development progress</h3><p data-zh="explore_version_history_and_changes" data-en="Explore version history and changes">Explore version history and changes</p><b>↗</b></a>
+          <a href="docs/protocol.html"><span data-zh="01_protocol" data-en="01 / PROTOCOL">01 / PROTOCOL</span><h3 data-zh="protocol_handshake" data-en="Protocol &amp; handshake">Protocol &amp; handshake</h3><p data-zh="messages_key_exchange_and_encryption_format" data-en="Messages, key exchange and encryption format">Messages, key exchange and encryption format</p><b>↗</b></a>
+          <a href="docs/bridge.html#diagnostic-engine"><span data-zh="02_diagnostics" data-en="02 / DIAGNOSTICS">02 / DIAGNOSTICS</span><h3 data-zh="shared_diagnostics" data-en="Shared diagnostics">Shared diagnostics</h3><p data-zh="network_checks_execution_scopes_and_verification" data-en="Network checks, execution scopes and verification">Network checks, execution scopes and verification</p><b>↗</b></a>
+          <a href="docs/releasing.html"><span data-zh="03_build_release" data-en="03 / BUILD &amp; RELEASE">03 / BUILD &amp; RELEASE</span><h3 data-zh="build_release" data-en="Build &amp; release">Build &amp; release</h3><p data-zh="cross_platform_packaging_signing_and_releases" data-en="Cross-platform packaging, signing and releases">Cross-platform packaging, signing and releases</p><b>↗</b></a>
+          <a href="docs/performance.html"><span data-zh="04_performance" data-en="04 / PERFORMANCE">04 / PERFORMANCE</span><h3 data-zh="performance_measurement" data-en="Performance &amp; measurement">Performance &amp; measurement</h3><p data-zh="packet_benchmarks_recovery_timers_and_end_to_end_tes" data-en="Packet benchmarks, recovery timers and end-to-end tests">Packet benchmarks, recovery timers and end-to-end tests</p><b>↗</b></a>
+          <a href="https://github.com/DigholeNet/vault/security/policy"><span data-zh="05_security" data-en="05 / SECURITY">05 / SECURITY</span><h3 data-zh="security_vulnerability_reports" data-en="Security &amp; vulnerability reports">Security &amp; vulnerability reports</h3><p data-zh="shared_secret_trust_known_limitations_and_private_re" data-en="Shared-secret trust, known limitations and private reporting">Shared-secret trust, known limitations and private reporting</p><b>↗</b></a>
+          <a href="https://github.com/DigholeNet/vault/releases"><span data-zh="06_development" data-en="06 / DEVELOPMENT">06 / DEVELOPMENT</span><h3 data-zh="development_progress" data-en="Releases">Releases</h3><p data-zh="explore_version_history_and_changes" data-en="Explore version history and changes">Explore version history and changes</p><b>↗</b></a>
         </div>
       </div>
     </section>
@@ -458,56 +458,56 @@ ipv4     = <span class="string">"192.168.10.0/24"</span>
           <summary><span class="faq-number">01</span><span data-zh="do_i_need_a_subscription_or_an_official_server" data-en="Do I need a subscription or an official server?">Do I need a subscription or an official server?</span><span class="faq-plus" aria-hidden="true"></span></summary>
           <div class="faq-answer">
             <p data-zh="no_subscription_is_required_vault_does_not_operate_a" data-en="No subscription is required. Vault does not operate a VPN service. Run your own Linux server or use one from a trusted operator.">No subscription is required. Vault does not operate a VPN service. Run your own Linux server or use one from a trusted operator.</p>
-            <a href="https://github.com/DigholeNet/vault/blob/main/README.md#quick-start"><span data-zh="deployment_build_guide" data-en="Deployment &amp; build guide">Deployment &amp; build guide</span> ↗</a>
+            <a href="docs.html"><span data-zh="deployment_build_guide" data-en="Deployment &amp; build guide">Deployment &amp; build guide</span> ↗</a>
           </div>
         </details>
         <details class="faq-item">
           <summary><span class="faq-number">02</span><span data-zh="how_should_i_configure_ipv4_ipv6_and_dns" data-en="How should I configure IPv4, IPv6 and DNS?">How should I configure IPv4, IPv6 and DNS?</span><span class="faq-plus" aria-hidden="true"></span></summary>
           <div class="faq-answer">
             <p data-zh="configure_at_least_one_address_pool_and_an_exit_for" data-en="Configure at least one address pool and an exit for each IP family you use. Check routes and DNS after deployment. Traffic outside the tunnel can use your local network, even after the VPN disconnects.">Configure at least one address pool and an exit for each IP family you use. Check routes and DNS after deployment. Traffic outside the tunnel can use your local network, even after the VPN disconnects.</p>
-            <a href="https://github.com/DigholeNet/vault/blob/main/README.md#traffic-routing-and-protection-scope"><span data-zh="routing_protection_scope" data-en="Routing &amp; protection scope">Routing &amp; protection scope</span> ↗</a>
+            <a href="docs/routing.html"><span data-zh="routing_protection_scope" data-en="Routing &amp; protection scope">Routing &amp; protection scope</span> ↗</a>
           </div>
         </details>
         <details class="faq-item">
           <summary><span class="faq-number">03</span><span data-zh="who_can_see_connection_data" data-en="Who can see connection data?">Who can see connection data?</span><span class="faq-plus" aria-hidden="true"></span></summary>
           <div class="faq-answer">
             <p data-zh="clients_use_no_third_party_analytics_or_ads_and_send" data-en="Clients use no third-party analytics or ads and send no usage data to the authors. Supernode can read connection metadata and relayed packets, including copies resent after a direct path fails. Peers derive their own keys and trust Supernode for identities and public keys. Handshake fields including device ID, name and platform are visible on the network. Redact logs before sharing.">Clients use no third-party analytics or ads and send no usage data to the authors. Supernode can read connection metadata and relayed packets, including copies resent after a direct path fails. Peers derive their own keys and trust Supernode for identities and public keys. Handshake fields including device ID, name and platform are visible on the network. Redact logs before sharing.</p>
-            <a href="https://github.com/DigholeNet/vault/blob/main/PRIVACY.md"><span data-zh="privacy_data_handling" data-en="Privacy &amp; data handling">Privacy &amp; data handling</span> ↗</a>
+            <a href="docs/routing.html#direct-traffic"><span data-zh="privacy_data_handling" data-en="Direct traffic and privacy">Direct traffic and privacy</span> ↗</a>
           </div>
         </details>
         <details class="faq-item">
           <summary><span class="faq-number">04</span><span data-zh="what_should_i_know_about_the_network_password" data-en="What should I know about the network password?">What should I know about the network password?</span><span class="faq-plus" aria-hidden="true"></span></summary>
           <div class="faq-answer">
             <p data-zh="spake2_prevents_offline_password_guessing_from_passi" data-en="SPAKE2 prevents offline password guessing from passive captures, but a strong, unique random password is still required. This password is a network-wide shared trust credential: holders can impersonate servers or clients within that network. Keep client and server clocks synchronized; handshake timestamps allow a ±120-second tolerance.">SPAKE2 prevents offline password guessing from passive captures, but a strong, unique random password is still required. This password is a network-wide shared trust credential: holders can impersonate servers or clients within that network. Keep client and server clocks synchronized; handshake timestamps allow a ±120-second tolerance.</p>
-            <a href="https://github.com/DigholeNet/vault/blob/main/SECURITY.md#known-limitations"><span data-zh="understand_the_security_model" data-en="Understand the security model">Understand the security model</span> ↗</a>
+            <a href="docs/protocol.html#handshake-flow"><span data-zh="understand_the_security_model" data-en="How the handshake works">How the handshake works</span> ↗</a>
           </div>
         </details>
         <details class="faq-item">
           <summary><span class="faq-number">05</span><span data-zh="do_successful_diagnostics_prove_all_traffic_uses_the" data-en="Do successful diagnostics prove all traffic uses the tunnel?">Do successful diagnostics prove all traffic uses the tunnel?</span><span class="faq-plus" aria-hidden="true"></span></summary>
           <div class="faq-answer">
             <p data-zh="no_tunnel_checks_use_the_vpn_application_checks_use" data-en="No. Tunnel checks use the VPN. Application checks use system DNS and the default route. Manual diagnostics contact the configured DNS, TCP, HTTPS and ICMP targets. Verify your routes separately.">No. Tunnel checks use the VPN. Application checks use system DNS and the default route. Manual diagnostics contact the configured DNS, TCP, HTTPS and ICMP targets. Verify your routes separately.</p>
-            <a href="https://github.com/DigholeNet/vault/blob/main/docs/diagnostics-engine.md#execution-scopes"><span data-zh="diagnostic_execution_scopes" data-en="Diagnostic execution scopes">Diagnostic execution scopes</span> ↗</a>
+            <a href="docs/diagnostics.html#execution-scopes"><span data-zh="diagnostic_execution_scopes" data-en="Diagnostic execution scopes">Diagnostic execution scopes</span> ↗</a>
           </div>
         </details>
         <details class="faq-item">
           <summary><span class="faq-number">06</span><span data-zh="how_does_recovery_work_are_speed_or_recovery_times_g" data-en="How does recovery work? Are speed or recovery times guaranteed?">How does recovery work? Are speed or recovery times guaranteed?</span><span class="faq-plus" aria-hidden="true"></span></summary>
           <div class="faq-answer">
             <p data-zh="on_android_ios_and_macos_retry_manually_if_tunnel_se" data-en="On Android, iOS and macOS, retry manually if tunnel setup times out after 12 seconds. Clients send heartbeats every 10 seconds and reconnect after 30 seconds without authenticated server data or a heartbeat reply. Retry delays grow from 1 to 60 seconds. Speed and recovery depend on your network and OS.">On Android, iOS and macOS, retry manually if tunnel setup times out after 12 seconds. Clients send heartbeats every 10 seconds and reconnect after 30 seconds without authenticated server data or a heartbeat reply. Retry delays grow from 1 to 60 seconds. Speed and recovery depend on your network and OS.</p>
-            <a href="https://github.com/DigholeNet/vault/blob/main/docs/performance.md"><span data-zh="recovery_timers_measurement" data-en="Recovery timers &amp; measurement">Recovery timers &amp; measurement</span> ↗</a>
+            <a href="docs/performance.html"><span data-zh="recovery_timers_measurement" data-en="Recovery timers &amp; measurement">Recovery timers &amp; measurement</span> ↗</a>
           </div>
         </details>
         <details class="faq-item">
           <summary><span class="faq-number">07</span><span data-zh="why_can_a_site_fail_to_load_while_the_vpn_is_connect" data-en="Why can a site fail to load while the VPN is connected?">Why can a site fail to load while the VPN is connected?</span><span class="faq-plus" aria-hidden="true"></span></summary>
           <div class="faq-answer">
             <p data-zh="connected_means_the_tunnel_is_ready_check_dns_resolu" data-en="Connected means the tunnel is ready. Check DNS resolution first, then TCP and HTTPS. If tunnel checks pass but application access fails, compare system DNS and default routes. After changing networks, rerun the checks once the connection settles.">Connected means the tunnel is ready. Check DNS resolution first, then TCP and HTTPS. If tunnel checks pass but application access fails, compare system DNS and default routes. After changing networks, rerun the checks once the connection settles.</p>
-            <a href="https://github.com/DigholeNet/vault/blob/main/docs/troubleshooting.md"><span data-zh="network_troubleshooting" data-en="Network troubleshooting">Network troubleshooting</span> ↗</a>
+            <a href="docs/troubleshooting.html"><span data-zh="network_troubleshooting" data-en="Network troubleshooting">Network troubleshooting</span> ↗</a>
           </div>
         </details>
         <details class="faq-item">
           <summary><span class="faq-number">08</span><span data-zh="where_should_i_report_a_problem" data-en="Where should I report a problem?">Where should I report a problem?</span><span class="faq-plus" aria-hidden="true"></span></summary>
           <div class="faq-answer">
             <p data-zh="for_bugs_open_a_github_issue_with_your_platform_os_b" data-en="For bugs, open a GitHub issue with your platform, OS, build version and steps to reproduce. Remove passwords and sensitive log data first. Report vulnerabilities privately through GitHub.">For bugs, open a GitHub issue with your platform, OS, build version and steps to reproduce. Remove passwords and sensitive log data first. Report vulnerabilities privately through GitHub.</p>
-            <a href="https://github.com/DigholeNet/vault/blob/main/SECURITY.md#reporting-a-vulnerability"><span data-zh="private_vulnerability_reporting" data-en="Private vulnerability reporting">Private vulnerability reporting</span> ↗</a> <a href="https://github.com/DigholeNet/vault/issues">GitHub Issues ↗</a>
+            <a href="https://github.com/DigholeNet/vault/security/advisories"><span data-zh="private_vulnerability_reporting" data-en="Private vulnerability reporting">Private vulnerability reporting</span> ↗</a> <a href="https://github.com/DigholeNet/vault/issues">GitHub Issues ↗</a>
           </div>
         </details>
       </div>
@@ -520,7 +520,7 @@ ipv4     = <span class="string">"192.168.10.0/24"</span>
   </main>
   <footer class="site-footer">
     <noscript>
-    <div><a href="https://github.com/DigholeNet/vault/blob/main/PRIVACY.md" data-zh="privacy" data-en="Privacy">Privacy</a><a href="https://github.com/DigholeNet/vault/blob/main/SECURITY.md" data-zh="security" data-en="Security">Security</a><a href="https://github.com/DigholeNet/vault/blob/main/LICENSE">MIT ↗</a></div>
+    <div><a href="https://github.com/DigholeNet/vault/blob/main/PRIVACY.md" data-zh="privacy" data-en="Privacy">Privacy</a><a href="https://github.com/DigholeNet/vault/blob/main/SECURITY.md" data-zh="security" data-en="Security">Security</a><a href="https://github.com/DigholeNet/vault/blob/main/LICENSE">MIT</a></div>
     </noscript>
   </footer>
 </body>

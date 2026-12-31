@@ -2,8 +2,30 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://www.dighole.net/</loc>
-    <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
+  <url><loc>https://www.dighole.net/docs/android.html</loc></url>
+  <url><loc>https://www.dighole.net/docs/architecture.html</loc></url>
+  <url><loc>https://www.dighole.net/docs/bridge.html</loc></url>
+  <url><loc>https://www.dighole.net/docs/building.html</loc></url>
+  <url><loc>https://www.dighole.net/docs/diagnostics.html</loc></url>
+  <url><loc>https://www.dighole.net/docs.html</loc></url>
+  <url><loc>https://www.dighole.net/docs/installation.html</loc></url>
+  <url><loc>https://www.dighole.net/docs/ios.html</loc></url>
+  <url><loc>https://www.dighole.net/docs/linux.html</loc></url>
+  <url><loc>https://www.dighole.net/docs/macos.html</loc></url>
+  <url><loc>https://www.dighole.net/docs/networking.html</loc></url>
+  <url><loc>https://www.dighole.net/docs/performance.html</loc></url>
+  <url><loc>https://www.dighole.net/docs/profiles.html</loc></url>
+  <url><loc>https://www.dighole.net/docs/protocol.html</loc></url>
+  <url><loc>https://www.dighole.net/docs/quick-start.html</loc></url>
+  <url><loc>https://www.dighole.net/docs/releasing.html</loc></url>
+  <url><loc>https://www.dighole.net/docs/routing.html</loc></url>
+  <url><loc>https://www.dighole.net/docs/structure.html</loc></url>
+  <url><loc>https://www.dighole.net/docs/supernode.html</loc></url>
+  <url><loc>https://www.dighole.net/docs/testing.html</loc></url>
+  <url><loc>https://www.dighole.net/docs/troubleshooting.html</loc></url>
+  <url><loc>https://www.dighole.net/preview.html</loc></url>
+  <url><loc>https://www.dighole.net/ui/spec.html</loc></url>
 </urlset>

@@ -1,7 +1,18 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title data-zh="prototype_title">Interactive prototype · Vault</title>
+  <meta name="description" data-description-zh="seo_ui_index" content="Explore the interactive Vault interface for iOS, Android and macOS, including profiles, connection states, logs and diagnostics.">
+  <link rel="canonical" href="https://www.dighole.net/preview.html">
+  <meta property="og:site_name" content="Vault">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.dighole.net/preview.html">
+  <meta property="og:title" content="Interactive prototype · Vault">
+  <meta property="og:description" content="Explore the interactive Vault interface for iOS, Android and macOS, including profiles, connection states, logs and diagnostics.">
+  <meta property="og:image" content="https://www.dighole.net/assets/app-icon.png">
+  <meta property="og:image:alt" content="Vault app icon">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Interactive prototype · Vault","url":"https://www.dighole.net/preview.html","inLanguage":["en","zh-CN"]}</script>
 <meta name="theme-color" content="#ffffff">
-<link rel="icon" href="../assets/app-icon.png">
-<script src="../theme.js"></script>
+<link rel="icon" href="assets/app-icon.png">
+<script src="theme.js"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--site-font);--rail:248px;--border:var(--line)}
@@ -146,22 +157,22 @@ figcaption span+span{font:12px ui-monospace,monospace}
 .profile-advanced .cell{padding:0;min-height:44px}
 .profile-form .btn.danger{border-radius:14px}
 </style>
-<link rel="stylesheet" href="../theme.css">
-<link rel="stylesheet" href="ui.css">
-<script src="../zh-CN.js" defer></script>
-<link rel="stylesheet" href="../site.css">
-<script src="../site.js" defer></script>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="ui/ui.css">
+<script src="zh-CN.js" defer></script>
+<link rel="stylesheet" href="site.css">
+<script src="site.js" defer></script>
 </head>
 <body class="prototype" data-ui>
 <header class="site-header">
-  <a class="brand" href="../index.html" aria-label="Vault home" data-label-zh="vault_home" data-label-en="Vault home"><img src="../assets/app-icon.png" alt="" width="34" height="34"><span>Vault</span></a>
+  <a class="brand" href="index.html" aria-label="Vault home" data-label-zh="vault_home" data-label-en="Vault home"><img src="assets/app-icon.png" alt="" width="34" height="34"><span>Vault</span></a>
 </header>
 <div class="workspace">
 <main>
   <aside id="rail">
     <div id="devices" role="group" aria-label="Platform" data-label-en="Platform" data-label-zh="prototype_platform"></div>
     <nav id="screens" aria-label="Screens" data-label-en="Screens" data-label-zh="prototype_screens"></nav>
-    <a class="related" href="spec.html"><span data-zh="ui_guidelines" data-en="UI guidelines">UI guidelines</span> →</a>
+    <a class="related" href="ui/spec.html"><span data-zh="ui_guidelines" data-en="UI guidelines">UI guidelines</span> →</a>
     <div class="rail-hint">
       <p data-zh="prototype_hint" data-en="Counts show available states. Scroll inside previews to see more. All data is illustrative.">Counts show available states. Scroll inside previews to see more. All data is illustrative.</p>
     </div>
@@ -169,7 +180,7 @@ figcaption span+span{font:12px ui-monospace,monospace}
   <div id="canvas">
     <div id="context">
       <div id="intro">
-        <h1 id="title"></h1>
+        <h1 id="title">Vault interactive prototype</h1>
         <select id="phonepick" aria-label="Screen" data-label-en="Screen" data-label-zh="screen_name"></select>
         <select id="statepick" aria-label="Preview state" data-label-zh="preview_state" data-label-en="Preview state"></select>
         <button id="hint" type="button" aria-expanded="false" aria-controls="desc" aria-label="Screen description" data-label-en="Screen description" data-label-zh="screen_description">ⓘ</button>
@@ -188,7 +199,7 @@ figcaption span+span{font:12px ui-monospace,monospace}
 </div>
 <footer class="site-footer"></footer>
 <script>
-const $=id=>document.getElementById(id),iconData='../assets/app-icon.png';
+const $=id=>document.getElementById(id),iconData='assets/app-icon.png';
 const paths={globe:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M3 12h18M12 3C8 7 8 17 12 21C16 17 16 7 12 3',uplink:'M12 19V5M6 11l6-6 6 6',downlink:'M12 5v14M6 13l6 6 6-6',dash:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M8 12h8',reset:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M9 9l6 6m0-6-6 6',shield:'M12 3l8 3v6c0 4-4 8-8 10-4-2-8-6-8-10V6zM12 8v5m0 3v.2',eye:'M2 12Q12-3 22 12Q12 27 2 12M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',check:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M8 12l3 3 5-6',fail:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7.5v5m0 3.5v.15',info:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 11v5m0-9v.4',right:'M9 5l7 7-7 7',down:'M5 9l7 7 7-7',back:'M15 5l-7 7 7 7',pulse:'M2 12h5l2-7 5 14 2-7h6',status:'M4 18v-6m5 6V6m5 12v-8m5 8V3',config:'M4 7h16M4 17h16M15 4v6M8 14v6',power:'M12 2v10M6 5a9 9 0 1 0 12 0',server:'M3 4h18v6H3zM3 14h18v6H3zM7 7h.1M7 17h.1',clock:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 6v6l4 2',search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',copy:'M8 8h12v13H8zM4 16V3h12',plus:'M12 4v16M4 12h16',circle:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0',battery:'M2 7h18v10H2zM22 11v2M5 10h12v4H5z',refresh:'M20 10a8 8 0 1 0-1 7M20 4v6h-6'}
 const I=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
 const div=(c,t)=>'<div class="'+c+'">'+t+'</div>',sm=t=>'<small>'+t+'</small>',b=t=>'<b>'+t+'</b>',link=t=>div('link',t),btn=(t,c='')=>div('btn '+c,t),row=(a,z,c='')=>div('between '+c,a+z),cell=(a,z,c='')=>row(a,z,'cell '+c),card=(s,c='')=>div('card '+c,s),head=t=>div('label',t),arrow=div('arrow',I('right')),tabs=(a,n=0)=>div('tabs',a.map((v,i)=>'<span class="'+(i===n?'active':'')+'">'+v+'</span>').join('')),pic=c=>'<img class="'+c+'" src="'+iconData+'">',go=t=>div('row',t+arrow),field=(l,v,e=false)=>div('field'+(e?' invalid':''),sm(l)+v),line=(k,t)=>div('row',I(k)+t)

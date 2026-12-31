@@ -5,6 +5,17 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#ffffff">
   <title data-zh="spec_title">UI guidelines · Vault</title>
+  <meta name="description" data-description-zh="seo_ui_spec" content="Review Vault UI guidelines for client components, screen states, typography, spacing and visual acceptance checks.">
+  <link rel="canonical" href="https://www.dighole.net/ui/spec.html">
+  <meta property="og:site_name" content="Vault">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://www.dighole.net/ui/spec.html">
+  <meta property="og:title" content="UI guidelines · Vault">
+  <meta property="og:description" content="Review Vault UI guidelines for client components, screen states, typography, spacing and visual acceptance checks.">
+  <meta property="og:image" content="https://www.dighole.net/assets/app-icon.png">
+  <meta property="og:image:alt" content="Vault app icon">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"UI guidelines · Vault","url":"https://www.dighole.net/ui/spec.html","inLanguage":["en","zh-CN"]}</script>
   <link rel="icon" href="../assets/app-icon.png">
   <script src="../theme.js"></script>
   <style>
@@ -49,7 +60,7 @@
 </header>
 <main>
   <aside class="spec-sidebar">
-    <a class="related" href="index.html"><span data-zh="interactive_prototype" data-en="Interactive prototype">Interactive prototype</span> →</a>
+    <a class="related" href="../preview.html"><span data-zh="interactive_prototype" data-en="Interactive prototype">Interactive prototype</span> →</a>
     <details class="contents" open>
       <summary data-zh="on_page" data-en="On this page">On this page</summary>
       <nav aria-label="On this page" data-label-zh="on_page" data-label-en="On this page">
@@ -74,7 +85,7 @@
       <li data-zh="spec_keep_primary_actions_errors_and_full_technical">Keep primary actions, errors and full technical values accessible on narrow screens and at large text sizes. Allow content to wrap or scroll.</li>
     </ul>
     <h2 id="screen-states" data-zh="spec_screen_states">Screen states</h2>
-    <p><span data-zh="spec_open_the">Open the </span><a href="index.html" data-zh="spec_interactive_prototype">interactive prototype</a><span data-zh="spec_to_compare_platforms_states_and_themes_on"> to compare platforms, states and themes. On macOS, select </span><strong><span data-zh="spec_minimum_size">Minimum size</span></strong><span data-zh="spec_to_review_the_profile_editor_at_680"> to review the profile editor at 680 × 520 pt or diagnostics and logs at 960 × 720 pt. Use the </span><a href="#color-palette" data-zh="spec_color_palette">color palette</a><span data-zh="spec_to_check_both_appearances"> to check both appearances.</span></p>
+    <p><span data-zh="spec_open_the">Open the </span><a href="../preview.html" data-zh="spec_interactive_prototype">interactive prototype</a><span data-zh="spec_to_compare_platforms_states_and_themes_on"> to compare platforms, states and themes. On macOS, select </span><strong><span data-zh="spec_minimum_size">Minimum size</span></strong><span data-zh="spec_to_review_the_profile_editor_at_680"> to review the profile editor at 680 × 520 pt or diagnostics and logs at 960 × 720 pt. Use the </span><a href="#color-palette" data-zh="spec_color_palette">color palette</a><span data-zh="spec_to_check_both_appearances"> to check both appearances.</span></p>
     <div class="table" tabindex="0">
       <table>
         <thead>
@@ -83,62 +94,62 @@
         <tbody>
           <tr>
             <th scope="row" data-zh="spec_disconnected">Disconnected</th>
-            <td><a href="index.html#Android/connect/1" data-zh="spec_status">Status</a></td>
-            <td><a href="index.html#iOS/connect/1" data-zh="spec_status">Status</a></td>
-            <td><a href="index.html#macOS/connect/1" data-zh="spec_menu_bar">Menu bar</a></td>
+            <td><a href="../preview.html#Android/connect/1" data-zh="spec_status">Status</a></td>
+            <td><a href="../preview.html#iOS/connect/1" data-zh="spec_status">Status</a></td>
+            <td><a href="../preview.html#macOS/connect/1" data-zh="spec_menu_bar">Menu bar</a></td>
           </tr>
           <tr>
             <th scope="row" data-zh="spec_connected">Connected</th>
-            <td><a href="index.html#Android/status/0" data-zh="spec_status">Status</a></td>
-            <td><a href="index.html#iOS/status/0" data-zh="spec_status">Status</a></td>
-            <td><a href="index.html#macOS/status/0" data-zh="spec_menu_bar">Menu bar</a></td>
+            <td><a href="../preview.html#Android/status/0" data-zh="spec_status">Status</a></td>
+            <td><a href="../preview.html#iOS/status/0" data-zh="spec_status">Status</a></td>
+            <td><a href="../preview.html#macOS/status/0" data-zh="spec_menu_bar">Menu bar</a></td>
           </tr>
           <tr>
             <th scope="row" data-zh="spec_disconnect_failed">Disconnect failed</th>
-            <td><a href="index.html#Android/status/3" data-zh="spec_status">Status</a></td>
-            <td><a href="index.html#iOS/status/3" data-zh="spec_status">Status</a></td>
-            <td><a href="index.html#macOS/status/3" data-zh="spec_menu_bar">Menu bar</a></td>
+            <td><a href="../preview.html#Android/status/3" data-zh="spec_status">Status</a></td>
+            <td><a href="../preview.html#iOS/status/3" data-zh="spec_status">Status</a></td>
+            <td><a href="../preview.html#macOS/status/3" data-zh="spec_menu_bar">Menu bar</a></td>
           </tr>
           <tr>
             <th scope="row" data-zh="spec_profiles">Profiles</th>
-            <td><a href="index.html#Android/profiles/0" data-zh="spec_configure">Configure</a></td>
-            <td><a href="index.html#iOS/profiles/0" data-zh="spec_configure">Configure</a></td>
-            <td><a href="index.html#macOS/edit/0" data-zh="spec_profiles">Profiles</a></td>
+            <td><a href="../preview.html#Android/profiles/0" data-zh="spec_configure">Configure</a></td>
+            <td><a href="../preview.html#iOS/profiles/0" data-zh="spec_configure">Configure</a></td>
+            <td><a href="../preview.html#macOS/edit/0" data-zh="spec_profiles">Profiles</a></td>
           </tr>
           <tr>
             <th scope="row" data-zh="spec_switch_profile">Switch Profile</th>
-            <td><a href="index.html#Android/status/9" data-zh="spec_status">Status</a> · <a href="index.html#Android/profiles/3" data-zh="spec_configure">Configure</a></td>
-            <td><a href="index.html#iOS/status/9" data-zh="spec_status">Status</a> · <a href="index.html#iOS/profiles/3" data-zh="spec_configure">Configure</a></td>
-            <td><a href="index.html#macOS/status/9" data-zh="spec_menu_bar">Menu bar</a></td>
+            <td><a href="../preview.html#Android/status/9" data-zh="spec_status">Status</a> · <a href="../preview.html#Android/profiles/3" data-zh="spec_configure">Configure</a></td>
+            <td><a href="../preview.html#iOS/status/9" data-zh="spec_status">Status</a> · <a href="../preview.html#iOS/profiles/3" data-zh="spec_configure">Configure</a></td>
+            <td><a href="../preview.html#macOS/status/9" data-zh="spec_menu_bar">Menu bar</a></td>
           </tr>
           <tr>
             <th scope="row" data-zh="spec_profile_details">Profile details</th>
-            <td><a href="index.html#Android/edit/0" data-zh="spec_profile_details">Profile Details</a></td>
-            <td><a href="index.html#iOS/edit/0" data-zh="spec_profile_details">Profile Details</a></td>
-            <td><a href="index.html#macOS/edit/0" data-zh="spec_profiles">Profiles</a></td>
+            <td><a href="../preview.html#Android/edit/0" data-zh="spec_profile_details">Profile Details</a></td>
+            <td><a href="../preview.html#iOS/edit/0" data-zh="spec_profile_details">Profile Details</a></td>
+            <td><a href="../preview.html#macOS/edit/0" data-zh="spec_profiles">Profiles</a></td>
           </tr>
           <tr>
             <th scope="row" data-zh="spec_diagnostics">Diagnostics</th>
-            <td><a href="index.html#Android/diag/4" data-zh="spec_connection_checks">Connection Checks</a></td>
-            <td><a href="index.html#iOS/diag/4" data-zh="spec_connection_checks">Connection Checks</a></td>
-            <td><a href="index.html#macOS/diag/4" data-zh="spec_connection_checks">Connection Checks</a></td>
+            <td><a href="../preview.html#Android/diag/4" data-zh="spec_connection_checks">Connection Checks</a></td>
+            <td><a href="../preview.html#iOS/diag/4" data-zh="spec_connection_checks">Connection Checks</a></td>
+            <td><a href="../preview.html#macOS/diag/4" data-zh="spec_connection_checks">Connection Checks</a></td>
           </tr>
           <tr>
             <th scope="row" data-zh="spec_logs">Logs</th>
-            <td><a href="index.html#Android/logs/1" data-zh="spec_runtime_logs">Runtime Logs</a></td>
-            <td><a href="index.html#iOS/logs/1" data-zh="spec_runtime_logs">Runtime Logs</a></td>
-            <td><a href="index.html#macOS/logs/1" data-zh="spec_runtime_logs">Runtime Logs</a></td>
+            <td><a href="../preview.html#Android/logs/1" data-zh="spec_runtime_logs">Runtime Logs</a></td>
+            <td><a href="../preview.html#iOS/logs/1" data-zh="spec_runtime_logs">Runtime Logs</a></td>
+            <td><a href="../preview.html#macOS/logs/1" data-zh="spec_runtime_logs">Runtime Logs</a></td>
           </tr>
           <tr>
             <th scope="row" data-zh="spec_about">About</th>
-            <td><a href="index.html#Android/about/0" data-zh="spec_about">About</a></td>
-            <td><a href="index.html#iOS/about/0" data-zh="spec_about">About</a></td>
-            <td><a href="index.html#macOS/about/0" data-zh="spec_about">About</a></td>
+            <td><a href="../preview.html#Android/about/0" data-zh="spec_about">About</a></td>
+            <td><a href="../preview.html#iOS/about/0" data-zh="spec_about">About</a></td>
+            <td><a href="../preview.html#macOS/about/0" data-zh="spec_about">About</a></td>
           </tr>
         </tbody>
       </table>
     </div>
-    <p><span data-zh="spec_for_macos_settings_see">For macOS settings, see </span><a href="index.html#macOS/general/0" data-zh="spec_general">General</a><span data-zh="spec_and"> and </span><a href="index.html#macOS/addresses/0" data-zh="spec_status">Status</a><span data-zh="spec_period">.</span></p>
+    <p><span data-zh="spec_for_macos_settings_see">For macOS settings, see </span><a href="../preview.html#macOS/general/0" data-zh="spec_general">General</a><span data-zh="spec_and"> and </span><a href="../preview.html#macOS/addresses/0" data-zh="spec_status">Status</a><span data-zh="spec_period">.</span></p>
     <p data-zh="spec_the_previews_use_sample_version_numbers_build">The previews use sample version numbers, build numbers, IP addresses, traffic counters and diagnostic results. Check the installed app for actual values.</p>
     <h2 id="dimensions-and-typography" data-zh="spec_dimensions_and_typography">Dimensions and typography</h2>
     <p data-zh="spec_the_values_below_are_baselines_at_the">The values below are baselines at the default system text size. Android uses dp for layout and sp for text. Apple platforms use pt, and iOS text scales with Dynamic Type. Measure available width inside the system bars and display cutouts. Allow controls to grow for text, guidance, and errors.</p>
