@@ -22,6 +22,15 @@ try {
     $binary = Join-Path $metadata.target_directory "x86_64-pc-windows-msvc/$($Configuration.ToLowerInvariant())/VaultService.exe"
     Copy-Item $binary $service
     Copy-Item (Join-Path (Split-Path $binary) vault_diagnostics.dll) $ui
+    # Both MSVC binaries need the redistributable in their own application directory.
+    $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+    $crt = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 `
+        -find 'VC\Redist\MSVC\*\x64\Microsoft.VC*.CRT\vcruntime140.dll' |
+        Sort-Object { (Get-Item -LiteralPath $_).VersionInfo.FileVersionRaw } -Descending |
+        Select-Object -First 1
+    if (!$crt) { throw 'Install the x64 Visual C++ redistributable files in Visual Studio Build Tools.' }
+    Copy-Item -LiteralPath $crt -Destination $service
+    Copy-Item -LiteralPath $crt -Destination $ui
     Copy-Item LICENSE, NOTICE $ui
 
     $tmp = New-Item -ItemType Directory -Path (Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString()))

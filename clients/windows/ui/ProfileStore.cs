@@ -16,29 +16,10 @@ internal sealed class Profile
     public string DnsIpv6 { get; init; } = "";
     public string Mtu { get; init; } = "";
 
-    private static bool ValidDns(string value, bool ipv6)
-    {
-        if (value == null) return false;
-        if (value.Length == 0) return true;
-        var entries = value.Split(',', StringSplitOptions.TrimEntries);
-        return entries.Length <= 4 && entries.All(text =>
-            System.Net.IPAddress.TryParse(text, out var ip) &&
-            (ipv6 ? ip.AddressFamily == System.Net.Sockets.AddressFamily.InterNetworkV6 &&
-                    !ip.IsIPv4MappedToIPv6 && !text.Contains('%')
-                  : ip.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork && ip.ToString() == text));
-    }
-
-    public string? Validate()
-    {
-        if (Host.Length is 0 or > 255 || Uri.CheckHostName(Host) == UriHostNameType.Unknown)
-            return "error_host_invalid";
-        if (!ushort.TryParse(Port, out var port) || port == 0) return "error_port_invalid";
-        if (string.IsNullOrEmpty(Password) || Password.Length > 512) return "error_password_required";
-        if (!ValidDns(DnsIpv4, false)) return "error_dns_ipv4";
-        if (!ValidDns(DnsIpv6, true)) return "error_dns_ipv6";
-        if (Mtu != "" && (!ushort.TryParse(Mtu, out var mtu) || mtu is < 1280 or > 1427)) return "error_mtu";
-        return null;
-    }
+    private object Settings => new { Host, Port, Password, DnsIpv4, DnsIpv6, Mtu };
+    public object ValidationRequest() => new { command = "validate", profile = Settings };
+    public object ConnectRequest(string generation, string peerId) =>
+        new { command = "connect", generation, peerId, profile = Settings };
 }
 
 internal sealed record Profiles(Profile[] Items, int Selected)
@@ -48,6 +29,18 @@ internal sealed record Profiles(Profile[] Items, int Selected)
     // Adding a profile must never move the selection away from a live tunnel.
     public Profiles Add(Profile entry, bool keepSelection) =>
         new([.. Items, entry], keepSelection && Selected >= 0 ? Selected : Items.Length);
+
+    public Profiles Edit(int index, Profile? entry)
+    {
+        if (entry != null)
+        {
+            var copy = Items.ToArray();
+            copy[index] = entry;
+            return this with { Items = copy };
+        }
+        var remaining = Items.Where((_, i) => i != index).ToArray();
+        return new(remaining, Selected > index ? Selected - 1 : Math.Min(Selected, remaining.Length - 1));
+    }
 
     public static readonly Profiles Empty = new([], -1);
 }
@@ -76,13 +69,30 @@ internal sealed class ProfileStore(string folder)
             if (data?.Items is null || (data.Items.Length == 0 ? data.Selected != -1 :
                 data.Selected < 0 || data.Selected >= data.Items.Length) ||
                 data.Items.Any(p => p is null || string.IsNullOrWhiteSpace(p.Name) ||
-                    p.Host is null || p.Validate() != null)) throw new InvalidDataException();
+                    p.Host is null || p.Port is null || p.Password is null ||
+                    p.DnsIpv4 is null || p.DnsIpv6 is null || p.Mtu is null)) throw new InvalidDataException();
             return data;
         }
         finally { CryptographicOperations.ZeroMemory(clear); }
     }
 
     public void Write(Profiles profiles)
+    {
+        using var pending = Prepare(profiles);
+        pending.Commit();
+    }
+
+    internal sealed class PendingWrite(string temp, string destination) : IDisposable
+    {
+        internal void Commit() => File.Move(temp, destination, true);
+        public void Dispose()
+        {
+            try { File.Delete(temp); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        }
+    }
+
+    internal PendingWrite Prepare(Profiles profiles)
     {
         byte[] clear = JsonSerializer.SerializeToUtf8Bytes(profiles);
         byte[] encrypted;
@@ -98,9 +108,13 @@ internal sealed class ProfileStore(string folder)
                 file.Write(encrypted);
                 file.Flush(true);
             }
-            File.Move(temp, path, true);
+            return new PendingWrite(temp, path);
         }
-        finally { File.Delete(temp); }
+        catch
+        {
+            File.Delete(temp);
+            throw;
+        }
     }
 
     // DPAPI current-user scope. Never write plaintext, even to the temporary file.

@@ -248,6 +248,7 @@
   "welcome": "歡迎使用 Vault",
   "windows_auth_failed": "驗證失敗，請檢查伺服器位址和密碼。",
   "windows_clock_failed": "請檢查裝置和伺服器的日期與時間。",
+  "windows_quit_unconfirmed": "無法確認 VPN 已中斷。現在退出，VPN 可能仍會保持連線。",
   "windows_resolve_failed": "無法解析伺服器位址。",
   "windows_route_failed": "沒有可用的網路路徑可連至伺服器。",
   "windows_tunnel_open_failed": "無法開啟 Wintun 介面卡或啟動工作階段。",
@@ -263,6 +264,8 @@
   "windows_public_ip": "公用 IP",
   "windows_round_trip": "往返時間",
   "windows_service_starting": "正在啟動 Vault 服務…",
+  "windows_update_required": "請同時更新 Vault 和背景服務",
+  "windows_other_session": "其他 Windows 登入工作階段正在使用 VPN",
   "windows_service_unavailable": "Vault 服務無法使用",
   "windows_tunnel_ipv4": "通道 IPv4",
   "windows_tunnel_ipv6": "通道 IPv6"

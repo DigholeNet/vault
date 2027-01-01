@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 #Requires -RunAsAdministrator
-#Requires -Version 7.4
+#Requires -Version 5.1
 [CmdletBinding()]
 param([string]$Account = [Security.Principal.WindowsIdentity]::GetCurrent().Name)
 $ErrorActionPreference = 'Stop'
@@ -36,7 +36,11 @@ try {
 } catch {
     if ($registered) {
         Stop-Service -Name VaultService -ErrorAction SilentlyContinue
-        Remove-Service -Name VaultService
+        $sc = Join-Path ([Environment]::SystemDirectory) 'sc.exe'
+        $result = & $sc delete VaultService
+        if ($LASTEXITCODE -ne 0) {
+            throw "Install failed: $_. Service rollback failed ($LASTEXITCODE): $result"
+        }
     }
     Remove-Item -LiteralPath $root -Recurse -Force
     throw

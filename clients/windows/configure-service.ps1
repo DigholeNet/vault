@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 #Requires -RunAsAdministrator
-#Requires -Version 7.4
+#Requires -Version 5.1
 # Run after registering VaultService, or once on an existing preview installation.
 $ErrorActionPreference = 'Stop'
 $sc = Join-Path ([Environment]::SystemDirectory) 'sc.exe'

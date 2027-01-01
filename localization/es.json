@@ -250,6 +250,7 @@
   "welcome": "Te damos la bienvenida a Vault",
   "windows_auth_failed": "Error de autenticación. Comprueba la dirección del servidor y la contraseña.",
   "windows_clock_failed": "Comprueba la fecha y la hora del dispositivo y del servidor.",
+  "windows_quit_unconfirmed": "Vault no pudo confirmar la desconexión. Si sales ahora, la VPN podría seguir conectada.",
   "windows_resolve_failed": "No se pudo resolver la dirección del servidor.",
   "windows_route_failed": "No hay una ruta de red disponible al servidor.",
   "windows_tunnel_open_failed": "No se pudo abrir el adaptador Wintun o iniciar su sesión.",
@@ -265,6 +266,8 @@
   "windows_public_ip": "IP pública",
   "windows_round_trip": "Ida y vuelta",
   "windows_service_starting": "Iniciando el servicio de Vault…",
+  "windows_update_required": "Actualiza Vault y su servicio juntos",
+  "windows_other_session": "Otra sesión de Windows está usando la VPN",
   "windows_service_unavailable": "Servicio de Vault no disponible",
   "windows_tunnel_ipv4": "IPv4 del túnel",
   "windows_tunnel_ipv6": "IPv6 del túnel"

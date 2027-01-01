@@ -1,0 +1,27 @@
+{
+  "status": {"command":"getStatus"},
+  "connect": {
+    "version":2,
+    "body":{
+      "command":"connect",
+      "generation":"previous",
+      "peerId":"0123456789abcdef0123456789abcdef",
+      "profile":{"host":"2001:db8::1","port":"9527","password":"fixture","dnsIpv4":"","dnsIpv6":"2001:db8::2","mtu":"1280"}
+    }
+  },
+  "idle":{
+    "version":2,"generation":"previous","cleanupPending":false,
+    "running":false,"stopping":false,"error":null,"peerId":null,"failureStage":null,
+    "connected":false,"transportGeneration":0,"reconnecting":false,"outerIpv6":null,"rttMs":null,
+    "sent":0,"received":0,"drops":0,"uplinkDrops":0,"downlinkDrops":0,"wintunDrops":0,"endpoint":"","elapsedSeconds":0,
+    "publicIp":"","tunnelIpv4":null,"tunnelIpv6":null,"mtu":0
+  },
+  "rejected":[
+    [{"command":"clearLogs"},"version"],
+    [{"version":1,"body":{"command":"disconnect","generation":"previous"}},"version"],
+    [{"version":2,"body":{"command":"disconnect"}},"protocol"],
+    [{"version":2,"body":{"command":"getStatus","extra":true}},"protocol"],
+    [{"version":2,"body":{"command":"unknown"}},"protocol"],
+    [null,"protocol"]
+  ]
+}

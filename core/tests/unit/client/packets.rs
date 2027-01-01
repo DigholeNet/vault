@@ -44,7 +44,8 @@ fn unsent_packets() {
     ));
     let stats = session.traffic_stats();
     assert_eq!((stats.bytes_sent, stats.packets_sent), (0, 0));
-    assert_eq!(session.inner.uplink.queue_drops.load(Ordering::Relaxed), 1);
+    assert_eq!(stats.uplink_queue_drops, 1);
+    assert_eq!(session.traffic_stats().uplink_queue_drops, 1);
     assert_eq!(
         session.inner.uplink.not_connected.load(Ordering::Relaxed),
         2

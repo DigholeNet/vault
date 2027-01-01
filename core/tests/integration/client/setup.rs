@@ -71,7 +71,7 @@ impl ClientCallbacks for RejectConfiguration {
 }
 
 #[tokio::test]
-async fn failed_config_never_activates() {
+async fn setup_failure() {
     let (server, handle) = run_mock_server("password").await;
     let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel();
     let session = ClientSession::start(

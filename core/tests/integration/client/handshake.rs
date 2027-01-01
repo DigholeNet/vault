@@ -96,7 +96,7 @@ async fn ipv6_transport() {
 }
 
 #[tokio::test]
-async fn pre_routed_ipv6_transport() {
+async fn pre_routed_ipv6() {
     check_transport(
         vault_core::test_utils::run_mock_server_v6("test-password").await,
         None,

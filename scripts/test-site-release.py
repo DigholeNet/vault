@@ -165,7 +165,7 @@ class PageTests(unittest.TestCase):
             self.assertEqual(len(values), 3, key)
             self.assertTrue(all(values), key)
 
-    def test_windows_check_outcomes_and_profile_label(self):
+    def test_windows_check_states(self):
         site = site_release.SITE
         html = (site / "preview.html").read_text()
         windows = html.split("const windowsPreview =", 1)[1]
@@ -173,6 +173,9 @@ class PageTests(unittest.TestCase):
             self.assertIn(f"{state}:", windows)
         self.assertIn(".win .w-results details.w-failed", html)
         self.assertIn("Additional checks", windows)
+
+    def test_windows_profile_label(self):
+        site = site_release.SITE
         strings = ET.parse(site.parent / "clients/windows/ui/Strings/zh-Hans/Resources.resw")
         label = strings.findtext(".//data[@name='add_profile']/value")
         catalog = json.loads((site.parent / "localization/zh-Hans.json").read_text())

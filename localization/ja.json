@@ -248,6 +248,7 @@
   "welcome": "Vault へようこそ",
   "windows_auth_failed": "認証に失敗しました。サーバーアドレスとパスワードを確認してください。",
   "windows_clock_failed": "端末とサーバーの日時を確認してください。",
+  "windows_quit_unconfirmed": "VPN の切断を確認できませんでした。今終了すると、VPN 接続が続く可能性があります。",
   "windows_resolve_failed": "サーバーアドレスを解決できませんでした。",
   "windows_route_failed": "サーバーへのネットワーク経路がありません。",
   "windows_tunnel_open_failed": "Wintun アダプターを開くか、セッションを開始できませんでした。",
@@ -263,6 +264,8 @@
   "windows_public_ip": "パブリック IP",
   "windows_round_trip": "往復時間",
   "windows_service_starting": "Vault サービスを起動中…",
+  "windows_update_required": "Vault とサービスを一緒に更新してください",
+  "windows_other_session": "別の Windows セッションで VPN を使用中です",
   "windows_service_unavailable": "Vault サービスを利用できません",
   "windows_tunnel_ipv4": "トンネル IPv4",
   "windows_tunnel_ipv6": "トンネル IPv6"

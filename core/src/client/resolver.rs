@@ -17,7 +17,7 @@ pub fn resolve_server_candidates(host: &str, port: u16) -> Result<Vec<SocketAddr
 }
 
 /// Prefer IPv6 without reordering answers within either address family.
-pub(super) fn normalize(
+pub fn normalize(
     mut addresses: Vec<SocketAddr>,
     port: u16,
 ) -> Result<Vec<SocketAddr>, ClientError> {

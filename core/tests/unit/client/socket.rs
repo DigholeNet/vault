@@ -36,7 +36,7 @@ async fn receive_buffer() {
 }
 
 #[tokio::test]
-async fn receive_buffer_preserves_larger() {
+async fn keep_larger_buffer() {
     for address in ["127.0.0.1:0", "[::1]:0"] {
         let socket = UdpSocket::bind(address).await.unwrap();
         let options = socket2::SockRef::from(&socket);
@@ -50,7 +50,7 @@ async fn receive_buffer_preserves_larger() {
 }
 
 #[tokio::test]
-async fn managed_bind_failure_sends_no_handshake() {
+async fn bind_blocks_handshake() {
     let session = idle_session();
     let listener = UdpSocket::bind("[::1]:0").await.unwrap();
     let remote = listener.local_addr().unwrap();

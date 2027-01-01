@@ -12,6 +12,7 @@ using System.Runtime.InteropServices;
 public static class VaultWindow {
     [DllImport("user32.dll")] public static extern bool ShowWindowAsync(IntPtr hwnd, int command);
     [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr hwnd);
+    [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr hwnd, IntPtr after, int x, int y, int width, int height, uint flags);
     [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr hwnd);
 }
 '@
@@ -28,6 +29,12 @@ try {
     }
     $handle = $first.MainWindowHandle
     if (!$handle) { throw 'No Vault window' }
+    foreach ($size in @(@(480, 420), @(800, 600), @(1024, 720))) {
+        if (![VaultWindow]::SetWindowPos($handle, 0, 0, 0, $size[0], $size[1], 6)) { throw 'Resize failed' }
+        Start-Sleep -Milliseconds 400
+        $first.Refresh()
+        if ($first.HasExited -or !$first.Responding) { throw "Unresponsive after resize to $size" }
+    }
     [void][VaultWindow]::ShowWindowAsync($handle, 6)
     Start-Sleep -Milliseconds 600
     if (![VaultWindow]::IsIconic($handle)) { throw 'Could not minimize' }
@@ -53,7 +60,7 @@ try {
     if ($first.HasExited -or $first.MainWindowHandle -ne $handle -or ![VaultWindow]::IsWindowVisible($handle)) {
         throw 'Original window was not restored from tray'
     }
-    "PASS - original PID $($first.Id), same window restored after three launches"
+    "PASS - window restore (PID $($first.Id))"
 } finally {
     foreach ($p in @($first) + @($others)) {
         if ($p -and !$p.HasExited) { $p.Kill(); [void]$p.WaitForExit(5000) }
@@ -72,7 +79,7 @@ try {
         }
     }
     if ($active.Count -ne 1 -or !$active[0].MainWindowHandle) { throw 'Cold launch was not single-instance' }
-    "PASS - closed and relaunched concurrently, one UI PID $($active[0].Id)"
+    "PASS - single instance (PID $($active[0].Id))"
 } finally {
     foreach ($p in $batch) {
         if (!$p.HasExited) { $p.Kill(); [void]$p.WaitForExit(5000) }

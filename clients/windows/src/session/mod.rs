@@ -1,15 +1,10 @@
 // SPDX-License-Identifier: MIT
 //! One worker owns Wintun and all changes to the network.
-use crate::{
-    network::{self, Exit},
-    wintun::Tunnel,
-};
+use crate::network::{self, Tunnel};
 use anyhow::{Context, Result, bail, ensure};
 use serde::Serialize;
 use std::{
-    collections::HashMap,
     io,
-    net::SocketAddr,
     sync::{
         Arc,
         atomic::{AtomicBool, AtomicU64, Ordering},
@@ -19,12 +14,34 @@ use std::{
 use tokio::sync::{mpsc, watch};
 use vault_core::{
     PeerId,
-    client::{
-        ClientCallbacks, ClientConfig, ClientError, ClientSession, DOWNLINK_QUEUE_CAPACITY,
-        TransportPath, TunnelSetup, resolve_server_candidates,
-    },
+    client::{ClientConfig, ClientError, ClientSession, DOWNLINK_QUEUE_CAPACITY},
     settings::{TunnelAssignment, ValidatedEdgeSettings},
 };
+
+mod transport;
+use transport::{Event, Platform};
+
+#[derive(Clone, Default, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Status {
+    connected: bool,
+    transport_generation: u64,
+    reconnecting: bool,
+    outer_ipv6: Option<bool>,
+    rtt_ms: Option<u64>,
+    sent: i64,
+    received: i64,
+    drops: u64,
+    uplink_drops: u64,
+    downlink_drops: u64,
+    wintun_drops: u64,
+    endpoint: String,
+    elapsed_seconds: u64,
+    public_ip: String,
+    tunnel_ipv4: Option<std::net::Ipv4Addr>,
+    tunnel_ipv6: Option<std::net::Ipv6Addr>,
+    mtu: u16,
+}
 
 // Core callbacks currently carry display text. Match only known failures and
 // never forward free-form errors, server responses or addresses over IPC.
@@ -36,6 +53,7 @@ pub fn failure_stage(error: &anyhow::Error) -> &'static str {
         }
         "Handshake failed: handshake response timeout" => "timeout",
         "no reachable Supernode candidates" => "route",
+        "recover tunnel settings" => "cleanup",
         "create Wintun adapter" => "wintun",
         "configure tunnel" => match error.chain().nth(1).map(ToString::to_string).as_deref() {
             Some("set tunnel MTU") => "tunnelMtu",
@@ -49,6 +67,8 @@ pub fn failure_stage(error: &anyhow::Error) -> &'static str {
             Some("create tunnel route") => "tunnelRoute",
             _ => "network",
         },
+        "Socket bind failed: no reachable Supernode candidates" => "route",
+        s if s.starts_with("DNS resolution failed:") => "dns",
         "resolve Supernode" => "dns",
         "heartbeat timeout" => "heartbeat",
         "session rejected by server" => "rejected",
@@ -59,63 +79,13 @@ pub fn failure_stage(error: &anyhow::Error) -> &'static str {
     }
 }
 
-enum Event {
-    Setup(TunnelAssignment, Arc<TunnelSetup>),
-    Failed(String),
-}
-
-struct Platform {
-    exits: Arc<HashMap<SocketAddr, Exit>>,
-    candidates: Vec<SocketAddr>,
-    packets: mpsc::Sender<Vec<u8>>,
-    events: mpsc::UnboundedSender<Event>,
-    drops: AtomicU64,
-}
-
-impl ClientCallbacks for Platform {
-    fn resolve_transport(&self) -> Option<Result<TransportPath, ClientError>> {
-        let exits = self.exits.clone();
-        Some(Ok(TransportPath {
-            candidates: self.candidates.clone(),
-            generation: 1,
-            prepare_socket: Arc::new(move |socket, addr, _| {
-                let exit = exits.get(&addr).ok_or(io::ErrorKind::NetworkUnreachable)?;
-                exit.bind(socket, addr.is_ipv6())?;
-                Ok(None)
-            }),
-        }))
-    }
-
-    fn on_packets(&self, packets: Vec<Vec<u8>>) {
-        for packet in packets {
-            if self.packets.try_send(packet).is_err() {
-                self.drops.fetch_add(1, Ordering::Relaxed);
-            }
-        }
-    }
-    fn on_ip_assigned(&self, assignment: TunnelAssignment, setup: Arc<TunnelSetup>) {
-        let _ = self.events.send(Event::Setup(assignment, setup));
-    }
-    fn on_error(&self, message: String) {
-        let _ = self.events.send(Event::Failed(message));
-    }
-}
-
-#[derive(Clone, Default, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct Status {
-    connected: bool,
-    outer_ipv6: Option<bool>,
-    rtt_ms: Option<u64>,
-    sent: i64,
-    received: i64,
-    drops: u64,
-    endpoint: String,
-    elapsed_seconds: u64,
-    public_ip: String,
-    tunnel_ipv4: Option<std::net::Ipv4Addr>,
-    tunnel_ipv6: Option<std::net::Ipv6Addr>,
-    mtu: u16,
+// Core owns backoff. Only credential and clock errors need user intervention.
+// A lost server session requires a fresh handshake, not a new profile.
+fn should_retry(message: &str) -> bool {
+    !matches!(
+        failure_stage(&anyhow::anyhow!(message.to_owned())),
+        "authentication" | "clock"
+    )
 }
 
 pub fn run(
@@ -124,38 +94,22 @@ pub fn run(
     cancel: Arc<AtomicBool>,
     status: watch::Sender<Status>,
 ) -> Result<()> {
-    let mut exits = HashMap::new();
-    let mut candidates = Vec::new();
-    tracing::info!("Resolving Supernode and looking up physical routes");
-    for addr in
-        resolve_server_candidates(&settings.host, settings.port).context("resolve Supernode")?
-    {
-        let family = if addr.is_ipv6() { "IPv6" } else { "IPv4" };
-        if let Ok(exit) = Exit::lookup(addr) {
-            tracing::info!("{family} physical route available, link MTU {}", exit.mtu);
-            candidates.push(addr);
-            exits.insert(addr, exit);
-        } else {
-            tracing::warn!("{family} candidate skipped: no physical route");
-        }
-    }
-    let mtu = exits
-        .values()
-        .map(|exit| exit.mtu)
-        .min()
-        .context("no reachable Supernode candidates")?;
+    network::recover()?;
+    let mut monitor = network::path::Monitor::start()?;
     if cancel.load(Ordering::Acquire) {
         return Ok(());
     }
     let (tx, mut packets) = mpsc::channel(DOWNLINK_QUEUE_CAPACITY);
     let (events, mut rx) = mpsc::unbounded_channel();
     let platform = Arc::new(Platform {
-        exits: Arc::new(exits),
-        candidates,
+        host: settings.host.clone(),
+        port: settings.port,
+        mtu: Default::default(),
         packets: tx,
         events,
-        drops: AtomicU64::new(0),
+        downlink_drops: AtomicU64::new(0),
     });
+    let mut wintun_drops = 0u64;
     let config = ClientConfig {
         hosts: vec![settings.host.clone()],
         port: settings.port,
@@ -167,10 +121,9 @@ pub fn run(
         peer_socket_setup: None,
         socket_protect: None,
     };
-    tracing::info!(
-        "Starting UDP transport with {} candidates",
-        platform.candidates.len()
-    );
+    let mut generation = 0u64;
+    let mut established = false;
+    let mut retrying = false;
     let session = ClientSession::start(config, platform.clone())?;
     let mut tunnel: Option<Tunnel> = None;
     let mut assigned: Option<TunnelAssignment> = None;
@@ -179,9 +132,32 @@ pub fn run(
         let mut next_sample = Instant::now();
         let mut next_summary = Instant::now();
         while !cancel.load(Ordering::Acquire) {
+            if monitor.refresh(tunnel.as_ref().map(|tun| tun.luid)) {
+                tracing::info!("Physical path changed or system resumed, refreshing transport");
+                generation += 1;
+                session.reconnect()?;
+                tunnel = None;
+                assigned = None;
+                connected_since = None;
+                status.send_replace(Status {
+                    reconnecting: established,
+                    ..Default::default()
+                });
+            }
+            let mtu = platform.mtu.load(Ordering::Acquire);
             if Instant::now() >= next_sample {
-                let state = session.connection_status();
+                let mut state = session.connection_status();
+                state.connected &= tunnel.is_some();
+                established |= state.connected;
+                if state.connected {
+                    retrying = false;
+                }
                 let stats = session.traffic_stats();
+                let uplink_drops = stats.uplink_queue_drops;
+                let downlink_drops = platform.downlink_drops.load(Ordering::Relaxed);
+                let drops = uplink_drops
+                    .saturating_add(downlink_drops)
+                    .saturating_add(wintun_drops);
                 if !state.connected {
                     connected_since = None;
                 }
@@ -197,10 +173,11 @@ pub fn run(
                     && (elapsed_seconds == 0 && !status.borrow().connected
                         || Instant::now() >= next_summary)
                 {
-                    tracing::info!(elapsed_seconds, rtt_ms = ?state.network_rtt_ms, sent = stats.bytes_sent, received = stats.bytes_received, drops = platform.drops.load(Ordering::Relaxed), "Tunnel sample");
+                    tracing::info!(elapsed_seconds, rtt_ms = ?state.network_rtt_ms, sent = stats.bytes_sent, received = stats.bytes_received, drops, uplink_drops, downlink_drops, wintun_drops, "Tunnel sample");
                     next_summary = Instant::now() + Duration::from_secs(10);
                 }
                 status.send_replace(Status {
+                    reconnecting: (established || retrying) && !state.connected,
                     endpoint: state.remote_addr.map(|a| a.to_string()).unwrap_or_default(),
                     elapsed_seconds,
                     public_ip: state.public_ip,
@@ -212,20 +189,44 @@ pub fn run(
                         .and_then(|a| a.ipv6.as_ref().map(|v| v.address)),
                     mtu: vault_core::settings::tunnel_mtu(Some(mtu), settings.mtu_cap),
                     connected: state.connected,
+                    transport_generation: state.generation,
                     outer_ipv6: state.remote_addr.map(|addr| addr.is_ipv6()),
                     rtt_ms: state
                         .network_rtt_ms
                         .filter(|_| state.network_rtt_generation == Some(state.generation)),
                     sent: stats.bytes_sent,
                     received: stats.bytes_received,
-                    drops: platform.drops.load(Ordering::Relaxed),
+                    drops,
+                    uplink_drops,
+                    downlink_drops,
+                    wintun_drops,
                 });
                 next_sample = Instant::now() + Duration::from_millis(250);
             }
             match rx.try_recv() {
-                Ok(Event::Failed(message)) => bail!("{message}"),
-                Ok(Event::Setup(assignment, setup)) => {
-                    ensure!(tunnel.is_none() && setup.is_pending(), "stale setup");
+                Ok(Event::Prepare(ready)) => {
+                    generation += 1;
+                    tunnel = None;
+                    assigned = None;
+                    connected_since = None;
+                    while packets.try_recv().is_ok() {}
+                    network::recover()?;
+                    let _ = ready.send(generation);
+                }
+                Ok(Event::Failed(message)) => {
+                    if !should_retry(&message) {
+                        bail!("{message}");
+                    }
+                    tunnel = None;
+                    assigned = None;
+                    retrying = true;
+                    tracing::warn!("Transport lost, waiting for core retry");
+                }
+                Ok(Event::Setup(attempt, assignment, setup)) => {
+                    if attempt != generation || !setup.is_pending() {
+                        continue;
+                    }
+                    ensure!(tunnel.is_none(), "overlapping tunnel setup");
                     tracing::info!("Tunnel assignment received, opening Wintun");
                     // Stay inside core's ten-second setup deadline, shared by both families.
                     let deadline = Instant::now() + Duration::from_secs(8);
@@ -233,16 +234,33 @@ pub fn run(
                         .context("create Wintun adapter")
                         .and_then(|tun| {
                             tracing::info!("Wintun adapter and session opened");
-                            network::apply(tun.luid, &assignment, &settings, mtu, deadline)
-                                .context("configure tunnel")?;
+                            network::apply(tun.luid, &assignment, &settings, mtu, deadline, || {
+                                ensure!(
+                                    !cancel.load(Ordering::Acquire) && setup.is_pending(),
+                                    "setup cancelled"
+                                );
+                                ensure!(Instant::now() < deadline, "setup expired");
+                                Ok(())
+                            })
+                            .context("configure tunnel")?;
                             Ok(tun)
                         });
+                    if cancel.load(Ordering::Acquire) {
+                        break;
+                    }
+                    if monitor.refresh(result.as_ref().ok().map(|t| t.luid)) {
+                        generation += 1;
+                        session.reconnect()?;
+                        continue;
+                    }
+                    if !setup.is_pending() {
+                        continue;
+                    }
                     match result {
                         Ok(tun) => {
-                            if cancel.load(Ordering::Acquire) {
-                                break;
+                            if !setup.complete(Ok(())) {
+                                continue;
                             }
-                            ensure!(setup.complete(Ok(())), "setup expired");
                             tracing::info!("Wintun ready, tunnel settings applied");
                             assigned = Some(assignment);
                             tunnel = Some(tun);
@@ -263,7 +281,9 @@ pub fn run(
                                 "Tunnel setup failed: {operation}, Windows error {code:?}"
                             );
                             setup.complete(Err(error.to_string()));
-                            return Err(error);
+                            if !established {
+                                return Err(error);
+                            }
                         }
                     }
                 }
@@ -280,13 +300,17 @@ pub fn run(
                     };
                     idle = false;
                     if !tun.send(&packet)? {
-                        platform.drops.fetch_add(1, Ordering::Relaxed);
+                        wintun_drops += 1;
                     }
                 }
                 for _ in 0..32 {
                     let Some(packet) = tun.receive()? else { break };
                     idle = false;
-                    session.write_packet(packet)?;
+                    match session.write_packet(packet) {
+                        Ok(()) => (),
+                        Err(ClientError::NotConnected) => break,
+                        Err(e) => return Err(e.into()),
+                    }
                 }
                 if idle {
                     tun.wait()?;
@@ -297,8 +321,10 @@ pub fn run(
         }
         Ok(())
     })();
+    drop(rx);
     let stopped = session.shutdown();
     drop(tunnel);
+    network::recover()?;
     tracing::info!("Transport closed, Wintun adapter released");
     result?;
     stopped?;
@@ -310,7 +336,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn configuration_failures_retain_the_stage_but_not_os_error_text() {
+    fn tunnel_error_stages() {
         for (step, expected) in [
             ("assign tunnel address", "tunnelAddress"),
             ("set tunnel DNS", "tunnelDns"),
@@ -326,7 +352,7 @@ mod tests {
     }
 
     #[test]
-    fn classify_only_known_authentication_errors() {
+    fn handshake_errors() {
         for (detail, expected) in [
             (
                 "invalid handshake confirmation MAC (wrong password?)",
@@ -349,9 +375,21 @@ mod tests {
     }
 
     #[test]
-    fn desktop_status_keeps_outer_and_tunnel_families_separate() {
+    fn retry_policy() {
+        assert!(should_retry("Handshake failed: handshake response timeout"));
+        assert!(should_retry("heartbeat timeout"));
+        assert!(should_retry("DNS resolution failed: offline"));
+        assert!(should_retry("session rejected by server"));
+        assert!(!should_retry(
+            "Handshake failed: invalid handshake confirmation MAC (wrong password?)"
+        ));
+    }
+
+    #[test]
+    fn status_address_families() {
         let status = Status {
             connected: true,
+            transport_generation: 7,
             endpoint: "[2001:db8::1]:9527".into(),
             outer_ipv6: Some(true),
             tunnel_ipv4: Some("10.8.0.4".parse().unwrap()),
@@ -361,6 +399,7 @@ mod tests {
             ..Default::default()
         };
         let json = serde_json::to_value(status).unwrap();
+        assert_eq!(json["transportGeneration"], 7);
         assert_eq!(json["outerIpv6"], true);
         assert_eq!(json["tunnelIpv4"], "10.8.0.4");
         assert!(json.get("tunnelIpv6").unwrap().is_null());

@@ -113,7 +113,7 @@ async fn reconnect_session() {
 
 /// A real lease change notifies the platform once; transport retries alone do not.
 #[tokio::test]
-async fn reconnect_reports_changed_lease() {
+async fn lease_change() {
     let (server, handle) = vault_core::test_utils::run_mock_server_leases(
         "password",
         vec!["10.0.0.2".into(), "10.0.0.3".into(), "10.0.0.3".into()],

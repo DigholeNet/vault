@@ -11,12 +11,10 @@ fn main() -> std::io::Result<()> {
 }
 
 #[cfg(windows)]
-mod app;
-#[cfg(windows)]
 mod ipc;
 #[cfg(windows)]
 mod network;
 #[cfg(windows)]
 mod service;
 #[cfg(windows)]
-mod wintun;
+mod session;

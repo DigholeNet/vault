@@ -45,10 +45,10 @@
 <p data-rich-zh="win_intro">Open <code>Vault.exe</code> from the Start menu. The WinUI app controls the background VPN service <code>VaultService.exe</code>. No separate command-line client is needed.</p>
 <p data-zh="win_warning">This Windows 11 x64 preview is unsigned. Test on an isolated machine with local access. The VPN changes system routes and can interrupt remote access.</p>
 <h2 id="prepare" data-zh="win_prepare">One-time installation</h2>
-<p data-rich-zh="win_build">No public installer is available yet. On Windows 11 x64, install MSVC C++ Build Tools, the Windows SDK, WinUI build tools, .NET 10 SDK, Rust stable (MSVC), CMake, NASM, protoc, Python 3.10+ and PowerShell 7.4+. Run this command from the repository root to build into <code>dist/windows-x64/Debug</code>.</p>
+<p data-rich-zh="win_build">To build from source on Windows 11 x64, install MSVC C++ Build Tools, the Windows SDK, WinUI build tools, .NET 10 SDK, Rust stable (MSVC), CMake, NASM, protoc, Python 3.10+ and PowerShell 7.4+. Run this command from the repository root to build into <code>dist/windows-x64/Debug</code>.</p>
 <pre><code class="language-powershell">pwsh -File scripts/package-windows.ps1</code></pre>
-<p data-rich-zh="win_files">Have an administrator install the trusted build using PowerShell 7.4 or later. By default the installing account controls the VPN. To authorize another user, append <code>-Account 'PC_NAME\USER_NAME'</code> with the actual account name.</p>
-<pre><code class="language-powershell">pwsh -File dist/windows-x64/Debug/install.ps1</code></pre>
+<p data-rich-zh="win_files">Install the trusted build as administrator using the built-in x64 Windows PowerShell 5.1. For a Release build, replace Debug with Release in the path. By default the installing account controls the VPN. To authorize another user, append <code>-Account 'PC_NAME\USER_NAME'</code> with the actual account name.</p>
+<pre><code class="language-powershell">powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File dist/windows-x64/Debug/install.ps1</code></pre>
 <h2 id="configuration" data-zh="win_connect">Configure and connect</h2>
 <p data-rich-zh="win_host">Open Vault as the authorized user. Under Configure, add a profile with the Supernode hostname or IP address, UDP port and password. Save it, return to Status and select <b>Connect</b>. Enter an IPv6 address separately from the port.</p>
 <p data-zh="win_id">Vault generates a device ID for each server address and port and reuses it on this account. Saved profiles are encrypted using Windows DPAPI for the current user.</p>
@@ -62,9 +62,10 @@
 Get-NetRoute
 Get-DnsClientServerAddress</code></pre>
 <h2 id="uninstall" data-zh="win_remove">Uninstall the preview</h2>
-<p data-rich-zh="win_remove_steps">Disconnect and choose Quit from the Vault tray menu. Run these commands in PowerShell 7.4+ as administrator. Then remove this preview’s <code>%ProgramFiles%\Vault</code> folder and Start menu shortcut. Keep the shared Wintun driver.</p>
-<pre><code class="language-powershell">Stop-Service VaultService
-Remove-Service VaultService</code></pre>
+<p data-rich-zh="win_remove_steps">Disconnect and choose Quit from the Vault tray menu. Run these commands as administrator in Windows PowerShell 5.1. After successful service deletion, remove this preview’s <code>%ProgramFiles%\Vault</code> folder and Start menu shortcut. Keep the shared Wintun driver.</p>
+<pre><code class="language-powershell">Stop-Service -Name VaultService -ErrorAction Stop
+sc.exe delete VaultService
+if ($LASTEXITCODE -ne 0) { throw "Service deletion failed ($LASTEXITCODE)." }</code></pre>
     <nav id="next"></nav>
   </article>
 </main>

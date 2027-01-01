@@ -193,7 +193,7 @@ def windows_outputs(catalogs):
             "windows_auth_failed", "windows_clock_failed", "windows_resolve_failed", "windows_route_failed",
             "windows_tunnel_open_failed", "windows_tunnel_address_failed", "windows_tunnel_mtu_failed",
             "windows_tunnel_dns_failed", "windows_tunnel_route_failed",
-            "windows_tunnel_failed", "error_connection_timeout", "windows_service_starting", "windows_service_unavailable", "uplink", "downlink", "live_traffic",
+            "windows_tunnel_failed", "error_connection_timeout", "windows_service_starting", "windows_service_unavailable", "windows_update_required", "windows_other_session", "uplink", "downlink", "live_traffic",
             "nav_configure", "nav_diagnostics", "runtime_logs", "nav_about", "about_description",
             "get_started", "add_profile_empty", "add_profile", "status_no_profile", "network_details",
             "profile_details", "ready_to_connect", "ready_to_connect_detail", "tunnel_addresses",
@@ -211,7 +211,10 @@ def windows_outputs(catalogs):
             "checking", "diagnostic_waiting", "run_diagnostics", "diagnostic_start_direct", "run_again", "copy_report",
             "diagnostic_row_passed", "diagnostic_row_failed", "checks_intro", "ping_note", "route_mismatch",
             "route_missing", "test_targets", "diagnostic_logs_copied", "checks_cancelling", "not_measured", "checking_stage", "additional_checks",
-            "show_password", "hide_password", "profiles", "profile_active", "use_profile", "delete_profile",
+            "show_password", "hide_password", "profiles", "profile_active", "use_profile",
+            "switch_profile_title", "switch_profile_confirmation", "disconnect_and_connect",
+            "status_reconnecting", "error_disconnect", "disconnect_cleanup", "retry_disconnect",
+            "status_disconnect_failed", "windows_quit_unconfirmed", "delete_profile",
             "dns_ipv4_servers", "dns_ipv6_servers", "mtu", "mtu_help", "dns_defaults_help", "error_mtu",
             "error_dns_ipv4", "error_dns_ipv6", "save_before_connecting", "save_before_connecting_detail")
     for lang, catalog in catalogs.items():

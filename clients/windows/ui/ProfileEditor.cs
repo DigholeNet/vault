@@ -13,6 +13,9 @@ public sealed partial class MainWindow
     private Profiles profiles = Profiles.Empty;
     private bool populating, loadFailed;
     private int editing = -1;
+    private Button? activeEdit;
+
+    private bool CanEdit(int index) => index < 0 || index != profiles.Selected || current?.Running == false;
 
     private static bool StorageError(Exception e) => e is IOException or UnauthorizedAccessException
         or CryptographicException or InvalidDataException or System.Text.Json.JsonException;
@@ -82,6 +85,7 @@ public sealed partial class MainWindow
 
     private void BuildProfileRows()
     {
+        activeEdit = null;
         ProfileRows.Children.Clear();
         if (profiles.Items.Length == 0)
             ProfileRows.Children.Add(new TextBlock { Text = strings.GetString("add_profile_empty"), TextWrapping = TextWrapping.Wrap });
@@ -105,14 +109,13 @@ public sealed partial class MainWindow
             row.Children.Add(label);
             var use = new Button { Content = strings.GetString(selected ? "profile_active" : "use_profile"),
                 IsEnabled = !selected, VerticalAlignment = VerticalAlignment.Center };
-            use.Click += (_, _) =>
-            {
-                if (!changing && current?.Running != true && Commit(profiles with { Selected = index })) Render(current);
-            };
+            AutomationProperties.SetName(use, use.Content + " " + item.Name);
+            use.Click += async (_, _) => await SelectProfileAsync(index);
             Grid.SetColumn(use, 2);
             row.Children.Add(use);
             var edit = new Button { Content = new FontIcon { Glyph = "\uE76C", FontSize = 13 }, VerticalAlignment = VerticalAlignment.Center };
             AutomationProperties.SetName(edit, strings.GetString("profile_details") + " " + item.Name);
+            if (selected) activeEdit = edit;
             edit.Click += (_, _) => OpenEditor(index);
             Grid.SetColumn(edit, 3);
             row.Children.Add(edit);
@@ -122,9 +125,88 @@ public sealed partial class MainWindow
         }
     }
 
+    private async Task<string?> ValidateAsync(Profile profile)
+    {
+        try
+        {
+            await requests.WaitAsync(stop.Token);
+            try
+            {
+                await ServiceClient.GetStatusAsync(stop.Token);
+                var reply = await ServiceClient.SendAsync(profile.ValidationRequest(), stop.Token);
+                return FieldError(reply.Error);
+            }
+            finally { requests.Release(); }
+        }
+        catch (Exception e) when (ServiceError(e)) { return "windows_service_unavailable"; }
+    }
+
+    private async Task SelectProfileAsync(int index)
+    {
+        if (changing || loadFailed || current is not { Stopping: false } || index == profiles.Selected) return;
+        if (current.CleanupPending)
+        {
+            Navigate(Page.Status);
+            return;
+        }
+        if (!current.Running)
+        {
+            if (Commit(profiles with { Selected = index })) Render(current);
+            return;
+        }
+        changing = true;
+        validation = null;
+        Render(current);
+        try
+        {
+            string generation = current.Generation;
+            var target = profiles.Items[index];
+            var dialog = new ContentDialog
+            {
+                XamlRoot = Root.XamlRoot,
+                Title = strings.GetString("switch_profile_title"),
+                Content = string.Format(strings.GetString("switch_profile_confirmation"), target.Name),
+                PrimaryButtonText = strings.GetString("disconnect_and_connect"),
+                CloseButtonText = strings.GetString("cancel_description"),
+                DefaultButton = ContentDialogButton.Close
+            };
+            if (await dialog.ShowAsync() != ContentDialogResult.Primary || stop.IsCancellationRequested) return;
+            validation = await ValidateAsync(target);
+            if (validation != null || stop.IsCancellationRequested) return;
+            string peer;
+            await requests.WaitAsync(stop.Token);
+            try { peer = await PeerIdAsync(target.Host, target.Port); }
+            catch (Exception e) when (StorageError(e) || ServiceError(e))
+            {
+                validation = "error_config_load";
+                return;
+            }
+            finally { requests.Release(); }
+            var selection = profiles with { Selected = index };
+            using var pending = store.Prepare(selection);
+            if (!await DisconnectAndWaitAsync(generation) || stop.IsCancellationRequested) return;
+            // Only start the new endpoint after persisting its selection. If storage
+            // failed, show the disconnected state and keep the original selection.
+            if (!Commit(selection, pending))
+            {
+                Navigate(Page.Status);
+                return;
+            }
+            Navigate(Page.Status);
+            await RequestAsync(true, peer);
+        }
+        catch (OperationCanceledException) when (stop.IsCancellationRequested) { }
+        catch (Exception e) when (StorageError(e)) { validation = "error_config_save"; }
+        finally
+        {
+            changing = false;
+            if (!stop.IsCancellationRequested) Render(current);
+        }
+    }
+
     private void OpenEditor(int index)
     {
-        if (changing || loadFailed || (index >= 0 && current?.Running == true)) return;
+        if (changing || loadFailed || !CanEdit(index)) return;
         preserveSelection = current?.Running != false;
         Navigate(Page.Configure);
         editorOpen = true;
@@ -138,10 +220,10 @@ public sealed partial class MainWindow
 
     private void NewProfile_Click(object sender, RoutedEventArgs args) => OpenEditor(-1);
 
-    private bool Commit(Profiles next)
+    private bool Commit(Profiles next, ProfileStore.PendingWrite? pending = null)
     {
         if (loadFailed) return false;
-        try { store.Write(next); }
+        try { if (pending == null) store.Write(next); else pending.Commit(); }
         catch (Exception e) when (StorageError(e))
         {
             LogStore.Append(strings.GetString("error_config_save"), true);
@@ -159,9 +241,9 @@ public sealed partial class MainWindow
         return true;
     }
 
-    private bool SaveEditor()
+    private async Task<bool> SaveEditorAsync()
     {
-        if (!editorOpen || changing || loadFailed || (editing >= 0 && current?.Running == true)) return false;
+        if (!editorOpen || changing || loadFailed || !CanEdit(editing)) return false;
         string host = Server.Text.Trim();
         var entry = new Profile
         {
@@ -169,7 +251,13 @@ public sealed partial class MainWindow
             Host = host, Port = Port.Text.Trim(), Password = Secret.Password,
             DnsIpv4 = Dns4.Text.Trim(), DnsIpv6 = Dns6.Text.Trim(), Mtu = MtuInput.Text.Trim()
         };
-        validation = entry.Validate();
+        changing = true;
+        Render(current);
+        try { validation = await ValidateAsync(entry); }
+        finally { changing = false; }
+        if (stop.IsCancellationRequested) return false;
+        Render(current);
+        if (!editorOpen || !CanEdit(editing)) return false;
         if (validation == null && profiles.Items.Where((_, i) => i != editing)
             .Any(p => string.Equals(p.Name, entry.Name, StringComparison.OrdinalIgnoreCase)))
             validation = "error_duplicate_profile";
@@ -182,23 +270,22 @@ public sealed partial class MainWindow
             else if (validation == "error_dns_ipv4") Dns4.Focus(FocusState.Programmatic);
             else if (validation == "error_dns_ipv6") Dns6.Focus(FocusState.Programmatic);
             else if (validation == "error_mtu") MtuInput.Focus(FocusState.Programmatic);
-            else Secret.Focus(FocusState.Programmatic);
+            else if (validation == "error_password_required") Secret.Focus(FocusState.Programmatic);
+            else Scroller.ChangeView(null, 0, null);
             return false;
         }
         if (editing < 0) return Commit(profiles.Add(entry, preserveSelection || current?.Running != false));
-        var items = profiles.Items.ToArray();
-        items[editing] = entry;
-        return Commit(profiles with { Items = items });
+        return Commit(profiles.Edit(editing, entry));
     }
 
-    private void SaveProfile_Click(object sender, RoutedEventArgs args)
+    private async void SaveProfile_Click(object sender, RoutedEventArgs args)
     {
-        if (SaveEditor()) Navigate(Page.Configure);
+        if (await SaveEditorAsync()) Navigate(Page.Configure);
     }
 
     private async void DeleteProfile_Click(object sender, RoutedEventArgs args)
     {
-        if (editing < 0 || changing || current?.Running == true) return;
+        if (editing < 0 || changing || !CanEdit(editing)) return;
         SetReveal(false);
         var original = profiles;
         var dialog = new ContentDialog
@@ -211,9 +298,7 @@ public sealed partial class MainWindow
             DefaultButton = ContentDialogButton.Close
         };
         if (await dialog.ShowAsync() != ContentDialogResult.Primary || stop.IsCancellationRequested ||
-            changing || current?.Running == true || profiles != original) return;
-        var items = profiles.Items.Where((_, i) => i != editing).ToArray();
-        int selected = profiles.Selected > editing ? profiles.Selected - 1 : Math.Min(profiles.Selected, items.Length - 1);
-        if (Commit(new Profiles(items, selected))) Navigate(Page.Configure);
+            changing || !CanEdit(editing) || profiles != original) return;
+        if (Commit(profiles.Edit(editing, null))) Navigate(Page.Configure);
     }
 }

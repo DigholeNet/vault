@@ -39,6 +39,7 @@ jobs:
           $required = @(
             'Vault/Vault.exe', 'Vault/Vault.ico', 'Vault/Vault.png', 'Vault/Vault.pri', 'Vault/App.xbf', 'Vault/MainWindow.xbf',
             'Vault/vault_diagnostics.dll', 'Vault/service/VaultService.exe', 'Vault/service/wintun.dll',
+            'Vault/vcruntime140.dll', 'Vault/service/vcruntime140.dll',
             'Vault/service/Wintun-LICENSE.txt', 'install.ps1', 'configure-service.ps1'
           )
           foreach ($name in $required) {

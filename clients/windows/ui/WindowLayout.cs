@@ -90,6 +90,18 @@ public sealed partial class MainWindow
         LogRows.MaxHeight = Math.Max(140, args.NewSize.Height - 228);
         AboutPanel.Margin = new Thickness(0, Math.Max(16, (args.NewSize.Height - 476) / 2), 0, 0);
         double content = args.NewSize.Width - Pane.Width.Value - Body.Padding.Left - Body.Padding.Right;
+        bool narrow = content < 480;
+        Heading.MaxWidth = Math.Max(90, narrow ? content - 120 : content - 240);
+        foreach (var action in new FrameworkElement[] { Choose, LogActions })
+        {
+            Grid.SetRow(action, narrow ? 1 : 0);
+            Grid.SetColumn(action, narrow ? 0 : 2);
+            Grid.SetColumnSpan(action, narrow ? 3 : 1);
+            action.Margin = new Thickness(0, narrow ? 8 : 0, 0, 0);
+        }
+        Grid.SetRow(DeleteProfile, narrow ? 1 : 0);
+        Grid.SetColumnSpan(DeleteProfile, narrow ? 3 : 1);
+        DeleteProfile.Margin = new Thickness(0, narrow ? 8 : 0, 0, 0);
         HeroContent.Padding = content < 570 ? new Thickness(14) : new Thickness(26, 16, 34, 16);
         SelectedHost.MaxWidth = Math.Clamp(content - 380, 48, 128);
         DownMetric.Orientation = UpMetric.Orientation = content < 670 ? Orientation.Vertical : Orientation.Horizontal;
@@ -124,7 +136,7 @@ public sealed partial class MainWindow
     private void ShowPage(Status? status, bool running, bool online)
     {
         bool home = page == Page.Status;
-        bool empty = !running && profiles.Active is null;
+        bool empty = !running && profiles.Active is null && status?.CleanupPending != true;
         PreferencesCard.Visibility = ProfilesPanel.Visibility = VisibilityFor(page == Page.Configure && !editorOpen);
         Configuration.Visibility = VisibilityFor(page == Page.Configure && editorOpen);
         Badge.Visibility = VisibilityFor(home);
@@ -145,6 +157,7 @@ public sealed partial class MainWindow
             host.Length == 0 ? "UDP" :
             (host.Contains(':') && !host.StartsWith('[') ? $"[{host}]" : host) + ":" + profiles.Active?.Port;
         SelectedHost.Text = profiles.Active?.Name ?? endpoint;
+        AutomationProperties.SetName(Choose, strings.GetString("nav_configure") + " " + SelectedHost.Text);
         HostDetail.Text = endpoint;
         string family = status?.OuterIpv6 switch { true => "IPv6", false => "IPv4", _ => "—" };
         Transport.Text = online ? $"{endpoint}   ·   UDP / {family}" : endpoint;
@@ -158,7 +171,7 @@ public sealed partial class MainWindow
         Summary.FontSize = online ? (Root.ActualWidth < 600 ? 26 : 38) : 23;
         if (!online)
         {
-            Summary.Text = !running && status is { Error: null } ? strings.GetString("ready_to_connect") : State.Text;
+            Summary.Text = !running && status is { Error: null, CleanupPending: false } ? strings.GetString("ready_to_connect") : State.Text;
             return;
         }
         var duration = TimeSpan.FromSeconds(status!.ElapsedSeconds);

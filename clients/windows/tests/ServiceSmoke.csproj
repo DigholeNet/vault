@@ -6,6 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
+    <None Update="fixtures/ipc-v2.json" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="../ui/DiagnosticRunner.cs" Link="DiagnosticRunner.cs" />
     <Compile Include="../ui/LogStore.cs" Link="LogStore.cs" />
     <Compile Include="../ui/ProfileStore.cs" Link="ProfileStore.cs" />

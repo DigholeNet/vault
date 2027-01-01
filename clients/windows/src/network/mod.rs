@@ -1,11 +1,17 @@
 // SPDX-License-Identifier: MIT
 //! All mutations target the fresh Wintun LUID. Closing that adapter also removes
 //! its addresses and routes, including after partially completed configuration.
+mod dns;
+pub(crate) mod path;
+mod recovery;
+mod wintun;
 use anyhow::{Context, Result, ensure};
+pub use dns::resolve;
+pub use path::Exit;
+pub use recovery::{recover, recover_idle};
 use std::{
     io,
     net::{IpAddr, SocketAddr},
-    os::windows::io::AsRawSocket,
     ptr, thread,
     time::{Duration, Instant},
 };
@@ -15,6 +21,7 @@ use windows_sys::Win32::{
     NetworkManagement::{IpHelper::*, Ndis::NET_LUID_LH},
     Networking::WinSock::*,
 };
+pub use wintun::Tunnel;
 
 fn check(code: u32) -> io::Result<()> {
     if code == 0 {
@@ -64,61 +71,6 @@ fn interface(luid: NET_LUID_LH, v6: bool) -> io::Result<MIB_IPINTERFACE_ROW> {
     Ok(row)
 }
 
-#[derive(Clone, Copy)]
-pub struct Exit {
-    index: u32,
-    pub mtu: u32,
-}
-impl Exit {
-    pub fn lookup(addr: SocketAddr) -> io::Result<Self> {
-        let mut route = MIB_IPFORWARD_ROW2::default();
-        let mut source = SOCKADDR_INET::default();
-        // SAFETY: output records live for the call. Capture before installing routes.
-        check(unsafe {
-            GetBestRoute2(
-                ptr::null(),
-                0,
-                ptr::null(),
-                &destination(addr),
-                0,
-                &mut route,
-                &mut source,
-            )
-        })?;
-        let row = interface(route.InterfaceLuid, addr.is_ipv6())?;
-        if row.InterfaceIndex == 0 || row.NlMtu == 0 {
-            return Err(io::ErrorKind::NetworkUnreachable.into());
-        }
-        Ok(Self {
-            index: row.InterfaceIndex,
-            mtu: row.NlMtu,
-        })
-    }
-
-    pub fn bind(self, socket: &tokio::net::UdpSocket, v6: bool) -> io::Result<()> {
-        // Winsock requires network byte order for IPv4 and host order for IPv6.
-        let (level, option, index) = if v6 {
-            (IPPROTO_IPV6, IPV6_UNICAST_IF, self.index)
-        } else {
-            (IPPROTO_IP, IP_UNICAST_IF, self.index.to_be())
-        };
-        // SAFETY: borrowed socket, DWORD-sized value. Never narrow SOCKET to i32.
-        if unsafe {
-            setsockopt(
-                socket.as_raw_socket() as _,
-                level,
-                option,
-                (&index as *const u32).cast(),
-                4,
-            )
-        } != 0
-        {
-            return Err(io::Error::from_raw_os_error(unsafe { WSAGetLastError() }));
-        }
-        Ok(())
-    }
-}
-
 // IP Helper can lag behind WintunCreateAdapter. Retry only read-only queries
 // that report a missing row on this new LUID, never failed mutations.
 fn wait_for_row<T>(deadline: Instant, mut read: impl FnMut() -> io::Result<T>) -> io::Result<T> {
@@ -137,12 +89,41 @@ fn wait_for_row<T>(deadline: Instant, mut read: impl FnMut() -> io::Result<T>) -
     }
 }
 
+fn split_routes(luid: NET_LUID_LH, v6: bool) -> [MIB_IPFORWARD_ROW2; 2] {
+    let prefixes = if v6 {
+        [
+            IpAddr::V6(std::net::Ipv6Addr::UNSPECIFIED),
+            IpAddr::V6((1u128 << 127).into()),
+        ]
+    } else {
+        [
+            IpAddr::V4(std::net::Ipv4Addr::UNSPECIFIED),
+            IpAddr::V4((1u32 << 31).into()),
+        ]
+    };
+    prefixes.map(|prefix| {
+        let mut route = MIB_IPFORWARD_ROW2::default();
+        // SAFETY: initialize an owned stack record.
+        unsafe {
+            InitializeIpForwardEntry(&mut route);
+        }
+        route.InterfaceLuid = luid;
+        route.DestinationPrefix.Prefix = inet(prefix);
+        route.DestinationPrefix.PrefixLength = 1;
+        route.NextHop = inet(prefixes[0]);
+        route.Metric = 0;
+        route.Protocol = MIB_IPPROTO_NETMGMT;
+        route
+    })
+}
+
 pub fn apply(
     luid: NET_LUID_LH,
     assignment: &TunnelAssignment,
     config: &ValidatedEdgeSettings,
     link_mtu: u32,
     deadline: Instant,
+    mut checkpoint: impl FnMut() -> Result<()>,
 ) -> Result<()> {
     let mtu = tunnel_mtu(Some(link_mtu), config.mtu_cap);
     let dns = assignment.mobile_dns(&config.dns_ipv4, &config.dns_ipv6);
@@ -164,7 +145,28 @@ pub fn apply(
             check(ConvertInterfaceLuidToGuid(&luid, &mut guid))
         })
         .context("get tunnel GUID")?;
+        let mut changes = Vec::new();
         for (ip, prefix) in families.into_iter().flatten() {
+            let v6 = ip.is_ipv6();
+            let servers = dns
+                .iter()
+                .filter(|item| item.is_ipv6() == v6)
+                .map(ToString::to_string)
+                .collect::<Vec<_>>()
+                .join(",");
+            let row =
+                wait_for_row(deadline, || interface(luid, v6)).context("get tunnel interface")?;
+            changes.push(
+                wait_for_row(deadline, || {
+                    recovery::Family::capture(guid, &row, ip, prefix, servers.clone())
+                })
+                .context("read tunnel DNS")?,
+            );
+        }
+        let changes = recovery::save(guid, luid, mtu.into(), changes)?;
+        for family_settings in &changes {
+            let ip = family_settings.ip;
+            let prefix = family_settings.prefix;
             let v6 = ip.is_ipv6();
             let family = if v6 { "IPv6" } else { "IPv4" };
             tracing::info!("Configuring {family} interface, prefix /{prefix}, MTU {mtu}");
@@ -175,6 +177,7 @@ pub fn apply(
             row.Metric = 1;
             row.SitePrefixLength = 0;
             check(SetIpInterfaceEntry(&mut row)).context("set tunnel MTU")?;
+            checkpoint()?;
             let mut address = MIB_UNICASTIPADDRESS_ROW::default();
             InitializeUnicastIpAddressEntry(&mut address);
             address.InterfaceLuid = luid;
@@ -184,6 +187,7 @@ pub fn apply(
             // the new L3 adapter address preferred, never modify physical DAD.
             address.DadState = IpDadStatePreferred;
             check(CreateUnicastIpAddressEntry(&address)).context("assign tunnel address")?;
+            checkpoint()?;
             tracing::info!("{family} address assigned, checking readiness");
             loop {
                 wait_for_row(deadline, || check(GetUnicastIpAddressEntry(&mut address)))
@@ -202,20 +206,8 @@ pub fn apply(
                 thread::sleep(Duration::from_millis(50));
             }
             tracing::info!("{family} address ready, prefix /{prefix}, MTU {mtu}");
-            let servers = dns
-                .iter()
-                .filter(|item| item.is_ipv6() == v6)
-                .map(ToString::to_string)
-                .collect::<Vec<_>>()
-                .join(",");
-            let mut wide: Vec<_> = servers.encode_utf16().chain([0]).collect();
-            let settings = DNS_INTERFACE_SETTINGS {
-                Version: DNS_INTERFACE_SETTINGS_VERSION1,
-                Flags: (DNS_SETTING_NAMESERVER | if v6 { DNS_SETTING_IPV6 } else { 0 }).into(),
-                NameServer: wide.as_mut_ptr(),
-                ..Default::default()
-            };
-            check(SetInterfaceDnsSettings(guid, &settings)).context("set tunnel DNS")?;
+            dns::write(guid, v6, &family_settings.servers).context("set tunnel DNS")?;
+            checkpoint()?;
             tracing::info!(
                 "{family} DNS applied, {} servers",
                 dns.iter().filter(|ip| ip.is_ipv6() == v6).count()
@@ -224,22 +216,87 @@ pub fn apply(
         // Split defaults preserve the original gateway. The UDP transport is
         // already pinned to the pre-tunnel interface for its address family.
         for (ip, _) in families.into_iter().flatten() {
-            let prefixes = if ip.is_ipv6() {
-                ["::", "8000::"]
-            } else {
-                ["0.0.0.0", "128.0.0.0"]
-            };
-            for prefix in prefixes {
-                let mut route = MIB_IPFORWARD_ROW2::default();
-                InitializeIpForwardEntry(&mut route);
-                route.InterfaceLuid = luid;
-                route.DestinationPrefix.Prefix = inet(prefix.parse()?);
-                route.DestinationPrefix.PrefixLength = 1;
-                route.NextHop = inet(prefixes[0].parse()?);
-                route.Metric = 0;
+            for route in split_routes(luid, ip.is_ipv6()) {
                 check(CreateIpForwardEntry2(&route)).context("create tunnel route")?;
-                tracing::info!("Installed Wintun route {prefix}/1");
+                checkpoint()?;
+                tracing::info!(
+                    "Installed Wintun split route for {}",
+                    if ip.is_ipv6() { "IPv6" } else { "IPv4" }
+                );
             }
+        }
+        for change in &changes {
+            verify_applied(luid, guid, change, mtu.into())?;
+        }
+    }
+    Ok(())
+}
+
+fn verify_applied(
+    luid: NET_LUID_LH,
+    guid: windows_sys::core::GUID,
+    family: &recovery::Family,
+    mtu: u32,
+) -> Result<()> {
+    let v6 = family.ip.is_ipv6();
+    let row = interface(luid, v6).context("get tunnel interface")?;
+    ensure!(
+        row.NlMtu == mtu && !row.UseAutomaticMetric && row.Metric == 1,
+        "set tunnel MTU"
+    );
+    let servers = dns::read(guid, v6).context("set tunnel DNS")?;
+    ensure!(
+        dns::same_servers(&servers, &family.servers),
+        "set tunnel DNS"
+    );
+    // SAFETY: all queries use owned rows with the adapter LUID and exact keys.
+    unsafe {
+        let mut address = MIB_UNICASTIPADDRESS_ROW::default();
+        InitializeUnicastIpAddressEntry(&mut address);
+        address.InterfaceLuid = luid;
+        address.Address = inet(family.ip);
+        check(GetUnicastIpAddressEntry(&mut address)).context("query tunnel address")?;
+        ensure!(
+            address.OnLinkPrefixLength == family.prefix && address.DadState == IpDadStatePreferred,
+            "query tunnel address"
+        );
+        for mut route in split_routes(luid, v6) {
+            check(GetIpForwardEntry2(&mut route)).context("create tunnel route")?;
+            ensure!(
+                route.Metric == 0
+                    && route.Protocol == MIB_IPPROTO_NETMGMT
+                    && route.InterfaceIndex == row.InterfaceIndex,
+                "create tunnel route"
+            );
+        }
+        // Verify both halves without sending packets. More specific routes
+        // belong to the host and take precedence over the split defaults.
+        let targets = if v6 {
+            [
+                IpAddr::from(0x20010db8000000000000000000000001u128.to_be_bytes()),
+                IpAddr::from(0xfd000000000000000000000000000001u128.to_be_bytes()),
+            ]
+        } else {
+            [IpAddr::from([64, 0, 0, 1]), IpAddr::from([192, 0, 2, 1])]
+        };
+        for target in targets {
+            let mut best = MIB_IPFORWARD_ROW2::default();
+            let mut source = SOCKADDR_INET::default();
+            check(GetBestRoute2(
+                ptr::null(),
+                0,
+                ptr::null(),
+                &inet(target),
+                0,
+                &mut best,
+                &mut source,
+            ))
+            .context("create tunnel route")?;
+            ensure!(
+                best.InterfaceIndex == row.InterfaceIndex
+                    || best.DestinationPrefix.PrefixLength > 1,
+                "create tunnel route"
+            );
         }
     }
     Ok(())
@@ -250,7 +307,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn interface_queries_retry_only_transient_missing_rows() {
+    fn interface_retry() {
         let mut calls = 0;
         let result = wait_for_row(Instant::now() + Duration::from_secs(1), || {
             calls += 1;
@@ -275,7 +332,7 @@ mod tests {
     }
 
     #[test]
-    fn sockaddr_preserves_wire_bytes() {
+    fn sockaddr_bytes() {
         let scoped = destination("[fe80::1%7]:9527".parse().unwrap());
         // SAFETY: the literal is IPv6.
         assert_eq!(unsafe { scoped.Ipv6.Anonymous.sin6_scope_id }, 7);

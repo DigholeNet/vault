@@ -11,10 +11,15 @@ namespace Vault.Desktop;
 
 internal sealed record Status(int Version, bool Running, bool Stopping, bool Connected,
     bool? OuterIpv6, ulong? RttMs, long Sent, long Received, ulong Drops, string? Error, string? PeerId,
-    string? Endpoint, long ElapsedSeconds, string? PublicIp, string? TunnelIpv4, string? TunnelIpv6, int Mtu, string? FailureStage = null, string? Logs = null);
+    string? Endpoint, long ElapsedSeconds, string? PublicIp, string? TunnelIpv4, string? TunnelIpv6, int Mtu, string? FailureStage = null, string? Logs = null, bool Reconnecting = false,
+    string Generation = "", bool CleanupPending = false,
+    ulong UplinkDrops = 0, ulong DownlinkDrops = 0, ulong WintunDrops = 0, ulong TransportGeneration = 0);
 
 internal static class ServiceClient
 {
+    internal const int ProtocolVersion = 2;
+    internal sealed class VersionMismatch() : IOException("Update Vault and VaultService together") { }
+    internal sealed class SessionMismatch() : IOException("VPN belongs to another Windows session") { }
     private const string Pipe = "Vault.Control.v1";
     private const uint QueryStatus = 0x04, Start = 0x10;
     private const uint Stopped = 1, StartPending = 2, StopPending = 3, Running = 4;
@@ -108,24 +113,58 @@ internal static class ServiceClient
         }
     }
 
+    public static Task<Status> GetStatusAsync(CancellationToken stop) =>
+        ExchangeAsync(null, MaxFrame, stop);
+
     public static Task<Status> SendAsync(object command, CancellationToken stop) =>
         ExchangeAsync(command, MaxFrame, stop);
+
+    internal static bool IsStopped()
+    {
+        var manager = OpenSCManager(null, null, 1);
+        if (manager == 0) return false;
+        var service = OpenService(manager, "VaultService", QueryStatus);
+        try
+        {
+            return service != 0 && QueryServiceStatusEx(service, 0, out var state, Marshal.SizeOf<ServiceStatus>(), out _)
+                && state.State == Stopped;
+        }
+        finally
+        {
+            if (service != 0) CloseServiceHandle(service);
+            CloseServiceHandle(manager);
+        }
+    }
+
+    internal static async Task<Status> DisconnectAsync(string generation, CancellationToken stop)
+    {
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(stop);
+        timeout.CancelAfter(TimeSpan.FromSeconds(20));
+        var reply = await SendAsync(new { command = "disconnect", generation }, timeout.Token);
+        while (reply.Error == null && reply.Generation == generation && reply.Running && reply.Stopping)
+        {
+            await Task.Delay(100, timeout.Token);
+            reply = await GetStatusAsync(timeout.Token);
+        }
+        if (reply.Running || reply.CleanupPending || reply.Error != null) throw new IOException("Disconnect was not confirmed");
+        return reply;
+    }
 
     // Only an explicit log read accepts a larger response. Command frames stay bounded.
     internal static Task<Status> ReadLogsAsync(CancellationToken stop) =>
         ExchangeAsync(new { command = "getLogs" }, 4 * 1024 * 1024, stop);
 
-    private static async Task<Status> ExchangeAsync(object command, int maxReply, CancellationToken stop)
+    private static async Task<Status> ExchangeAsync(object? command, int maxReply, CancellationToken stop)
     {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(stop);
-        timeout.CancelAfter(TimeSpan.FromSeconds(3));
+        timeout.CancelAfter(TimeSpan.FromSeconds(6));
         var token = timeout.Token;
         using var pipe = new NamedPipeClientStream(".", Pipe, PipeDirection.InOut,
             PipeOptions.Asynchronous, TokenImpersonationLevel.Anonymous);
-        await pipe.ConnectAsync(1500, token).ConfigureAwait(false);
+        await pipe.ConnectAsync(3500, token).ConfigureAwait(false);
         VerifyServer(pipe.SafePipeHandle);
         var header = new byte[4];
-        byte[] data = JsonSerializer.SerializeToUtf8Bytes(command, JsonSerializerOptions.Web);
+        byte[] data = Encode(command);
         try
         {
             if (data.Length > MaxFrame) throw new InvalidDataException();
@@ -140,7 +179,20 @@ internal static class ServiceClient
         var payload = new byte[length];
         await pipe.ReadExactlyAsync(payload, token).ConfigureAwait(false);
         await pipe.WriteAsync(new byte[] { 1 }, token).ConfigureAwait(false);
+        return Decode(payload);
+    }
+
+    internal static byte[] Encode(object? command) => command == null
+            ? "{\"command\":\"getStatus\"}"u8.ToArray()
+            : JsonSerializer.SerializeToUtf8Bytes(new { version = ProtocolVersion, body = command }, JsonSerializerOptions.Web);
+
+    internal static Status Decode(ReadOnlySpan<byte> payload)
+    {
         var status = JsonSerializer.Deserialize<Status>(payload, JsonSerializerOptions.Web);
-        return status is { Version: 1 } ? status : throw new InvalidDataException();
+        if (status == null) throw new InvalidDataException();
+        if (status.Version != ProtocolVersion || status.Error == "version") throw new VersionMismatch();
+        if (status.Error == "session") throw new SessionMismatch();
+        if (status.Error == "protocol" || string.IsNullOrEmpty(status.Generation)) throw new InvalidDataException();
+        return status;
     }
 }

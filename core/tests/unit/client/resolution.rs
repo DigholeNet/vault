@@ -10,7 +10,7 @@ fn resolve_literals() {
 }
 
 #[test]
-fn candidate_order_preserves_scope_and_port() {
+fn scoped_candidates() {
     let v4 = "192.0.2.7:9527".parse().unwrap();
     let a = "[fe80::1%3]:9527".parse().unwrap();
     let b = "[fe80::1%2]:9527".parse().unwrap();
@@ -30,7 +30,7 @@ fn candidate_order_preserves_scope_and_port() {
 }
 
 #[test]
-fn initial_routes_and_resume_use_supplied_addresses() {
+fn supplied_candidates() {
     let mut session = idle_session();
     Arc::get_mut(&mut session.inner).unwrap().config.hosts = vec!["bad\0host".into()];
     let first: SocketAddr = "[::1]:1".parse().unwrap();

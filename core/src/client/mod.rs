@@ -36,7 +36,7 @@ mod uplink;
 
 use handshake::{HandshakeAttempts, HandshakeTransport};
 use mapping::run_gateway_mapping;
-pub use resolver::resolve_server_candidates;
+pub use resolver::{normalize as normalize_server_candidates, resolve_server_candidates};
 
 pub use crate::gateway::Gateway;
 use crate::{
@@ -271,6 +271,8 @@ pub struct ConnectionStatus {
 
 #[derive(Debug, Clone, Copy, Default)]
 pub struct TrafficStats {
+    /// Packets discarded because the session uplink queue was full.
+    pub uplink_queue_drops: u64,
     /// Payload bytes accepted by the UDP socket (not peer delivery acknowledgements).
     pub bytes_sent: i64,
     pub bytes_received: i64,
@@ -555,6 +557,7 @@ impl ClientSession {
         *last_time = now;
 
         TrafficStats {
+            uplink_queue_drops: self.inner.uplink.queue_drops.load(Ordering::Relaxed),
             bytes_sent: bytes_sent as i64,
             bytes_received: bytes_received as i64,
             direct_bytes_sent: self.inner.uplink.direct_bytes_sent.load(Ordering::Relaxed),

@@ -22,9 +22,6 @@ public sealed partial class MainWindow
         _ => strings.GetString("check_" + stage)
     };
 
-    private static string ContextKey(Status? s) => s is { Connected: true }
-        ? $"{s.Endpoint}|{s.TunnelIpv4}|{s.TunnelIpv6}|{s.Mtu}" : s is { Running: false } ? "direct" : "";
-
     private static string ProbeDetail(Diagnostics.Probe probe)
     {
         var item = probe.Observation;
@@ -75,10 +72,10 @@ public sealed partial class MainWindow
     private async void RunChecks_Click(object sender, RoutedEventArgs args)
     {
         if (checks != null) { checks.Cancel(); UpdateChecks(current); return; }
-        if (current is not { Stopping: false } status || ContextKey(status) == "") return;
+        if (current is not { Stopping: false } status || Diagnostics.ContextKey(status) == "") return;
         using var source = CancellationTokenSource.CreateLinkedTokenSource(stop.Token);
         checks = source;
-        checksContext = ContextKey(status);
+        checksContext = Diagnostics.ContextKey(status);
         LogStore.Append(strings.GetString("checking") + " · " + strings.GetString(status.Connected ? "vpn_scope" : "direct_scope"));
         snapshot = null;
         checksError = null;
@@ -94,7 +91,7 @@ public sealed partial class MainWindow
                 latest = result;
                 dispatcher.TryEnqueue(() =>
                 {
-                    if (checks != source || checksContext != ContextKey(current) || stop.IsCancellationRequested) return;
+                    if (checks != source || checksContext != Diagnostics.ContextKey(current) || stop.IsCancellationRequested) return;
                     snapshot = result;
                     UpdateChecks(current);
                 });
@@ -124,11 +121,13 @@ public sealed partial class MainWindow
 
     private void UpdateChecks(Status? status)
     {
-        string context = ContextKey(status);
+        string context = Diagnostics.ContextKey(status);
         if (checksContext != null && checksContext != context)
         {
             checks?.Cancel();
             checksContext = null;
+            report = null;
+            expanded.Clear();
             snapshot = null;
             checksError = null;
         }

@@ -23,6 +23,14 @@ internal static class Diagnostics
         string[] PlannedChecks, Check[] Checks, Probe[] Probes, Routes Routes, long DurationMs, string[] Domains);
     private static readonly JsonSerializerOptions Json = new() { PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower };
 
+    internal static string ContextKey(Status? status) => status switch
+    {
+        { Stopping: true } or { CleanupPending: true } => "",
+        { Connected: true } s => $"{s.Generation}|{s.TransportGeneration}|{s.Endpoint}|{s.TunnelIpv4}|{s.TunnelIpv6}|{s.Mtu}",
+        { Running: false } s => $"direct|{s.Generation}",
+        _ => ""
+    };
+
     internal static int Run(Status status, string targets, CancellationToken token, Action<Snapshot> update)
     {
         int? index = null, prefix = null;

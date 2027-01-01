@@ -119,7 +119,7 @@ mod tests {
     use std::sync::atomic::{AtomicBool, Ordering};
 
     #[test]
-    fn cancellation_and_invalid_interface_do_not_start_probes() {
+    fn probe_guards() {
         static DONE: AtomicBool = AtomicBool::new(false);
         extern "C" fn observe(ptr: *const u8, length: usize) {
             // SAFETY: the callback receives a borrowed JSON buffer.

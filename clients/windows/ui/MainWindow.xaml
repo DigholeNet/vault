@@ -34,8 +34,11 @@
             </StackPanel>
         </Grid>
         <Grid Grid.Row="1" Padding="8,14">
-            <StackPanel x:Name="Navigation" Spacing="5"/>
-            <Button x:Name="About" VerticalAlignment="Bottom"/>
+            <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+            <ScrollViewer HorizontalScrollMode="Disabled" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel x:Name="Navigation" Spacing="5"/>
+            </ScrollViewer>
+            <Button x:Name="About" Grid.Row="1" VerticalAlignment="Bottom"/>
         </Grid>
         <Border Grid.Row="1" Grid.Column="1" CornerRadius="10,0,0,0"
                 Background="{ThemeResource ContentBackground}"
@@ -44,8 +47,9 @@
                           HorizontalContentAlignment="Stretch" VerticalScrollBarVisibility="Auto">
                 <StackPanel x:Name="Body" Padding="30,22,30,20" Spacing="16" MaxWidth="1100" HorizontalAlignment="Stretch">
                     <Grid ColumnSpacing="12" MinHeight="40">
+                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                         <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                        <TextBlock x:Name="Heading" FontSize="26" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="Heading" TextWrapping="Wrap" FontSize="26" FontWeight="SemiBold" VerticalAlignment="Center"/>
                         <Border x:Name="Badge" Grid.Column="1" HorizontalAlignment="Left" VerticalAlignment="Center"
                                 Background="#208585EE" CornerRadius="14" Padding="11,4">
                             <TextBlock x:Name="State" FontSize="12" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
@@ -241,6 +245,7 @@
                             </StackPanel>
                         </Border>
                         <Grid ColumnSpacing="8">
+                            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                             <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                             <Button x:Name="DeleteProfile" Foreground="{ThemeResource SystemFillColorCriticalBrush}" Click="DeleteProfile_Click"/>
                             <Button Grid.Column="1" x:Name="CancelEdit" Click="Configure_Click"/>

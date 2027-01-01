@@ -101,7 +101,8 @@ public sealed partial class MainWindow
                 TrayIcon.Command.Quit => strings.GetString("quit"),
                 _ => strings.GetString("windows_open")
             };
-            item.Button.IsEnabled = command != TrayIcon.Command.Toggle || Toggle.IsEnabled;
+            item.Button.IsEnabled = command == TrayIcon.Command.Quit ? !changing :
+                command != TrayIcon.Command.Toggle || Toggle.IsEnabled;
         }
     }
 
